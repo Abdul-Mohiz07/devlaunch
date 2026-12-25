@@ -371,7 +371,7 @@ export async function approveAndRunJob(
         );
         const out = `${stdout}\n${stderr}`.trim();
         const verMatch = out.match(/v?(\d+\.\d+(?:\.\d+)?)/);
-        const detectedVersion = verMatch ? verMatch[1] : 'Verified';
+        const detectedVersion = verMatch ? verMatch[1] : null;
 
         logs.push(`[${new Date().toISOString()}] Verification succeeded: ${out || 'Command returned exit code 0'}`);
         updateJob(db, jobId, {
@@ -382,11 +382,15 @@ export async function approveAndRunJob(
 
         db.prepare(`
           INSERT INTO installed_tool_status (
-            tool_id, installed, detected_version, latest_known_version, update_available, executable_path, checked_at
-          ) VALUES (?, 1, ?, NULL, 0, NULL, ?)
+            tool_id, installed, detected_version, latest_known_version, update_available, detection_source, executable_path, checked_at
+          ) VALUES (?, 1, ?, NULL, 0, 'verification', NULL, ?)
           ON CONFLICT(tool_id) DO UPDATE SET
             installed = 1,
             detected_version = excluded.detected_version,
+            latest_known_version = NULL,
+            update_available = 0,
+            update_status = 'not_checked',
+            detection_source = excluded.detection_source,
             checked_at = excluded.checked_at
         `).run(toolId, detectedVersion, new Date().toISOString());
 

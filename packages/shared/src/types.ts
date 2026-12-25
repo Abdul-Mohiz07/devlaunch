@@ -15,6 +15,14 @@ export type CompatibilityStatus =
   | 'unknown'
   | 'incompatible';
 
+export interface GpuInfo {
+  name: string;
+  type: 'integrated' | 'dedicated' | 'unknown';
+  vramGb: number;
+  /** 'at_least': Windows only reports sizes up to 4 GB here, so the card may have more */
+  vramSource: 'driver' | 'windows' | 'at_least' | 'unknown';
+}
+
 export interface HardwareProfile {
   id: string;
   userId: string;
@@ -31,6 +39,8 @@ export interface HardwareProfile {
   totalStorageGb: number;
   detectedAutomatically: boolean;
   updatedAt: string;
+  /** Every graphics card found, best first. Only present right after detection. */
+  gpus?: GpuInfo[];
 }
 
 export interface UserProfile {
@@ -186,6 +196,10 @@ export interface InstalledToolStatus {
   detectedVersion: string | null;
   latestKnownVersion: string | null;
   updateAvailable: boolean;
+  /** 'not_checked': winget could not be asked, so nothing is known about updates */
+  updateStatus: 'available' | 'none_reported' | 'not_checked';
+  /** What proved that the tool is installed */
+  detectionSource: 'command' | 'installed_apps' | 'verification' | null;
   executablePath: string | null;
   checkedAt: string;
 }

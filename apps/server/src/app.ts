@@ -20,7 +20,7 @@ import {
   classifyHardwareTier,
   scoreToolForUser,
 } from './services/hardwareService.js';
-import { checkToolInstalled, checkWingetAvailable } from './services/systemCheckService.js';
+import { checkWingetAvailable, scanTools } from './services/systemCheckService.js';
 import {
   approveAndRunJob,
   cancelInstallationJob,
@@ -404,6 +404,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
           detectedVersion: r.detected_version ? String(r.detected_version) : null,
           latestKnownVersion: r.latest_known_version ? String(r.latest_known_version) : null,
           updateAvailable: Boolean(r.update_available),
+          updateStatus: String(r.update_status),
+          detectionSource: r.detection_source ? String(r.detection_source) : null,
           executablePath: r.executable_path ? String(r.executable_path) : null,
           checkedAt: String(r.checked_at),
         },
@@ -470,6 +472,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
           detectedVersion: r.detected_version ? String(r.detected_version) : null,
           latestKnownVersion: r.latest_known_version ? String(r.latest_known_version) : null,
           updateAvailable: Boolean(r.update_available),
+          updateStatus: String(r.update_status),
+          detectionSource: r.detection_source ? String(r.detection_source) : null,
           executablePath: r.executable_path ? String(r.executable_path) : null,
           checkedAt: String(r.checked_at),
         },
@@ -482,17 +486,20 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
 
   app.post('/api/tools/scan', asyncRoute(async (_req, res) => {
     const tools = listAllTools(db);
-    const results = await Promise.all(tools.map((t) => checkToolInstalled(t)));
+    const results = await scanTools(tools);
 
     const upsert = db.prepare(`
       INSERT INTO installed_tool_status (
-        tool_id, installed, detected_version, latest_known_version, update_available, executable_path, checked_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        tool_id, installed, detected_version, latest_known_version, update_available, update_status,
+        detection_source, executable_path, checked_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(tool_id) DO UPDATE SET
         installed = excluded.installed,
         detected_version = excluded.detected_version,
         latest_known_version = excluded.latest_known_version,
         update_available = excluded.update_available,
+        update_status = excluded.update_status,
+        detection_source = excluded.detection_source,
         executable_path = excluded.executable_path,
         checked_at = excluded.checked_at
     `);
@@ -504,6 +511,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
         s.detectedVersion,
         s.latestKnownVersion,
         s.updateAvailable ? 1 : 0,
+        s.updateStatus,
+        s.detectionSource,
         s.executablePath,
         s.checkedAt
       );
@@ -843,7 +852,9 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const installedCount = installedStatuses.filter((s) => Boolean(s.installed)).length;
     const updatesCount = installedStatuses.filter((s) => Boolean(s.update_available)).length;
 
-    const toolkitMappings = user ? listFieldMappings(db, user.primaryFieldId) : [];
+    // Web apps cannot be installed, so they do not count towards toolkit readiness
+    const webAppIds = new Set(listAllTools(db).filter((t) => t.isCloudBased).map((t) => t.id));
+    const toolkitMappings = user ? listFieldMappings(db, user.primaryFieldId).filter((m) => !webAppIds.has(m.toolId)) : [];
     const installedSet = new Set(installedStatuses.filter((s) => Boolean(s.installed)).map((s) => String(s.tool_id)));
     const toolkitInstalled = toolkitMappings.filter((m) => installedSet.has(m.toolId)).length;
     const toolkitCompletionPct =

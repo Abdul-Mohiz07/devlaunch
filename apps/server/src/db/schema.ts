@@ -352,8 +352,23 @@ export function initializeSchema(db: DatabaseSync): void {
     db.exec("ALTER TABLE projects ADD COLUMN completed_stages TEXT NOT NULL DEFAULT '[]';");
   }
 
+  // v1.0.1: tool status records its evidence. Old rows compared versions with a fixed list and counted web apps
+  // as installed; those claims are cleared and the next scan replaces them.
+  const statusCols = new Set(
+    (db.prepare('PRAGMA table_info(installed_tool_status)').all() as Array<{ name: string }>).map((c) => c.name)
+  );
+  if (!statusCols.has('update_status')) {
+    db.exec(`
+      ALTER TABLE installed_tool_status ADD COLUMN update_status TEXT NOT NULL DEFAULT 'not_checked';
+      ALTER TABLE installed_tool_status ADD COLUMN detection_source TEXT;
+      UPDATE installed_tool_status SET latest_known_version = NULL, update_available = 0;
+      DELETE FROM installed_tool_status WHERE tool_id IN (SELECT id FROM software_tools WHERE is_cloud_based = 1);
+    `);
+  }
+
   const now = new Date().toISOString();
   db.prepare('INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (?, ?)').run('1.0.0', now);
+  db.prepare('INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (?, ?)').run('1.0.1', now);
 
   // Queued jobs have no process to wait for after a restart: ask for approval again
   db.prepare("UPDATE installation_jobs SET status = 'awaiting_approval', updated_at = ? WHERE status = 'queued'").run(now);

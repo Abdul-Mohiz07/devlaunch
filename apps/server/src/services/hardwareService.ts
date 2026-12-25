@@ -1,7 +1,5 @@
 import os from 'node:os';
 import fs from 'node:fs';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import type {
   HardwareProfile,
   HardwareEvaluation,
@@ -10,22 +8,31 @@ import type {
   RecommendationTier,
   SoftwareTool,
 } from '@devlaunch/shared';
+import { detectGpus } from './gpuDetection.js';
 
-const execFileAsync = promisify(execFile);
+/**
+ * Windows reports slightly less memory than is installed (7.8 GB on an 8 GB PC), because firmware and integrated
+ * graphics reserve some. Without this, an 8 GB PC would fail an "8 GB required" check.
+ */
+export function installedRamGb(totalBytes: number): number {
+  const usable = totalBytes / 1024 ** 3;
+  const nominal = Math.ceil(usable / 2) * 2;
+  if ((nominal - usable) / nominal <= 0.08) return nominal;
+  return Math.max(1, Math.round(usable * 10) / 10);
+}
 
 export async function detectLocalHardware(userId: string): Promise<Omit<HardwareProfile, 'id' | 'updatedAt'>> {
   const cpus = os.cpus();
   const cpuModel = cpus[0]?.model?.trim() || 'Unknown Processor';
   const cpuCores = cpus.length || 4;
   const cpuArch = os.arch();
-  const ramGb = Math.max(1, Math.round((os.totalmem() / (1024 ** 3)) * 10) / 10);
+  const ramGb = installedRamGb(os.totalmem());
   const platform = os.platform();
   const osType = platform === 'win32' ? 'windows' : platform === 'darwin' ? 'macos' : 'linux';
   const osVersion = os.release();
 
-  let gpuModel = 'Unknown GPU';
-  let gpuType: 'integrated' | 'dedicated' | 'unknown' = 'unknown';
-  let vramGb = 0;
+  const gpus = await detectGpus();
+  const primary = gpus[0];
   let freeStorageGb = 50;
   let totalStorageGb = 256;
 
@@ -38,66 +45,6 @@ export async function detectLocalHardware(userId: string): Promise<Omit<Hardware
     // Fallback if statfsSync is unavailable
   }
 
-  if (platform === 'win32') {
-    try {
-      const psScript = `
-        $gpu = Get-CimInstance Win32_VideoController | Select-Object -First 1 Name, AdapterRAM
-        [PSCustomObject]@{
-          GpuName = $gpu.Name
-          AdapterRAM = $gpu.AdapterRAM
-        } | ConvertTo-Json -Compress
-      `;
-      const { stdout } = await execFileAsync(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-Command', psScript],
-        { timeout: 6000, windowsHide: true }
-      );
-      const parsed = JSON.parse(stdout.trim());
-      if (parsed.GpuName) {
-        gpuModel = String(parsed.GpuName);
-        const lower = gpuModel.toLowerCase();
-        if (lower.includes('nvidia') || lower.includes('rtx') || lower.includes('gtx') || lower.includes('radeon rx') || lower.includes('radeon pro')) {
-          gpuType = 'dedicated';
-        } else if (
-          lower.includes('intel') ||
-          lower.includes('uhd') ||
-          lower.includes('iris') ||
-          lower.includes('radeon (tm) graphics') ||
-          lower.includes('radeon(tm) graphics') ||
-          lower.includes('radeon graphics') ||
-          lower.includes('vega')
-        ) {
-          gpuType = 'integrated';
-        }
-      }
-      if (typeof parsed.AdapterRAM === 'number' && parsed.AdapterRAM > 0) {
-        vramGb = Math.round((parsed.AdapterRAM / (1024 ** 3)) * 10) / 10;
-      }
-    } catch {
-      // Fallback: check nvidia-smi or infer integrated graphics from CPU model
-      try {
-        const { stdout } = await execFileAsync('nvidia-smi', ['--query-gpu=name,memory.total', '--format=csv,noheader,nounits'], { timeout: 3000, windowsHide: true });
-        const [name, memMb] = stdout.trim().split(',').map((s) => s.trim());
-        if (name) {
-          gpuModel = name;
-          gpuType = 'dedicated';
-          vramGb = memMb ? Math.round((Number(memMb) / 1024) * 10) / 10 : 0;
-        }
-      } catch {
-        const cpuLower = cpuModel.toLowerCase();
-        if (cpuLower.includes('radeon graphics')) {
-          gpuModel = 'AMD Radeon Graphics (Integrated)';
-          gpuType = 'integrated';
-          vramGb = 0.5;
-        } else if (cpuLower.includes('intel')) {
-          gpuModel = 'Intel Integrated Graphics';
-          gpuType = 'integrated';
-          vramGb = 0.5;
-        }
-      }
-    }
-  }
-
   return {
     userId,
     os: osType,
@@ -106,9 +53,10 @@ export async function detectLocalHardware(userId: string): Promise<Omit<Hardware
     cpuCores,
     cpuArch,
     ramGb,
-    gpuModel,
-    gpuType,
-    vramGb,
+    gpuModel: primary?.name ?? 'Unknown GPU',
+    gpuType: primary?.type ?? 'unknown',
+    vramGb: primary?.vramGb ?? 0,
+    gpus,
     freeStorageGb,
     totalStorageGb,
     detectedAutomatically: true,

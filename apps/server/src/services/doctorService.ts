@@ -1,23 +1,14 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import type { DatabaseSync } from 'node:sqlite';
 import type { DiagnosticIssue, DiagnosticReport } from '@devlaunch/shared';
+import { currentPath, findOnWindowsPath, runCommand } from './commandRunner.js';
+import { installedRamGb } from './hardwareService.js';
 import { checkWingetAvailable } from './systemCheckService.js';
 
-const execFileAsync = promisify(execFile);
-
-async function runCmd(cmd: string, args: string[], timeout = 4000): Promise<{ ok: boolean; out: string }> {
-  try {
-    const { stdout, stderr } = await execFileAsync(cmd, args, { timeout, windowsHide: true });
-    return { ok: true, out: `${stdout}\n${stderr}`.trim() };
-  } catch (err) {
-    return { ok: false, out: (err as Error).message };
-  }
-}
+const runCmd = runCommand;
 
 function checkPortOpen(port: number, host = '127.0.0.1'): Promise<boolean> {
   return new Promise((resolve) => {
@@ -77,10 +68,8 @@ export async function runEnvironmentScan(
     });
 
     if (process.platform === 'win32') {
-      const wherePy = await runCmd('where.exe', ['python']);
-      if (wherePy.ok) {
-        const paths = wherePy.out.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-        if (paths.length > 1) {
+      const paths = findOnWindowsPath('python', await currentPath());
+      if (paths.length > 1) {
           issues.push({
             id: 'py-multiple',
             category: 'python',
@@ -93,7 +82,6 @@ export async function runEnvironmentScan(
             verified: true,
           });
         }
-      }
     }
 
     if (mode !== 'quick') {
@@ -377,7 +365,7 @@ export async function runEnvironmentScan(
     );
 
     // PATH quality check
-    const rawPath = process.env.PATH || '';
+    const rawPath = await currentPath();
     const pathEntries = rawPath.split(pathDelimiter()).filter(Boolean);
     const seen = new Set<string>();
     const duplicates = pathEntries.filter((p) => {
@@ -446,7 +434,7 @@ export async function runEnvironmentScan(
     // Ignore if statfs unavailable
   }
 
-  const ramGb = Math.round((os.totalmem() / (1024 ** 3)) * 10) / 10;
+  const ramGb = installedRamGb(os.totalmem());
   if (ramGb < 8) {
     issues.push({
       id: 'ram-low',
