@@ -15,6 +15,16 @@ function Stop-DevLaunchServer([string]$PidFile) {
   }
 }
 
+# A launcher can outlive its window: 1.0.0 always left one running, and it blocks every later start.
+# Only a PowerShell process that runs this installation's own launch script is stopped.
+function Stop-DevLaunchLauncher([string]$Dir) {
+  if (-not $Dir) { return }
+  $script = Join-Path $Dir 'launch-desktop.ps1'
+  Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ProcessId -ne $PID -and "$($_.CommandLine)".IndexOf("`"$script`"", [System.StringComparison]::OrdinalIgnoreCase) -ge 0 } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
+
 # Files DevLaunch owns: the recorded manifest, or the known layout of versions that had no manifest.
 function Get-OwnedFiles([string]$Dir) {
   $sep = [System.IO.Path]::DirectorySeparatorChar
@@ -61,9 +71,10 @@ function Remove-OwnedFiles([string]$Dir, [string[]]$Files) {
 $targetDir = $PSScriptRoot
 
 # Stop any running DevLaunch server before removing files
+Stop-DevLaunchLauncher $targetDir
 $pidFile = Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid'
 Stop-DevLaunchServer $pidFile
-Remove-Item $pidFile -Force
+Remove-Item $pidFile, (Join-Path $env:LOCALAPPDATA 'DevLaunch\active-url.txt') -Force
 
 Remove-Item (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk') -Force
 # The Desktop may be redirected to OneDrive; older versions always used the profile's Desktop folder

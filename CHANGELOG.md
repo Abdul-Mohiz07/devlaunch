@@ -14,6 +14,8 @@ Not validated on Windows yet: see `docs/WINDOWS_VALIDATION.md`.
 - The installation queue continues after a failed, cancelled or timed-out job. Cancelling also stops `winget`.
 - The command preview is exactly the command that runs. If the command changed since it was shown, approval is asked for again.
 - Shortcuts work when the Desktop is redirected to OneDrive.
+- Upgrading stops the hidden launcher that 1.0.0 leaves running, which would otherwise keep the new version from opening.
+- Setup and launch failures show a message instead of failing silently.
 
 ### Security
 - Every request to the local server needs a random token that only the DevLaunch window receives. Host and origin are checked too, so other websites and local web apps cannot read data or start installations.

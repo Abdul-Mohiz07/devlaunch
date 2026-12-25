@@ -196,5 +196,16 @@ export function assembleInstaller({ template, output, title, command, files }) {
 
   const result = Buffer.concat(out);
   result.writeUInt32LE(peChecksum(result, optional + 64), optional + 64);
+
+  // Read the finished program back: it must hold exactly the files that were given
+  const cabinet = readResources(result).found.find((r) => r.type === RT_RCDATA && r.name === 'CABINET').data;
+  const unpacked = [];
+  for (let at = cabinet.readUInt32LE(36), n = cabinet.readUInt16LE(40); n > 0; n--) {
+    const length = cabinet.readUInt16LE(at + 4);
+    unpacked.push(cabinet.subarray(at + 8, at + 8 + length));
+    at += 8 + length;
+  }
+  if (!Buffer.concat(unpacked).equals(Buffer.concat(contents.map((f) => f.data)))) throw new Error('The installer does not contain the given files');
+
   fs.writeFileSync(output, result, { flag: 'wx' });
 }

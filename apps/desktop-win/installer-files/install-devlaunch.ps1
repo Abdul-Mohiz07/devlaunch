@@ -29,6 +29,16 @@ function Stop-DevLaunchServer([string]$PidFile) {
   }
 }
 
+# A launcher can outlive its window: 1.0.0 always left one running, and it blocks every later start.
+# Only a PowerShell process that runs this installation's own launch script is stopped.
+function Stop-DevLaunchLauncher([string]$Dir) {
+  if (-not $Dir) { return }
+  $script = Join-Path $Dir 'launch-desktop.ps1'
+  Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ProcessId -ne $PID -and "$($_.CommandLine)".IndexOf("`"$script`"", [System.StringComparison]::OrdinalIgnoreCase) -ge 0 } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
+
 # Never install loose files into a folder that already holds something else (or a drive root): use a DevLaunch subfolder.
 function Resolve-DevLaunchDir([string]$Dir) {
   function Test-Usable([string]$d) {
@@ -178,10 +188,13 @@ if ([string]::IsNullOrWhiteSpace($targetDir)) {
 }
 
 # Stop any running DevLaunch backend before upgrading/overwriting files
-$pidFile = Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid'
-Stop-DevLaunchServer $pidFile
-
 $targetDir = Resolve-DevLaunchDir $targetDir
+$uninstallReg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch'
+$registered = Get-ItemProperty -Path $uninstallReg -ErrorAction SilentlyContinue
+Stop-DevLaunchLauncher $targetDir
+if ($registered) { Stop-DevLaunchLauncher $registered.InstallLocation }
+Stop-DevLaunchServer (Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid')
+
 New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
 
 # Extract payload zip
@@ -203,7 +216,6 @@ Remove-OwnedFiles $targetDir @($previousFiles | Where-Object { $newFiles -notcon
 $iconPath = Join-Path $targetDir 'icon.ico'
 
 # Register Uninstaller in Windows Add/Remove Programs (HKCU)
-$uninstallReg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch'
 New-Item -Path $uninstallReg -Force | Out-Null
 $uninstallScript = Join-Path $targetDir 'uninstall.ps1'
 Set-ItemProperty -Path $uninstallReg -Name 'DisplayName' -Value 'DevLaunch'

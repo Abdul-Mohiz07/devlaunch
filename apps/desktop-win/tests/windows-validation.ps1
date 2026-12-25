@@ -102,7 +102,12 @@ if ($OldInstaller) {
     Test-Path (Join-Path $default 'assets\server\index.js')
   }
   Test-Step 'Upgrade' 'The previous version stores a profile' { (Invoke-Api $default POST '/api/onboarding' $profileBody).user.username -eq 'Upgrade Test' }
+  # 1.0.0 does not find Edge and leaves a hidden launcher behind, which must not block the new version
+  $oldLauncher = Start-App $default
+  [void](Wait-For { (Get-Servers).Count -ge 1 } 30)
+  Start-Sleep -Seconds 5
   Test-Step 'Upgrade' 'The new version installs over it' { (Invoke-Script $installScript '-Silent') -eq 0 }
+  Test-Step 'Upgrade' 'The launcher and server left by the old version are stopped' { (Wait-For { $oldLauncher.HasExited } 10) -and (Get-Servers).Count -eq 0 }
   Test-Step 'Upgrade' 'The version in Windows changes' { (Get-ItemProperty $registry).DisplayVersion -eq (Invoke-Api $default GET '/api/health').appVersion }
   Test-Step 'User data' 'The profile survives the upgrade' {
     $p = Invoke-Api $default GET '/api/profile'

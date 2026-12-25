@@ -57,7 +57,7 @@ copyDepTree('express');
 
 // Packages publish their own tests, CI settings and type files; the installed app never uses them
 const DEV_FOLDERS = new Set(['test', 'tests', '.github', 'benchmark', 'benchmarks', 'coverage', 'example', 'examples']);
-const DEV_FILES = /^(\..+|test\.js|.+\.test\.js|.+\.map|.+\.d\.ts|component\.json|Makefile|karma\.conf\.js|gulpfile\.js|tsconfig\.json)$/i;
+const DEV_FILES = /^(\..+|tests?\.js|.+\.test\.js|.+\.map|.+\.d\.ts|component\.json|Makefile|karma\.conf\.js|gulpfile\.js|tsconfig\.json)$/i;
 function removeDevFiles(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);

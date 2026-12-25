@@ -71,6 +71,25 @@ try {
     }
   }
 
+  # Stopping a leftover launcher
+  foreach ($file in 'install-devlaunch.ps1', 'uninstall.ps1') {
+    & {
+      . (Get-ScriptFunction $file 'Stop-DevLaunchLauncher')
+      $script:stopped = @()
+      function Stop-Process { param($Id, [switch]$Force, $ErrorAction) $script:stopped += $Id }
+      function Get-CimInstance {
+        param($c, $Filter, $ErrorAction)
+        $mine = Join-Path $app 'launch-desktop.ps1'
+        [pscustomobject]@{ ProcessId = 11; CommandLine = "powershell.exe -NoProfile -WindowStyle Hidden -File `"$mine`"" }
+        [pscustomobject]@{ ProcessId = 12; CommandLine = 'powershell.exe -File "C:\work\launch-desktop.ps1"' }
+        [pscustomobject]@{ ProcessId = 13; CommandLine = 'powershell.exe' }
+        [pscustomobject]@{ ProcessId = 14; CommandLine = $null }
+      }
+      Stop-DevLaunchLauncher $app
+      Check "${file}: only this installation's launcher is stopped" (($script:stopped -join ',') -eq '11')
+    }
+  }
+
   # Removing owned files
   . (Get-ScriptFunction 'uninstall.ps1' 'Get-OwnedFiles')
   . (Get-ScriptFunction 'uninstall.ps1' 'Remove-OwnedFiles')
