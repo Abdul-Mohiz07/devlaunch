@@ -7,7 +7,7 @@
     "dev": "tsc -p tsconfig.json && node --watch dist/index.js",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "test": "tsc -p tsconfig.json && node --test dist/app.test.js"
+    "test": "tsc -p tsconfig.json && node --test dist/app.test.js dist/regression.test.js"
   },
   "dependencies": {
     "@devlaunch/shared": "*",

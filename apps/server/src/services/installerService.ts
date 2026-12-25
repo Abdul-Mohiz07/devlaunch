@@ -43,7 +43,9 @@ function startNextQueuedJob(db: DatabaseSync) {
     .prepare("SELECT id FROM installation_jobs WHERE status = 'queued' ORDER BY created_at ASC LIMIT 1")
     .get() as { id: string } | undefined;
   if (next) {
-    approveAndRunJob(db, next.id).catch((err) => console.error('Could not start queued installation:', err));
+    approveAndRunJob(db, next.id)
+      .then(() => startNextQueuedJob(db)) // carry on if that job could not start
+      .catch((err) => console.error('Could not start queued installation:', err));
   }
 }
 

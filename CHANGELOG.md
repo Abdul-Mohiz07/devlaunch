@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — Critical fixes from the v1.0.0 audit
+- Uninstall removes only DevLaunch's own files. Setup uses a `DevLaunch` subfolder when the chosen folder already holds other files.
+- The app opens in its own Edge window: the launcher now looks in `Program Files (x86)`.
+- Setup, launch and uninstall stop a recorded process only if it is the DevLaunch server.
+- Tools checked with `Test-Path` are no longer marked verified when their files are missing.
+- The installation queue continues after a failed, cancelled or timed-out job, and asks for approval again after a restart.
+- The command preview shows the exact command that runs, including `--silent --disable-interactivity`.
+- Backups now include learning status, exercises, project stages, bookmarks and feedback, and restore onto the current profile. Older backups still restore.
+- Deleting personal data also clears learning status, project stages, feedback, bookmarks and custom environments. Backup files are kept.
+- An unreadable AI key or a failing request no longer stops the server.
+- Added 9 regression tests (`apps/server/src/regression.test.ts`).
+
 ## v1.0.0 — Final Stable Release
 - Completed final repository, security, and 14-section UI/error-handling audit across all workspaces.
 - Verified all 45 seeded CS/IT and Engineering disciplines have introductions, toolkits, roadmaps, and practical projects.

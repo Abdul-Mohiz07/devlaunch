@@ -524,7 +524,7 @@ export function createApp(db: DatabaseSync) {
   });
 
   app.post('/api/install/jobs/:id/approve', asyncRoute(async (req, res) => {
-    const job = await approveAndRunJob(db, req.params.id);
+    const job = await approveAndRunJob(db, String(req.params.id));
     if (!job) return res.status(404).json({ error: 'Job not found.' });
     return res.json({ job });
   }));
@@ -1158,8 +1158,9 @@ export function createApp(db: DatabaseSync) {
   });
 
   app.delete('/api/user-data', (_req, res) => {
-    db.exec(`
-      BEGIN;
+    db.exec('BEGIN');
+    try {
+      db.exec(`
       DELETE FROM ai_conversations;
       DELETE FROM activity_history;
       DELETE FROM diagnostic_reports;
@@ -1173,8 +1174,12 @@ export function createApp(db: DatabaseSync) {
       DELETE FROM environment_profiles WHERE id <> 'env-ds-starter';
       UPDATE roadmap_milestones SET completed = 0, status = 'not_started', completed_exercises = 0, notes = '';
       UPDATE projects SET status = 'not_started', github_url = '', notes = '', completed_stages = '[]';
-      COMMIT;
     `);
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
+    }
     res.json({ ok: true });
   });
 
