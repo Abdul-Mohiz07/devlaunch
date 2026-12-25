@@ -15,6 +15,18 @@ function Get-EdgePath {
     Select-Object -First 1
 }
 
+# Windows reuses process IDs, so only stop the recorded PID if it really is the DevLaunch server.
+function Stop-DevLaunchServer([string]$PidFile) {
+  if (-not (Test-Path $PidFile)) { return }
+  $recorded = "$(Get-Content $PidFile -Raw)".Trim()
+  if ($recorded -notmatch '^\d+$') { return }
+  $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $recorded" -ErrorAction SilentlyContinue
+  if ($proc -and $proc.Name -eq 'node.exe' -and "$($proc.CommandLine)" -like '*assets\server\index.js*') {
+    Stop-Process -Id ([int]$recorded) -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 500
+  }
+}
+
 $dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 
@@ -48,10 +60,7 @@ New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
 # Clean up any orphaned server process from an unclean prior exit
 if (Test-Path $pidFile) {
-  $oldPid = (Get-Content $pidFile -Raw).Trim()
-  if ($oldPid -match '^\d+$') {
-    Stop-Process -Id ([int]$oldPid) -Force -ErrorAction SilentlyContinue
-  }
+  Stop-DevLaunchServer $pidFile
   Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
 }
 

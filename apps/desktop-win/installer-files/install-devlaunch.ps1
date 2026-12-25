@@ -7,6 +7,18 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $ErrorActionPreference = 'Stop'
+# Windows reuses process IDs, so only stop the recorded PID if it really is the DevLaunch server.
+function Stop-DevLaunchServer([string]$PidFile) {
+  if (-not (Test-Path $PidFile)) { return }
+  $recorded = "$(Get-Content $PidFile -Raw)".Trim()
+  if ($recorded -notmatch '^\d+$') { return }
+  $proc = Get-CimInstance Win32_Process -Filter "ProcessId = $recorded" -ErrorAction SilentlyContinue
+  if ($proc -and $proc.Name -eq 'node.exe' -and "$($proc.CommandLine)" -like '*assets\server\index.js*') {
+    Stop-Process -Id ([int]$recorded) -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 500
+  }
+}
+
 $sourceDir = $PSScriptRoot
 $defaultDir = if ($InstallDir) { $InstallDir } else { Join-Path $env:LOCALAPPDATA 'Programs\DevLaunch' }
 
@@ -98,13 +110,7 @@ if ([string]::IsNullOrWhiteSpace($targetDir)) {
 
 # Stop any running DevLaunch backend before upgrading/overwriting files
 $pidFile = Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid'
-if (Test-Path $pidFile) {
-  $oldPid = (Get-Content $pidFile -Raw).Trim()
-  if ($oldPid -match '^\d+$') {
-    Stop-Process -Id ([int]$oldPid) -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Milliseconds 300
-  }
-}
+Stop-DevLaunchServer $pidFile
 
 New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
 
