@@ -1,6 +1,13 @@
 # Changelog
 
+## v1.0.1-rc.2 — Release candidate, not published
+- The launcher follows Edge when Edge restarts itself, as it does when DevLaunch is started with administrator rights. rc.1 stopped waiting too early and shut down its local server.
+- `logs/launcher.log` records which Edge process DevLaunch waits for. It never holds the address or token.
+- Windows test: counts a single server correctly, no longer takes the 1.0.0 browser tab for the new window, checks that DevLaunch is still open after 25 seconds, and saves the process list.
+
 ## v1.0.1-rc.1 — Release candidate, not published
+First run in Windows Sandbox on 2026-12-25: 21 passed, 4 failed (launch and second launch).
+
 Not validated on Windows yet: see `docs/WINDOWS_VALIDATION.md`.
 
 ### Critical fixes

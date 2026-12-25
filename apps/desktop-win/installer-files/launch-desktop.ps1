@@ -49,6 +49,33 @@ function Open-DevLaunchWindow([string]$Url) {
   Start-Process -FilePath $edgeExe -PassThru -ArgumentList "--app=$Url", "--user-data-dir=`"$edgeProfile`"", '--no-first-run', '--no-default-browser-check', '--disable-background-mode'
 }
 
+# The main Edge process that shows DevLaunch. Its helper processes have a --type argument.
+function Get-DevLaunchBrowserId([string]$EdgeProfile) {
+  Get-CimInstance Win32_Process -Filter "Name = 'msedge.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -and $_.CommandLine.Contains($EdgeProfile) -and $_.CommandLine -notlike '* --type=*' } |
+    Select-Object -First 1 -ExpandProperty ProcessId
+}
+
+# Edge can restart itself, for example without administrator rights when DevLaunch was started with them. The process
+# we started then ends at once while the window is still opening, so follow the process that takes over.
+function Wait-DevLaunchWindow($First, [string]$EdgeProfile, [string]$LogFile, [int]$RestartSeconds = 15, [int]$CloseSeconds = 3) {
+  $clock = [System.Diagnostics.Stopwatch]::StartNew()
+  $First.WaitForExit()
+  Add-Content $LogFile "Edge process $($First.Id) ended after $([int]$clock.Elapsed.TotalSeconds) s"
+  $limit = if ($clock.Elapsed.TotalSeconds -lt $RestartSeconds) { $RestartSeconds } else { $CloseSeconds }
+  $followed = 0
+  $clock.Restart()
+  while ($clock.Elapsed.TotalSeconds -lt $limit) {
+    $id = Get-DevLaunchBrowserId $EdgeProfile
+    if (-not $id) { Start-Sleep -Milliseconds 500; continue }
+    if ($id -ne $followed) { Add-Content $LogFile "Following Edge process $id"; $followed = $id }
+    try { [void](Get-Process -Id $id -ErrorAction Stop).WaitForExit(60000) } catch { Start-Sleep -Seconds 2 }
+    $limit = $CloseSeconds
+    $clock.Restart()
+  }
+  Add-Content $LogFile $(if ($followed) { 'The window was closed' } else { 'No other Edge process took over' })
+}
+
 $dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 Set-Location $dataDir # a program's working folder cannot be deleted, so do not stay in the install folder
@@ -151,7 +178,9 @@ try {
 
   $browserProc = Open-DevLaunchWindow $appUrl
   if ($browserProc) {
-    $browserProc.WaitForExit()
+    $launcherLog = Join-Path $logDir 'launcher.log' # never write the address here: it holds the session token
+    Set-Content $launcherLog "Edge started as process $($browserProc.Id)"
+    Wait-DevLaunchWindow $browserProc (Join-Path $dataDir 'edge-profile') $launcherLog
   } else {
     # This window is hidden, so waiting for a key press here would leave the server running forever
     Add-Type -AssemblyName System.Windows.Forms

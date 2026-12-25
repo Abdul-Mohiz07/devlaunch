@@ -57,11 +57,27 @@ function Invoke-Script([string]$File, [string[]]$Arguments = @()) {
 function Start-App([string]$Dir) {
   Start-Process powershell.exe -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $Dir 'launch-desktop.ps1')`""
 }
-function Get-AppWindows { @(Get-Process msedge -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*DevLaunch*' }) }
-function Get-Servers { @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object { $_.CommandLine -like '*assets\server\index.js*' }) }
+# Use @(...) around these calls: in Windows PowerShell a single process from Get-CimInstance has no Count
+function Get-AppProcesses { Get-CimInstance Win32_Process -Filter "Name = 'msedge.exe'" | Where-Object { "$($_.CommandLine)".Contains((Join-Path $dataDir 'edge-profile')) } }
+function Get-AppWindows {
+  $ids = @(Get-AppProcesses | ForEach-Object { $_.ProcessId })
+  Get-Process msedge -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.Id -and $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*DevLaunch*' }
+}
+function Save-Processes([string]$Name) {
+  # For finding causes: which processes run and which windows are open. The session token is left out.
+  $lines = @("Time: $(Get-Date -Format 'HH:mm:ss')", "Administrator: $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole('Administrators'))", '')
+  $lines += Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'msedge.exe', 'node.exe', 'powershell.exe' -and $_.CommandLine -notlike '* --type=*' } |
+    ForEach-Object { "$($_.ProcessId) (parent $($_.ParentProcessId)) $($_.CommandLine)" -replace '[0-9a-f]{64}', '<token>' }
+  $lines += @('', 'Windows:') + @(Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "$($_.Id) $($_.Name): $($_.MainWindowTitle)" })
+  $lines += @('', 'Data folder:') + @(Get-ChildItem $dataDir -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+  $log = Join-Path $dataDir 'logs\launcher.log'
+  if (Test-Path $log) { $lines += @('', 'launcher.log:') + @(Get-Content $log) }
+  Set-Content (Join-Path $ResultDir "$Name.txt") $lines -Encoding UTF8
+}
+function Get-Servers { Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object { $_.CommandLine -like '*assets\server\index.js*' } }
 function Close-App {
   Get-AppWindows | ForEach-Object { [void]$_.CloseMainWindow() }
-  Wait-For { (Get-Servers).Count -eq 0 } 30
+  Wait-For { @(Get-Servers).Count -eq 0 } 30
 }
 function Invoke-Api([string]$Dir, [string]$Method, [string]$Path, [string]$Body = '') {
   # Runs one request against the installed server and stops it again
@@ -104,10 +120,10 @@ if ($OldInstaller) {
   Test-Step 'Upgrade' 'The previous version stores a profile' { (Invoke-Api $default POST '/api/onboarding' $profileBody).user.username -eq 'Upgrade Test' }
   # 1.0.0 does not find Edge and leaves a hidden launcher behind, which must not block the new version
   $oldLauncher = Start-App $default
-  [void](Wait-For { (Get-Servers).Count -ge 1 } 30)
+  [void](Wait-For { @(Get-Servers).Count -ge 1 } 30)
   Start-Sleep -Seconds 5
   Test-Step 'Upgrade' 'The new version installs over it' { (Invoke-Script $installScript '-Silent') -eq 0 }
-  Test-Step 'Upgrade' 'The launcher and server left by the old version are stopped' { (Wait-For { $oldLauncher.HasExited } 10) -and (Get-Servers).Count -eq 0 }
+  Test-Step 'Upgrade' 'The launcher and server left by the old version are stopped' { (Wait-For { $oldLauncher.HasExited } 10) -and @(Get-Servers).Count -eq 0 }
   Test-Step 'Upgrade' 'The version in Windows changes' { (Get-ItemProperty $registry).DisplayVersion -eq (Invoke-Api $default GET '/api/health').appVersion }
   Test-Step 'User data' 'The profile survives the upgrade' {
     $p = Invoke-Api $default GET '/api/profile'
@@ -119,6 +135,10 @@ if ($OldInstaller) {
 } else {
   Skip-Step 'Upgrade' 'Upgrade from the previous version keeps user data' 'No previous installer was given'
 }
+
+# 1.0.0 opened a tab in the normal browser. Close it, so that it is not taken for the new version's window
+Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
 
 # 2. Fresh installation in the default folder
 if (Test-Path $dataDir) { Remove-Item $dataDir -Recurse -Force }
@@ -132,16 +152,20 @@ Test-Step 'Fresh installation' 'Start menu and Desktop shortcuts exist' {
 
 # 3. Launch, Edge window, second launch, closing
 $script:launcher = Start-App $default
-Test-Step 'Launch' 'The local server starts' { Wait-For { (Get-Servers).Count -eq 1 } 30 }
-Test-Step 'Edge window' 'DevLaunch opens in its own Edge window' { Wait-For { (Get-AppWindows).Count -ge 1 } 60 }
+Test-Step 'Launch' 'The local server starts' { Wait-For { @(Get-Servers).Count -eq 1 } 30 }
+Test-Step 'Edge window' 'DevLaunch opens in its own Edge window' { Wait-For { @(Get-AppWindows).Count -ge 1 } 60 }
+Save-Processes 'processes-after-launch'
 Test-Step 'Edge window' 'Edge runs in app mode' {
-  [bool](Get-CimInstance Win32_Process -Filter "Name = 'msedge.exe'" | Where-Object { $_.CommandLine -like '*--app=http://127.0.0.1:*' })
+  [bool](Get-AppProcesses | Where-Object { $_.CommandLine -like '*--app=http://127.0.0.1:*' })
 }
 Test-Step 'Security' 'A request without the session token is refused' {
+  [void](Wait-For { Test-Path (Join-Path $dataDir 'active-url.txt') } 30)
   $url = ([string](Get-Content (Join-Path $dataDir 'active-url.txt') -Raw)).Trim() -replace '#.*$', ''
   try { [void](Invoke-WebRequest "${url}api/export" -UseBasicParsing -TimeoutSec 5); $false } catch { [int]$_.Exception.Response.StatusCode -eq 401 }
 }
-Start-Sleep -Seconds 5
+Start-Sleep -Seconds 25
+Test-Step 'Launch' 'The window and the server are still open after 25 seconds' { @(Get-Servers).Count -eq 1 -and @(Get-AppWindows).Count -ge 1 }
+Save-Processes 'processes-after-25-seconds'
 try {
   Add-Type -AssemblyName System.Windows.Forms, System.Drawing
   $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
@@ -153,9 +177,9 @@ Test-Step 'Second launch' 'A second start reuses the running server' {
   $second = Start-App $default
   [void]$second.WaitForExit(30000)
   Start-Sleep -Seconds 2
-  $second.HasExited -and (Get-Servers).Count -eq 1
+  $second.HasExited -and @(Get-Servers).Count -eq 1
 }
-Test-Step 'Process cleanup' 'Closing the window stops the server' { Close-App }
+Test-Step 'Process cleanup' 'Closing the window stops the server' { @(Get-Servers).Count -eq 1 -and @(Get-AppWindows).Count -ge 1 -and (Close-App) }
 Test-Step 'Process cleanup' 'The launcher ends and leaves no session files' {
   (Wait-For { $script:launcher.HasExited } 15) -and -not (Test-Path (Join-Path $dataDir 'active-url.txt')) -and -not (Test-Path (Join-Path $dataDir 'server.pid'))
 }

@@ -1,4 +1,4 @@
-# DevLaunch v1.0.1-rc.1 Release Notes
+# DevLaunch v1.0.1-rc.2 Release Notes
 
 **Release candidate for testing. Not published, and not validated on Windows yet.** It replaces 1.0.0, which has critical defects and must not be distributed.
 
@@ -16,6 +16,7 @@ For Windows 10 and 11, 64-bit. Node.js is included.
 - The command preview is exactly the command that runs. If the command changed since it was shown, approval is asked for again.
 - Shortcuts work when the Desktop is redirected to OneDrive.
 - Upgrading stops the hidden launcher that 1.0.0 leaves running, which would otherwise keep the new version from opening.
+- DevLaunch keeps running when Edge restarts itself, as Edge does when DevLaunch is started with administrator rights.
 - Setup and launch failures show a message instead of failing silently.
 
 ## Security

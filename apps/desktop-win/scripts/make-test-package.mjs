@@ -9,7 +9,7 @@ const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rootDir = path.resolve(appDir, '..', '..');
 const { version } = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const installers = path.join(appDir, 'dist-installer');
-const out = path.join(rootDir, 'DevLaunch-Windows-Test-Package');
+const out = path.join(rootDir, `DevLaunch-Windows-Test-Package-${version}`);
 if (fs.existsSync(out)) throw new Error(`${out} already exists. Move it away first; it may hold test results.`);
 
 const flag = process.argv.indexOf('--windows-path');

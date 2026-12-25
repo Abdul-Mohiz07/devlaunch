@@ -37,6 +37,35 @@ try {
   New-TestFile (Join-Path $root 'Program Files (x86)/Microsoft/Edge/Application/msedge.exe')
   Check 'Edge is found in Program Files (x86)' ("$(Get-EdgePath)" -like '*(x86)*msedge.exe')
 
+  # Edge restarting itself, as it does when it is started with administrator rights
+  & {
+    . (Get-ScriptFunction 'launch-desktop.ps1' 'Get-DevLaunchBrowserId')
+    . (Get-ScriptFunction 'launch-desktop.ps1' 'Wait-DevLaunchWindow')
+    $log = Join-Path $root 'launcher.log'
+    $first = [pscustomobject]@{ Id = 100 } | Add-Member ScriptMethod WaitForExit { } -PassThru
+    $script:open = $true; $script:waited = @()
+    function Start-Sleep { param($Milliseconds, $Seconds) [System.Threading.Thread]::Sleep(50) }
+    function Get-CimInstance {
+      param($c, $Filter, $ErrorAction)
+      [pscustomobject]@{ ProcessId = 7; CommandLine = 'msedge.exe --profile-directory=Default' }
+      if ($script:open) {
+        [pscustomobject]@{ ProcessId = 8; CommandLine = 'msedge.exe --type=renderer --user-data-dir="C:\d\edge-profile"' }
+        [pscustomobject]@{ ProcessId = 200; CommandLine = 'msedge.exe --app=http://127.0.0.1:1/ --user-data-dir="C:\d\edge-profile" --do-not-de-elevate' }
+      }
+    }
+    function Get-Process {
+      param($Id, $ErrorAction)
+      $script:waited += $Id
+      [pscustomobject]@{ Id = $Id } | Add-Member ScriptMethod WaitForExit { param($ms) if ($script:waited.Count -ge 2) { $script:open = $false } } -PassThru
+    }
+    Wait-DevLaunchWindow $first 'C:\d\edge-profile' $log 2 1
+    Check 'Edge restarts itself: the launcher waits for the process that shows the window' (($script:waited -join ',') -eq '200,200')
+    Check 'Edge restarts itself: the launcher ends after the window is closed' ((Get-Content $log)[-1] -eq 'The window was closed')
+    $script:waited = @()
+    Wait-DevLaunchWindow $first 'C:\d\edge-profile' $log 1 1
+    Check 'the user''s own Edge windows do not keep DevLaunch running' ($script:waited.Count -eq 0)
+  }
+
   # Install folder
   . (Get-ScriptFunction 'install-devlaunch.ps1' 'Resolve-DevLaunchDir')
   $docs = Join-Path $root 'docs'; $empty = Join-Path $root 'empty'; $app = Join-Path $root 'app'
