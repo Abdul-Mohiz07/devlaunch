@@ -4,6 +4,17 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# ${env:ProgramFiles(x86)} needs braces: "$env:ProgramFiles(x86)" expands to "C:\Program Files(x86)" (no space),
+# which never exists, so Edge app mode was never used.
+function Get-EdgePath {
+  @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) |
+    Where-Object { $_ } |
+    ForEach-Object { Join-Path $_ 'Microsoft\Edge\Application\msedge.exe' } |
+    Where-Object { Test-Path $_ } |
+    Select-Object -First 1
+}
+
 $dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 
@@ -16,10 +27,7 @@ if (-not $createdNew) {
     $activePort = (Get-Content $portFile -Raw).Trim()
     if ($activePort) {
       $edgeProfile = Join-Path $dataDir 'edge-profile'
-      $edgeExe = @(
-        "$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe",
-        "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
-      ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+      $edgeExe = Get-EdgePath
       if ($edgeExe) {
         Start-Process -FilePath $edgeExe -ArgumentList "--app=http://127.0.0.1:$activePort", "--user-data-dir=`"$edgeProfile`""
       } else {
@@ -102,11 +110,7 @@ try {
   }
 
   $edgeProfile = Join-Path $dataDir 'edge-profile'
-  $edgePaths = @(
-    "$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe",
-    "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
-  )
-  $edgeExe = $edgePaths | Where-Object { Test-Path $_ } | Select-Object -First 1
+  $edgeExe = Get-EdgePath
 
   if ($edgeExe) {
     $browserProc = Start-Process -FilePath $edgeExe -ArgumentList "--app=http://127.0.0.1:$port", "--user-data-dir=`"$edgeProfile`"" -PassThru
