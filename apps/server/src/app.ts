@@ -1012,18 +1012,22 @@ export function createApp(db: DatabaseSync) {
 
     const user = getPrimaryUser(db);
     const hardware = user ? getHardwareProfile(db, user.id) : null;
-    const milestones = db.prepare('SELECT id, completed, notes FROM roadmap_milestones').all();
-    const projects = db.prepare('SELECT id, status, github_url, notes FROM projects').all();
+    const milestones = db.prepare('SELECT id, completed, status, completed_exercises, notes FROM roadmap_milestones').all();
+    const projects = db.prepare('SELECT id, status, github_url, notes, completed_stages FROM projects').all();
     const environments = db.prepare('SELECT * FROM environment_profiles').all();
+    const bookmarks = db.prepare('SELECT * FROM bookmarks').all();
+    const feedback = db.prepare('SELECT * FROM beta_feedback').all();
 
     const snapshot = {
-      version: 1,
+      version: 2,
       createdAt: new Date().toISOString(),
       user,
       hardware,
       milestones,
       projects,
       environments,
+      bookmarks,
+      feedback,
     };
 
     fs.writeFileSync(target, JSON.stringify(snapshot, null, 2), 'utf8');
@@ -1048,9 +1052,17 @@ export function createApp(db: DatabaseSync) {
     const snapshot = JSON.parse(fs.readFileSync(target, 'utf8')) as {
       user?: any;
       hardware?: any;
-      milestones?: Array<{ id: string; completed: number; notes: string }>;
-      projects?: Array<{ id: string; status: string; github_url: string; notes: string }>;
+      // status, completed_exercises, completed_stages, bookmarks and feedback are absent in version 1 backups
+      milestones?: Array<{ id: string; completed: number; status?: string; completed_exercises?: number; notes: string }>;
+      projects?: Array<{ id: string; status: string; github_url: string; notes: string; completed_stages?: string }>;
+      environments?: Array<Record<string, any>>;
+      bookmarks?: Array<Record<string, any>>;
+      feedback?: Array<Record<string, any>>;
     };
+
+    // DevLaunch has one local user: restore onto the current profile instead of adding a second, hidden one
+    const userId = getPrimaryUser(db)?.id ?? snapshot.user?.id;
+    const hardwareId = (userId && getHardwareProfile(db, userId)?.id) ?? snapshot.hardware?.id;
 
     db.exec('BEGIN');
     try {
@@ -1065,9 +1077,15 @@ export function createApp(db: DatabaseSync) {
             username = excluded.username,
             primary_field_id = excluded.primary_field_id,
             active_field_ids = excluded.active_field_ids,
+            experience_level = excluded.experience_level,
+            status = excluded.status,
+            primary_goal = excluded.primary_goal,
+            budget_preference = excluded.budget_preference,
+            tool_preference = excluded.tool_preference,
+            onboarding_completed = excluded.onboarding_completed,
             updated_at = excluded.updated_at
         `).run(
-          u.id, u.username, u.primaryFieldId, JSON.stringify(u.activeFieldIds || []),
+          userId, u.username, u.primaryFieldId, JSON.stringify(u.activeFieldIds || []),
           u.experienceLevel, u.status, u.primaryGoal, u.budgetPreference, u.toolPreference,
           u.onboardingCompleted ? 1 : 0, u.createdAt, new Date().toISOString()
         );
@@ -1081,25 +1099,54 @@ export function createApp(db: DatabaseSync) {
             detected_automatically, updated_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
-            ram_gb = excluded.ram_gb, gpu_model = excluded.gpu_model, vram_gb = excluded.vram_gb,
-            free_storage_gb = excluded.free_storage_gb, updated_at = excluded.updated_at
+            os = excluded.os, os_version = excluded.os_version, cpu_model = excluded.cpu_model,
+            cpu_cores = excluded.cpu_cores, cpu_arch = excluded.cpu_arch, ram_gb = excluded.ram_gb,
+            gpu_model = excluded.gpu_model, gpu_type = excluded.gpu_type, vram_gb = excluded.vram_gb,
+            free_storage_gb = excluded.free_storage_gb, total_storage_gb = excluded.total_storage_gb,
+            detected_automatically = excluded.detected_automatically, updated_at = excluded.updated_at
         `).run(
-          h.id, h.userId, h.os, h.osVersion, h.cpuModel, h.cpuCores, h.cpuArch,
+          hardwareId, userId, h.os, h.osVersion, h.cpuModel, h.cpuCores, h.cpuArch,
           h.ramGb, h.gpuModel, h.gpuType, h.vramGb, h.freeStorageGb, h.totalStorageGb,
           h.detectedAutomatically ? 1 : 0, new Date().toISOString()
         );
       }
       if (Array.isArray(snapshot.milestones)) {
-        const updMs = db.prepare('UPDATE roadmap_milestones SET completed = ?, notes = ? WHERE id = ?');
+        const updMs = db.prepare(
+          'UPDATE roadmap_milestones SET completed = ?, status = ?, completed_exercises = COALESCE(?, completed_exercises), notes = ? WHERE id = ?'
+        );
         for (const m of snapshot.milestones) {
-          updMs.run(m.completed ? 1 : 0, m.notes || '', m.id);
+          const status = m.status && VALID_MILESTONE_STATUS.has(m.status) ? m.status : m.completed ? 'completed' : 'not_started';
+          updMs.run(status === 'completed' ? 1 : 0, status, m.completed_exercises ?? null, m.notes || '', m.id);
         }
       }
       if (Array.isArray(snapshot.projects)) {
-        const updPr = db.prepare('UPDATE projects SET status = ?, github_url = ?, notes = ? WHERE id = ?');
+        const updPr = db.prepare(
+          'UPDATE projects SET status = ?, github_url = ?, notes = ?, completed_stages = COALESCE(?, completed_stages) WHERE id = ?'
+        );
         for (const p of snapshot.projects) {
-          updPr.run(p.status || 'not_started', p.github_url || '', p.notes || '', p.id);
+          updPr.run(p.status || 'not_started', p.github_url || '', p.notes || '', p.completed_stages ?? null, p.id);
         }
+      }
+      for (const e of snapshot.environments ?? []) {
+        db.prepare(`
+          INSERT OR REPLACE INTO environment_profiles
+            (id, name, field_id, runtime_type, runtime_version, packages, env_vars, export_manifest, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(e.id, e.name, e.field_id, e.runtime_type, e.runtime_version, e.packages, e.env_vars, e.export_manifest, e.created_at);
+      }
+      for (const b of snapshot.bookmarks ?? []) {
+        db.prepare('INSERT OR IGNORE INTO bookmarks (item_type, item_id, created_at) VALUES (?, ?, ?)').run(
+          b.item_type, b.item_id, b.created_at
+        );
+      }
+      for (const f of snapshot.feedback ?? []) {
+        db.prepare(`
+          INSERT OR IGNORE INTO beta_feedback
+            (id, category, title, description, context_field_id, section, tool_id, status, created_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          f.id, f.category, f.title, f.description, f.context_field_id ?? null, f.section ?? null, f.tool_id ?? null, f.status, f.created_at
+        );
       }
       db.exec('COMMIT');
     } catch (err) {
@@ -1112,6 +1159,7 @@ export function createApp(db: DatabaseSync) {
 
   app.delete('/api/user-data', (_req, res) => {
     db.exec(`
+      BEGIN;
       DELETE FROM ai_conversations;
       DELETE FROM activity_history;
       DELETE FROM diagnostic_reports;
@@ -1120,8 +1168,12 @@ export function createApp(db: DatabaseSync) {
       DELETE FROM hardware_profiles;
       DELETE FROM users;
       DELETE FROM app_settings;
-      UPDATE roadmap_milestones SET completed = 0, notes = '';
-      UPDATE projects SET status = 'not_started', github_url = '', notes = '';
+      DELETE FROM beta_feedback;
+      DELETE FROM bookmarks;
+      DELETE FROM environment_profiles WHERE id <> 'env-ds-starter';
+      UPDATE roadmap_milestones SET completed = 0, status = 'not_started', completed_exercises = 0, notes = '';
+      UPDATE projects SET status = 'not_started', github_url = '', notes = '', completed_stages = '[]';
+      COMMIT;
     `);
     res.json({ ok: true });
   });
