@@ -1,0 +1,217 @@
+# Installs, launches, upgrades and uninstalls DevLaunch on a real Windows system and writes a report.
+# It changes the user profile it runs in, so it only starts inside Windows Sandbox or on a machine that you
+# declare disposable. Start it with: npm run test:windows
+param(
+  [Parameter(Mandatory = $true)][string]$Installer,
+  [string]$OldInstaller = '',
+  [Parameter(Mandatory = $true)][string]$ResultDir,
+  [switch]$ThisMachineIsDisposable
+)
+
+$ErrorActionPreference = 'Stop'
+if ($env:USERNAME -ne 'WDAGUtilityAccount' -and -not $ThisMachineIsDisposable) {
+  throw 'Refused: this is not Windows Sandbox. On a disposable virtual machine, add -ThisMachineIsDisposable.'
+}
+$dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
+if ((Test-Path $dataDir) -or (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch')) {
+  throw 'Refused: DevLaunch is already installed or has data here. Use a clean machine.'
+}
+
+$work = Join-Path $env:TEMP ('devlaunch-validation-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Force $work, $ResultDir | Out-Null
+$results = New-Object System.Collections.ArrayList
+
+function Test-Step([string]$Area, [string]$Expected, [scriptblock]$Check) {
+  try {
+    $value = & $Check
+    $ok = [bool]($value | Select-Object -Last 1)
+    $actual = if ($ok) { 'As expected' } else { 'Not as expected' }
+  } catch {
+    $ok = $false
+    $actual = "Error: $($_.Exception.Message)"
+  }
+  $result = if ($ok) { 'PASSED' } else { 'FAILED' }
+  [void]$results.Add([pscustomobject]@{ Area = $Area; Expected = $Expected; Actual = $actual; Result = $result })
+  Write-Host "$result  $Area - $Expected"
+}
+function Skip-Step([string]$Area, [string]$Expected, [string]$Reason) {
+  [void]$results.Add([pscustomobject]@{ Area = $Area; Expected = $Expected; Actual = $Reason; Result = 'NOT TESTED' })
+}
+function Wait-For([scriptblock]$Condition, [int]$Seconds = 30) {
+  for ($i = 0; $i -lt $Seconds * 4; $i++) {
+    if (& $Condition) { return $true }
+    Start-Sleep -Milliseconds 250
+  }
+  $false
+}
+function Expand-Setup([string]$Exe, [string]$Dir) {
+  # /C /T unpacks the setup without starting it
+  New-Item -ItemType Directory -Force $Dir | Out-Null
+  Start-Process -FilePath $Exe -ArgumentList '/Q', '/C', "/T:$Dir" -Wait
+  if (-not (Test-Path (Join-Path $Dir 'install-devlaunch.ps1'))) { throw "Could not unpack $Exe" }
+}
+function Invoke-Script([string]$File, [string[]]$Arguments = @()) {
+  $all = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$File`"") + $Arguments
+  (Start-Process powershell.exe -ArgumentList $all -Wait -PassThru -WindowStyle Hidden).ExitCode
+}
+function Start-App([string]$Dir) {
+  Start-Process powershell.exe -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $Dir 'launch-desktop.ps1')`""
+}
+function Get-AppWindows { @(Get-Process msedge -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -like '*DevLaunch*' }) }
+function Get-Servers { @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object { $_.CommandLine -like '*assets\server\index.js*' }) }
+function Close-App {
+  Get-AppWindows | ForEach-Object { [void]$_.CloseMainWindow() }
+  Wait-For { (Get-Servers).Count -eq 0 } 30
+}
+function Invoke-Api([string]$Dir, [string]$Method, [string]$Path, [string]$Body = '') {
+  # Runs one request against the installed server and stops it again
+  $token = 'f' * 64
+  $env:DEVLAUNCH_DB_PATH = Join-Path $dataDir 'devlaunch.db'
+  $env:DEVLAUNCH_SESSION_TOKEN = $token
+  $env:PORT = '45871'
+  $server = Start-Process (Join-Path $Dir 'assets\runtime\node.exe') -ArgumentList "`"$(Join-Path $Dir 'assets\server\index.js')`"" -PassThru -WindowStyle Hidden
+  try {
+    $request = @{ Uri = "http://127.0.0.1:45871$Path"; Method = $Method; UseBasicParsing = $true; TimeoutSec = 10; Headers = @{ 'X-DevLaunch-Token' = $token } }
+    if ($Body) { $request.Body = $Body; $request.ContentType = 'application/json' }
+    for ($i = 0; $i -lt 40; $i++) {
+      Start-Sleep -Milliseconds 250
+      try { return (Invoke-WebRequest @request).Content | ConvertFrom-Json } catch { if ($_.Exception.Response) { throw } }
+    }
+    throw 'The server did not answer'
+  } finally {
+    Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+    Remove-Item Env:\DEVLAUNCH_DB_PATH, Env:\DEVLAUNCH_SESSION_TOKEN, Env:\PORT -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 500
+  }
+}
+
+$setup = Join-Path $work 'setup'
+Expand-Setup $Installer $setup
+$installScript = Join-Path $setup 'install-devlaunch.ps1'
+$default = Join-Path $env:LOCALAPPDATA 'Programs\DevLaunch'
+$registry = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch'
+$startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk'
+
+# 1. Upgrade from the previous version, with user data
+$profileBody = '{"username":"Upgrade Test","primaryFieldId":"robotics","hardware":{"os":"windows","ramGb":16}}'
+if ($OldInstaller) {
+  $oldSetup = Join-Path $work 'old-setup'
+  Test-Step 'Upgrade' 'The previous version installs' {
+    Expand-Setup $OldInstaller $oldSetup
+    [void](Invoke-Script (Join-Path $oldSetup 'install-devlaunch.ps1') '-Silent')
+    Test-Path (Join-Path $default 'assets\server\index.js')
+  }
+  Test-Step 'Upgrade' 'The previous version stores a profile' { (Invoke-Api $default POST '/api/onboarding' $profileBody).user.username -eq 'Upgrade Test' }
+  Test-Step 'Upgrade' 'The new version installs over it' { (Invoke-Script $installScript '-Silent') -eq 0 }
+  Test-Step 'Upgrade' 'The version in Windows changes' { (Get-ItemProperty $registry).DisplayVersion -eq (Invoke-Api $default GET '/api/health').appVersion }
+  Test-Step 'User data' 'The profile survives the upgrade' {
+    $p = Invoke-Api $default GET '/api/profile'
+    $p.user.username -eq 'Upgrade Test' -and $p.user.primaryFieldId -eq 'robotics'
+  }
+  Test-Step 'Upgrade' 'Test files of the old version are gone' { -not (Test-Path (Join-Path $default 'assets\server\app.test.js')) }
+  Test-Step 'Uninstall' 'The program folder is removed' { [void](Invoke-Script (Join-Path $default 'uninstall.ps1') '-Silent'); -not (Test-Path $default) }
+  Test-Step 'User data' 'The database survives uninstalling' { Test-Path (Join-Path $dataDir 'devlaunch.db') }
+} else {
+  Skip-Step 'Upgrade' 'Upgrade from the previous version keeps user data' 'No previous installer was given'
+}
+
+# 2. Fresh installation in the default folder
+if (Test-Path $dataDir) { Remove-Item $dataDir -Recurse -Force }
+Test-Step 'Fresh installation' 'Setup finishes without errors' { (Invoke-Script $installScript '-Silent') -eq 0 }
+Test-Step 'Fresh installation' 'Program, file list and uninstaller are in place' {
+  (Test-Path (Join-Path $default 'assets\runtime\node.exe')) -and (Test-Path (Join-Path $default 'install-manifest.txt')) -and (Test-Path $registry)
+}
+Test-Step 'Fresh installation' 'Start menu and Desktop shortcuts exist' {
+  (Test-Path $startMenu) -and (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'DevLaunch.lnk'))
+}
+
+# 3. Launch, Edge window, second launch, closing
+$script:launcher = Start-App $default
+Test-Step 'Launch' 'The local server starts' { Wait-For { (Get-Servers).Count -eq 1 } 30 }
+Test-Step 'Edge window' 'DevLaunch opens in its own Edge window' { Wait-For { (Get-AppWindows).Count -ge 1 } 60 }
+Test-Step 'Edge window' 'Edge runs in app mode' {
+  [bool](Get-CimInstance Win32_Process -Filter "Name = 'msedge.exe'" | Where-Object { $_.CommandLine -like '*--app=http://127.0.0.1:*' })
+}
+Test-Step 'Security' 'A request without the session token is refused' {
+  $url = ([string](Get-Content (Join-Path $dataDir 'active-url.txt') -Raw)).Trim() -replace '#.*$', ''
+  try { [void](Invoke-WebRequest "${url}api/export" -UseBasicParsing -TimeoutSec 5); $false } catch { [int]$_.Exception.Response.StatusCode -eq 401 }
+}
+Start-Sleep -Seconds 5
+try {
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $bitmap = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+  [System.Drawing.Graphics]::FromImage($bitmap).CopyFromScreen(0, 0, 0, 0, $bitmap.Size)
+  $bitmap.Save((Join-Path $ResultDir 'app-window.png'))
+} catch { Write-Host "No screenshot: $($_.Exception.Message)" }
+Test-Step 'Second launch' 'A second start reuses the running server' {
+  $second = Start-App $default
+  [void]$second.WaitForExit(30000)
+  Start-Sleep -Seconds 2
+  $second.HasExited -and (Get-Servers).Count -eq 1
+}
+Test-Step 'Process cleanup' 'Closing the window stops the server' { Close-App }
+Test-Step 'Process cleanup' 'The launcher ends and leaves no session files' {
+  (Wait-For { $script:launcher.HasExited } 15) -and -not (Test-Path (Join-Path $dataDir 'active-url.txt')) -and -not (Test-Path (Join-Path $dataDir 'server.pid'))
+}
+Test-Step 'Process cleanup' 'A stale process number does not stop another program' {
+  $other = Start-Process ping.exe -ArgumentList '-n', '120', '127.0.0.1' -PassThru -WindowStyle Hidden
+  Set-Content (Join-Path $dataDir 'server.pid') $other.Id
+  [void](Invoke-Script $installScript '-Silent')
+  $alive = -not $other.HasExited
+  Stop-Process -Id $other.Id -Force -ErrorAction SilentlyContinue
+  $alive
+}
+Test-Step 'Uninstall' 'Shortcuts, registration and program folder are removed' {
+  [void](Invoke-Script (Join-Path $default 'uninstall.ps1') '-Silent')
+  -not (Test-Path $default) -and -not (Test-Path $registry) -and -not (Test-Path $startMenu)
+}
+
+# 4. Custom folder that already holds files. These files are created here, in the temporary work folder.
+$custom = Join-Path $work 'My Projects'
+New-Item -ItemType Directory $custom | Out-Null
+Set-Content (Join-Path $custom 'keep-me.txt') 'mine'
+Test-Step 'Custom folder' 'Setup uses a DevLaunch subfolder' {
+  [void](Invoke-Script $installScript @('-Silent', '-InstallDir', "`"$custom`""))
+  (Test-Path (Join-Path $custom 'DevLaunch\assets\server\index.js')) -and -not (Test-Path (Join-Path $custom 'assets'))
+}
+Set-Content (Join-Path $custom 'DevLaunch\my-notes.txt') 'mine'
+Test-Step 'Uninstall' 'Files that are not DevLaunch''s own are kept' {
+  [void](Invoke-Script (Join-Path $custom 'DevLaunch\uninstall.ps1') '-Silent')
+  (Test-Path (Join-Path $custom 'keep-me.txt')) -and (Test-Path (Join-Path $custom 'DevLaunch\my-notes.txt')) -and -not (Test-Path (Join-Path $custom 'DevLaunch\assets'))
+}
+
+# 5. Desktop redirected to OneDrive, with no ordinary Desktop folder
+$shell = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
+$oldDesktop = (Get-Item $shell).GetValue('Desktop', $null, 'DoNotExpandEnvironmentNames')
+$oneDrive = Join-Path $work 'OneDrive\Desktop'
+New-Item -ItemType Directory -Force $oneDrive | Out-Null
+try {
+  Set-ItemProperty $shell -Name Desktop -Value $oneDrive -Type ExpandString
+  Test-Step 'OneDrive Desktop' 'The shortcut goes to the redirected Desktop' {
+    [void](Invoke-Script $installScript '-Silent')
+    (Test-Path (Join-Path $oneDrive 'DevLaunch.lnk')) -and (Test-Path $registry)
+  }
+  Test-Step 'OneDrive Desktop' 'Uninstalling removes that shortcut' {
+    [void](Invoke-Script (Join-Path $default 'uninstall.ps1') '-Silent')
+    -not (Test-Path (Join-Path $oneDrive 'DevLaunch.lnk'))
+  }
+} finally {
+  if ($oldDesktop) { Set-ItemProperty $shell -Name Desktop -Value $oldDesktop -Type ExpandString }
+}
+
+$failed = @($results | Where-Object Result -eq 'FAILED').Count
+$os = Get-CimInstance Win32_OperatingSystem
+$report = @(
+  '# DevLaunch Windows validation', '',
+  "- Installer: $(Split-Path $Installer -Leaf)",
+  "- SHA-256: $((Get-FileHash $Installer -Algorithm SHA256).Hash.ToLower())",
+  "- Windows: $($os.Caption) $($os.Version)",
+  "- Date: $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
+  "- Result: $(@($results | Where-Object Result -eq 'PASSED').Count) passed, $failed failed, $(@($results | Where-Object Result -eq 'NOT TESTED').Count) not tested", '',
+  '| Area | Expected | Actual | Result |', '| --- | --- | --- | --- |'
+) + ($results | ForEach-Object { "| $($_.Area) | $($_.Expected) | $($_.Actual -replace '[\r\n|]+', ' ') | $($_.Result) |" })
+Set-Content (Join-Path $ResultDir 'windows-validation.md') $report -Encoding UTF8
+if (Test-Path (Join-Path $dataDir 'logs')) { Copy-Item (Join-Path $dataDir 'logs') $ResultDir -Recurse -Force }
+Write-Host "`nReport: $(Join-Path $ResultDir 'windows-validation.md')"
+if ($failed) { exit 1 }

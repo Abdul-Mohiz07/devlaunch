@@ -12,15 +12,15 @@ DevLaunch is a Windows-first, offline-capable career and environment launch ecos
 - **Backup & Restore**: Non-overwriting timestamped JSON snapshots.
 
 ## Quick Start
-- **Standalone Windows Desktop Installer (`DevLaunch-Setup-1.0.0.exe`)**:
+- **Standalone Windows Desktop Installer (`DevLaunch-Setup-<version>.exe`)**:
   - Bundles **Node.js v24.19.0 (x64)** — **no manual Node.js or npm installation required**.
-  - Run `apps/desktop-win/dist-installer/DevLaunch-Setup-1.0.0.exe` (verify integrity with `DevLaunch-Setup-1.0.0.exe.sha256`).
+  - Run `apps/desktop-win/dist-installer/DevLaunch-Setup-<version>.exe` (verify integrity with `DevLaunch-Setup-<version>.exe.sha256`).
 - **From Source (Developers)**:
   ```powershell
-  npm install
+  npm ci
   npm run build
   npm test
-  npm run dev:server
-  npm run dev:web
+  npm run dev:server   # prints the link that opens the app
+  npm run dev:web      # in a second terminal
   ```
-  See [INSTALLATION.md](./INSTALLATION.md), [USER_GUIDE.md](./USER_GUIDE.md), and [SECURITY.md](./SECURITY.md) for details.
+  See [DEVELOPER_GUIDE.md](./DEVELOPER_GUIDE.md), [INSTALLATION.md](./INSTALLATION.md), [USER_GUIDE.md](./USER_GUIDE.md), and [SECURITY.md](./SECURITY.md) for details.

@@ -1,6 +1,12 @@
+# DevLaunch v1.0.1-rc.1 Release Notes
+
+**Release candidate. Not published, and not validated on Windows yet.** It fixes critical defects in v1.0.0, which must not be distributed. See `CHANGELOG.md` for the full list.
+
+---
+
 # DevLaunch v1.0.0 Release Notes
 
-**DevLaunch v1.0.0** is the first stable, standalone Windows release of the IT & Engineering Career Launch Platform (**Discover. Install. Learn. Build.**).
+**DevLaunch v1.0.0** was built as the first standalone Windows release of the IT & Engineering Career Launch Platform (**Discover. Install. Learn. Build.**).
 
 ## Highlights
 - **45 Technical & Engineering Disciplines**: Tailored toolkits, career comparisons, Career Discovery Assistant, and non-destructive multi-field Career Switcher.

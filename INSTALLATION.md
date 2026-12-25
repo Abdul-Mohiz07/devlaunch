@@ -1,7 +1,7 @@
 # DevLaunch Installation Guide
 
 ## Option 1: Standalone Windows Desktop Installer (Recommended)
-1. Locate `apps/desktop-win/dist-installer/DevLaunch-Setup-1.0.0.exe` (and optional `.sha256` checksum).
+1. Locate `apps/desktop-win/dist-installer/DevLaunch-Setup-<version>.exe` (and optional `.sha256` checksum).
 2. Double-click the installer to launch the Setup Wizard.
 3. Choose your installation directory (defaults to `%LOCALAPPDATA%\Programs\DevLaunch`; per-user install, no administrator privileges required).
 4. Finish setup and launch **DevLaunch** from the Start Menu or Desktop shortcut.
@@ -15,7 +15,7 @@
   - **Requires internet / Winget**: Installing new third-party software via `winget`, opening external documentation links, or calling external cloud LLM APIs.
 
 ### Upgrading from Earlier Versions
-- Run the new `DevLaunch-Setup-0.5.0.exe` installer pointing to your existing installation directory (default `%LOCALAPPDATA%\Programs\DevLaunch`).
+- Run the new `DevLaunch-Setup-<version>.exe` installer pointing to your existing installation directory (default `%LOCALAPPDATA%\Programs\DevLaunch`).
 - The installer automatically stops any running DevLaunch server, updates application binaries and shortcuts, runs SQLite schema migrations, and preserves `%LOCALAPPDATA%\DevLaunch\devlaunch.db`.
 - Your SQLite database (`devlaunch.db`), encrypted API settings, logs, and backups are stored in `%LOCALAPPDATA%\DevLaunch` (outside the installation directory).
 - Uninstalling via **Windows Settings > Apps > Installed apps > DevLaunch > Uninstall** removes the application files, shortcuts, and registry entry while **preserving `%LOCALAPPDATA%\DevLaunch`**.
@@ -23,9 +23,9 @@
 
 ## Option 2: Running from Source (Developers)
 ```powershell
-npm install
+npm ci
 npm run build
 npm run dev:server
 npm run dev:web
 ```
-Open `http://localhost:5173`.
+Open the link that `dev:server` prints. It contains the session token for that run; without it the server refuses requests.

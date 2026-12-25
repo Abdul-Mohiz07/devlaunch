@@ -1,9 +1,9 @@
 # Troubleshooting Guide
 
 ## 1. Windows SmartScreen shows "Windows protected your PC"
-`DevLaunch-Setup-1.0.0.exe` is currently **unsigned** (no Authenticode certificate). Verify the file's SHA-256 checksum against `DevLaunch-Setup-1.0.0.exe.sha256` using:
+`DevLaunch-Setup-<version>.exe` is currently **unsigned** (no Authenticode certificate). Verify the file's SHA-256 checksum against `DevLaunch-Setup-<version>.exe.sha256` using:
 ```powershell
-Get-FileHash DevLaunch-Setup-1.0.0.exe -Algorithm SHA256
+Get-FileHash DevLaunch-Setup-<version>.exe -Algorithm SHA256
 ```
 If the hash matches, click **More info > Run anyway**.
 
