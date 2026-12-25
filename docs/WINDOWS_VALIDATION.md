@@ -1,6 +1,6 @@
 # Windows validation
 
-Version 1.0.1-rc.2 has **not** been validated on Windows. It must not be released as stable until every row below is PASSED on a real Windows system.
+Version 1.0.1-rc.3 has **not** been validated on Windows. It must not be released as stable until every row below is PASSED on a real Windows system.
 
 ## Run the automatic test
 
@@ -21,7 +21,7 @@ It runs in Windows Sandbox, a clean temporary Windows that disappears when you c
 **On Windows Home**, use a virtual machine instead, for example in VirtualBox. Copy the installers and `windows-validation.ps1` into it, then run:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\windows-validation.ps1 -Installer .\DevLaunch-Setup-1.0.1-rc.2.exe -OldInstaller .\DevLaunch-Setup-1.0.0.exe -ResultDir .\results -ThisMachineIsDisposable
+powershell -ExecutionPolicy Bypass -File .\windows-validation.ps1 -Installer .\DevLaunch-Setup-1.0.1-rc.3.exe -OldInstaller .\DevLaunch-Setup-1.0.0.exe -ResultDir .\results -ThisMachineIsDisposable
 ```
 
 Never use `-ThisMachineIsDisposable` on a PC you use. The script refuses to start outside Windows Sandbox without it, and refuses if DevLaunch is already installed.

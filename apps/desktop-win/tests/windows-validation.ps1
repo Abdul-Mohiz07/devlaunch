@@ -179,6 +179,17 @@ Test-Step 'Second launch' 'A second start reuses the running server' {
   Start-Sleep -Seconds 2
   $second.HasExited -and @(Get-Servers).Count -eq 1
 }
+Test-Step 'Recovery' 'A server that is ended by force comes back, and the open window reconnects' {
+  $old = @(Get-Servers)[0].ProcessId
+  Stop-Process -Id $old -Force
+  $log = Join-Path $dataDir 'logs\launcher.log'
+  [void](Wait-For { $now = @(Get-Servers); $now.Count -eq 1 -and $now[0].ProcessId -ne $old } 30)
+  $active = [uri]([string](Get-Content (Join-Path $dataDir 'active-url.txt') -Raw)).Trim()
+  $token = $active.Fragment -replace '^#token=', ''
+  (Wait-For { try { (Invoke-RestMethod "http://127.0.0.1:$($active.Port)/api/presence" -Headers @{ 'X-DevLaunch-Token' = $token } -UseBasicParsing -TimeoutSec 5).pages -ge 1 } catch { $false } } 30) -and
+    [bool](Select-String -Path $log -Pattern 'Starting it again' -Quiet)
+}
+Save-Processes 'processes-after-recovery'
 Test-Step 'Process cleanup' 'Closing the window stops the server' { @(Get-Servers).Count -eq 1 -and @(Get-AppWindows).Count -ge 1 -and (Close-App) }
 Test-Step 'Process cleanup' 'The launcher ends and leaves no session files' {
   (Wait-For { $script:launcher.HasExited } 15) -and -not (Test-Path (Join-Path $dataDir 'active-url.txt')) -and -not (Test-Path (Join-Path $dataDir 'server.pid'))

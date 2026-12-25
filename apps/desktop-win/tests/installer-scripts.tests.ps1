@@ -37,33 +37,42 @@ try {
   New-TestFile (Join-Path $root 'Program Files (x86)/Microsoft/Edge/Application/msedge.exe')
   Check 'Edge is found in Program Files (x86)' ("$(Get-EdgePath)" -like '*(x86)*msedge.exe')
 
-  # Edge restarting itself, as it does when it is started with administrator rights
+  # Keeping the server running while DevLaunch is open
   & {
     . (Get-ScriptFunction 'launch-desktop.ps1' 'Get-DevLaunchBrowserId')
-    . (Get-ScriptFunction 'launch-desktop.ps1' 'Wait-DevLaunchWindow')
-    $log = Join-Path $root 'launcher.log'
-    $first = [pscustomobject]@{ Id = 100 } | Add-Member ScriptMethod WaitForExit { } -PassThru
-    $script:open = $true; $script:waited = @()
-    function Start-Sleep { param($Milliseconds, $Seconds) [System.Threading.Thread]::Sleep(50) }
+    . (Get-ScriptFunction 'launch-desktop.ps1' 'Watch-DevLaunch')
+    $log = Join-Path $root 'launcher.log'; $edge = 'C:\d\edge-profile'
+    function Get-OpenPageCount { $script:round++; & $script:pages }
     function Get-CimInstance {
       param($c, $Filter, $ErrorAction)
       [pscustomobject]@{ ProcessId = 7; CommandLine = 'msedge.exe --profile-directory=Default' }
-      if ($script:open) {
-        [pscustomobject]@{ ProcessId = 8; CommandLine = 'msedge.exe --type=renderer --user-data-dir="C:\d\edge-profile"' }
-        [pscustomobject]@{ ProcessId = 200; CommandLine = 'msedge.exe --app=http://127.0.0.1:1/ --user-data-dir="C:\d\edge-profile" --do-not-de-elevate' }
-      }
+      [pscustomobject]@{ ProcessId = 8; CommandLine = "msedge.exe --type=renderer --user-data-dir=`"$edge`"" }
+      if ($script:round -le $script:edgeRounds) { [pscustomobject]@{ ProcessId = 200; CommandLine = "msedge.exe --user-data-dir=`"$edge`" --do-not-de-elevate" } }
     }
-    function Get-Process {
-      param($Id, $ErrorAction)
-      $script:waited += $Id
-      [pscustomobject]@{ Id = $Id } | Add-Member ScriptMethod WaitForExit { param($ms) if ($script:waited.Count -ge 2) { $script:open = $false } } -PassThru
-    }
-    Wait-DevLaunchWindow $first 'C:\d\edge-profile' $log 2 1
-    Check 'Edge restarts itself: the launcher waits for the process that shows the window' (($script:waited -join ',') -eq '200,200')
-    Check 'Edge restarts itself: the launcher ends after the window is closed' ((Get-Content $log)[-1] -eq 'The window was closed')
-    $script:waited = @()
-    Wait-DevLaunchWindow $first 'C:\d\edge-profile' $log 1 1
-    Check 'the user''s own Edge windows do not keep DevLaunch running' ($script:waited.Count -eq 0)
+    $gone = [pscustomobject]@{ HasExited = $true }
+    $running = [pscustomobject]@{ HasExited = $false; ExitCode = $null; Id = 1 }
+    $start = { $script:starts++; [pscustomobject]@{ HasExited = $false; ExitCode = $null; Id = 2 } }
+    function Reset([int]$EdgeRounds, [scriptblock]$Pages) { $script:round = 0; $script:starts = 0; $script:edgeRounds = $EdgeRounds; $script:pages = $Pages; $script:nodeProc = $running }
+
+    Reset 0 { if ($script:round -le 30) { 1 } else { 0 } }
+    Watch-DevLaunch $gone $start 1 'x' $edge $log -OpenSeconds 1 -CloseSeconds 1 -PauseMs 50
+    Check 'the first Edge process ends: the server stays while a page is open' ($script:round -gt 30)
+    Check 'the launcher ends after the page is closed' ("$(@(Get-Content $log)[-1])" -like '*was closed')
+    Reset 40 { 0 }
+    Watch-DevLaunch $gone $start 1 'x' $edge $log -OpenSeconds 1 -CloseSeconds 1 -PauseMs 50
+    Check 'the first Edge process ends: the server stays while its replacement runs' ($script:round -gt 40)
+    Reset 0 { 0 }
+    Watch-DevLaunch $gone $start 1 'x' $edge $log -OpenSeconds 1 -CloseSeconds 1 -PauseMs 100
+    Check 'the user''s own Edge windows do not keep DevLaunch running' ($script:round -lt 15)
+    Reset 0 { if ($script:round -eq 3) { $script:nodeProc = [pscustomobject]@{ HasExited = $true; ExitCode = 1; Id = 1 }; -1 } elseif ($script:round -le 10) { 1 } else { 0 } }
+    Watch-DevLaunch $gone $start 1 'x' $edge $log -OpenSeconds 1 -CloseSeconds 1 -PauseMs 50
+    Check 'a server that stops is started again, once' ($script:starts -eq 1)
+    Reset 0 { if ($script:round -le 2) { 1 } elseif ($script:round -le 10) { [System.Threading.Thread]::Sleep(200); -1 } elseif ($script:round -le 20) { 1 } else { 0 } }
+    Watch-DevLaunch $gone $start 1 'x' $edge $log -OpenSeconds 1 -CloseSeconds 1 -PauseMs 50
+    Check 'a server that does not answer for a while is not taken for a closed window' ($script:round -gt 20 -and $script:starts -eq 0)
+    Reset 1000 { $script:nodeProc = [pscustomobject]@{ HasExited = $true; ExitCode = 1; Id = 1 }; -1 }
+    $message = try { Watch-DevLaunch $gone $start 1 'x' $edge $log -PauseMs 10; '' } catch { $_.Exception.Message }
+    Check 'a server that cannot run is not restarted forever' ($script:starts -eq 5 -and $message -like '*keeps stopping*')
   }
 
   # Install folder

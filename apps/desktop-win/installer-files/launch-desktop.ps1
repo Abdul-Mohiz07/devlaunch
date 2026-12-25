@@ -56,24 +56,63 @@ function Get-DevLaunchBrowserId([string]$EdgeProfile) {
     Select-Object -First 1 -ExpandProperty ProcessId
 }
 
-# Edge can restart itself, for example without administrator rights when DevLaunch was started with them. The process
-# we started then ends at once while the window is still opening, so follow the process that takes over.
-function Wait-DevLaunchWindow($First, [string]$EdgeProfile, [string]$LogFile, [int]$RestartSeconds = 15, [int]$CloseSeconds = 3) {
-  $clock = [System.Diagnostics.Stopwatch]::StartNew()
-  $First.WaitForExit()
-  Add-Content $LogFile "Edge process $($First.Id) ended after $([int]$clock.Elapsed.TotalSeconds) s"
-  $limit = if ($clock.Elapsed.TotalSeconds -lt $RestartSeconds) { $RestartSeconds } else { $CloseSeconds }
-  $followed = 0
-  $clock.Restart()
-  while ($clock.Elapsed.TotalSeconds -lt $limit) {
-    $id = Get-DevLaunchBrowserId $EdgeProfile
-    if (-not $id) { Start-Sleep -Milliseconds 500; continue }
-    if ($id -ne $followed) { Add-Content $LogFile "Following Edge process $id"; $followed = $id }
-    try { [void](Get-Process -Id $id -ErrorAction Stop).WaitForExit(60000) } catch { Start-Sleep -Seconds 2 }
-    $limit = $CloseSeconds
-    $clock.Restart()
+# How many DevLaunch pages are open, as counted by the server; -1 when it does not answer
+function Get-OpenPageCount([int]$Port, [string]$Token) {
+  try {
+    [int](Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/presence" -Headers @{ 'X-DevLaunch-Token' = $Token } -UseBasicParsing -TimeoutSec 5).pages
+  } catch { -1 }
+}
+
+# Always the same port and token, so that open pages can carry on after a restart
+function Start-DevLaunchServer([string]$NodeExe, [string]$ServerEntry, [int]$Port, [string]$Token, [string]$ErrorLog, [string]$PidFile) {
+  if ((Test-Path $ErrorLog) -and (Get-Item $ErrorLog).Length) {
+    Copy-Item $ErrorLog "$ErrorLog.previous" -Force # keep the reason why it stopped
   }
-  Add-Content $LogFile $(if ($followed) { 'The window was closed' } else { 'No other Edge process took over' })
+  $env:PORT = "$Port"
+  $env:DEVLAUNCH_SESSION_TOKEN = $Token
+  try {
+    $server = Start-Process -FilePath $NodeExe -ArgumentList "`"$ServerEntry`"" -RedirectStandardError $ErrorLog -WindowStyle Hidden -PassThru
+  } finally {
+    Remove-Item Env:\DEVLAUNCH_SESSION_TOKEN
+  }
+  [void]$server.Handle # without this, Windows PowerShell cannot tell the exit code later
+  Set-Content -Path $PidFile -Value "$($server.Id)"
+  $server
+}
+
+# Returns when DevLaunch is no longer open. Until then the server is started again whenever it stops.
+# Open pages count, not only the Edge process we started: Edge can restart itself, for example without
+# administrator rights, and the process we started then ends while the window stays open.
+function Watch-DevLaunch($Browser, [scriptblock]$StartServer, [int]$Port, [string]$Token, [string]$EdgeProfile, [string]$LogFile, [int]$OpenSeconds = 60, [int]$CloseSeconds = 5, [int]$ReconnectSeconds = 90, [int]$PauseMs = 1000) {
+  $write = { param($Text) Add-Content $LogFile "$(Get-Date -Format 'HH:mm:ss') $Text" }
+  $limit = $OpenSeconds
+  $sinceOpen = [System.Diagnostics.Stopwatch]::StartNew()
+  $restarts = @()
+  $unanswered = 0
+  while ($sinceOpen.Elapsed.TotalSeconds -lt $limit) {
+    $pages = Get-OpenPageCount $Port $Token
+    $unanswered = if ($pages -lt 0) { $unanswered + 1 } else { 0 }
+    if ($script:nodeProc.HasExited -or $unanswered -ge 12) {
+      & $write "The server stopped (exit code $($script:nodeProc.ExitCode), unanswered requests: $unanswered). Starting it again."
+      if (-not $script:nodeProc.HasExited) { Stop-Process -Id $script:nodeProc.Id -Force -ErrorAction SilentlyContinue }
+      $restarts = @($restarts | Where-Object { $_ -gt (Get-Date).AddMinutes(-2) }) + (Get-Date)
+      if ($restarts.Count -gt 5) { throw 'The DevLaunch server keeps stopping. The reason is in server-stderr.log in the DevLaunch logs folder.' }
+      $script:nodeProc = & $StartServer
+      $unanswered = 0
+      $limit = [Math]::Max($CloseSeconds, $ReconnectSeconds) # browsers slow down minimized windows, so they can take a minute to return
+    }
+    if ($pages -gt 0) {
+      if ($limit -ne $CloseSeconds) { & $write 'The window is connected' }
+      $limit = $CloseSeconds
+      $sinceOpen.Restart()
+    } elseif ($pages -lt 0) {
+      $sinceOpen.Restart() # no answer says nothing about the window, so do not take it for closed
+    } elseif (($Browser -and -not $Browser.HasExited) -or (Get-DevLaunchBrowserId $EdgeProfile)) {
+      $sinceOpen.Restart()
+    }
+    Start-Sleep -Milliseconds $PauseMs
+  }
+  & $write 'DevLaunch was closed'
 }
 
 $dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
@@ -135,7 +174,6 @@ $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopba
 $listener.Start()
 $port = $listener.LocalEndpoint.Port
 $listener.Stop()
-$env:PORT = "$port"
 
 # Only this window gets the token for this run; the server refuses every request without it
 $bytes = New-Object byte[] 32
@@ -143,14 +181,12 @@ $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 $rng.GetBytes($bytes)
 $rng.Dispose()
 $token = -join ($bytes | ForEach-Object { $_.ToString('x2') })
-$env:DEVLAUNCH_SESSION_TOKEN = $token
 $appUrl = "http://127.0.0.1:$port/#token=$token"
 
 $serverEntry = Join-Path $InstallRoot 'assets\server\index.js'
 $stderrLog = Join-Path $logDir 'server-stderr.log'
-$nodeProc = Start-Process -FilePath $nodeExe -ArgumentList "`"$serverEntry`"" -RedirectStandardError $stderrLog -WindowStyle Hidden -PassThru
-Set-Content -Path $pidFile -Value "$($nodeProc.Id)"
-Remove-Item Env:\DEVLAUNCH_SESSION_TOKEN
+$startServer = { Start-DevLaunchServer $nodeExe $serverEntry $port $token $stderrLog $pidFile }
+$script:nodeProc = & $startServer
 
 try {
   $ready = $false
@@ -159,10 +195,7 @@ try {
     if ($nodeProc.HasExited) {
       throw "DevLaunch backend exited unexpectedly (exit code $($nodeProc.ExitCode)). Check $stderrLog."
     }
-    try {
-      $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$port/api/health" -Headers @{ 'X-DevLaunch-Token' = $token } -UseBasicParsing -TimeoutSec 8
-      if ($resp.StatusCode -eq 200) { $ready = $true; break }
-    } catch {}
+    if ((Get-OpenPageCount $port $token) -ge 0) { $ready = $true; break }
   }
 
   if (-not $ready) {
@@ -177,18 +210,14 @@ try {
   }
 
   $browserProc = Open-DevLaunchWindow $appUrl
-  if ($browserProc) {
-    $launcherLog = Join-Path $logDir 'launcher.log' # never write the address here: it holds the session token
-    Set-Content $launcherLog "Edge started as process $($browserProc.Id)"
-    Wait-DevLaunchWindow $browserProc (Join-Path $dataDir 'edge-profile') $launcherLog
-  } else {
-    # This window is hidden, so waiting for a key press here would leave the server running forever
-    Add-Type -AssemblyName System.Windows.Forms
-    [System.Windows.Forms.MessageBox]::Show('DevLaunch is open in your browser. Click OK here when you want to stop it.', 'DevLaunch', 'OK', 'Information') | Out-Null
-  }
+  $launcherLog = Join-Path $logDir 'launcher.log' # never write the address here: it holds the session token
+  Set-Content $launcherLog "DevLaunch started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+  # Without Edge, DevLaunch is a tab in the normal browser, which may put it to sleep: wait longer before closing
+  $closeSeconds = if ($browserProc) { 5 } else { 600 }
+  Watch-DevLaunch $browserProc $startServer $port $token (Join-Path $dataDir 'edge-profile') $launcherLog -CloseSeconds $closeSeconds
 } finally {
-  if ($nodeProc -and -not $nodeProc.HasExited) {
-    Stop-Process -Id $nodeProc.Id -Force -ErrorAction SilentlyContinue
+  if ($script:nodeProc -and -not $script:nodeProc.HasExited) {
+    Stop-Process -Id $script:nodeProc.Id -Force -ErrorAction SilentlyContinue
   }
   Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
   Remove-Item $urlFile -Force -ErrorAction SilentlyContinue

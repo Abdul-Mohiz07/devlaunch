@@ -30,6 +30,7 @@ import {
   queueInstallationJob,
   retryInstallationJob,
 } from './services/installerService.js';
+import { createPresence } from './services/presence.js';
 import { requireLocalHost, requireSession, securityHeaders } from './services/localAccess.js';
 import { applySafeDiagnosticFix, runEnvironmentScan } from './services/doctorService.js';
 import { LlmConfigError, askAssistant, getLlmConfigMasked, saveLlmConfig } from './services/aiService.js';
@@ -76,6 +77,10 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
   // Authorize before reading the body, so refused requests are not even parsed
   app.use('/api', requireSession(options.sessionToken));
   app.use(express.json({ limit: '1mb' }));
+
+  const presence = createPresence();
+  app.get('/api/presence', presence.count);
+  app.get('/api/presence/hold', presence.hold);
 
   app.get('/api/health', asyncRoute(async (_req, res) => {
     const winget = await checkWingetAvailable();

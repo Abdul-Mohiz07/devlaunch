@@ -1,3 +1,5 @@
+import { holdConnection, waitForServer } from './connection';
+
 const TOKEN_KEY = 'devlaunch-session';
 
 /**
@@ -13,22 +15,36 @@ function readSessionToken(): string {
   return fromUrl ?? sessionStorage.getItem(TOKEN_KEY) ?? '';
 }
 
-const sessionToken = readSessionToken();
+const tokenHeader = { 'X-DevLaunch-Token': readSessionToken() };
+
+export const stayConnected = () => holdConnection(tokenHeader);
 
 export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-DevLaunch-Token': sessionToken,
-      ...(options?.headers || {}),
-    },
-  });
-  if (!res.ok) {
-    const errBody = await res.json().catch(() => ({}));
-    throw new Error((errBody as { error?: string }).error || `Request failed (${res.status})`);
+  let res: Response;
+  let body: string;
+  try {
+    res = await fetch(url, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', ...tokenHeader, ...(options?.headers || {}) },
+    });
+    body = await res.text();
+  } catch {
+    // The server stopped. Reading again is safe. Anything else may already have been carried out, so it must not be
+    // sent twice without the user knowing.
+    await waitForServer(tokenHeader);
+    if (!options?.method || options.method === 'GET') return apiFetch<T>(url, options);
+    throw new Error('DevLaunch had to restart while it was working on this. Check whether it was done, then try again if needed.');
   }
-  return res.json() as Promise<T>;
+  if (!res.ok) {
+    let message: string | undefined;
+    try {
+      message = JSON.parse(body).error;
+    } catch {
+      // Not JSON: use the status below
+    }
+    throw new Error(message || `Request failed (${res.status})`);
+  }
+  return JSON.parse(body) as T;
 }
 
 export interface LlmSettings {

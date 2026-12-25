@@ -1,6 +1,15 @@
 # Changelog
 
-## v1.0.1-rc.2 — Release candidate, not published
+## v1.0.1-rc.3 — Release candidate, not published
+Not validated on Windows yet: see `docs/WINDOWS_VALIDATION.md`.
+
+- The launcher starts the server again when it stops or hangs, with the same port and token. After five restarts in two minutes it gives up with a message.
+- Pages report that they are open (`/api/presence`), and the launcher keeps the server running while one is.
+- Pages wait for the server and carry on, instead of showing "Failed to fetch". Loading is repeated; a change that was being sent is not, so nothing is installed twice.
+- A page whose DevLaunch was closed says so, and says how to open it again.
+- Windows test: ends the server by force and checks that the window reconnects.
+
+## v1.0.1-rc.2 — Release candidate, not published, replaced before it was tested
 - The launcher follows Edge when Edge restarts itself, as it does when DevLaunch is started with administrator rights. rc.1 stopped waiting too early and shut down its local server.
 - `logs/launcher.log` records which Edge process DevLaunch waits for. It never holds the address or token.
 - Windows test: counts a single server correctly, no longer takes the 1.0.0 browser tab for the new window, checks that DevLaunch is still open after 25 seconds, and saves the process list.
