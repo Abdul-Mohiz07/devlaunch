@@ -2,7 +2,7 @@
 
 ## Supported Platform
 - **Operating System**: Windows 10 or Windows 11 (64-bit / x64).
-- *(Linux and macOS installers are not included in v1.0.0.)*
+- *(Linux and macOS installers are not available.)*
 
 ## Minimum Hardware
 - **CPU**: Dual-core 64-bit processor
