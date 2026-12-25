@@ -355,6 +355,9 @@ export function initializeSchema(db: DatabaseSync): void {
   const now = new Date().toISOString();
   db.prepare('INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (?, ?)').run('1.0.0', now);
 
+  // Queued jobs have no process to wait for after a restart: ask for approval again
+  db.prepare("UPDATE installation_jobs SET status = 'awaiting_approval', updated_at = ? WHERE status = 'queued'").run(now);
+
   // Recover any installation jobs left mid-flight from an unclean shutdown / crash
   const interrupted = db
     .prepare(

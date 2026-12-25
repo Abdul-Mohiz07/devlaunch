@@ -19,6 +19,34 @@ const WINGET_ALREADY_INSTALLED_CODES = new Set([
 
 const ACTIVE_STATUSES = new Set(['awaiting_approval', 'queued', 'validating', 'downloading', 'installing', 'verifying']);
 
+// Set between approving a job and its process being spawned, so two approvals cannot both start
+let startingJobId: string | null = null;
+
+/** The exact command that will run. The preview must use this too, so users approve what is executed. */
+export function buildInstallCommand(packageManager: string, installCommand: string): string {
+  if (packageManager === 'winget' && installCommand.startsWith('winget install') && !installCommand.includes('--disable-interactivity')) {
+    return `${installCommand} --silent --disable-interactivity`;
+  }
+  return installCommand;
+}
+
+/** `Test-Path` prints False but still exits 0, so turn a False result into a failing exit code. */
+export function buildVerifyCommand(verifyCommand: string): string {
+  return /^\s*Test-Path\s/i.test(verifyCommand)
+    ? `if (${verifyCommand}) { Write-Output 'Installed files found' } else { Write-Error 'Expected files were not found'; exit 1 }`
+    : verifyCommand;
+}
+
+function startNextQueuedJob(db: DatabaseSync) {
+  if (activeProcesses.size > 0 || startingJobId) return;
+  const next = db
+    .prepare("SELECT id FROM installation_jobs WHERE status = 'queued' ORDER BY created_at ASC LIMIT 1")
+    .get() as { id: string } | undefined;
+  if (next) {
+    approveAndRunJob(db, next.id).catch((err) => console.error('Could not start queued installation:', err));
+  }
+}
+
 function recordActivity(
   db: DatabaseSync,
   type: string,
@@ -74,16 +102,17 @@ export function queueInstallationJob(
   }
 
   const now = new Date().toISOString();
+  const command = buildInstallCommand(recipe.packageManager, recipe.installCommand);
   const job: InstallationJob = {
     id: randomUUID(),
     toolId: tool.id,
     toolName: tool.name,
     recipeId: recipe.id,
-    command: recipe.installCommand,
+    command,
     status: 'awaiting_approval',
     logs: [
       `[${now}] Prepared reviewed installation recipe (${recipe.packageManager}: ${recipe.packageId})`,
-      `[${now}] Command preview: ${recipe.installCommand}`,
+      `[${now}] Command preview: ${command}`,
       `[${now}] Waiting for explicit user approval before execution.`,
     ],
     verified: false,
@@ -167,11 +196,8 @@ export async function approveAndRunJob(
   }
 
   const pkgManager = String(recipe.package_manager);
-  let reviewedCommand = String(recipe.install_command);
-  if (pkgManager === 'winget' && reviewedCommand.startsWith('winget install') && !reviewedCommand.includes('--disable-interactivity')) {
-    reviewedCommand += ' --silent --disable-interactivity';
-  }
-  const verifyCommand = String(recipe.verify_command);
+  const reviewedCommand = buildInstallCommand(pkgManager, String(recipe.install_command));
+  const verifyCommand = buildVerifyCommand(String(recipe.verify_command));
   const toolId = String(row.tool_id);
   const toolName = String(row.tool_name);
   const logs: string[] = JSON.parse(String(row.logs || '[]'));
@@ -198,7 +224,7 @@ export async function approveAndRunJob(
   }
 
   // Prevent concurrent Winget lock contention: if another Winget job is actively running, wait in 'queued'
-  if (activeProcesses.size > 0) {
+  if (activeProcesses.size > 0 || startingJobId) {
     logs.push(`[${new Date().toISOString()}] Another installation is active. Queued to prevent package manager lock conflicts.`);
     updateJob(db, jobId, { status: 'queued', logs });
     return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
@@ -207,6 +233,7 @@ export async function approveAndRunJob(
   logs.push(`[${new Date().toISOString()}] User approved installation. Starting execution...`);
   updateJob(db, jobId, { status: 'downloading', logs });
 
+  startingJobId = jobId;
   const stallTimeoutMs = options?.stallTimeoutMs ?? 180_000; // 3 min inactivity watchdog
 
   setImmediate(() => {
@@ -218,6 +245,7 @@ export async function approveAndRunJob(
       windowsHide: true,
     });
     activeProcesses.set(jobId, child);
+    startingJobId = null;
 
     const resetWatchdog = () => {
       clearWatchdog(jobId);
@@ -269,9 +297,10 @@ export async function approveAndRunJob(
         errorMessage: err.message,
       });
       recordActivity(db, 'install', `Failed to install ${toolName}`, err.message, 'error');
+      startNextQueuedJob(db);
     });
 
-    child.on('close', async (code) => {
+    const finishJob = async (code: number | null) => {
       clearWatchdog(jobId);
       activeProcesses.delete(jobId);
       const current = db.prepare('SELECT status FROM installation_jobs WHERE id = ?').get(jobId) as { status: string } | undefined;
@@ -349,14 +378,13 @@ export async function approveAndRunJob(
         });
         recordActivity(db, 'install', `${toolName} verification failed`, msg, 'warning');
       }
+    };
 
-      // Auto-start next queued job if any
-      const nextQueued = db
-        .prepare("SELECT id FROM installation_jobs WHERE status = 'queued' ORDER BY created_at ASC LIMIT 1")
-        .get() as { id: string } | undefined;
-      if (nextQueued) {
-        void approveAndRunJob(db, nextQueued.id);
-      }
+    // Always move on to the next queued job, including after a failure, cancellation or timeout
+    child.on('close', (code) => {
+      finishJob(code)
+        .catch((err) => console.error('Could not record installation result:', err))
+        .finally(() => startNextQueuedJob(db));
     });
   });
 
