@@ -5,6 +5,18 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# This script runs in a hidden window: without a message, a failure would look as if nothing happened
+trap {
+  $message = "DevLaunch could not start.`n`n$($_.Exception.Message)"
+  if ($HeadlessTest) {
+    [Console]::Error.WriteLine($message)
+  } else {
+    Add-Type -AssemblyName System.Windows.Forms
+    [System.Windows.Forms.MessageBox]::Show($message, 'DevLaunch', 'OK', 'Error') | Out-Null
+  }
+  exit 1
+}
+
 # ${env:ProgramFiles(x86)} needs braces: "$env:ProgramFiles(x86)" expands to "C:\Program Files(x86)" (no space),
 # which never exists, so Edge app mode was never used.
 function Get-EdgePath {
@@ -34,11 +46,12 @@ function Open-DevLaunchWindow([string]$Url) {
     return $null
   }
   $edgeProfile = Join-Path $dataDir 'edge-profile'
-  Start-Process -FilePath $edgeExe -PassThru -ArgumentList "--app=$Url", "--user-data-dir=`"$edgeProfile`"", '--no-first-run', '--no-default-browser-check'
+  Start-Process -FilePath $edgeExe -PassThru -ArgumentList "--app=$Url", "--user-data-dir=`"$edgeProfile`"", '--no-first-run', '--no-default-browser-check', '--disable-background-mode'
 }
 
 $dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+Set-Location $dataDir # a program's working folder cannot be deleted, so do not stay in the install folder
 
 # Single-instance guard via named Mutex
 $createdNew = $false

@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { assembleInstaller } from './iexpress-container.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..', '..', '..');
@@ -54,6 +55,22 @@ function copyDepTree(pkgName) {
 }
 copyDepTree('express');
 
+// Packages publish their own tests, CI settings and type files; the installed app never uses them
+const DEV_FOLDERS = new Set(['test', 'tests', '.github', 'benchmark', 'benchmarks', 'coverage', 'example', 'examples']);
+const DEV_FILES = /^(\..+|test\.js|.+\.test\.js|.+\.map|.+\.d\.ts|component\.json|Makefile|karma\.conf\.js|gulpfile\.js|tsconfig\.json)$/i;
+function removeDevFiles(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (DEV_FOLDERS.has(entry.name)) fs.rmSync(full, { recursive: true });
+      else removeDevFiles(full);
+    } else if (DEV_FILES.test(entry.name)) {
+      fs.rmSync(full);
+    }
+  }
+}
+removeDevFiles(serverNm);
+
 const payloadZip = path.join(stageDir, 'devlaunch-payload.zip');
 execFileSync('powershell.exe', [
   '-NoProfile',
@@ -64,6 +81,7 @@ execFileSync('powershell.exe', [
 const setupScript = fs.readFileSync(path.join(appDir, 'installer-files', 'install-devlaunch.ps1'), 'utf8');
 fs.writeFileSync(path.join(stageDir, 'install-devlaunch.ps1'), setupScript.replaceAll('__APP_VERSION__', version));
 
+const setupCommand = 'powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File install-devlaunch.ps1';
 const sedContent = `[Version]
 Class=IEXPRESS
 SEDVersion=3
@@ -81,7 +99,7 @@ DisplayLicense=
 FinishMessage=
 TargetName=${targetExe}
 FriendlyName=DevLaunch Setup ${version}
-AppLaunched=powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File install-devlaunch.ps1
+AppLaunched=${setupCommand}
 PostInstallCmd=<None>
 AdminQuietInstCmd=
 UserQuietInstCmd=
@@ -99,7 +117,19 @@ FILE1="devlaunch-payload.zip"
 const sedPath = path.join(stageDir, 'devlaunch.sed');
 fs.writeFileSync(sedPath, sedContent, 'ascii');
 
-execFileSync('iexpress.exe', ['/N', '/Q', sedPath], { stdio: 'inherit' });
+const template = process.env.DEVLAUNCH_IEXPRESS_TEMPLATE;
+if (template) {
+  // IExpress only runs on Windows. Elsewhere, put the new files into the extractor of an installer it built before.
+  assembleInstaller({
+    template,
+    output: targetExe,
+    title: `DevLaunch Setup ${version}`,
+    command: setupCommand,
+    files: ['install-devlaunch.ps1', 'devlaunch-payload.zip'].map((name) => path.join(stageDir, name)),
+  });
+} else {
+  execFileSync('iexpress.exe', ['/N', '/Q', sedPath], { stdio: 'inherit' });
+}
 const exeBytes = fs.readFileSync(targetExe);
 const sha256 = crypto.createHash('sha256').update(exeBytes).digest('hex');
 fs.writeFileSync(`${targetExe}.sha256`, `${sha256}  ${path.basename(targetExe)}\n`, 'ascii');

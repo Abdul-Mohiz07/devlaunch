@@ -4,6 +4,19 @@
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Setup runs in a hidden window: without a message, a failure would look as if nothing happened
+trap {
+  $message = "DevLaunch could not be installed.`n`n$($_.Exception.Message)"
+  if ($Silent) {
+    [Console]::Error.WriteLine($message)
+  } else {
+    Add-Type -AssemblyName System.Windows.Forms
+    [System.Windows.Forms.MessageBox]::Show($message, 'DevLaunch Setup', 'OK', 'Error') | Out-Null
+  }
+  exit 1
+}
+
 # Windows reuses process IDs, so only stop the recorded PID if it really is the DevLaunch server.
 function Stop-DevLaunchServer([string]$PidFile) {
   if (-not (Test-Path $PidFile)) { return }
