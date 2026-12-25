@@ -1,6 +1,6 @@
 [package]
 name = "devlaunch-desktop"
-version = "0.4.1"
+version = "1.0.1-rc.1"
 description = "DevLaunch — IT & Engineering Career Launch Ecosystem"
 authors = ["DevLaunch"]
 edition = "2021"

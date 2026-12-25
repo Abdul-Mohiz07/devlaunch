@@ -11,6 +11,7 @@ import {
   Download,
   Loader2,
 } from 'lucide-react';
+import { APP_VERSION } from '@devlaunch/shared';
 import { api, type LlmSettings } from '../lib/api';
 
 export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string }> = ({ fields, primaryFieldId }) => {
@@ -703,7 +704,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
           <div>
             <div className="text-sm font-semibold text-slate-100">Application Version & Updates</div>
             <div className="text-xs text-slate-400">
-              Current version: <span className="font-mono text-cyan-300">v1.0.0</span> · Updates always ask before installing and preserve user data.
+              Current version: <span className="font-mono text-cyan-300">v{APP_VERSION}</span>
             </div>
           </div>
           <button
@@ -727,7 +728,11 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
             <div className="font-medium text-slate-200">
               {updateInfo.updateAvailable
                 ? `Update available: v${updateInfo.latestVersion} (Current: v${updateInfo.currentVersion})`
-                : `You are running the latest version (v${updateInfo.currentVersion}) [${updateInfo.source}]`}
+                : updateInfo.source === 'remote'
+                ? `No newer version is published (v${updateInfo.currentVersion}).`
+                : updateInfo.source === 'not_configured'
+                ? 'Automatic update checks are not available yet. See the DevLaunch website for new versions.'
+                : 'Could not check for updates. Check your internet connection and try again.'}
             </div>
             <ul className="list-disc list-inside text-slate-400">
               {(updateInfo.releaseNotes || []).map((n: string, i: number) => (

@@ -84,14 +84,14 @@ if (-not $Silent) {
   Add-Type -AssemblyName System.Windows.Forms
   Add-Type -AssemblyName System.Drawing
   $form = New-Object System.Windows.Forms.Form
-  $form.Text = 'DevLaunch Setup (v1.0.0)'
+  $form.Text = 'DevLaunch Setup (v__APP_VERSION__)'
   $form.Size = New-Object System.Drawing.Size(500, 300)
   $form.StartPosition = 'CenterScreen'
   $form.FormBorderStyle = 'FixedDialog'
   $form.MaximizeBox = $false
 
   $title = New-Object System.Windows.Forms.Label
-  $title.Text = 'Install DevLaunch — Standalone Windows Edition (v1.0.0)'
+  $title.Text = 'Install DevLaunch — Standalone Windows Edition (v__APP_VERSION__)'
   $title.Font = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)
   $title.Location = New-Object System.Drawing.Point(20, 18)
   $title.Size = New-Object System.Drawing.Size(450, 24)
@@ -194,7 +194,7 @@ $uninstallReg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLa
 New-Item -Path $uninstallReg -Force | Out-Null
 $uninstallScript = Join-Path $targetDir 'uninstall.ps1'
 Set-ItemProperty -Path $uninstallReg -Name 'DisplayName' -Value 'DevLaunch'
-Set-ItemProperty -Path $uninstallReg -Name 'DisplayVersion' -Value '1.0.0'
+Set-ItemProperty -Path $uninstallReg -Name 'DisplayVersion' -Value '__APP_VERSION__'
 Set-ItemProperty -Path $uninstallReg -Name 'Publisher' -Value 'DevLaunch'
 Set-ItemProperty -Path $uninstallReg -Name 'InstallLocation' -Value $targetDir
 Set-ItemProperty -Path $uninstallReg -Name 'DisplayIcon' -Value $iconPath
@@ -233,5 +233,5 @@ foreach ($link in $links) {
 
 
 if (-not $Silent) {
-  [System.Windows.Forms.MessageBox]::Show("DevLaunch v1.0.0 was installed successfully to:`n$targetDir`n`nUser data is preserved in %LOCALAPPDATA%\DevLaunch.$shortcutWarning", 'DevLaunch Setup', 'OK', 'Information') | Out-Null
+  [System.Windows.Forms.MessageBox]::Show("DevLaunch v__APP_VERSION__ was installed successfully to:`n$targetDir`n`nUser data is preserved in %LOCALAPPDATA%\DevLaunch.$shortcutWarning", 'DevLaunch Setup', 'OK', 'Information') | Out-Null
 }

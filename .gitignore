@@ -1,0 +1,46 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*api-key*
+*apikey*
+
+# User data
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+apps/server/data/
+**/backups/
+
+# Dependencies
+node_modules/
+
+# Build output (finished installers stay on disk, but are published separately)
+dist/
+apps/desktop-win/assets/
+apps/desktop-win/installer-stage/
+apps/desktop-win/dist-installer/
+apps/desktop/src-tauri/target/
+*.tsbuildinfo
+coverage/
+
+# Temporary files and local tools
+*.log
+*.tmp
+.cache/
+.vite/
+.vite-temp/
+.vercel/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+windows-test-results/

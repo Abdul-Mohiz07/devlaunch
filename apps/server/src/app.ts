@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
+import { APP_VERSION } from '@devlaunch/shared';
+import { compareVersions, parseVersion } from './services/versions.js';
 import {
   listAllFields,
   listAllTools,
@@ -44,16 +46,6 @@ import {
   sanitizeSlugId,
 } from './services/validation.js';
 
-function compareSemver(a: string, b: string): number {
-  const pa = a.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
-  const pb = b.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
-  for (let i = 0; i < 3; i++) {
-    const diff = (pa[i] || 0) - (pb[i] || 0);
-    if (diff !== 0) return diff;
-  }
-  return 0;
-}
-
 // Express 4 does not catch rejected promises: without this one failing handler ends the whole process
 function asyncRoute(handler: (req: express.Request, res: express.Response) => Promise<unknown>): express.RequestHandler {
   return (req, res, next) => {
@@ -89,7 +81,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const winget = await checkWingetAvailable();
     res.json({
       ok: true,
-      appVersion: '1.0.0',
+      appVersion: APP_VERSION,
       bundledRuntime: process.env.DEVLAUNCH_BUNDLED_RUNTIME === '1',
       offlineCapable: true,
       platform: process.platform,
@@ -100,12 +92,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
   }));
 
   app.get('/api/app/update-check', asyncRoute(async (_req, res) => {
-    const currentVersion = '1.0.0';
-    const releaseNotes = [
-      'v1.0.0 Stable: Complete Windows-first IT & Engineering Career Launch Platform.',
-      'v1.0.0 Stable: 45 disciplines, 6-dimension recommendation engine, 7-stage Learning Intelligence, and Environment Doctor.',
-      'v1.0.0 Stable: Bundled Node.js v24.19.0 runtime, encrypted API key storage, localhost-only CORS, and timestamped Backup & Restore.',
-    ];
+    const currentVersion = APP_VERSION;
+    const releaseNotes: string[] = [];
     const updateManifestUrl = process.env.DEVLAUNCH_UPDATE_URL;
     if (!updateManifestUrl) {
       return res.json({
@@ -113,7 +101,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
         latestVersion: currentVersion,
         updateAvailable: false,
         releaseNotes,
-        source: 'local',
+        source: 'not_configured',
         checkedAt: new Date().toISOString(),
       });
     }
@@ -124,8 +112,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       clearTimeout(timeout);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const remote = (await r.json()) as { version?: string; notes?: string[]; downloadUrl?: string; sha256?: string };
-      const latestVersion = remote.version || currentVersion;
-      const updateAvailable = compareSemver(latestVersion, currentVersion) > 0;
+      const latestVersion = parseVersion(remote.version) ? String(remote.version).replace(/^v/, '') : currentVersion;
+      const updateAvailable = compareVersions(latestVersion, currentVersion) > 0;
       return res.json({
         currentVersion,
         latestVersion,

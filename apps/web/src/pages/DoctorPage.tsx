@@ -124,7 +124,7 @@ export const DoctorPage: React.FC<DoctorPageProps> = ({ primaryFieldId }) => {
                       <AlertTriangle className="w-4 h-4 text-amber-400" />
                     )}
                     <span className="text-sm font-semibold text-slate-100">{issue.title}</span>
-                    <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                    <span className="text-[10px] uppercase shrink-0 whitespace-nowrap px-2 py-0.5 rounded bg-slate-800 text-slate-400">
                       {issue.category}
                     </span>
                   </div>

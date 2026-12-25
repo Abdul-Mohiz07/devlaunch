@@ -146,6 +146,8 @@ const PaletteDialog: React.FC<CommandPaletteProps> = ({ onClose, fields, tools, 
 
       <div ref={listRef} id={LIST_ID} role="listbox" aria-label="Results" className="max-h-96 overflow-y-auto p-2">
         {items.map((item, index) => (
+          // The search field keeps the focus and handles the keys (aria-activedescendant)
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
           <div
             key={item.key}
             id={`${LIST_ID}-${index}`}

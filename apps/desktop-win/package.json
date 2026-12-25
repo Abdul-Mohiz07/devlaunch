@@ -1,6 +1,6 @@
 {
   "name": "@devlaunch/desktop-win",
-  "version": "1.0.0",
+  "version": "1.0.1-rc.1",
   "private": true,
   "description": "DevLaunch Native Windows Desktop Application & NSIS Installer",
   "main": "main.cjs",
@@ -25,7 +25,9 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "build/icon.ico"
@@ -42,7 +44,6 @@
   },
   "dependencies": {
     "@devlaunch/shared": "*",
-    "cors": "^2.8.5",
     "express": "^4.21.2"
   },
   "devDependencies": {

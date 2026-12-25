@@ -19,6 +19,8 @@ export const Dialog: React.FC<DialogProps> = ({ label, onClose, className, child
   }, []);
 
   return (
+    // Clicking outside is a shortcut for the mouse; Escape does the same for the keyboard
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog
       ref={ref}
       aria-label={label}

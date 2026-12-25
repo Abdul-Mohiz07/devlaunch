@@ -1,6 +1,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { APP_VERSION } from '@devlaunch/shared';
 import { getDb, initializeSchema } from './db/schema.js';
 import { seedDatabase } from './db/seed.js';
 import { createApp } from './app.js';
@@ -397,14 +398,14 @@ describe('DevLaunch API & Core Engines', () => {
     const hRes = await fetch(`${baseUrl}/api/health`);
     assert.equal(hRes.status, 200);
     const hBody = (await hRes.json()) as { appVersion: string; offlineCapable: boolean; bundledRuntime: boolean };
-    assert.equal(hBody.appVersion, '1.0.0');
+    assert.equal(hBody.appVersion, APP_VERSION);
     assert.equal(hBody.offlineCapable, true);
     assert.equal(typeof hBody.bundledRuntime, 'boolean');
 
     const uRes = await fetch(`${baseUrl}/api/app/update-check`);
     assert.equal(uRes.status, 200);
     const uBody = (await uRes.json()) as { currentVersion: string; updateAvailable: boolean };
-    assert.equal(uBody.currentVersion, '1.0.0');
+    assert.equal(uBody.currentVersion, APP_VERSION);
     assert.equal(uBody.updateAvailable, false);
   });
 

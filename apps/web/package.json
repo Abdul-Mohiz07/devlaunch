@@ -1,12 +1,13 @@
 {
   "name": "@devlaunch/web",
-  "version": "0.1.0",
+  "version": "1.0.1-rc.1",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
     "@devlaunch/shared": "*",
@@ -16,11 +17,14 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.9",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
     "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^31.3.0",
     "tailwindcss": "^4.0.9",
     "typescript": "^5.8.2",
-    "vite": "^6.2.0"
+    "vite": "^6.2.0",
+    "vitest": "^3.2.7"
   }
 }

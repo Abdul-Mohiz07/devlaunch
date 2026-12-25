@@ -10,6 +10,12 @@ const appDir = path.resolve(__dirname, '..');
 const stageDir = path.join(appDir, 'installer-stage');
 const outDir = path.join(appDir, 'dist-installer');
 
+const { version } = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+const targetExe = path.join(outDir, `DevLaunch-Setup-${version}.exe`);
+if (fs.existsSync(targetExe)) {
+  throw new Error(`${targetExe} already exists. Built installers are never overwritten: raise the version, or move that file away.`);
+}
+
 // Ensure assets & icon are prepared
 execFileSync('node', [path.join(__dirname, 'prepare-assets.mjs')], { stdio: 'inherit' });
 
@@ -25,7 +31,7 @@ fs.copyFileSync(path.join(appDir, 'build', 'icon.ico'), path.join(payloadSrc, 'i
 fs.copyFileSync(path.join(appDir, 'installer-files', 'launch-desktop.ps1'), path.join(payloadSrc, 'launch-desktop.ps1'));
 fs.copyFileSync(path.join(appDir, 'installer-files', 'uninstall.ps1'), path.join(payloadSrc, 'uninstall.ps1'));
 
-// Copy only Express & CORS transitive runtime dependencies into assets/server/node_modules
+// Copy only Express's transitive runtime dependencies into assets/server/node_modules
 const rootNm = path.join(rootDir, 'node_modules');
 const serverNm = path.join(payloadSrc, 'assets', 'server', 'node_modules');
 const visited = new Set();
@@ -47,7 +53,6 @@ function copyDepTree(pkgName) {
   }
 }
 copyDepTree('express');
-copyDepTree('cors');
 
 const payloadZip = path.join(stageDir, 'devlaunch-payload.zip');
 execFileSync('powershell.exe', [
@@ -56,9 +61,9 @@ execFileSync('powershell.exe', [
   `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory("${payloadSrc}", "${payloadZip}")`,
 ], { stdio: 'inherit' });
 
-fs.copyFileSync(path.join(appDir, 'installer-files', 'install-devlaunch.ps1'), path.join(stageDir, 'install-devlaunch.ps1'));
+const setupScript = fs.readFileSync(path.join(appDir, 'installer-files', 'install-devlaunch.ps1'), 'utf8');
+fs.writeFileSync(path.join(stageDir, 'install-devlaunch.ps1'), setupScript.replaceAll('__APP_VERSION__', version));
 
-const targetExe = path.join(outDir, 'DevLaunch-Setup-1.0.0.exe');
 const sedContent = `[Version]
 Class=IEXPRESS
 SEDVersion=3
@@ -75,7 +80,7 @@ InstallPrompt=
 DisplayLicense=
 FinishMessage=
 TargetName=${targetExe}
-FriendlyName=DevLaunch Setup 1.0.0
+FriendlyName=DevLaunch Setup ${version}
 AppLaunched=powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File install-devlaunch.ps1
 PostInstallCmd=<None>
 AdminQuietInstCmd=

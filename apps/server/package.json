@@ -1,6 +1,6 @@
 {
   "name": "@devlaunch/server",
-  "version": "0.1.0",
+  "version": "1.0.1-rc.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,11 +11,9 @@
   },
   "dependencies": {
     "@devlaunch/shared": "*",
-    "cors": "^2.8.5",
     "express": "^4.21.2"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.13.0",
     "typescript": "^5.8.2"

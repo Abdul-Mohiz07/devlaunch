@@ -74,7 +74,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
             Structured stage-by-stage progression, skill gap analysis, and next-step guidance.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="Technical field"
             value={fieldId}

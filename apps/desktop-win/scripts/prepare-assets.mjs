@@ -85,13 +85,17 @@ const assetsDir = path.join(appDir, 'assets');
 fs.rmSync(assetsDir, { recursive: true, force: true });
 fs.mkdirSync(assetsDir, { recursive: true });
 
-fs.cpSync(path.join(rootDir, 'apps', 'server', 'dist'), path.join(assetsDir, 'server'), { recursive: true });
+// Tests and their data stay out of the installer
+fs.cpSync(path.join(rootDir, 'apps', 'server', 'dist'), path.join(assetsDir, 'server'), {
+  recursive: true,
+  filter: (file) => !/\.test\.js$/.test(file),
+});
 fs.cpSync(path.join(rootDir, 'apps', 'web', 'dist'), path.join(assetsDir, 'web'), { recursive: true });
 
-// Ensure server's runtime dependencies (express, cors, @devlaunch/shared) are resolvable inside packaged app
+// Ensure server's runtime dependencies (express, @devlaunch/shared) are resolvable inside packaged app
 const nodeModulesDest = path.join(assetsDir, 'server', 'node_modules');
 fs.mkdirSync(nodeModulesDest, { recursive: true });
-for (const dep of ['express', 'cors']) {
+for (const dep of ['express']) {
   const src = path.join(rootDir, 'node_modules', dep);
   if (fs.existsSync(src)) {
     fs.cpSync(src, path.join(nodeModulesDest, dep), { recursive: true });
@@ -99,11 +103,18 @@ for (const dep of ['express', 'cors']) {
 }
 const sharedDest = path.join(nodeModulesDest, '@devlaunch', 'shared');
 fs.mkdirSync(path.dirname(sharedDest), { recursive: true });
-fs.cpSync(path.join(rootDir, 'packages', 'shared'), sharedDest, { recursive: true });
+fs.mkdirSync(sharedDest, { recursive: true });
+fs.copyFileSync(path.join(rootDir, 'packages', 'shared', 'package.json'), path.join(sharedDest, 'package.json'));
+fs.cpSync(path.join(rootDir, 'packages', 'shared', 'dist'), path.join(sharedDest, 'dist'), { recursive: true });
 
 // 3. Bundle standalone Node.js runtime (process.execPath) so target Windows machines need zero Node.js prerequisite
 const runtimeDir = path.join(assetsDir, 'runtime');
 fs.mkdirSync(runtimeDir, { recursive: true });
-fs.copyFileSync(process.execPath, path.join(runtimeDir, 'node.exe'));
+// DEVLAUNCH_NODE_EXE lets the packaging steps be tested on other systems
+const nodeExe = process.env.DEVLAUNCH_NODE_EXE || process.execPath;
+if (!nodeExe.toLowerCase().endsWith('.exe')) {
+  throw new Error('Build the installer on Windows, or set DEVLAUNCH_NODE_EXE to a Windows node.exe.');
+}
+fs.copyFileSync(nodeExe, path.join(runtimeDir, 'node.exe'));
 
 console.log('Prepared DevLaunch desktop assets, icon, and standalone Node.js runtime successfully.');

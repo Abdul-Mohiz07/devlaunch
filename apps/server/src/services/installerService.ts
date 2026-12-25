@@ -287,6 +287,7 @@ export async function approveAndRunJob(
     resetWatchdog();
 
     const appendLine = (raw: string) => {
+      // eslint-disable-next-line no-control-regex -- removes terminal color codes
       const cleaned = raw.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '').trim();
       if (!cleaned || /^[-\\|/]+$/.test(cleaned)) return;
       const lower = cleaned.toLowerCase();

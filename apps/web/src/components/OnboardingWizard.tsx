@@ -165,10 +165,10 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1.5">
+                <div id="additional-fields-label" className="block text-sm font-medium text-slate-300 mb-1.5">
                   Additional Fields of Interest (Optional)
-                </label>
-                <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-2 rounded-lg bg-[#060913] border border-slate-800">
+                </div>
+                <div role="group" aria-labelledby="additional-fields-label" className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-2 rounded-lg bg-[#060913] border border-slate-800">
                   {fields.slice(0, 18).map((f) => {
                     const selected = additionalFieldIds.includes(f.id);
                     return (
