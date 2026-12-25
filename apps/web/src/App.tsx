@@ -32,8 +32,6 @@ export function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
-      } else if (e.key === 'Escape') {
-        setSearchOpen(false);
       }
     };
     const handleOnline = () => setIsOnline(true);
@@ -77,6 +75,13 @@ export function App() {
     loadAll();
   }, []);
 
+  const changeSection = (next: NavSection) => {
+    setSection(next);
+    window.scrollTo(0, 0);
+    // Tell keyboard and screen reader users that the page changed, once the new page is drawn
+    setTimeout(() => document.getElementById('main-content')?.focus({ preventScroll: true }), 0);
+  };
+
   const handleScanTools = async () => {
     setScanning(true);
     try {
@@ -90,7 +95,7 @@ export function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#060913] flex items-center justify-center text-slate-300 gap-2">
+      <div role="status" className="min-h-screen bg-[#060913] flex items-center justify-center text-slate-300 gap-2">
         <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
         <span>Loading DevLaunch...</span>
       </div>
@@ -99,18 +104,18 @@ export function App() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#060913] flex items-center justify-center p-4">
+      <main className="min-h-screen bg-[#060913] flex items-center justify-center p-4">
         <div className="max-w-md p-6 rounded-xl bg-[#0b1120] border border-red-500/30 text-center space-y-3">
-          <div className="text-red-400 font-semibold">DevLaunch could not load</div>
+          <h1 className="text-red-400 font-semibold">DevLaunch could not load</h1>
           <p className="text-xs text-slate-400">{error}</p>
           <button
             onClick={loadAll}
-            className="px-4 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white"
+            className="px-4 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
           >
             Retry Connection
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -124,7 +129,7 @@ export function App() {
   return (
     <Layout
       activeSection={section}
-      onSelectSection={setSection}
+      onSelectSection={changeSection}
       onOpenSearch={() => setSearchOpen(true)}
       isOnline={isOnline}
       username={profile.user?.username}
@@ -138,12 +143,12 @@ export function App() {
         tools={catalogTools}
         projects={catalogProjects}
         resources={catalogResources}
-        onNavigate={setSection}
+        onNavigate={changeSection}
       />
       {section === 'overview' && (
         <DashboardPage
           data={dashboard}
-          onNavigate={setSection}
+          onNavigate={changeSection}
           onScanTools={handleScanTools}
           scanning={scanning}
         />
@@ -161,14 +166,14 @@ export function App() {
           user={profile.user}
           fields={fieldsData.fields}
           onRefresh={loadAll}
-          onNavigate={setSection}
+          onNavigate={changeSection}
         />
       )}
       {section === 'toolkits' && (
         <ToolkitsPage
           fields={fieldsData.fields}
           primaryFieldId={primaryFieldId}
-          onNavigate={setSection}
+          onNavigate={changeSection}
         />
       )}
       {section === 'installer' && <InstallerPage />}
@@ -188,7 +193,7 @@ export function App() {
         <UpdatesPage
           onQueueUpdate={async (toolId) => {
             await api.queueInstall([toolId]);
-            setSection('installer');
+            changeSection('installer');
           }}
         />
       )}

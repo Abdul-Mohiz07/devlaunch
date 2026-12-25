@@ -13,6 +13,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { Dialog } from '../components/Dialog';
 import type { NavSection } from '../components/Layout';
 
 interface ToolkitsPageProps {
@@ -143,7 +144,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
             <button
               onClick={() => handleQueueSelected(missingEssentialIds)}
               disabled={queueing}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-500 text-white"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-700 hover:bg-cyan-800 text-white"
             >
               <Download className="w-3.5 h-3.5" />
               Queue Missing Starter Kit ({missingEssentialIds.length})
@@ -154,7 +155,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
             <button
               onClick={() => handleQueueSelected(selectedToolIds)}
               disabled={queueing}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
             >
               <Download className="w-3.5 h-3.5" />
               Queue Selected ({selectedToolIds.length})
@@ -164,12 +165,13 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
+        <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
       )}
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3">
         <select
+          aria-label="Technical field"
           value={selectedFieldId}
           onChange={(e) => setSelectedFieldId(e.target.value)}
           className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
@@ -182,6 +184,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
         </select>
 
         <select
+          aria-label="Tool role"
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
           className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
@@ -194,6 +197,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
         </select>
 
         <select
+          aria-label="Sort tools"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as any)}
           className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
@@ -204,11 +208,12 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
         </select>
 
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Filter tools"
             placeholder="Filter tools..."
             className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
           />
@@ -376,8 +381,12 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
 
       {/* Tool Details Modal */}
       {detailItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-[#0b1120] border border-slate-700 p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+        <Dialog
+          label={`${detailItem.tool.name} details`}
+          onClose={() => setDetailItem(null)}
+          className="m-auto w-[min(42rem,calc(100vw-2rem))] max-h-[85vh] overflow-y-auto rounded-2xl bg-[#0b1120] border border-slate-700 p-0"
+        >
+          <div className="p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-slate-100">{detailItem.tool.name}</h2>
@@ -427,7 +436,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
               </div>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

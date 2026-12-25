@@ -10,7 +10,6 @@ import {
   Settings,
   Download,
   Loader2,
-  CheckCircle2,
 } from 'lucide-react';
 import { api, type LlmSettings } from '../lib/api';
 
@@ -66,7 +65,7 @@ export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string 
         </p>
       </div>
       {error && (
-        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">{error}</div>
+        <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">{error}</div>
       )}
 
       <form onSubmit={handleCreate} className="p-4 rounded-xl bg-[#0b1120] border border-slate-800/90 grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -74,10 +73,12 @@ export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string 
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Profile name (e.g., Deep Learning Lab)"
+          aria-label="Profile name (e.g., Deep Learning Lab)"
+            placeholder="Profile name (e.g., Deep Learning Lab)"
           className="px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
         />
         <select
+          aria-label="Runtime type"
           value={runtimeType}
           onChange={(e) => setRuntimeType(e.target.value)}
           className="px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
@@ -91,12 +92,13 @@ export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string 
           type="text"
           value={packagesText}
           onChange={(e) => setPackagesText(e.target.value)}
-          placeholder="Comma-separated packages"
+          aria-label="Comma-separated packages"
+            placeholder="Comma-separated packages"
           className="px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
         />
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
         >
           <Plus className="w-4 h-4" />
           Create Profile
@@ -122,7 +124,7 @@ export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string 
                   await api.deleteEnvironment(env.id);
                   await load();
                 }}
-                className="p-1.5 rounded text-slate-500 hover:text-red-400"
+                className="p-1.5 rounded text-slate-400 hover:text-red-400"
                 aria-label="Delete environment"
               >
                 <Trash2 className="w-4 h-4" />
@@ -143,6 +145,12 @@ export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string 
       </div>
     </div>
   );
+};
+
+const DETECTION_LABELS: Record<string, string> = {
+  command: 'the tool itself',
+  installed_apps: 'Windows installed apps',
+  verification: 'check after installation',
 };
 
 export const UpdatesPage: React.FC<{ onQueueUpdate?: (toolId: string) => void }> = ({ onQueueUpdate }) => {
@@ -174,7 +182,7 @@ export const UpdatesPage: React.FC<{ onQueueUpdate?: (toolId: string) => void }>
         <div>
           <h1 className="text-2xl font-semibold text-slate-100">Software Updates & Maintenance</h1>
           <p className="text-sm text-slate-400 mt-0.5">
-            Compare detected local versions against known releases. Critical tools are never updated without your approval.
+            Finds installed tools and asks winget for newer versions. Nothing is updated without your approval.
           </p>
         </div>
         <button
@@ -198,13 +206,14 @@ export const UpdatesPage: React.FC<{ onQueueUpdate?: (toolId: string) => void }>
               <div>
                 <div className="text-sm font-semibold text-slate-100">{tool.name}</div>
                 <div className="text-xs text-slate-400">
-                  Detected: <span className="text-cyan-300 font-mono">{installedStatus.detectedVersion}</span>
+                  Detected: <span className="text-cyan-300 font-mono">{installedStatus.detectedVersion ?? 'version unknown'}</span>
+                  {installedStatus.detectionSource && <> · Source: {DETECTION_LABELS[installedStatus.detectionSource]}</>}
                   {installedStatus.latestKnownVersion && (
-                    <> · Latest Known: <span className="font-mono">{installedStatus.latestKnownVersion}</span></>
+                    <> · Available: <span className="font-mono">{installedStatus.latestKnownVersion}</span></>
                   )}
                 </div>
                 {installedStatus.executablePath && (
-                  <div className="text-[11px] text-slate-500 font-mono mt-0.5">{installedStatus.executablePath}</div>
+                  <div className="text-[11px] text-slate-400 font-mono mt-0.5">{installedStatus.executablePath}</div>
                 )}
               </div>
 
@@ -216,15 +225,15 @@ export const UpdatesPage: React.FC<{ onQueueUpdate?: (toolId: string) => void }>
                   {onQueueUpdate && (
                     <button
                       onClick={() => onQueueUpdate(tool.id)}
-                      className="px-3 py-1 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white"
+                      className="px-3 py-1 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
                     >
                       Queue Update
                     </button>
                   )}
                 </div>
               ) : (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Up to date
+                <span className="px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300">
+                  {installedStatus.updateStatus === 'none_reported' ? 'No update reported by winget' : 'Updates not checked'}
                 </span>
               )}
             </div>
@@ -308,7 +317,7 @@ export const AiAssistantPage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">{error}</div>
+        <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">{error}</div>
       )}
 
       <div className="flex flex-wrap gap-2">
@@ -323,7 +332,7 @@ export const AiAssistantPage: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 rounded-xl bg-[#0b1120] border border-slate-800/90 space-y-3">
+      <div role="log" tabIndex={0} aria-label="Conversation" className="flex-1 min-h-40 overflow-y-auto p-4 rounded-xl bg-[#0b1120] border border-slate-800/90 space-y-3">
         {messages.length === 0 && (
           <div className="text-center text-sm text-slate-400 py-12">
             <Bot className="w-8 h-8 text-cyan-400 mx-auto mb-2" />
@@ -370,13 +379,14 @@ export const AiAssistantPage: React.FC = () => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask DevLaunch AI..."
-          className="flex-1 px-4 py-2.5 rounded-xl bg-[#0b1120] border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
+          aria-label="Ask DevLaunch AI"
+            placeholder="Ask DevLaunch AI..."
+          className="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-[#0b1120] border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
         />
         <button
           type="submit"
           disabled={sending}
-          className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium inline-flex items-center gap-2"
+          className="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-medium inline-flex items-center gap-2"
         >
           <Send className="w-4 h-4" />
           Send
@@ -414,7 +424,7 @@ export const ActivityPage: React.FC = () => {
                   <div className="text-xs text-slate-400">{a.detail}</div>
                 </div>
               </div>
-              <span className="text-xs text-slate-500 shrink-0">{new Date(a.createdAt).toLocaleString()}</span>
+              <span className="text-xs text-slate-400 shrink-0">{new Date(a.createdAt).toLocaleString()}</span>
             </div>
           ))
         )}
@@ -431,6 +441,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
   const [model, setModel] = useState('gemini-2.5-flash');
   const [apiKey, setApiKey] = useState('');
   const [llmConfigured, setLlmConfigured] = useState(false);
+  const [detecting, setDetecting] = useState(false);
   const [baseUrl, setBaseUrl] = useState('');
   const [sendsKeyTo, setSendsKeyTo] = useState('');
   const [llmError, setLlmError] = useState('');
@@ -471,6 +482,28 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
     await api.updateHardware({ ramGb: Number(ramGb), vramGb: Number(vramGb), freeStorageGb: Number(freeStorageGb) });
     setSavedMsg('Hardware profile updated.');
     onRefresh();
+  };
+
+  const handleDetectHardware = async () => {
+    setDetecting(true);
+    try {
+      const found = await api.detectHardware();
+      await api.updateHardware(found);
+      setRamGb(found.ramGb);
+      setVramGb(found.vramGb);
+      setFreeStorageGb(found.freeStorageGb);
+      const cards = (found.gpus ?? []).map((g: { name: string }) => g.name).join(', ') || 'no graphics card';
+      setSavedMsg(
+        `Hardware detected: ${found.ramGb} GB RAM; ${cards}.${
+          found.gpus?.[0]?.vramSource === 'at_least' ? ' Windows does not report the exact graphics memory, so check that value.' : ''
+        }`
+      );
+      onRefresh();
+    } catch (err) {
+      setSavedMsg(`Hardware could not be detected: ${(err as Error).message}`);
+    } finally {
+      setDetecting(false);
+    }
   };
 
   const saveLlm = async (payload: Parameters<typeof api.saveLlmSettings>[0], message: string) => {
@@ -521,7 +554,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
       </div>
 
       {savedMsg && (
-        <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-300">
+        <div role="status" className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-300">
           {savedMsg}
         </div>
       )}
@@ -533,8 +566,9 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">RAM (GB)</label>
+            <label htmlFor="systempages-ram-gb" className="block text-xs text-slate-400 mb-1">RAM (GB)</label>
             <input
+              id="systempages-ram-gb"
               type="number"
               value={ramGb}
               onChange={(e) => setRamGb(Number(e.target.value))}
@@ -542,8 +576,9 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">VRAM (GB)</label>
+            <label htmlFor="systempages-vram-gb" className="block text-xs text-slate-400 mb-1">VRAM (GB)</label>
             <input
+              id="systempages-vram-gb"
               type="number"
               value={vramGb}
               onChange={(e) => setVramGb(Number(e.target.value))}
@@ -551,8 +586,9 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Free Storage (GB)</label>
+            <label htmlFor="systempages-free-storage-gb" className="block text-xs text-slate-400 mb-1">Free Storage (GB)</label>
             <input
+              id="systempages-free-storage-gb"
               type="number"
               value={freeStorageGb}
               onChange={(e) => setFreeStorageGb(Number(e.target.value))}
@@ -562,9 +598,16 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
         </div>
         <button
           onClick={handleSaveHardware}
-          className="px-4 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white"
+          className="px-4 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
         >
           Save Hardware Profile
+        </button>
+        <button
+          onClick={handleDetectHardware}
+          disabled={detecting}
+          className="ml-2 px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+        >
+          {detecting ? 'Detecting...' : 'Auto-Detect Hardware'}
         </button>
       </div>
 
@@ -577,8 +620,9 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Provider</label>
+            <label htmlFor="systempages-provider" className="block text-xs text-slate-400 mb-1">Provider</label>
             <select
+              id="systempages-provider"
               value={provider}
               onChange={(e) => {
                 setProvider(e.target.value);
@@ -591,8 +635,9 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
             </select>
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Model</label>
+            <label htmlFor="systempages-model" className="block text-xs text-slate-400 mb-1">Model</label>
             <input
+              id="systempages-model"
               type="text"
               value={model}
               onChange={(e) => setModel(e.target.value)}
@@ -601,8 +646,9 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
           </div>
         </div>
         <div>
-          <label className="block text-xs text-slate-400 mb-1">API Key (encrypted on this PC, never shown again)</label>
+          <label htmlFor="systempages-api-key-encrypted-on-this-pc-never-shown" className="block text-xs text-slate-400 mb-1">API Key (encrypted on this PC, never shown again)</label>
           <input
+            id="systempages-api-key-encrypted-on-this-pc-never-shown"
             type="password"
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
@@ -612,8 +658,9 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
         </div>
         {provider === 'openai_compatible' && (
           <div>
-            <label className="block text-xs text-slate-400 mb-1">API Address (leave blank for OpenAI)</label>
+            <label htmlFor="systempages-api-address-leave-blank-for-openai" className="block text-xs text-slate-400 mb-1">API Address (leave blank for OpenAI)</label>
             <input
+              id="systempages-api-address-leave-blank-for-openai"
               type="url"
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
@@ -636,7 +683,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
         <div className="flex flex-wrap gap-2">
           <button
             onClick={handleSaveLlm}
-            className="px-4 py-2 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-500 text-white"
+            className="px-4 py-2 rounded-lg text-xs font-medium bg-cyan-700 hover:bg-cyan-800 text-white"
           >
             Save AI Settings
           </button>
@@ -703,7 +750,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
               setSavedMsg(`Backup created: ${res.filename}`);
               await loadBackups();
             }}
-            className="px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white"
+            className="px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
           >
             Create Backup
           </button>
@@ -739,6 +786,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <select
+            aria-label="Feedback category"
             value={fbCategory}
             onChange={(e) => setFbCategory(e.target.value)}
             className="px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-xs text-slate-100"
@@ -754,6 +802,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
             type="text"
             value={fbTitle}
             onChange={(e) => setFbTitle(e.target.value)}
+            aria-label="Short summary"
             placeholder="Short summary..."
             className="sm:col-span-2 px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-xs text-slate-100"
           />
@@ -762,7 +811,8 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
           value={fbDesc}
           onChange={(e) => setFbDesc(e.target.value)}
           rows={2}
-          placeholder="Optional details..."
+          aria-label="Optional details"
+            placeholder="Optional details..."
           className="w-full px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-xs text-slate-100"
         />
         <button
@@ -779,7 +829,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
             setSavedMsg('Feedback saved locally to SQLite.');
             await loadFeedback();
           }}
-          className="px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white"
+          className="px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
         >
           Save Feedback Locally
         </button>
@@ -796,7 +846,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
                     await api.deleteFeedback(fb.id);
                     await loadFeedback();
                   }}
-                  className="text-slate-500 hover:text-red-400 shrink-0"
+                  className="text-slate-400 hover:text-red-400 shrink-0"
                 >
                   Delete
                 </button>

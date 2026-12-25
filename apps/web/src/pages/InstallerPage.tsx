@@ -63,19 +63,20 @@ export const InstallerPage: React.FC = () => {
       {/* Quick Queue */}
       <div className="p-4 rounded-xl bg-[#0b1120] border border-slate-800/90 flex flex-wrap items-center gap-3">
         <select
+          aria-label="Tool to install"
           value={selectedToolId}
           onChange={(e) => setSelectedToolId(e.target.value)}
-          className="flex-1 min-w-[220px] px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
+          className="flex-1 min-w-[min(220px,100%)] px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
         >
           {tools.map(({ tool, installedStatus }) => (
             <option key={tool.id} value={tool.id}>
-              {tool.name} {installedStatus?.installed ? `(Installed: ${installedStatus.detectedVersion})` : ''}
+              {tool.name} {installedStatus?.installed ? `(Installed${installedStatus.detectedVersion ? `: ${installedStatus.detectedVersion}` : ''})` : ''}
             </option>
           ))}
         </select>
         <button
           onClick={handleQueue}
-          className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white"
+          className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
         >
           Add to Install Queue
         </button>
@@ -123,14 +124,14 @@ export const InstallerPage: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5">Recipe: {job.recipeId}</div>
+                  <div className="text-xs text-slate-400 mt-0.5">Recipe: {job.recipeId}</div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {job.status === 'awaiting_approval' && (
                     <button
                       onClick={() => handleApprove(job.id)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-700 hover:bg-emerald-800 text-white"
                     >
                       <Play className="w-3.5 h-3.5" />
                       Approve & Execute
@@ -162,19 +163,19 @@ export const InstallerPage: React.FC = () => {
 
               {/* Command Preview */}
               <div className="p-3 rounded-lg bg-[#060913] border border-slate-800 font-mono text-xs text-cyan-300 flex items-center gap-2 overflow-x-auto">
-                <Terminal className="w-4 h-4 text-slate-500 shrink-0" />
+                <Terminal className="w-4 h-4 text-slate-400 shrink-0" />
                 <span>{job.command}</span>
               </div>
 
               {job.errorMessage && (
-                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-start gap-2">
+                <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{job.errorMessage}</span>
                 </div>
               )}
 
               {/* Execution Logs */}
-              <div className="p-3 rounded-lg bg-black/50 border border-slate-800/80 max-h-40 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1">
+              <div role="log" tabIndex={0} aria-label={`Log for ${job.toolName}`} className="p-3 rounded-lg bg-black/50 border border-slate-800/80 max-h-40 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1">
                 {(job.logs || []).map((line: string, i: number) => (
                   <div key={i}>{line}</div>
                 ))}

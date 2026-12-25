@@ -76,6 +76,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
         </div>
         <div className="flex items-center gap-2">
           <select
+            aria-label="Technical field"
             value={fieldId}
             onChange={(e) => setFieldId(e.target.value)}
             className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
@@ -98,7 +99,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
+        <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
       )}
 
       {/* Next Best Learning Action */}
@@ -176,7 +177,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                 </span>
               </div>
             </div>
-            <p className="text-[11px] text-slate-500 border-t border-slate-800 pt-2">{skillGap.disclaimer}</p>
+            <p className="text-[11px] text-slate-400 border-t border-slate-800 pt-2">{skillGap.disclaimer}</p>
           </div>
         )}
       </div>
@@ -293,6 +294,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     <span>Exercises completed:</span>
                     <button
                       onClick={() => updateExercises(m, (m.completedExercises || 0) - 1)}
+                      aria-label={`One exercise fewer for ${m.title}`}
                       className="px-2 py-0.5 rounded bg-slate-800 text-slate-200"
                     >
                       -
@@ -300,6 +302,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     <span className="font-mono text-cyan-300">{m.completedExercises || 0}</span>
                     <button
                       onClick={() => updateExercises(m, (m.completedExercises || 0) + 1)}
+                      aria-label={`One exercise more for ${m.title}`}
                       className="px-2 py-0.5 rounded bg-slate-800 text-slate-200"
                     >
                       +
@@ -309,8 +312,9 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     type="text"
                     defaultValue={m.notes}
                     onBlur={(e) => saveNotes(m, e.target.value)}
-                    placeholder="Add personal study notes (auto-saved on blur)..."
-                    className="flex-1 min-w-[220px] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-200"
+                    aria-label="Add personal study notes (auto-saved on blur)"
+            placeholder="Add personal study notes (auto-saved on blur)..."
+                    className="flex-1 min-w-[min(220px,100%)] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-200"
                   />
                 </div>
               </div>
@@ -369,6 +373,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
           </p>
         </div>
         <select
+          aria-label="Technical field"
           value={fieldId}
           onChange={(e) => setFieldId(e.target.value)}
           className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
@@ -382,7 +387,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
+        <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
       )}
 
       <div className="grid grid-cols-1 gap-5">
@@ -410,6 +415,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                   )}
                 </div>
                 <select
+                  aria-label={`Status for ${p.title}`}
                   value={p.status}
                   onChange={(e) => updateProject(p.id, { status: e.target.value })}
                   className="px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-700 text-xs text-slate-100"
@@ -432,7 +438,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                           onChange={() => toggleStage(p, i)}
                           className="mt-0.5 accent-cyan-500"
                         />
-                        <span className={doneStages.includes(i) ? 'line-through text-slate-500' : ''}>{s}</span>
+                        <span className={doneStages.includes(i) ? 'line-through text-slate-400' : ''}>{s}</span>
                       </label>
                     ))}
                   </div>
@@ -465,14 +471,16 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                   type="url"
                   defaultValue={p.githubUrl}
                   onBlur={(e) => updateProject(p.id, { githubUrl: e.target.value })}
-                  placeholder="https://github.com/username/project-repo"
+                  aria-label="https://github.com/username/project-repo"
+            placeholder="https://github.com/username/project-repo"
                   className="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-200"
                 />
                 <input
                   type="text"
                   defaultValue={p.notes}
                   onBlur={(e) => updateProject(p.id, { notes: e.target.value })}
-                  placeholder="Project notes..."
+                  aria-label="Project notes"
+            placeholder="Project notes..."
                   className="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-200"
                 />
               </div>
@@ -527,6 +535,7 @@ export const KnowledgePage: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
+            aria-label="Resource type"
             value={kindFilter}
             onChange={(e) => setKindFilter(e.target.value)}
             className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-xs text-slate-100"
@@ -537,6 +546,7 @@ export const KnowledgePage: React.FC = () => {
             <option value="interactive">Interactive Labs</option>
           </select>
           <select
+            aria-label="Difficulty"
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
             className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-xs text-slate-100"
@@ -560,6 +570,7 @@ export const KnowledgePage: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search resources"
             placeholder="Search resources..."
             className="w-52 px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
           />
@@ -568,7 +579,7 @@ export const KnowledgePage: React.FC = () => {
 
       {filtered.length === 0 ? (
         <div className="p-8 rounded-xl bg-[#0b1120] border border-slate-800 text-center space-y-3">
-          <BookOpen className="w-8 h-8 text-slate-500 mx-auto" />
+          <BookOpen className="w-8 h-8 text-slate-400 mx-auto" />
           <div className="text-sm font-medium text-slate-200">
             No {levelFilter !== 'all' ? `${levelFilter} ` : ''}resources match your current filters.
           </div>
@@ -601,7 +612,7 @@ export const KnowledgePage: React.FC = () => {
                   </div>
                   <button
                     onClick={() => handleBookmark(r.id)}
-                    className={`p-1 rounded ${r.bookmarked ? 'text-amber-400' : 'text-slate-500 hover:text-slate-300'}`}
+                    className={`p-1 rounded ${r.bookmarked ? 'text-amber-400' : 'text-slate-400 hover:text-slate-300'}`}
                     aria-label="Bookmark resource"
                   >
                     <Bookmark className="w-4 h-4" />

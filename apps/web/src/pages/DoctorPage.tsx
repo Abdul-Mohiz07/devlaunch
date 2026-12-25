@@ -58,7 +58,7 @@ export const DoctorPage: React.FC<DoctorPageProps> = ({ primaryFieldId }) => {
               disabled={scanningMode !== null}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
                 mode === 'full'
-                  ? 'bg-blue-600 hover:bg-blue-500 text-white border-blue-500'
+                  ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-500'
                   : 'bg-[#0b1120] hover:bg-slate-800 text-slate-200 border-slate-700'
               }`}
             >
@@ -85,7 +85,7 @@ export const DoctorPage: React.FC<DoctorPageProps> = ({ primaryFieldId }) => {
           <div className="text-sm text-slate-300">No diagnostic scan has been run yet.</div>
           <button
             onClick={() => handleScan('quick')}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-600 hover:bg-cyan-500 text-white"
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-700 hover:bg-cyan-800 text-white"
           >
             Run Quick Scan Now
           </button>

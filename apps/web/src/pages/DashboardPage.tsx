@@ -113,7 +113,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
           </div>
           <button
             onClick={() => onNavigate(nextAction.kind === 'project' ? 'projects' : 'roadmaps')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-500 text-white shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-700 hover:bg-cyan-800 text-white shrink-0"
           >
             Open {nextAction.kind === 'project' ? 'Project Lab' : 'Roadmap'}
             <ArrowRight className="w-3.5 h-3.5" />
@@ -135,7 +135,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
               >
                 <div className="flex items-center justify-between text-sm font-medium text-slate-200">
                   <span>1. Review {primaryField?.name} Toolkit</span>
-                  <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-400" />
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
                   Check hardware compatibility and queue missing essential tools.
@@ -148,7 +148,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
               >
                 <div className="flex items-center justify-between text-sm font-medium text-slate-200">
                   <span>2. Run Environment Doctor</span>
-                  <Stethoscope className="w-4 h-4 text-slate-500 group-hover:text-cyan-400" />
+                  <Stethoscope className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
                   {latestDiagnostic
@@ -163,7 +163,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
               >
                 <div className="flex items-center justify-between text-sm font-medium text-slate-200">
                   <span>3. Continue Learning Roadmap</span>
-                  <Map className="w-4 h-4 text-slate-500 group-hover:text-cyan-400" />
+                  <Map className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
                   {milestones[0] ? `Next: ${milestones.find((m: any) => !m.completed)?.title || 'All done!'}` : 'Start Stage 1'}
@@ -176,7 +176,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
               >
                 <div className="flex items-center justify-between text-sm font-medium text-slate-200">
                   <span>4. Build in Project Lab</span>
-                  <FlaskConical className="w-4 h-4 text-slate-500 group-hover:text-cyan-400" />
+                  <FlaskConical className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
                   {projects?.length || 0} practical projects ready for {primaryField?.name}.
@@ -206,7 +206,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
                       <div className="text-sm font-medium text-slate-200">{act.title}</div>
                       <div className="text-xs text-slate-400">{act.detail}</div>
                     </div>
-                    <span className="text-[11px] text-slate-500 shrink-0">
+                    <span className="text-[11px] text-slate-400 shrink-0">
                       {new Date(act.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>

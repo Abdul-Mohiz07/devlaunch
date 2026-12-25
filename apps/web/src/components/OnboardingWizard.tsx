@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Cpu, Sparkles, CheckCircle2, ArrowRight, Loader2 } from 'lucide-react';
+import type { HardwareProfile } from '@devlaunch/shared';
 import { api } from '../lib/api';
 
 interface OnboardingWizardProps {
@@ -18,7 +19,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
   const [budgetPreference, setBudgetPreference] = useState('free_only');
   const [toolPreference, setToolPreference] = useState('balanced');
 
-  const [hardware, setHardware] = useState({
+  const [hardware, setHardware] = useState<Omit<HardwareProfile, 'id' | 'userId' | 'updatedAt'>>({
     os: 'windows',
     osVersion: '11',
     cpuModel: 'AMD Ryzen 5',
@@ -84,7 +85,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
   };
 
   return (
-    <div className="min-h-screen bg-[#060913] flex items-center justify-center p-4">
+    <main className="min-h-screen bg-[#060913] flex items-center justify-center p-4">
       <div className="w-full max-w-3xl rounded-2xl bg-[#0b1120] border border-slate-800/90 shadow-2xl overflow-hidden">
         <div className="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -108,7 +109,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
 
         <div className="p-6 space-y-5">
           {error && (
-            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
+            <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{error}</div>
           )}
 
           {step === 1 && (
@@ -120,8 +121,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                 </p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1.5">Name or Preferred Username</label>
+                <label htmlFor="onboardingwizard-name-or-preferred-username" className="block text-sm font-medium text-slate-300 mb-1.5">Name or Preferred Username</label>
                 <input
+                  id="onboardingwizard-name-or-preferred-username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -132,8 +134,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">Primary Technical Field</label>
+                  <label htmlFor="onboardingwizard-primary-technical-field" className="block text-sm font-medium text-slate-300 mb-1.5">Primary Technical Field</label>
                   <select
+                    id="onboardingwizard-primary-technical-field"
                     value={primaryFieldId}
                     onChange={(e) => setPrimaryFieldId(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#060913] border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500"
@@ -147,8 +150,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">Experience Level</label>
+                  <label htmlFor="onboardingwizard-experience-level" className="block text-sm font-medium text-slate-300 mb-1.5">Experience Level</label>
                   <select
+                    id="onboardingwizard-experience-level"
                     value={experienceLevel}
                     onChange={(e) => setExperienceLevel(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#060913] border border-slate-700 text-slate-100"
@@ -197,8 +201,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">Current Status</label>
+                  <label htmlFor="onboardingwizard-current-status" className="block text-sm font-medium text-slate-300 mb-1.5">Current Status</label>
                   <select
+                    id="onboardingwizard-current-status"
                     value={status}
                     onChange={(e) => setStatus(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#060913] border border-slate-700 text-slate-100"
@@ -212,8 +217,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">Primary Goal</label>
+                  <label htmlFor="onboardingwizard-primary-goal" className="block text-sm font-medium text-slate-300 mb-1.5">Primary Goal</label>
                   <select
+                    id="onboardingwizard-primary-goal"
                     value={primaryGoal}
                     onChange={(e) => setPrimaryGoal(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#060913] border border-slate-700 text-slate-100"
@@ -228,8 +234,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">Software Budget Preference</label>
+                  <label htmlFor="onboardingwizard-software-budget-preference" className="block text-sm font-medium text-slate-300 mb-1.5">Software Budget Preference</label>
                   <select
+                    id="onboardingwizard-software-budget-preference"
                     value={budgetPreference}
                     onChange={(e) => setBudgetPreference(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#060913] border border-slate-700 text-slate-100"
@@ -241,8 +248,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-1.5">Tool Footprint Preference</label>
+                  <label htmlFor="onboardingwizard-tool-footprint-preference" className="block text-sm font-medium text-slate-300 mb-1.5">Tool Footprint Preference</label>
                   <select
+                    id="onboardingwizard-tool-footprint-preference"
                     value={toolPreference}
                     onChange={(e) => setToolPreference(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#060913] border border-slate-700 text-slate-100"
@@ -281,10 +289,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Operating System</label>
+                  <label htmlFor="onboardingwizard-operating-system" className="block text-xs text-slate-400 mb-1">Operating System</label>
                   <select
+                    id="onboardingwizard-operating-system"
                     value={hardware.os}
-                    onChange={(e) => setHardware({ ...hardware, os: e.target.value })}
+                    onChange={(e) => setHardware({ ...hardware, os: e.target.value as HardwareProfile['os'] })}
                     className="w-full px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
                   >
                     <option value="windows">Windows</option>
@@ -293,8 +302,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Processor (CPU)</label>
+                  <label htmlFor="onboardingwizard-processor-cpu" className="block text-xs text-slate-400 mb-1">Processor (CPU)</label>
                   <input
+                    id="onboardingwizard-processor-cpu"
                     type="text"
                     value={hardware.cpuModel}
                     onChange={(e) => setHardware({ ...hardware, cpuModel: e.target.value })}
@@ -302,8 +312,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">RAM (GB)</label>
+                  <label htmlFor="onboardingwizard-ram-gb" className="block text-xs text-slate-400 mb-1">RAM (GB)</label>
                   <input
+                    id="onboardingwizard-ram-gb"
                     type="number"
                     value={hardware.ramGb}
                     onChange={(e) => setHardware({ ...hardware, ramGb: Number(e.target.value) })}
@@ -311,8 +322,9 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">GPU Model</label>
+                  <label htmlFor="onboardingwizard-gpu-model" className="block text-xs text-slate-400 mb-1">GPU Model</label>
                   <input
+                    id="onboardingwizard-gpu-model"
                     type="text"
                     value={hardware.gpuModel}
                     onChange={(e) => setHardware({ ...hardware, gpuModel: e.target.value })}
@@ -320,10 +332,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">GPU Type</label>
+                  <label htmlFor="onboardingwizard-gpu-type" className="block text-xs text-slate-400 mb-1">GPU Type</label>
                   <select
+                    id="onboardingwizard-gpu-type"
                     value={hardware.gpuType}
-                    onChange={(e) => setHardware({ ...hardware, gpuType: e.target.value })}
+                    onChange={(e) => setHardware({ ...hardware, gpuType: e.target.value as HardwareProfile['gpuType'] })}
                     className="w-full px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
                   >
                     <option value="integrated">Integrated Graphics</option>
@@ -332,12 +345,13 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Available VRAM (GB) & Free Storage (GB)</label>
+                  <div className="text-xs text-slate-400 mb-1">Graphics Memory (GB) and Free Storage (GB)</div>
                   <div className="flex gap-2">
                     <input
                       type="number"
                       value={hardware.vramGb}
                       onChange={(e) => setHardware({ ...hardware, vramGb: Number(e.target.value) })}
+                      aria-label="Graphics memory (GB)"
                       placeholder="VRAM"
                       className="w-1/2 px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
                     />
@@ -345,12 +359,30 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                       type="number"
                       value={hardware.freeStorageGb}
                       onChange={(e) => setHardware({ ...hardware, freeStorageGb: Number(e.target.value) })}
+                      aria-label="Free storage (GB)"
                       placeholder="Free GB"
                       className="w-1/2 px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
                     />
                   </div>
                 </div>
               </div>
+              {hardware.gpus && hardware.gpus.length > 0 && (
+                <div role="status" className="p-3 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-300 space-y-1">
+                  <div className="font-medium text-slate-200">Graphics found on this PC</div>
+                  {hardware.gpus.map((gpu, i) => (
+                    <div key={`${gpu.name}-${i}`}>
+                      {gpu.name} ({gpu.type === 'unknown' ? 'type unknown' : gpu.type},{' '}
+                      {gpu.vramSource === 'unknown'
+                        ? 'memory unknown'
+                        : `${gpu.vramSource === 'at_least' ? 'at least ' : ''}${gpu.vramGb} GB`}
+                      ){i === 0 && hardware.gpus!.length > 1 ? ' — used for recommendations' : ''}
+                    </div>
+                  ))}
+                  {hardware.gpus[0].vramSource === 'at_least' && (
+                    <div className="text-amber-300">Windows does not report the exact size of this card. Enter it above if you know it.</div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -372,7 +404,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
             <button
               type="button"
               onClick={() => setStep(step + 1)}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
             >
               Continue
               <ArrowRight className="w-4 h-4" />
@@ -382,7 +414,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
               type="button"
               onClick={handleSubmit}
               disabled={submitting}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium bg-cyan-600 hover:bg-cyan-500 text-white"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium bg-cyan-700 hover:bg-cyan-800 text-white"
             >
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               {submitting ? 'Building Profile...' : 'Launch DevLaunch'}
@@ -390,6 +422,6 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 };

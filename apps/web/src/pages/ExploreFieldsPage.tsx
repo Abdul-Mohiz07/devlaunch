@@ -110,12 +110,13 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search 45+ fields or skills..."
+              aria-label="Search 45+ fields or skills"
+            placeholder="Search 45+ fields or skills..."
               className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100 focus:outline-none focus:border-cyan-500"
             />
           </div>
@@ -180,7 +181,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
                   <button
                     onClick={() => handleAddToActive(selectedField.id)}
                     disabled={addingField}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add to My Career Paths
