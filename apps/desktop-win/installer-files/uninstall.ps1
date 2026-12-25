@@ -31,4 +31,14 @@ if (-not $Silent) {
   Write-Host 'Your SQLite database and settings in %LOCALAPPDATA%\DevLaunch were preserved.'
 }
 
-Start-Process cmd.exe -ArgumentList "/c timeout /t 2 >nul & rmdir /s /q `"$targetDir`"" -WindowStyle Hidden
+# Remove only what the installer put here. The folder is chosen by the user and may hold other files,
+# so it must never be deleted recursively.
+Set-Location ([System.IO.Path]::GetTempPath())
+foreach ($item in 'assets', 'icon.ico', 'launch-desktop.ps1', 'uninstall.ps1') {
+  $itemPath = Join-Path $targetDir $item
+  for ($try = 0; $try -lt 10 -and (Test-Path $itemPath); $try++) {
+    Remove-Item $itemPath -Recurse -Force
+    if (Test-Path $itemPath) { Start-Sleep -Milliseconds 300 }
+  }
+}
+if (-not (Get-ChildItem $targetDir -Force)) { Remove-Item $targetDir -Force }

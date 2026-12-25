@@ -19,6 +19,20 @@ function Stop-DevLaunchServer([string]$PidFile) {
   }
 }
 
+# Never install loose files into a folder that already holds something else (or a drive root): use a DevLaunch subfolder.
+function Resolve-DevLaunchDir([string]$Dir) {
+  function Test-Usable([string]$d) {
+    if ([System.IO.Path]::GetPathRoot($d) -eq $d) { return $false }
+    if (-not (Test-Path $d)) { return $true }
+    if (Test-Path (Join-Path $d 'assets\server\index.js')) { return $true } # existing DevLaunch install: upgrade
+    return -not (Get-ChildItem $d -Force | Select-Object -First 1)
+  }
+  if (Test-Usable $Dir) { return $Dir }
+  $sub = Join-Path $Dir 'DevLaunch'
+  if (Test-Usable $sub) { return $sub }
+  throw "The folder '$sub' already contains other files. Choose an empty folder."
+}
+
 $sourceDir = $PSScriptRoot
 $defaultDir = if ($InstallDir) { $InstallDir } else { Join-Path $env:LOCALAPPDATA 'Programs\DevLaunch' }
 
@@ -112,6 +126,7 @@ if ([string]::IsNullOrWhiteSpace($targetDir)) {
 $pidFile = Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid'
 Stop-DevLaunchServer $pidFile
 
+$targetDir = Resolve-DevLaunchDir $targetDir
 New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
 
 # Extract payload zip
