@@ -1,0 +1,394 @@
+import { spawn, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { randomUUID } from 'node:crypto';
+import type { DatabaseSync } from 'node:sqlite';
+import type { InstallationJob, InstallationRecipe, SoftwareTool } from '@devlaunch/shared';
+import { checkWingetAvailable } from './systemCheckService.js';
+
+const execFileAsync = promisify(execFile);
+const activeProcesses = new Map<string, ReturnType<typeof spawn>>();
+const activeWatchdogs = new Map<string, ReturnType<typeof setTimeout>>();
+
+// Winget exit codes that mean "already installed / no upgrade needed" rather than failure
+const WINGET_ALREADY_INSTALLED_CODES = new Set([
+  -1978335189, // 0x8A15002B APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE
+  2316632107,  // unsigned representation of 0x8A15002B
+  -1978335212, // 0x8A150014 APPINSTALLER_CLI_ERROR_PACKAGE_ALREADY_INSTALLED
+  2316632084,  // unsigned representation of 0x8A150014
+]);
+
+const ACTIVE_STATUSES = new Set(['awaiting_approval', 'queued', 'validating', 'downloading', 'installing', 'verifying']);
+
+function recordActivity(
+  db: DatabaseSync,
+  type: string,
+  title: string,
+  detail: string,
+  status: 'success' | 'warning' | 'error' | 'info'
+) {
+  db.prepare(
+    'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+  ).run(randomUUID(), type, title, detail, status, new Date().toISOString());
+}
+
+export function listInstallationJobs(db: DatabaseSync): InstallationJob[] {
+  const rows = db
+    .prepare(`
+      SELECT j.*, r.post_install_steps
+      FROM installation_jobs j
+      LEFT JOIN installation_recipes r ON r.id = j.recipe_id
+      ORDER BY j.created_at DESC LIMIT 50
+    `)
+    .all() as Array<Record<string, unknown>>;
+
+  return rows.map((r) => ({
+    id: String(r.id),
+    toolId: String(r.tool_id),
+    toolName: String(r.tool_name),
+    recipeId: String(r.recipe_id),
+    command: String(r.command),
+    status: r.status as InstallationJob['status'],
+    logs: JSON.parse(String(r.logs || '[]')),
+    verified: Boolean(r.verified),
+    errorMessage: r.error_message ? String(r.error_message) : undefined,
+    postInstallSteps: r.post_install_steps ? JSON.parse(String(r.post_install_steps)) : [],
+    createdAt: String(r.created_at),
+    updatedAt: String(r.updated_at),
+  }));
+}
+
+export function queueInstallationJob(
+  db: DatabaseSync,
+  tool: SoftwareTool,
+  recipe: InstallationRecipe
+): InstallationJob {
+  const existingActive = db
+    .prepare(
+      "SELECT id FROM installation_jobs WHERE tool_id = ? AND status IN ('awaiting_approval', 'queued', 'validating', 'downloading', 'installing', 'verifying') LIMIT 1"
+    )
+    .get(tool.id) as { id: string } | undefined;
+
+  if (existingActive) {
+    const existing = listInstallationJobs(db).find((j) => j.id === existingActive.id);
+    if (existing) return existing;
+  }
+
+  const now = new Date().toISOString();
+  const job: InstallationJob = {
+    id: randomUUID(),
+    toolId: tool.id,
+    toolName: tool.name,
+    recipeId: recipe.id,
+    command: recipe.installCommand,
+    status: 'awaiting_approval',
+    logs: [
+      `[${now}] Prepared reviewed installation recipe (${recipe.packageManager}: ${recipe.packageId})`,
+      `[${now}] Command preview: ${recipe.installCommand}`,
+      `[${now}] Waiting for explicit user approval before execution.`,
+    ],
+    verified: false,
+    postInstallSteps: recipe.postInstallSteps,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  db.prepare(`
+    INSERT INTO installation_jobs (
+      id, tool_id, tool_name, recipe_id, command, status, logs, verified, error_message, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    job.id,
+    job.toolId,
+    job.toolName,
+    job.recipeId,
+    job.command,
+    job.status,
+    JSON.stringify(job.logs),
+    0,
+    null,
+    job.createdAt,
+    job.updatedAt
+  );
+
+  return job;
+}
+
+function updateJob(db: DatabaseSync, jobId: string, patch: Partial<InstallationJob>) {
+  const existing = db
+    .prepare('SELECT * FROM installation_jobs WHERE id = ?')
+    .get(jobId) as Record<string, unknown> | undefined;
+  if (!existing) return;
+
+  const nextStatus = patch.status ?? String(existing.status);
+  const nextLogs = patch.logs ?? JSON.parse(String(existing.logs || '[]'));
+  const nextVerified = patch.verified !== undefined ? (patch.verified ? 1 : 0) : Number(existing.verified);
+  const nextErr = patch.errorMessage !== undefined ? patch.errorMessage : (existing.error_message as string | null);
+  const now = new Date().toISOString();
+
+  db.prepare(`
+    UPDATE installation_jobs
+    SET status = ?, logs = ?, verified = ?, error_message = ?, updated_at = ?
+    WHERE id = ?
+  `).run(nextStatus, JSON.stringify(nextLogs), nextVerified, nextErr ?? null, now, jobId);
+}
+
+function clearWatchdog(jobId: string) {
+  const timer = activeWatchdogs.get(jobId);
+  if (timer) {
+    clearTimeout(timer);
+    activeWatchdogs.delete(jobId);
+  }
+}
+
+export async function approveAndRunJob(
+  db: DatabaseSync,
+  jobId: string,
+  options?: { stallTimeoutMs?: number }
+): Promise<InstallationJob | null> {
+  const row = db
+    .prepare('SELECT * FROM installation_jobs WHERE id = ?')
+    .get(jobId) as Record<string, unknown> | undefined;
+  if (!row) return null;
+
+  const currentStatus = String(row.status);
+  if (currentStatus !== 'awaiting_approval' && currentStatus !== 'queued') {
+    return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+  }
+
+  const recipe = db
+    .prepare('SELECT * FROM installation_recipes WHERE id = ?')
+    .get(String(row.recipe_id)) as Record<string, unknown> | undefined;
+  if (!recipe) {
+    updateJob(db, jobId, {
+      status: 'failed',
+      errorMessage: 'Reviewed installation recipe not found.',
+    });
+    return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+  }
+
+  const pkgManager = String(recipe.package_manager);
+  let reviewedCommand = String(recipe.install_command);
+  if (pkgManager === 'winget' && reviewedCommand.startsWith('winget install') && !reviewedCommand.includes('--disable-interactivity')) {
+    reviewedCommand += ' --silent --disable-interactivity';
+  }
+  const verifyCommand = String(recipe.verify_command);
+  const toolId = String(row.tool_id);
+  const toolName = String(row.tool_name);
+  const logs: string[] = JSON.parse(String(row.logs || '[]'));
+
+  if (pkgManager === 'web') {
+    logs.push(`[${new Date().toISOString()}] Cloud web application — no local installer needed.`);
+    updateJob(db, jobId, { status: 'completed', logs, verified: true });
+    recordActivity(db, 'install', `Configured cloud tool ${toolName}`, 'Web application ready', 'success');
+    return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+  }
+
+  logs.push(`[${new Date().toISOString()}] Validating package manager and prerequisites...`);
+  updateJob(db, jobId, { status: 'validating', logs, errorMessage: undefined });
+
+  if (pkgManager === 'winget') {
+    const winget = await checkWingetAvailable();
+    if (!winget.available) {
+      const msg = 'Winget CLI is not available on this system. Install "App Installer" from Microsoft Store or use the official download URL.';
+      logs.push(`[${new Date().toISOString()}] ${msg}`);
+      updateJob(db, jobId, { status: 'failed', logs, verified: false, errorMessage: msg });
+      recordActivity(db, 'install', `Failed to install ${toolName}`, msg, 'error');
+      return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+    }
+  }
+
+  // Prevent concurrent Winget lock contention: if another Winget job is actively running, wait in 'queued'
+  if (activeProcesses.size > 0) {
+    logs.push(`[${new Date().toISOString()}] Another installation is active. Queued to prevent package manager lock conflicts.`);
+    updateJob(db, jobId, { status: 'queued', logs });
+    return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+  }
+
+  logs.push(`[${new Date().toISOString()}] User approved installation. Starting execution...`);
+  updateJob(db, jobId, { status: 'downloading', logs });
+
+  const stallTimeoutMs = options?.stallTimeoutMs ?? 180_000; // 3 min inactivity watchdog
+
+  setImmediate(() => {
+    const psCommand =
+      process.platform === 'win32'
+        ? `${reviewedCommand}; exit $LASTEXITCODE`
+        : reviewedCommand;
+    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psCommand], {
+      windowsHide: true,
+    });
+    activeProcesses.set(jobId, child);
+
+    const resetWatchdog = () => {
+      clearWatchdog(jobId);
+      const timer = setTimeout(() => {
+        if (!activeProcesses.has(jobId)) return;
+        const msg = `No installer output received for ${Math.round(stallTimeoutMs / 1000)}s (download/install stalled). Cancelled cleanly; click Retry to try again.`;
+        logs.push(`[${new Date().toISOString()}] ${msg}`);
+        updateJob(db, jobId, { status: 'timed_out', logs, verified: false, errorMessage: msg });
+        recordActivity(db, 'install', `${toolName} installation timed out`, msg, 'warning');
+        child.kill();
+        activeProcesses.delete(jobId);
+      }, stallTimeoutMs);
+      activeWatchdogs.set(jobId, timer);
+    };
+    resetWatchdog();
+
+    const appendLine = (raw: string) => {
+      const cleaned = raw.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '').trim();
+      if (!cleaned || /^[-\\|/]+$/.test(cleaned)) return;
+      const lower = cleaned.toLowerCase();
+      let nextStage: InstallationJob['status'] | undefined;
+      if (lower.includes('starting package install') || lower.includes('installing')) {
+        nextStage = 'installing';
+      } else if (lower.includes('downloading')) {
+        nextStage = 'downloading';
+      }
+      // Avoid flooding logs with identical consecutive progress bars
+      if (logs[logs.length - 1]?.endsWith(cleaned)) return;
+      logs.push(`[${new Date().toISOString()}] ${cleaned}`);
+      updateJob(db, jobId, nextStage ? { status: nextStage, logs } : { logs });
+    };
+
+    const handleChunk = (chunk: Buffer) => {
+      resetWatchdog();
+      chunk.toString().split(/[\r\n]+/).forEach(appendLine);
+    };
+
+    child.stdout?.on('data', handleChunk);
+    child.stderr?.on('data', handleChunk);
+
+    child.on('error', (err) => {
+      clearWatchdog(jobId);
+      activeProcesses.delete(jobId);
+      logs.push(`[${new Date().toISOString()}] Process error: ${err.message}`);
+      updateJob(db, jobId, {
+        status: 'failed',
+        logs,
+        verified: false,
+        errorMessage: err.message,
+      });
+      recordActivity(db, 'install', `Failed to install ${toolName}`, err.message, 'error');
+    });
+
+    child.on('close', async (code) => {
+      clearWatchdog(jobId);
+      activeProcesses.delete(jobId);
+      const current = db.prepare('SELECT status FROM installation_jobs WHERE id = ?').get(jobId) as { status: string } | undefined;
+      if (current?.status === 'cancelled' || current?.status === 'timed_out') return;
+
+      const alreadyInstalledLog = logs.some(
+        (l) =>
+          l.toLowerCase().includes('no available upgrade found') ||
+          l.toLowerCase().includes('found an existing package already installed')
+      );
+      const isAlreadyInstalledCode =
+        (code !== null && WINGET_ALREADY_INSTALLED_CODES.has(code)) ||
+        (pkgManager === 'winget' && alreadyInstalledLog);
+
+      if (code !== 0 && !isAlreadyInstalledCode) {
+        const msg = `Installer exited with code ${code}. Verification skipped.`;
+        logs.push(`[${new Date().toISOString()}] ${msg}`);
+        updateJob(db, jobId, {
+          status: 'failed',
+          logs,
+          verified: false,
+          errorMessage: msg,
+        });
+        recordActivity(db, 'install', `Failed to install ${toolName}`, msg, 'error');
+        return;
+      }
+
+      logs.push(
+        isAlreadyInstalledCode
+          ? `[${new Date().toISOString()}] Package already present (exit ${code}). Verifying installed executable...`
+          : `[${new Date().toISOString()}] Installer exited 0. Running verification: ${verifyCommand}`
+      );
+      updateJob(db, jobId, { status: 'verifying', logs });
+
+      try {
+        const refreshedVerify =
+          process.platform === 'win32'
+            ? `$env:Path = [System.Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [System.Environment]::GetEnvironmentVariable('Path','User'); ${verifyCommand}`
+            : verifyCommand;
+        const { stdout, stderr } = await execFileAsync(
+          'powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-Command', refreshedVerify],
+          { timeout: 8000, windowsHide: true }
+        );
+        const out = `${stdout}\n${stderr}`.trim();
+        const verMatch = out.match(/v?(\d+\.\d+(?:\.\d+)?)/);
+        const detectedVersion = verMatch ? verMatch[1] : 'Verified';
+
+        logs.push(`[${new Date().toISOString()}] Verification succeeded: ${out || 'Command returned exit code 0'}`);
+        updateJob(db, jobId, {
+          status: 'completed',
+          logs,
+          verified: true,
+        });
+
+        db.prepare(`
+          INSERT INTO installed_tool_status (
+            tool_id, installed, detected_version, latest_known_version, update_available, executable_path, checked_at
+          ) VALUES (?, 1, ?, NULL, 0, NULL, ?)
+          ON CONFLICT(tool_id) DO UPDATE SET
+            installed = 1,
+            detected_version = excluded.detected_version,
+            checked_at = excluded.checked_at
+        `).run(toolId, detectedVersion, new Date().toISOString());
+
+        recordActivity(db, 'install', `Installed & verified ${toolName}`, out || 'Verified via CLI', 'success');
+      } catch (verifyErr) {
+        const msg = `Installer finished, but verification failed (${(verifyErr as Error).message}). Restart your terminal or check PATH.`;
+        logs.push(`[${new Date().toISOString()}] ${msg}`);
+        updateJob(db, jobId, {
+          status: 'failed',
+          logs,
+          verified: false,
+          errorMessage: msg,
+        });
+        recordActivity(db, 'install', `${toolName} verification failed`, msg, 'warning');
+      }
+
+      // Auto-start next queued job if any
+      const nextQueued = db
+        .prepare("SELECT id FROM installation_jobs WHERE status = 'queued' ORDER BY created_at ASC LIMIT 1")
+        .get() as { id: string } | undefined;
+      if (nextQueued) {
+        void approveAndRunJob(db, nextQueued.id);
+      }
+    });
+  });
+
+  return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+}
+
+export function retryInstallationJob(db: DatabaseSync, jobId: string): InstallationJob | null {
+  const row = db
+    .prepare('SELECT * FROM installation_jobs WHERE id = ?')
+    .get(jobId) as Record<string, unknown> | undefined;
+  if (!row) return null;
+  const status = String(row.status);
+  if (ACTIVE_STATUSES.has(status) && status !== 'awaiting_approval') {
+    return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+  }
+  const logs: string[] = JSON.parse(String(row.logs || '[]'));
+  logs.push(`[${new Date().toISOString()}] Job reset for retry. Waiting for user approval.`);
+  updateJob(db, jobId, { status: 'awaiting_approval', logs, verified: false, errorMessage: '' });
+  return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+}
+
+export function cancelInstallationJob(db: DatabaseSync, jobId: string): InstallationJob | null {
+  clearWatchdog(jobId);
+  const proc = activeProcesses.get(jobId);
+  if (proc) {
+    proc.kill();
+    activeProcesses.delete(jobId);
+  }
+  const row = db.prepare('SELECT logs FROM installation_jobs WHERE id = ?').get(jobId) as { logs: string } | undefined;
+  if (!row) return null;
+  const logs: string[] = JSON.parse(row.logs || '[]');
+  logs.push(`[${new Date().toISOString()}] Cancelled by user.`);
+  updateJob(db, jobId, { status: 'cancelled', logs });
+  return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+}

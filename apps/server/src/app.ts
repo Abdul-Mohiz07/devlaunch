@@ -1,0 +1,1139 @@
+import express from 'express';
+import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import type { DatabaseSync } from 'node:sqlite';
+import {
+  listAllFields,
+  listAllTools,
+  listComparisons,
+  listFieldMappings,
+  listProjects,
+  listResources,
+  listRoadmaps,
+  getPrimaryUser,
+  getHardwareProfile,
+} from './db/queries.js';
+import {
+  detectLocalHardware,
+  evaluateToolForHardware,
+  classifyHardwareTier,
+  scoreToolForUser,
+} from './services/hardwareService.js';
+import { checkToolInstalled, checkWingetAvailable } from './services/systemCheckService.js';
+import {
+  approveAndRunJob,
+  cancelInstallationJob,
+  listInstallationJobs,
+  queueInstallationJob,
+  retryInstallationJob,
+} from './services/installerService.js';
+import { applySafeDiagnosticFix, runEnvironmentScan } from './services/doctorService.js';
+import { askAssistant, getLlmConfigMasked, saveLlmConfig } from './services/aiService.js';
+import { computeNextLearningAction, computeSkillGapAnalysis } from './services/learningService.js';
+import {
+  VALID_DIAG_MODES,
+  VALID_FEEDBACK_CATEGORIES,
+  VALID_MILESTONE_STATUS,
+  VALID_OS,
+  VALID_PROJECT_STATUS,
+  VALID_RUNTIME_TYPES,
+  clampNumber,
+  isSafeHttpUrl,
+  sanitizeSlugId,
+} from './services/validation.js';
+
+function compareSemver(a: string, b: string): number {
+  const pa = a.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = b.replace(/^v/, '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+export function createApp(db: DatabaseSync) {
+  const app = express();
+  app.use(
+    cors({
+      origin(origin, callback) {
+        // Allow same-origin/non-browser requests and localhost/127.0.0.1 origins only
+        if (!origin) return callback(null, true);
+        if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error('CORS origin not allowed'));
+      },
+    })
+  );
+  app.use(express.json({ limit: '1mb' }));
+
+  app.get('/api/health', async (_req, res) => {
+    const winget = await checkWingetAvailable();
+    res.json({
+      ok: true,
+      appVersion: '1.0.0',
+      bundledRuntime: process.env.DEVLAUNCH_BUNDLED_RUNTIME === '1',
+      offlineCapable: true,
+      platform: process.platform,
+      nodeVersion: process.version,
+      wingetAvailable: winget.available,
+      wingetVersion: winget.version,
+    });
+  });
+
+  app.get('/api/app/update-check', async (_req, res) => {
+    const currentVersion = '1.0.0';
+    const releaseNotes = [
+      'v1.0.0 Stable: Complete Windows-first IT & Engineering Career Launch Platform.',
+      'v1.0.0 Stable: 45 disciplines, 6-dimension recommendation engine, 7-stage Learning Intelligence, and Environment Doctor.',
+      'v1.0.0 Stable: Bundled Node.js v24.19.0 runtime, encrypted API key storage, localhost-only CORS, and timestamped Backup & Restore.',
+    ];
+    const updateManifestUrl = process.env.DEVLAUNCH_UPDATE_URL;
+    if (!updateManifestUrl) {
+      return res.json({
+        currentVersion,
+        latestVersion: currentVersion,
+        updateAvailable: false,
+        releaseNotes,
+        source: 'local',
+        checkedAt: new Date().toISOString(),
+      });
+    }
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3500);
+      const r = await fetch(updateManifestUrl, { signal: controller.signal });
+      clearTimeout(timeout);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const remote = (await r.json()) as { version?: string; notes?: string[]; downloadUrl?: string; sha256?: string };
+      const latestVersion = remote.version || currentVersion;
+      const updateAvailable = compareSemver(latestVersion, currentVersion) > 0;
+      return res.json({
+        currentVersion,
+        latestVersion,
+        updateAvailable,
+        releaseNotes: remote.notes || releaseNotes,
+        downloadUrl: remote.downloadUrl,
+        sha256: remote.sha256,
+        source: 'remote',
+        checkedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      return res.json({
+        currentVersion,
+        latestVersion: currentVersion,
+        updateAvailable: false,
+        releaseNotes,
+        source: 'offline_fallback',
+        error: (err as Error).message,
+        checkedAt: new Date().toISOString(),
+      });
+    }
+  });
+
+  // Onboarding & User Profile
+  app.get('/api/profile', (_req, res) => {
+    const user = getPrimaryUser(db);
+    if (!user) {
+      return res.json({ onboardingCompleted: false, user: null, hardware: null });
+    }
+    const hardware = getHardwareProfile(db, user.id);
+    return res.json({ onboardingCompleted: user.onboardingCompleted, user, hardware });
+  });
+
+  app.post('/api/onboarding', (req, res) => {
+    const body = req.body as Record<string, unknown>;
+    const username = String(body.username || '').trim();
+    const primaryFieldId = String(body.primaryFieldId || '').trim();
+    if (!username || !primaryFieldId) {
+      return res.status(400).json({ error: 'username and primaryFieldId are required.' });
+    }
+
+    const now = new Date().toISOString();
+    const existing = getPrimaryUser(db);
+    const userId = existing?.id ?? randomUUID();
+    const additional = Array.isArray(body.additionalFieldIds) ? body.additionalFieldIds.map(String) : [];
+    const activeFieldIds = Array.from(new Set([primaryFieldId, ...additional]));
+
+    db.prepare(`
+      INSERT INTO users (
+        id, username, primary_field_id, active_field_ids, experience_level,
+        status, primary_goal, budget_preference, tool_preference, onboarding_completed, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        username = excluded.username,
+        primary_field_id = excluded.primary_field_id,
+        active_field_ids = excluded.active_field_ids,
+        experience_level = excluded.experience_level,
+        status = excluded.status,
+        primary_goal = excluded.primary_goal,
+        budget_preference = excluded.budget_preference,
+        tool_preference = excluded.tool_preference,
+        onboarding_completed = 1,
+        updated_at = excluded.updated_at
+    `).run(
+      userId,
+      username,
+      primaryFieldId,
+      JSON.stringify(activeFieldIds),
+      String(body.experienceLevel || 'beginner'),
+      String(body.status || 'student'),
+      String(body.primaryGoal || 'university'),
+      String(body.budgetPreference || 'free_only'),
+      String(body.toolPreference || 'balanced'),
+      existing?.createdAt ?? now,
+      now
+    );
+
+    const hw = (body.hardware || {}) as Record<string, unknown>;
+    const existingHw = getHardwareProfile(db, userId);
+    const hwId = existingHw?.id ?? randomUUID();
+    const osVal = VALID_OS.has(String(hw.os)) ? String(hw.os) : 'windows';
+
+    db.prepare(`
+      INSERT INTO hardware_profiles (
+        id, user_id, os, os_version, cpu_model, cpu_cores, cpu_arch,
+        ram_gb, gpu_model, gpu_type, vram_gb, free_storage_gb, total_storage_gb,
+        detected_automatically, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        os = excluded.os,
+        os_version = excluded.os_version,
+        cpu_model = excluded.cpu_model,
+        cpu_cores = excluded.cpu_cores,
+        cpu_arch = excluded.cpu_arch,
+        ram_gb = excluded.ram_gb,
+        gpu_model = excluded.gpu_model,
+        gpu_type = excluded.gpu_type,
+        vram_gb = excluded.vram_gb,
+        free_storage_gb = excluded.free_storage_gb,
+        total_storage_gb = excluded.total_storage_gb,
+        detected_automatically = excluded.detected_automatically,
+        updated_at = excluded.updated_at
+    `).run(
+      hwId,
+      userId,
+      osVal,
+      String(hw.osVersion || '11').slice(0, 64),
+      String(hw.cpuModel || 'Unknown CPU').slice(0, 128),
+      clampNumber(hw.cpuCores, 1, 256, 4),
+      String(hw.cpuArch || 'x64').slice(0, 32),
+      clampNumber(hw.ramGb, 1, 2048, 8),
+      String(hw.gpuModel || 'Integrated Graphics').slice(0, 128),
+      String(hw.gpuType || 'integrated').slice(0, 32),
+      clampNumber(hw.vramGb, 0, 256, 0),
+      clampNumber(hw.freeStorageGb, 0, 100000, 50),
+      clampNumber(hw.totalStorageGb, 1, 100000, 256),
+      hw.detectedAutomatically ? 1 : 0,
+      now
+    );
+
+    db.prepare(
+      'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(randomUUID(), 'onboarding', 'Completed DevLaunch onboarding', `Primary field: ${primaryFieldId}`, 'success', now);
+
+    const user = getPrimaryUser(db);
+    const hardware = getHardwareProfile(db, userId);
+    return res.json({ user, hardware });
+  });
+
+  // Hardware Detection & Update
+  app.get('/api/hardware/detect', async (_req, res) => {
+    const user = getPrimaryUser(db);
+    const detected = await detectLocalHardware(user?.id ?? 'preview');
+    res.json(detected);
+  });
+
+  app.put('/api/hardware', (req, res) => {
+    const user = getPrimaryUser(db);
+    if (!user) return res.status(400).json({ error: 'Complete onboarding first.' });
+    const hw = req.body as Record<string, unknown>;
+    const existing = getHardwareProfile(db, user.id);
+    const hwId = existing?.id ?? randomUUID();
+    const now = new Date().toISOString();
+
+    db.prepare(`
+      INSERT INTO hardware_profiles (
+        id, user_id, os, os_version, cpu_model, cpu_cores, cpu_arch,
+        ram_gb, gpu_model, gpu_type, vram_gb, free_storage_gb, total_storage_gb,
+        detected_automatically, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        os = excluded.os, os_version = excluded.os_version, cpu_model = excluded.cpu_model,
+        cpu_cores = excluded.cpu_cores, cpu_arch = excluded.cpu_arch, ram_gb = excluded.ram_gb,
+        gpu_model = excluded.gpu_model, gpu_type = excluded.gpu_type, vram_gb = excluded.vram_gb,
+        free_storage_gb = excluded.free_storage_gb, total_storage_gb = excluded.total_storage_gb,
+        detected_automatically = excluded.detected_automatically, updated_at = excluded.updated_at
+    `).run(
+      hwId,
+      user.id,
+      String(hw.os || existing?.os || 'windows'),
+      String(hw.osVersion || existing?.osVersion || '11'),
+      String(hw.cpuModel || existing?.cpuModel || 'Unknown CPU'),
+      Number(hw.cpuCores || existing?.cpuCores || 4),
+      String(hw.cpuArch || existing?.cpuArch || 'x64'),
+      Number(hw.ramGb || existing?.ramGb || 8),
+      String(hw.gpuModel || existing?.gpuModel || 'Integrated Graphics'),
+      String(hw.gpuType || existing?.gpuType || 'integrated'),
+      Number(hw.vramGb ?? existing?.vramGb ?? 0),
+      Number(hw.freeStorageGb ?? existing?.freeStorageGb ?? 50),
+      Number(hw.totalStorageGb ?? existing?.totalStorageGb ?? 256),
+      hw.detectedAutomatically ? 1 : 0,
+      now
+    );
+
+    return res.json(getHardwareProfile(db, user.id));
+  });
+
+  // Fields & Comparisons & Field Switcher
+  app.get('/api/fields', (_req, res) => {
+    res.json({
+      fields: listAllFields(db),
+      comparisons: listComparisons(db),
+    });
+  });
+
+  app.post('/api/fields', (req, res) => {
+    const b = req.body as Record<string, unknown>;
+    const name = String(b.name || '').trim();
+    if (!name) return res.status(400).json({ error: 'Field name is required.' });
+    const id = sanitizeSlugId(String(b.id || name));
+    if (!id) return res.status(400).json({ error: 'Valid field slug/id is required.' });
+    db.prepare(`
+      INSERT INTO technical_fields (
+        id, slug, name, category, summary, what_professionals_do,
+        essential_skills, languages, industry_applications, beginner_difficulty,
+        career_opportunities, recommended_learning_order,
+        min_ram_gb, recommended_ram_gb, gpu_required, min_storage_gb
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      id,
+      id,
+      name,
+      String(b.category || 'cs_it'),
+      String(b.summary || `${name} discipline.`),
+      String(b.whatProfessionalsDo || `Design and build ${name} solutions.`),
+      JSON.stringify(b.essentialSkills || ['Problem Solving', 'Git']),
+      JSON.stringify(b.languages || ['Python']),
+      JSON.stringify(b.industryApplications || ['Technology']),
+      String(b.beginnerDifficulty || 'moderate'),
+      JSON.stringify(b.careerOpportunities || [`${name} Specialist`]),
+      JSON.stringify(b.recommendedLearningOrder || ['Foundations', 'Core Tools', 'Applied Projects']),
+      Number(b.minRamGb || 8),
+      Number(b.recommendedRamGb || 16),
+      b.gpuRequired ? 1 : 0,
+      Number(b.minStorageGb || 20)
+    );
+    return res.status(201).json({ id, name });
+  });
+
+  app.post('/api/fields/active', (req, res) => {
+    const user = getPrimaryUser(db);
+    if (!user) return res.status(400).json({ error: 'Complete onboarding first.' });
+    const { action, fieldId } = req.body as { action: 'add' | 'remove' | 'set_primary'; fieldId: string };
+    if (!fieldId) return res.status(400).json({ error: 'fieldId is required.' });
+
+    let active = [...user.activeFieldIds];
+    let primary = user.primaryFieldId;
+
+    if (action === 'add') {
+      if (!active.includes(fieldId)) active.push(fieldId);
+    } else if (action === 'remove') {
+      active = active.filter((id) => id !== fieldId);
+      if (active.length === 0) active = [primary];
+      if (primary === fieldId) primary = active[0];
+    } else if (action === 'set_primary') {
+      primary = fieldId;
+      if (!active.includes(fieldId)) active.push(fieldId);
+    }
+
+    const now = new Date().toISOString();
+    db.prepare('UPDATE users SET primary_field_id = ?, active_field_ids = ?, updated_at = ? WHERE id = ?').run(
+      primary,
+      JSON.stringify(active),
+      now,
+      user.id
+    );
+
+    db.prepare(
+      'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(randomUUID(), 'field_switch', `Updated career path (${action})`, `Field: ${fieldId}`, 'info', now);
+
+    return res.json(getPrimaryUser(db));
+  });
+
+  // Toolkits & Hardware Evaluation & Local Scan
+  app.get('/api/toolkits', (req, res) => {
+    const user = getPrimaryUser(db);
+    const fieldId = String(req.query.fieldId || user?.primaryFieldId || 'data-science');
+    const allTools = listAllTools(db);
+    const mappings = listFieldMappings(db, fieldId);
+    const hw = user ? getHardwareProfile(db, user.id) : null;
+
+    const statusRows = db.prepare('SELECT * FROM installed_tool_status').all() as Array<Record<string, unknown>>;
+    const statusMap = new Map(
+      statusRows.map((r) => [
+        String(r.tool_id),
+        {
+          toolId: String(r.tool_id),
+          installed: Boolean(r.installed),
+          detectedVersion: r.detected_version ? String(r.detected_version) : null,
+          latestKnownVersion: r.latest_known_version ? String(r.latest_known_version) : null,
+          updateAvailable: Boolean(r.update_available),
+          executablePath: r.executable_path ? String(r.executable_path) : null,
+          checkedAt: String(r.checked_at),
+        },
+      ])
+    );
+
+    const otherFieldTools = new Set<string>();
+    if (user) {
+      for (const otherId of user.activeFieldIds) {
+        if (otherId === fieldId) continue;
+        for (const om of listFieldMappings(db, otherId)) {
+          otherFieldTools.add(om.toolId);
+        }
+      }
+    }
+
+    const items = mappings
+      .map((m) => {
+        const tool = allTools.find((t) => t.id === m.toolId);
+        if (!tool) return null;
+        const hardwareEvaluation = evaluateToolForHardware(tool, hw, allTools);
+        const installedStatus = statusMap.get(tool.id) ?? null;
+        const personalization = scoreToolForUser(
+          tool,
+          m.priority,
+          m.role,
+          hardwareEvaluation,
+          user?.experienceLevel ?? 'beginner',
+          user?.toolPreference ?? 'balanced',
+          user?.budgetPreference ?? 'free_only',
+          Boolean(installedStatus?.installed),
+          hw?.os ?? 'windows',
+          allTools,
+          m.reason
+        );
+        return {
+          mapping: m,
+          tool,
+          hardwareEvaluation,
+          installedStatus,
+          sharedAcrossFields: otherFieldTools.has(tool.id),
+          personalization,
+        };
+      })
+      .filter(Boolean)
+      .sort((a: any, b: any) => b.personalization.personalizedScore - a.personalization.personalizedScore);
+
+    res.json({
+      fieldId,
+      hardwareTier: hw ? classifyHardwareTier(hw) : 'balanced',
+      items,
+    });
+  });
+
+  app.get('/api/tools', (_req, res) => {
+    const allTools = listAllTools(db);
+    const statusRows = db.prepare('SELECT * FROM installed_tool_status').all() as Array<Record<string, unknown>>;
+    const statusMap = new Map(
+      statusRows.map((r) => [
+        String(r.tool_id),
+        {
+          toolId: String(r.tool_id),
+          installed: Boolean(r.installed),
+          detectedVersion: r.detected_version ? String(r.detected_version) : null,
+          latestKnownVersion: r.latest_known_version ? String(r.latest_known_version) : null,
+          updateAvailable: Boolean(r.update_available),
+          executablePath: r.executable_path ? String(r.executable_path) : null,
+          checkedAt: String(r.checked_at),
+        },
+      ])
+    );
+    res.json({
+      tools: allTools.map((t) => ({ tool: t, installedStatus: statusMap.get(t.id) ?? null })),
+    });
+  });
+
+  app.post('/api/tools/scan', async (_req, res) => {
+    const tools = listAllTools(db);
+    const results = await Promise.all(tools.map((t) => checkToolInstalled(t)));
+
+    const upsert = db.prepare(`
+      INSERT INTO installed_tool_status (
+        tool_id, installed, detected_version, latest_known_version, update_available, executable_path, checked_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(tool_id) DO UPDATE SET
+        installed = excluded.installed,
+        detected_version = excluded.detected_version,
+        latest_known_version = excluded.latest_known_version,
+        update_available = excluded.update_available,
+        executable_path = excluded.executable_path,
+        checked_at = excluded.checked_at
+    `);
+
+    for (const s of results) {
+      upsert.run(
+        s.toolId,
+        s.installed ? 1 : 0,
+        s.detectedVersion,
+        s.latestKnownVersion,
+        s.updateAvailable ? 1 : 0,
+        s.executablePath,
+        s.checkedAt
+      );
+    }
+
+    res.json({ scannedCount: results.length, installedCount: results.filter((r) => r.installed).length, results });
+  });
+
+  // Installation Center
+  app.get('/api/install/jobs', (_req, res) => {
+    res.json({ jobs: listInstallationJobs(db) });
+  });
+
+  app.post('/api/install/queue', (req, res) => {
+    const { toolIds } = req.body as { toolIds?: unknown };
+    if (!Array.isArray(toolIds) || toolIds.length === 0 || toolIds.some((id) => typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id))) {
+      return res.status(400).json({ error: 'toolIds must be a non-empty array of valid tool IDs.' });
+    }
+    const tools = listAllTools(db);
+    const created = [];
+    for (const id of toolIds) {
+      const tool = tools.find((t) => t.id === id);
+      if (!tool) continue;
+      const recipe = tool.recipes.find((r) => r.os === 'windows') ?? tool.recipes[0];
+      if (!recipe) continue;
+      created.push(queueInstallationJob(db, tool, recipe));
+    }
+    if (created.length === 0) {
+      return res.status(404).json({ error: 'No matching tools with installation recipes found.' });
+    }
+    return res.status(201).json({ jobs: created });
+  });
+
+  app.post('/api/install/jobs/:id/approve', async (req, res) => {
+    const job = await approveAndRunJob(db, req.params.id);
+    if (!job) return res.status(404).json({ error: 'Job not found.' });
+    return res.json({ job });
+  });
+
+  app.post('/api/install/jobs/:id/cancel', (req, res) => {
+    const job = cancelInstallationJob(db, req.params.id);
+    if (!job) return res.status(404).json({ error: 'Job not found.' });
+    return res.json({ job });
+  });
+
+  app.post('/api/install/jobs/:id/retry', (req, res) => {
+    const job = retryInstallationJob(db, req.params.id);
+    if (!job) return res.status(404).json({ error: 'Job not found.' });
+    return res.json({ job });
+  });
+
+  // Environment Doctor
+  app.get('/api/doctor/reports', (_req, res) => {
+    const rows = db
+      .prepare('SELECT * FROM diagnostic_reports ORDER BY ran_at DESC LIMIT 10')
+      .all() as Array<Record<string, unknown>>;
+    res.json({
+      reports: rows.map((r) => ({
+        id: String(r.id),
+        mode: r.mode,
+        fieldId: r.field_id ? String(r.field_id) : undefined,
+        ranAt: String(r.ran_at),
+        summary: JSON.parse(String(r.summary)),
+        issues: JSON.parse(String(r.issues)),
+      })),
+    });
+  });
+
+  app.post('/api/doctor/scan', async (req, res) => {
+    const { mode = 'quick', fieldId } = (req.body || {}) as { mode?: 'quick' | 'full' | 'field'; fieldId?: string };
+    if (!VALID_DIAG_MODES.has(mode)) {
+      return res.status(400).json({ error: 'Invalid diagnostic scan mode.' });
+    }
+    const report = await runEnvironmentScan(db, mode, fieldId);
+    return res.json({ report });
+  });
+
+  app.post('/api/doctor/fix', async (req, res) => {
+    const { fixId } = req.body as { fixId?: string };
+    if (!fixId) return res.status(400).json({ error: 'fixId is required.' });
+    const result = await applySafeDiagnosticFix(db, fixId);
+    return res.json(result);
+  });
+
+  // Learning Roadmaps & Learning Intelligence
+  app.get('/api/roadmaps', (req, res) => {
+    const fieldId = req.query.fieldId ? String(req.query.fieldId) : undefined;
+    res.json({ roadmaps: listRoadmaps(db, fieldId) });
+  });
+
+  app.get('/api/learning/intelligence', (req, res) => {
+    const user = getPrimaryUser(db);
+    const fieldId = String(req.query.fieldId || user?.primaryFieldId || 'data-science');
+    const roadmap = listRoadmaps(db, fieldId)[0] ?? null;
+    const skillGap = computeSkillGapAnalysis(db, fieldId);
+    const nextAction = computeNextLearningAction(db, fieldId);
+    const projects = listProjects(db, fieldId);
+    const resources = listResources(db, fieldId);
+    res.json({ roadmap, skillGap, nextAction, projects, resources });
+  });
+
+  app.post('/api/roadmaps/reset', (req, res) => {
+    const { fieldId, confirm } = req.body as { fieldId?: string; confirm?: boolean };
+    if (!fieldId || confirm !== true) {
+      return res.status(400).json({ error: 'Explicit confirm: true and fieldId are required to reset progress.' });
+    }
+    const roadmap = listRoadmaps(db, fieldId)[0];
+    if (!roadmap) return res.status(404).json({ error: 'Roadmap not found for field.' });
+    db.prepare(
+      "UPDATE roadmap_milestones SET status = 'not_started', completed = 0, completed_exercises = 0 WHERE roadmap_id = ?"
+    ).run(roadmap.id);
+    db.prepare(
+      'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(randomUUID(), 'roadmap', `Reset roadmap progress`, `Field: ${fieldId}`, 'info', new Date().toISOString());
+    return res.json({ ok: true });
+  });
+
+  app.patch('/api/roadmaps/milestones/:id', (req, res) => {
+    const { completed, status, completedExercises, notes } = req.body as {
+      completed?: boolean;
+      status?: string;
+      completedExercises?: number;
+      notes?: string;
+    };
+    if (status !== undefined && !VALID_MILESTONE_STATUS.has(status)) {
+      return res.status(400).json({ error: 'Invalid milestone status.' });
+    }
+    const existing = db.prepare('SELECT * FROM roadmap_milestones WHERE id = ?').get(req.params.id) as
+      | Record<string, unknown>
+      | undefined;
+    if (!existing) return res.status(404).json({ error: 'Milestone not found.' });
+
+    const nextStatus = status ?? (completed !== undefined ? (completed ? 'completed' : 'not_started') : String(existing.status || 'not_started'));
+    const nextCompleted = nextStatus === 'completed' ? 1 : 0;
+    const nextExercises =
+      completedExercises !== undefined ? clampNumber(completedExercises, 0, 100, 0) : Number(existing.completed_exercises || 0);
+    const nextNotes = notes !== undefined ? String(notes).slice(0, 2000) : String(existing.notes || '');
+
+    db.prepare('UPDATE roadmap_milestones SET status = ?, completed = ?, completed_exercises = ?, notes = ? WHERE id = ?').run(
+      nextStatus,
+      nextCompleted,
+      nextExercises,
+      nextNotes,
+      req.params.id
+    );
+
+    if (nextStatus === 'completed' || nextStatus === 'in_progress') {
+      db.prepare(
+        'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+      ).run(
+        randomUUID(),
+        'roadmap',
+        `${nextStatus === 'completed' ? 'Completed' : 'Started'} milestone: ${String(existing.title)}`,
+        String(existing.stage_title),
+        'success',
+        new Date().toISOString()
+      );
+    }
+
+    return res.json({ ok: true, status: nextStatus, completed: Boolean(nextCompleted) });
+  });
+
+  // Project Lab
+  app.get('/api/projects', (req, res) => {
+    const fieldId = req.query.fieldId ? String(req.query.fieldId) : undefined;
+    res.json({ projects: listProjects(db, fieldId) });
+  });
+
+  app.patch('/api/projects/:id', (req, res) => {
+    const { status, githubUrl, notes, completedStages } = req.body as {
+      status?: string;
+      githubUrl?: string;
+      notes?: string;
+      completedStages?: unknown;
+    };
+    if (status !== undefined && !VALID_PROJECT_STATUS.has(status)) {
+      return res.status(400).json({ error: 'Invalid project status.' });
+    }
+    if (githubUrl !== undefined && !isSafeHttpUrl(githubUrl)) {
+      return res.status(400).json({ error: 'Invalid repository URL. Must start with http:// or https://.' });
+    }
+    if (completedStages !== undefined && (!Array.isArray(completedStages) || completedStages.some((x) => !Number.isInteger(x) || x < 0))) {
+      return res.status(400).json({ error: 'completedStages must be an array of non-negative integers.' });
+    }
+    const existing = db.prepare('SELECT * FROM projects WHERE id = ?').get(req.params.id) as
+      | Record<string, unknown>
+      | undefined;
+    if (!existing) return res.status(404).json({ error: 'Project not found.' });
+
+    const nextCompletedStages =
+      completedStages !== undefined ? JSON.stringify(completedStages) : String(existing.completed_stages || '[]');
+
+    db.prepare('UPDATE projects SET status = ?, github_url = ?, notes = ?, completed_stages = ? WHERE id = ?').run(
+      status ?? String(existing.status),
+      githubUrl ?? String(existing.github_url || ''),
+      notes !== undefined ? String(notes).slice(0, 2000) : String(existing.notes || ''),
+      nextCompletedStages,
+      req.params.id
+    );
+    return res.json({ ok: true });
+  });
+
+  // Knowledge Center & Bookmarks
+  app.get('/api/resources', (req, res) => {
+    const fieldId = req.query.fieldId ? String(req.query.fieldId) : undefined;
+    res.json({ resources: listResources(db, fieldId) });
+  });
+
+  app.post('/api/bookmarks/toggle', (req, res) => {
+    const { itemType, itemId } = req.body as { itemType: string; itemId: string };
+    const existing = db
+      .prepare('SELECT * FROM bookmarks WHERE item_type = ? AND item_id = ?')
+      .get(itemType, itemId);
+    if (existing) {
+      db.prepare('DELETE FROM bookmarks WHERE item_type = ? AND item_id = ?').run(itemType, itemId);
+      return res.json({ bookmarked: false });
+    }
+    db.prepare('INSERT INTO bookmarks (item_type, item_id, created_at) VALUES (?, ?, ?)').run(
+      itemType,
+      itemId,
+      new Date().toISOString()
+    );
+    return res.json({ bookmarked: true });
+  });
+
+  // Environment Profiles
+  app.get('/api/environments', (_req, res) => {
+    const rows = db.prepare('SELECT * FROM environment_profiles ORDER BY created_at DESC').all() as Array<
+      Record<string, unknown>
+    >;
+    res.json({
+      environments: rows.map((r) => ({
+        id: String(r.id),
+        name: String(r.name),
+        fieldId: String(r.field_id),
+        runtimeType: String(r.runtime_type),
+        runtimeVersion: String(r.runtime_version),
+        packages: JSON.parse(String(r.packages)),
+        envVars: JSON.parse(String(r.env_vars)),
+        exportManifest: String(r.export_manifest),
+        createdAt: String(r.created_at),
+      })),
+    });
+  });
+
+  app.post('/api/environments', (req, res) => {
+    const b = req.body as Record<string, unknown>;
+    const name = String(b.name || '').trim();
+    if (!name) return res.status(400).json({ error: 'Environment name is required.' });
+    const packages = Array.isArray(b.packages) ? b.packages.map(String) : [];
+    const runtimeType = String(b.runtimeType || 'python_venv');
+    if (!VALID_RUNTIME_TYPES.has(runtimeType)) {
+      return res.status(400).json({ error: 'Invalid runtimeType.' });
+    }
+    const manifest =
+      runtimeType === 'nodejs'
+        ? JSON.stringify({ name: name.toLowerCase().replace(/\s+/g, '-'), dependencies: Object.fromEntries(packages.map((p) => [p, 'latest'])) }, null, 2)
+        : packages.join('\n') + '\n';
+
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO environment_profiles (
+        id, name, field_id, runtime_type, runtime_version, packages, env_vars, export_manifest, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      id,
+      name,
+      String(b.fieldId || 'data-science'),
+      runtimeType,
+      String(b.runtimeVersion || '3.12'),
+      JSON.stringify(packages),
+      JSON.stringify(b.envVars || {}),
+      manifest,
+      now
+    );
+
+    return res.status(201).json({ id, name, exportManifest: manifest });
+  });
+
+  app.delete('/api/environments/:id', (req, res) => {
+    db.prepare('DELETE FROM environment_profiles WHERE id = ?').run(req.params.id);
+    res.json({ ok: true });
+  });
+
+  // AI Assistant & LLM Settings
+  app.get('/api/ai/history', (_req, res) => {
+    const rows = db
+      .prepare('SELECT id, role, content, created_at FROM ai_conversations ORDER BY created_at ASC LIMIT 60')
+      .all() as Array<Record<string, unknown>>;
+    res.json({
+      messages: rows.map((r) => ({
+        id: String(r.id),
+        role: String(r.role),
+        content: String(r.content),
+        createdAt: String(r.created_at),
+      })),
+    });
+  });
+
+  app.post('/api/ai/chat', async (req, res) => {
+    const { message } = req.body as { message?: string };
+    if (!message || !message.trim()) {
+      return res.status(400).json({ error: 'message is required.' });
+    }
+    const result = await askAssistant(db, message.trim());
+    return res.json(result);
+  });
+
+  app.get('/api/settings/llm', (_req, res) => {
+    res.json(getLlmConfigMasked(db));
+  });
+
+  app.put('/api/settings/llm', (req, res) => {
+    saveLlmConfig(db, req.body);
+    res.json(getLlmConfigMasked(db));
+  });
+
+  // Dashboard Summary
+  app.get('/api/dashboard', (_req, res) => {
+    const user = getPrimaryUser(db);
+    const hardware = user ? getHardwareProfile(db, user.id) : null;
+    const fields = listAllFields(db);
+    const primaryField = fields.find((f) => f.id === user?.primaryFieldId) ?? null;
+    const activeFields = (user?.activeFieldIds ?? [])
+      .map((id) => fields.find((f) => f.id === id))
+      .filter(Boolean);
+
+    const installedStatuses = db
+      .prepare('SELECT * FROM installed_tool_status')
+      .all() as Array<Record<string, unknown>>;
+    const installedCount = installedStatuses.filter((s) => Boolean(s.installed)).length;
+    const updatesCount = installedStatuses.filter((s) => Boolean(s.update_available)).length;
+
+    const toolkitMappings = user ? listFieldMappings(db, user.primaryFieldId) : [];
+    const installedSet = new Set(installedStatuses.filter((s) => Boolean(s.installed)).map((s) => String(s.tool_id)));
+    const toolkitInstalled = toolkitMappings.filter((m) => installedSet.has(m.toolId)).length;
+    const toolkitCompletionPct =
+      toolkitMappings.length > 0 ? Math.round((toolkitInstalled / toolkitMappings.length) * 100) : 0;
+
+    const pendingJobs = listInstallationJobs(db).filter((j) =>
+      ['awaiting_approval', 'queued', 'validating', 'downloading', 'installing', 'verifying'].includes(j.status)
+    ).length;
+
+    const latestDiagRow = db
+      .prepare('SELECT * FROM diagnostic_reports ORDER BY ran_at DESC LIMIT 1')
+      .get() as Record<string, unknown> | undefined;
+
+    const roadmaps = user ? listRoadmaps(db, user.primaryFieldId) : [];
+    const currentRoadmap = roadmaps[0] ?? null;
+    const projects = user ? listProjects(db, user.primaryFieldId) : [];
+    const skillGap = user ? computeSkillGapAnalysis(db, user.primaryFieldId) : null;
+    const nextAction = user ? computeNextLearningAction(db, user.primaryFieldId) : null;
+    const activity = db
+      .prepare('SELECT * FROM activity_history ORDER BY created_at DESC LIMIT 10')
+      .all() as Array<Record<string, unknown>>;
+
+    res.json({
+      user,
+      hardware,
+      hardwareTier: hardware ? classifyHardwareTier(hardware) : 'balanced',
+      primaryField,
+      activeFields,
+      stats: {
+        installedCount,
+        updatesCount,
+        toolkitCompletionPct,
+        toolkitTotal: toolkitMappings.length,
+        toolkitInstalled,
+        pendingJobs,
+      },
+      latestDiagnostic: latestDiagRow
+        ? {
+            id: String(latestDiagRow.id),
+            mode: latestDiagRow.mode,
+            ranAt: String(latestDiagRow.ran_at),
+            summary: JSON.parse(String(latestDiagRow.summary)),
+          }
+        : null,
+      currentRoadmap,
+      projects,
+      learningIntelligence: {
+        skillGap,
+        nextAction,
+      },
+      recentActivity: activity.map((a) => ({
+        id: String(a.id),
+        type: String(a.type),
+        title: String(a.title),
+        detail: String(a.detail),
+        status: String(a.status),
+        createdAt: String(a.created_at),
+      })),
+    });
+  });
+
+  // Local Beta Feedback (stored in SQLite only, never uploaded automatically)
+  app.get('/api/feedback', (_req, res) => {
+    const rows = db.prepare('SELECT * FROM beta_feedback ORDER BY created_at DESC LIMIT 100').all() as Array<
+      Record<string, unknown>
+    >;
+    res.json({
+      feedback: rows.map((r) => ({
+        id: String(r.id),
+        category: String(r.category),
+        title: String(r.title),
+        description: String(r.description),
+        contextFieldId: r.context_field_id ? String(r.context_field_id) : null,
+        section: r.section ? String(r.section) : null,
+        toolId: r.tool_id ? String(r.tool_id) : null,
+        status: String(r.status),
+        createdAt: String(r.created_at),
+      })),
+    });
+  });
+
+  app.post('/api/feedback', (req, res) => {
+    const { category, title, description, contextFieldId, section, toolId } = req.body as {
+      category?: string;
+      title?: string;
+      description?: string;
+      contextFieldId?: string;
+      section?: string;
+      toolId?: string;
+    };
+    if (!category || !VALID_FEEDBACK_CATEGORIES.has(category)) {
+      return res.status(400).json({ error: 'Invalid feedback category.' });
+    }
+    const cleanTitle = String(title || '').trim().slice(0, 140);
+    if (!cleanTitle) {
+      return res.status(400).json({ error: 'Feedback title is required.' });
+    }
+    const cleanDesc = String(description || '').trim().slice(0, 2000);
+    const cleanSection = section ? String(section).trim().slice(0, 64) : null;
+    const cleanToolId = toolId ? String(toolId).trim().slice(0, 64) : null;
+    const id = randomUUID();
+    const now = new Date().toISOString();
+    db.prepare(
+      'INSERT INTO beta_feedback (id, category, title, description, context_field_id, section, tool_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    ).run(id, category, cleanTitle, cleanDesc, contextFieldId ?? null, cleanSection, cleanToolId, 'saved_locally', now);
+
+    return res.status(201).json({
+      id,
+      category,
+      title: cleanTitle,
+      description: cleanDesc,
+      section: cleanSection,
+      toolId: cleanToolId,
+      status: 'saved_locally',
+      createdAt: now,
+    });
+  });
+
+  app.delete('/api/feedback/:id', (req, res) => {
+    db.prepare('DELETE FROM beta_feedback WHERE id = ?').run(req.params.id);
+    res.json({ ok: true });
+  });
+
+  // Activity, Export & Data Deletion
+  app.get('/api/activity', (_req, res) => {
+    const rows = db
+      .prepare('SELECT * FROM activity_history ORDER BY created_at DESC LIMIT 100')
+      .all() as Array<Record<string, unknown>>;
+    res.json({
+      activity: rows.map((a) => ({
+        id: String(a.id),
+        type: String(a.type),
+        title: String(a.title),
+        detail: String(a.detail),
+        status: String(a.status),
+        createdAt: String(a.created_at),
+      })),
+    });
+  });
+
+  app.get('/api/export', (_req, res) => {
+    const user = getPrimaryUser(db);
+    const hardware = user ? getHardwareProfile(db, user.id) : null;
+    res.json({
+      exportedAt: new Date().toISOString(),
+      user,
+      hardware,
+      roadmaps: listRoadmaps(db),
+      projects: listProjects(db),
+    });
+  });
+
+  // Safe Timestamped Backup & Restore (never overwrites existing backups silently)
+  const getBackupDir = () => {
+    const dbPath = process.env.DEVLAUNCH_DB_PATH;
+    const baseDir = dbPath && dbPath !== ':memory:' ? path.dirname(dbPath) : path.resolve(process.cwd(), 'data');
+    const dir = path.join(baseDir, 'backups');
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+  };
+
+  app.get('/api/backups', (_req, res) => {
+    const dir = getBackupDir();
+    const files = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.json'))
+      .sort()
+      .reverse()
+      .map((f) => {
+        const stat = fs.statSync(path.join(dir, f));
+        return { filename: f, sizeBytes: stat.size, createdAt: stat.mtime.toISOString() };
+      });
+    res.json({ backups: files });
+  });
+
+  app.post('/api/backups/create', (_req, res) => {
+    const dir = getBackupDir();
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    let filename = `devlaunch-backup-${stamp}.json`;
+    let target = path.join(dir, filename);
+    if (fs.existsSync(target)) {
+      filename = `devlaunch-backup-${stamp}-${randomUUID().slice(0, 6)}.json`;
+      target = path.join(dir, filename);
+    }
+
+    const user = getPrimaryUser(db);
+    const hardware = user ? getHardwareProfile(db, user.id) : null;
+    const milestones = db.prepare('SELECT id, completed, notes FROM roadmap_milestones').all();
+    const projects = db.prepare('SELECT id, status, github_url, notes FROM projects').all();
+    const environments = db.prepare('SELECT * FROM environment_profiles').all();
+
+    const snapshot = {
+      version: 1,
+      createdAt: new Date().toISOString(),
+      user,
+      hardware,
+      milestones,
+      projects,
+      environments,
+    };
+
+    fs.writeFileSync(target, JSON.stringify(snapshot, null, 2), 'utf8');
+    db.prepare(
+      'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(randomUUID(), 'environment', 'Created database backup', filename, 'success', new Date().toISOString());
+
+    return res.status(201).json({ filename, createdAt: snapshot.createdAt });
+  });
+
+  app.post('/api/backups/restore', (req, res) => {
+    const { filename } = req.body as { filename?: string };
+    if (!filename || !/^[a-zA-Z0-9._-]+\.json$/.test(filename)) {
+      return res.status(400).json({ error: 'Invalid backup filename.' });
+    }
+    const dir = getBackupDir();
+    const target = path.join(dir, filename);
+    if (!fs.existsSync(target)) {
+      return res.status(404).json({ error: 'Backup file not found.' });
+    }
+
+    const snapshot = JSON.parse(fs.readFileSync(target, 'utf8')) as {
+      user?: any;
+      hardware?: any;
+      milestones?: Array<{ id: string; completed: number; notes: string }>;
+      projects?: Array<{ id: string; status: string; github_url: string; notes: string }>;
+    };
+
+    db.exec('BEGIN');
+    try {
+      if (snapshot.user) {
+        const u = snapshot.user;
+        db.prepare(`
+          INSERT INTO users (
+            id, username, primary_field_id, active_field_ids, experience_level,
+            status, primary_goal, budget_preference, tool_preference, onboarding_completed, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET
+            username = excluded.username,
+            primary_field_id = excluded.primary_field_id,
+            active_field_ids = excluded.active_field_ids,
+            updated_at = excluded.updated_at
+        `).run(
+          u.id, u.username, u.primaryFieldId, JSON.stringify(u.activeFieldIds || []),
+          u.experienceLevel, u.status, u.primaryGoal, u.budgetPreference, u.toolPreference,
+          u.onboardingCompleted ? 1 : 0, u.createdAt, new Date().toISOString()
+        );
+      }
+      if (snapshot.hardware) {
+        const h = snapshot.hardware;
+        db.prepare(`
+          INSERT INTO hardware_profiles (
+            id, user_id, os, os_version, cpu_model, cpu_cores, cpu_arch,
+            ram_gb, gpu_model, gpu_type, vram_gb, free_storage_gb, total_storage_gb,
+            detected_automatically, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ON CONFLICT(id) DO UPDATE SET
+            ram_gb = excluded.ram_gb, gpu_model = excluded.gpu_model, vram_gb = excluded.vram_gb,
+            free_storage_gb = excluded.free_storage_gb, updated_at = excluded.updated_at
+        `).run(
+          h.id, h.userId, h.os, h.osVersion, h.cpuModel, h.cpuCores, h.cpuArch,
+          h.ramGb, h.gpuModel, h.gpuType, h.vramGb, h.freeStorageGb, h.totalStorageGb,
+          h.detectedAutomatically ? 1 : 0, new Date().toISOString()
+        );
+      }
+      if (Array.isArray(snapshot.milestones)) {
+        const updMs = db.prepare('UPDATE roadmap_milestones SET completed = ?, notes = ? WHERE id = ?');
+        for (const m of snapshot.milestones) {
+          updMs.run(m.completed ? 1 : 0, m.notes || '', m.id);
+        }
+      }
+      if (Array.isArray(snapshot.projects)) {
+        const updPr = db.prepare('UPDATE projects SET status = ?, github_url = ?, notes = ? WHERE id = ?');
+        for (const p of snapshot.projects) {
+          updPr.run(p.status || 'not_started', p.github_url || '', p.notes || '', p.id);
+        }
+      }
+      db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      return res.status(500).json({ error: (err as Error).message });
+    }
+
+    return res.json({ ok: true, restored: filename });
+  });
+
+  app.delete('/api/user-data', (_req, res) => {
+    db.exec(`
+      DELETE FROM ai_conversations;
+      DELETE FROM activity_history;
+      DELETE FROM diagnostic_reports;
+      DELETE FROM installation_jobs;
+      DELETE FROM installed_tool_status;
+      DELETE FROM hardware_profiles;
+      DELETE FROM users;
+      DELETE FROM app_settings;
+      UPDATE roadmap_milestones SET completed = 0, notes = '';
+      UPDATE projects SET status = 'not_started', github_url = '', notes = '';
+    `);
+    res.json({ ok: true });
+  });
+
+  // Serve built frontend static bundle when configured (for Desktop / single-process mode)
+  const staticDir = process.env.DEVLAUNCH_STATIC_DIR;
+  if (staticDir && fs.existsSync(staticDir)) {
+    app.use(express.static(staticDir));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api')) return next();
+      res.sendFile(path.join(staticDir, 'index.html'));
+    });
+  }
+
+  // Global error handler — return safe JSON without leaking stack traces
+  app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const status = err.message === 'CORS origin not allowed' ? 403 : 500;
+    res.status(status).json({ error: err.message || 'Internal server error' });
+  });
+
+  return app;
+}

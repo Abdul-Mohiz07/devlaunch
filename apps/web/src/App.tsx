@@ -1,0 +1,201 @@
+import React, { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { api } from './lib/api';
+import { Layout, type NavSection } from './components/Layout';
+import { OnboardingWizard } from './components/OnboardingWizard';
+import { CommandPalette } from './components/CommandPalette';
+import { DashboardPage } from './pages/DashboardPage';
+import { ExploreFieldsPage } from './pages/ExploreFieldsPage';
+import { CareerPathsPage } from './pages/CareerPathsPage';
+import { ToolkitsPage } from './pages/ToolkitsPage';
+import { InstallerPage } from './pages/InstallerPage';
+import { DoctorPage } from './pages/DoctorPage';
+import { KnowledgePage, ProjectsPage, RoadmapsPage } from './pages/LearningPages';
+import { ActivityPage, AiAssistantPage, EnvironmentsPage, SettingsPage, UpdatesPage } from './pages/SystemPages';
+
+export function App() {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [profile, setProfile] = useState<{ onboardingCompleted: boolean; user: any; hardware: any } | null>(null);
+  const [fieldsData, setFieldsData] = useState<{ fields: any[]; comparisons: any[] }>({ fields: [], comparisons: [] });
+  const [dashboard, setDashboard] = useState<any>(null);
+  const [section, setSection] = useState<NavSection>('overview');
+  const [scanning, setScanning] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [catalogTools, setCatalogTools] = useState<any[]>([]);
+  const [catalogProjects, setCatalogProjects] = useState<any[]>([]);
+  const [catalogResources, setCatalogResources] = useState<any[]>([]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    };
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const loadAll = async () => {
+    try {
+      setError(null);
+      const [prof, flds] = await Promise.all([api.getProfile(), api.getFields()]);
+      setProfile(prof);
+      setFieldsData(flds);
+      if (prof.onboardingCompleted) {
+        const [dash, tls, projs, res] = await Promise.all([
+          api.getDashboard(),
+          api.getTools(),
+          api.getProjects(),
+          api.getResources(),
+        ]);
+        setDashboard(dash);
+        setCatalogTools(tls.tools);
+        setCatalogProjects(projs.projects);
+        setCatalogResources(res.resources);
+      }
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  const handleScanTools = async () => {
+    setScanning(true);
+    try {
+      await api.scanTools();
+      const dash = await api.getDashboard();
+      setDashboard(dash);
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#060913] flex items-center justify-center text-slate-300 gap-2">
+        <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
+        <span>Loading DevLaunch...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-[#060913] flex items-center justify-center p-4">
+        <div className="max-w-md p-6 rounded-xl bg-[#0b1120] border border-red-500/30 text-center space-y-3">
+          <div className="text-red-400 font-semibold">Unable to reach DevLaunch Server</div>
+          <p className="text-xs text-slate-400">{error}</p>
+          <button
+            onClick={loadAll}
+            className="px-4 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white"
+          >
+            Retry Connection
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profile?.onboardingCompleted) {
+    return <OnboardingWizard fields={fieldsData.fields} onComplete={loadAll} />;
+  }
+
+  const primaryFieldId = profile.user?.primaryFieldId || 'data-science';
+  const primaryFieldName = fieldsData.fields.find((f) => f.id === primaryFieldId)?.name || primaryFieldId;
+
+  return (
+    <Layout
+      activeSection={section}
+      onSelectSection={setSection}
+      onOpenSearch={() => setSearchOpen(true)}
+      isOnline={isOnline}
+      username={profile.user?.username}
+      primaryFieldName={primaryFieldName}
+      hardwareTier={dashboard?.hardwareTier}
+    >
+      <CommandPalette
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        fields={fieldsData.fields}
+        tools={catalogTools}
+        projects={catalogProjects}
+        resources={catalogResources}
+        onNavigate={setSection}
+      />
+      {section === 'overview' && (
+        <DashboardPage
+          data={dashboard}
+          onNavigate={setSection}
+          onScanTools={handleScanTools}
+          scanning={scanning}
+        />
+      )}
+      {section === 'explore' && (
+        <ExploreFieldsPage
+          fields={fieldsData.fields}
+          comparisons={fieldsData.comparisons}
+          activeFieldIds={profile.user?.activeFieldIds || []}
+          onRefresh={loadAll}
+        />
+      )}
+      {section === 'careers' && (
+        <CareerPathsPage
+          user={profile.user}
+          fields={fieldsData.fields}
+          onRefresh={loadAll}
+          onNavigate={setSection}
+        />
+      )}
+      {section === 'toolkits' && (
+        <ToolkitsPage
+          fields={fieldsData.fields}
+          primaryFieldId={primaryFieldId}
+          onNavigate={setSection}
+        />
+      )}
+      {section === 'installer' && <InstallerPage />}
+      {section === 'doctor' && <DoctorPage primaryFieldId={primaryFieldId} />}
+      {section === 'environments' && (
+        <EnvironmentsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
+      )}
+      {section === 'roadmaps' && (
+        <RoadmapsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
+      )}
+      {section === 'projects' && (
+        <ProjectsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
+      )}
+      {section === 'ai' && <AiAssistantPage />}
+      {section === 'knowledge' && <KnowledgePage />}
+      {section === 'updates' && (
+        <UpdatesPage
+          onQueueUpdate={async (toolId) => {
+            await api.queueInstall([toolId]);
+            setSection('installer');
+          }}
+        />
+      )}
+      {section === 'activity' && <ActivityPage />}
+      {section === 'settings' && <SettingsPage hardware={profile.hardware} onRefresh={loadAll} />}
+    </Layout>
+  );
+}
+
+export default App;

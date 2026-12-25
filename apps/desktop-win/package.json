@@ -1,0 +1,52 @@
+{
+  "name": "@devlaunch/desktop-win",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DevLaunch Native Windows Desktop Application & NSIS Installer",
+  "main": "main.cjs",
+  "scripts": {
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "dist:win": "node scripts/prepare-assets.mjs && electron-builder --win nsis",
+    "dist:iexpress": "node scripts/build-iexpress.mjs"
+  },
+  "build": {
+    "appId": "com.devlaunch.desktop",
+    "productName": "DevLaunch",
+    "copyright": "Copyright © 2026 DevLaunch",
+    "directories": {
+      "output": "dist-installer",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DevLaunch",
+      "uninstallDisplayName": "DevLaunch"
+    }
+  },
+  "dependencies": {
+    "@devlaunch/shared": "*",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

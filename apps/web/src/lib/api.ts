@@ -1,0 +1,104 @@
+export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
+  const res = await fetch(url, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(options?.headers || {}),
+    },
+    ...options,
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() => ({}));
+    throw new Error((errBody as { error?: string }).error || `Request failed (${res.status})`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  getHealth: () =>
+    apiFetch<{
+      ok: boolean;
+      appVersion?: string;
+      offlineCapable?: boolean;
+      platform: string;
+      nodeVersion: string;
+      wingetAvailable: boolean;
+      wingetVersion: string | null;
+    }>('/api/health'),
+  checkAppUpdate: () =>
+    apiFetch<{
+      currentVersion: string;
+      latestVersion: string;
+      updateAvailable: boolean;
+      releaseNotes: string[];
+      downloadUrl?: string;
+      sha256?: string;
+      source: string;
+      checkedAt: string;
+    }>('/api/app/update-check'),
+  getProfile: () => apiFetch<{ onboardingCompleted: boolean; user: any; hardware: any }>('/api/profile'),
+  submitOnboarding: (payload: any) => apiFetch('/api/onboarding', { method: 'POST', body: JSON.stringify(payload) }),
+  detectHardware: () => apiFetch<any>('/api/hardware/detect'),
+  updateHardware: (payload: any) => apiFetch('/api/hardware', { method: 'PUT', body: JSON.stringify(payload) }),
+  getDashboard: () => apiFetch<any>('/api/dashboard'),
+  getFields: () => apiFetch<{ fields: any[]; comparisons: any[] }>('/api/fields'),
+  createField: (payload: any) => apiFetch('/api/fields', { method: 'POST', body: JSON.stringify(payload) }),
+  switchActiveField: (action: 'add' | 'remove' | 'set_primary', fieldId: string) =>
+    apiFetch('/api/fields/active', { method: 'POST', body: JSON.stringify({ action, fieldId }) }),
+  getToolkit: (fieldId?: string) =>
+    apiFetch<{ fieldId: string; hardwareTier: string; items: any[] }>(
+      `/api/toolkits${fieldId ? `?fieldId=${encodeURIComponent(fieldId)}` : ''}`
+    ),
+  getTools: () => apiFetch<{ tools: any[] }>('/api/tools'),
+  scanTools: () => apiFetch<{ scannedCount: number; installedCount: number; results: any[] }>('/api/tools/scan', { method: 'POST' }),
+  getInstallJobs: () => apiFetch<{ jobs: any[] }>('/api/install/jobs'),
+  queueInstall: (toolIds: string[]) => apiFetch<{ jobs: any[] }>('/api/install/queue', { method: 'POST', body: JSON.stringify({ toolIds }) }),
+  approveInstall: (jobId: string) => apiFetch<{ job: any }>(`/api/install/jobs/${jobId}/approve`, { method: 'POST' }),
+  cancelInstall: (jobId: string) => apiFetch<{ job: any }>(`/api/install/jobs/${jobId}/cancel`, { method: 'POST' }),
+  retryInstall: (jobId: string) => apiFetch<{ job: any }>(`/api/install/jobs/${jobId}/retry`, { method: 'POST' }),
+  getDoctorReports: () => apiFetch<{ reports: any[] }>('/api/doctor/reports'),
+  runDoctorScan: (mode: 'quick' | 'full' | 'field', fieldId?: string) =>
+    apiFetch<{ report: any }>('/api/doctor/scan', { method: 'POST', body: JSON.stringify({ mode, fieldId }) }),
+  applyDoctorFix: (fixId: string) =>
+    apiFetch<{ ok: boolean; output: string }>('/api/doctor/fix', { method: 'POST', body: JSON.stringify({ fixId }) }),
+  getRoadmaps: (fieldId?: string) =>
+    apiFetch<{ roadmaps: any[] }>(`/api/roadmaps${fieldId ? `?fieldId=${encodeURIComponent(fieldId)}` : ''}`),
+  getLearningIntelligence: (fieldId?: string) =>
+    apiFetch<{ roadmap: any; skillGap: any; nextAction: any; projects: any[]; resources: any[] }>(
+      `/api/learning/intelligence${fieldId ? `?fieldId=${encodeURIComponent(fieldId)}` : ''}`
+    ),
+  resetRoadmap: (fieldId: string) =>
+    apiFetch('/api/roadmaps/reset', { method: 'POST', body: JSON.stringify({ fieldId, confirm: true }) }),
+  updateMilestone: (id: string, patch: { completed?: boolean; status?: string; completedExercises?: number; notes?: string }) =>
+    apiFetch(`/api/roadmaps/milestones/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  getProjects: (fieldId?: string) =>
+    apiFetch<{ projects: any[] }>(`/api/projects${fieldId ? `?fieldId=${encodeURIComponent(fieldId)}` : ''}`),
+  updateProject: (id: string, patch: { status?: string; githubUrl?: string; notes?: string; completedStages?: number[] }) =>
+    apiFetch(`/api/projects/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  getResources: (fieldId?: string) =>
+    apiFetch<{ resources: any[] }>(`/api/resources${fieldId ? `?fieldId=${encodeURIComponent(fieldId)}` : ''}`),
+  toggleBookmark: (itemType: string, itemId: string) =>
+    apiFetch<{ bookmarked: boolean }>('/api/bookmarks/toggle', { method: 'POST', body: JSON.stringify({ itemType, itemId }) }),
+  getEnvironments: () => apiFetch<{ environments: any[] }>('/api/environments'),
+  createEnvironment: (payload: any) => apiFetch('/api/environments', { method: 'POST', body: JSON.stringify(payload) }),
+  deleteEnvironment: (id: string) => apiFetch(`/api/environments/${id}`, { method: 'DELETE' }),
+  getAiHistory: () => apiFetch<{ messages: any[] }>('/api/ai/history'),
+  sendAiMessage: (message: string) => apiFetch<{ reply: string; usedExternalLlm: boolean }>('/api/ai/chat', { method: 'POST', body: JSON.stringify({ message }) }),
+  getLlmSettings: () => apiFetch<{ configured: boolean; provider: string; model: string }>('/api/settings/llm'),
+  saveLlmSettings: (payload: any) => apiFetch('/api/settings/llm', { method: 'PUT', body: JSON.stringify(payload) }),
+  getActivity: () => apiFetch<{ activity: any[] }>('/api/activity'),
+  exportData: () => apiFetch<any>('/api/export'),
+  getBackups: () => apiFetch<{ backups: any[] }>('/api/backups'),
+  createBackup: () => apiFetch<{ filename: string; createdAt: string }>('/api/backups/create', { method: 'POST' }),
+  restoreBackup: (filename: string) => apiFetch('/api/backups/restore', { method: 'POST', body: JSON.stringify({ filename }) }),
+  getFeedback: () => apiFetch<{ feedback: any[] }>('/api/feedback'),
+  submitFeedback: (payload: {
+    category: string;
+    title: string;
+    description: string;
+    contextFieldId?: string;
+    section?: string;
+    toolId?: string;
+  }) => apiFetch('/api/feedback', { method: 'POST', body: JSON.stringify(payload) }),
+  deleteFeedback: (id: string) => apiFetch(`/api/feedback/${id}`, { method: 'DELETE' }),
+  deleteUserData: () => apiFetch('/api/user-data', { method: 'DELETE' }),
+};

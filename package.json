@@ -1,0 +1,20 @@
+{
+  "name": "devlaunch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DevLaunch — The Complete IT & Engineering Career Launch Ecosystem",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "node --run dev:server & node --run dev:web",
+    "dev:server": "npm --workspace=@devlaunch/server run dev",
+    "dev:web": "npm --workspace=@devlaunch/web run dev",
+    "build": "npm --workspace=@devlaunch/shared run build && npm --workspace=@devlaunch/server run build && npm --workspace=@devlaunch/web run build",
+    "test": "npm --workspace=@devlaunch/server run test && npm --workspace=@devlaunch/web run test"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
