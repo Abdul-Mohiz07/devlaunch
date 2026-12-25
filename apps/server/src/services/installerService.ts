@@ -37,8 +37,11 @@ export function buildVerifyCommand(verifyCommand: string): string {
     : verifyCommand;
 }
 
+const stoppedProcesses = new WeakSet<ReturnType<typeof spawn>>();
+
 /** Stops the installer and everything it started: killing only PowerShell would leave winget running. */
 function stopProcessTree(child: ReturnType<typeof spawn>) {
+  stoppedProcesses.add(child);
   if (process.platform === 'win32' && child.pid) {
     execFile('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true }, (err) => {
       if (err) child.kill();
@@ -210,6 +213,15 @@ export async function approveAndRunJob(
 
   const pkgManager = String(recipe.package_manager);
   const reviewedCommand = buildInstallCommand(pkgManager, String(recipe.install_command));
+  // Approval covers the command the user saw. If the recipe changed since then, show the new one and ask again.
+  if (String(row.command) !== reviewedCommand) {
+    const changedLogs: string[] = JSON.parse(String(row.logs || '[]'));
+    changedLogs.push(`[${new Date().toISOString()}] The command changed since it was shown. Review it and approve again: ${reviewedCommand}`);
+    db.prepare("UPDATE installation_jobs SET command = ?, status = 'awaiting_approval', logs = ?, updated_at = ? WHERE id = ?").run(
+      reviewedCommand, JSON.stringify(changedLogs), new Date().toISOString(), jobId
+    );
+    return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+  }
   const verifyCommand = buildVerifyCommand(String(recipe.verify_command));
   const toolId = String(row.tool_id);
   const toolName = String(row.tool_name);
@@ -291,6 +303,7 @@ export async function approveAndRunJob(
     };
 
     const handleChunk = (chunk: Buffer) => {
+      if (stoppedProcesses.has(child)) return; // late output must not revive a cancelled job
       resetWatchdog();
       chunk.toString().split(/[\r\n]+/).forEach(appendLine);
     };
@@ -315,8 +328,7 @@ export async function approveAndRunJob(
     const finishJob = async (code: number | null) => {
       clearWatchdog(jobId);
       activeProcesses.delete(jobId);
-      const current = db.prepare('SELECT status FROM installation_jobs WHERE id = ?').get(jobId) as { status: string } | undefined;
-      if (current?.status === 'cancelled' || current?.status === 'timed_out') return;
+      if (stoppedProcesses.has(child)) return;
 
       const alreadyInstalledLog = logs.some(
         (l) =>

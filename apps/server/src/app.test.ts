@@ -6,12 +6,18 @@ import { seedDatabase } from './db/seed.js';
 import { createApp } from './app.js';
 import { evaluateToolForHardware, classifyHardwareTier, scoreToolForUser } from './services/hardwareService.js';
 import { encryptSecret, decryptSecret } from './services/cryptoService.js';
+import { createSessionToken } from './services/localAccess.js';
 import { listAllTools } from './db/queries.js';
+
+// Requests carry the session token, as the DevLaunch window does. Refusals are covered in security.test.ts.
+const sessionToken = createSessionToken();
+const fetch = (url: string, init: RequestInit = {}) =>
+  globalThis.fetch(url, { ...init, headers: { ...init.headers, 'X-DevLaunch-Token': sessionToken } });
 
 describe('DevLaunch API & Core Engines', () => {
   const db = getDb(':memory:');
   seedDatabase(db);
-  const app = createApp(db);
+  const app = createApp(db, { sessionToken });
   let server: http.Server;
   let baseUrl: string;
 
@@ -583,7 +589,7 @@ describe('DevLaunch API & Core Engines', () => {
     assert.equal(okReset.status, 200);
   });
 
-  it('includes verified Advanced Knowledge Center resources and enforces localhost-only CORS', async () => {
+  it('includes verified Advanced Knowledge Center resources and accepts only its own origin', async () => {
     const resList = (await (await fetch(`${baseUrl}/api/resources`)).json()) as { resources: any[] };
     const advanced = resList.resources.filter((r) => r.level === 'advanced');
     assert.ok(advanced.length >= 8, `Expected >=8 advanced resources, got ${advanced.length}`);
@@ -592,18 +598,14 @@ describe('DevLaunch API & Core Engines', () => {
       assert.equal(r.isFree, true);
     }
 
-    // CORS rejects untrusted external origin
-    const evilRes = await fetch(`${baseUrl}/api/health`, {
-      headers: { Origin: 'https://evil.example' },
-    });
-    assert.equal(evilRes.status, 403);
-
-    // CORS allows localhost origin
-    const localRes = await fetch(`${baseUrl}/api/health`, {
-      headers: { Origin: 'http://localhost:5173' },
-    });
-    assert.equal(localRes.status, 200);
-    assert.equal(localRes.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    // Other websites are refused, and so are other local web apps (these were allowed before)
+    for (const origin of ['https://evil.example', 'http://localhost:5173', 'null']) {
+      const res = await fetch(`${baseUrl}/api/health`, { headers: { Origin: origin } });
+      assert.equal(res.status, 403, origin);
+      assert.equal(res.headers.get('access-control-allow-origin'), null);
+    }
+    const ownRes = await fetch(`${baseUrl}/api/health`, { headers: { Origin: baseUrl } });
+    assert.equal(ownRes.status, 200);
   });
 
   it('verifies all 45 seeded disciplines have introductions, toolkits, roadmaps, and projects', () => {

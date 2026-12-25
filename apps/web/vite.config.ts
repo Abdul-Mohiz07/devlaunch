@@ -9,6 +9,8 @@ export default defineConfig({
       '/api': {
         target: 'http://127.0.0.1:4310',
         changeOrigin: true,
+        // The server only accepts its own origin; requests still need this run's token
+        headers: { origin: 'http://127.0.0.1:4310' },
       },
     },
   },

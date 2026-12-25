@@ -1,10 +1,28 @@
+const TOKEN_KEY = 'devlaunch-session';
+
+/**
+ * The launcher opens the app as /#token=…. Fragments are never sent to a server; keep the token for this tab
+ * only (sessionStorage is separate for every origin, including the port) and remove it from the address.
+ */
+function readSessionToken(): string {
+  const fromUrl = new URLSearchParams(window.location.hash.slice(1)).get('token');
+  if (fromUrl) {
+    sessionStorage.setItem(TOKEN_KEY, fromUrl);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  return fromUrl ?? sessionStorage.getItem(TOKEN_KEY) ?? '';
+}
+
+const sessionToken = readSessionToken();
+
 export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(url, {
+    ...options,
     headers: {
       'Content-Type': 'application/json',
+      'X-DevLaunch-Token': sessionToken,
       ...(options?.headers || {}),
     },
-    ...options,
   });
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));

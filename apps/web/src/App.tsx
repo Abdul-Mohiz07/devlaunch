@@ -101,7 +101,7 @@ export function App() {
     return (
       <div className="min-h-screen bg-[#060913] flex items-center justify-center p-4">
         <div className="max-w-md p-6 rounded-xl bg-[#0b1120] border border-red-500/30 text-center space-y-3">
-          <div className="text-red-400 font-semibold">Unable to reach DevLaunch Server</div>
+          <div className="text-red-400 font-semibold">DevLaunch could not load</div>
           <p className="text-xs text-slate-400">{error}</p>
           <button
             onClick={loadAll}

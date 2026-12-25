@@ -1,5 +1,8 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
+const { randomBytes } = require('crypto');
+
+const sessionToken = randomBytes(32).toString('hex');
 
 let mainWindow = null;
 let serverInstance = null;
@@ -16,7 +19,7 @@ async function startEmbeddedServer() {
 
   const db = getDb(process.env.DEVLAUNCH_DB_PATH);
   seedDatabase(db);
-  const expressApp = createApp(db);
+  const expressApp = createApp(db, { sessionToken });
 
   return new Promise((resolve) => {
     serverInstance = expressApp.listen(0, '127.0.0.1', () => {
@@ -46,7 +49,7 @@ function createWindow(port) {
     return { action: 'deny' };
   });
 
-  mainWindow.loadURL(`http://127.0.0.1:${port}`);
+  mainWindow.loadURL(`http://127.0.0.1:${port}/#token=${sessionToken}`);
   mainWindow.on('closed', () => {
     mainWindow = null;
   });

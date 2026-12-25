@@ -13,8 +13,10 @@ process.env.DEVLAUNCH_DB_PATH = path.join(dir, 'devlaunch.db');
 const { getDb, initializeSchema } = await import('./db/schema.js');
 const { seedDatabase } = await import('./db/seed.js');
 const { createApp } = await import('./app.js');
+const { createSessionToken } = await import('./services/localAccess.js');
 const { buildVerifyCommand } = await import('./services/installerService.js');
 
+const sessionToken = createSessionToken();
 const hasPowerShell = !spawnSync('powershell.exe', ['-NoProfile', '-Command', 'exit 0']).error;
 
 describe('Regressions found in the v1.0.0 audit', () => {
@@ -26,7 +28,7 @@ describe('Regressions found in the v1.0.0 audit', () => {
   const call = async (method: string, url: string, body?: unknown): Promise<{ status: number; body: any }> => {
     const res = await fetch(base + url, {
       method,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-DevLaunch-Token': sessionToken },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     return { status: res.status, body: await res.json() };
@@ -38,7 +40,7 @@ describe('Regressions found in the v1.0.0 audit', () => {
 
   before(async () => {
     await new Promise<void>((resolve) => {
-      server = createApp(db).listen(0, '127.0.0.1', () => {
+      server = createApp(db, { sessionToken }).listen(0, '127.0.0.1', () => {
         base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
         resolve();
       });
@@ -129,6 +131,20 @@ describe('Regressions found in the v1.0.0 audit', () => {
     initializeSchema(db);
     assert.equal(db.prepare('SELECT status FROM installation_jobs WHERE id = ?').get(job.id)?.status, 'awaiting_approval');
     await call('POST', `/api/install/jobs/${job.id}/cancel`);
+  });
+
+  it('asks again when the command changed after it was shown', async () => {
+    const job = (await call('POST', '/api/install/queue', { toolIds: ['postman'] })).body.jobs[0];
+    db.prepare("UPDATE installation_recipes SET install_command = 'winget install --id Other.Package -e' WHERE tool_id = 'postman'").run();
+    const approved = (await call('POST', `/api/install/jobs/${job.id}/approve`)).body.job;
+    assert.equal(approved.status, 'awaiting_approval');
+    assert.match(approved.command, /Other\.Package/);
+    await call('POST', `/api/install/jobs/${job.id}/cancel`);
+  });
+
+  it('refuses a damaged backup', async () => {
+    fs.writeFileSync(path.join(dir, 'backups', 'broken.json'), '{"version":');
+    assert.equal((await call('POST', '/api/backups/restore', { filename: 'broken.json' })).status, 400);
   });
 
   it('wraps only Test-Path verification commands', () => {

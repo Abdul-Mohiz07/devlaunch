@@ -27,6 +27,16 @@ function Stop-DevLaunchServer([string]$PidFile) {
   }
 }
 
+function Open-DevLaunchWindow([string]$Url) {
+  $edgeExe = Get-EdgePath
+  if (-not $edgeExe) {
+    Start-Process $Url
+    return $null
+  }
+  $edgeProfile = Join-Path $dataDir 'edge-profile'
+  Start-Process -FilePath $edgeExe -PassThru -ArgumentList "--app=$Url", "--user-data-dir=`"$edgeProfile`"", '--no-first-run', '--no-default-browser-check'
+}
+
 $dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 
@@ -34,17 +44,13 @@ New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 $createdNew = $false
 $mutex = New-Object System.Threading.Mutex($true, 'Local\DevLaunchDesktopSingleInstance', [ref]$createdNew)
 if (-not $createdNew) {
-  $portFile = Join-Path $dataDir 'active-port.txt'
-  if (Test-Path $portFile) {
-    $activePort = (Get-Content $portFile -Raw).Trim()
-    if ($activePort) {
-      $edgeProfile = Join-Path $dataDir 'edge-profile'
-      $edgeExe = Get-EdgePath
-      if ($edgeExe) {
-        Start-Process -FilePath $edgeExe -ArgumentList "--app=http://127.0.0.1:$activePort", "--user-data-dir=`"$edgeProfile`""
-      } else {
-        Start-Process "http://127.0.0.1:$activePort"
-      }
+  # The first launch may still be starting, so give it a few seconds to publish its address
+  $urlFile = Join-Path $dataDir 'active-url.txt'
+  for ($i = 0; $i -lt 20 -and -not (Test-Path $urlFile); $i++) { Start-Sleep -Milliseconds 250 }
+  if (Test-Path $urlFile) {
+    $activeUrl = "$(Get-Content $urlFile -Raw)".Trim()
+    if ($activeUrl -match '^http://127\.0\.0\.1:\d+/#token=[0-9a-f]{64}$') {
+      [void](Open-DevLaunchWindow $activeUrl)
       exit 0
     }
   }
@@ -54,7 +60,8 @@ if (-not $createdNew) {
 }
 
 $pidFile = Join-Path $dataDir 'server.pid'
-$portFile = Join-Path $dataDir 'active-port.txt'
+$urlFile = Join-Path $dataDir 'active-url.txt'
+Remove-Item $urlFile, (Join-Path $dataDir 'active-port.txt') -Force -ErrorAction SilentlyContinue
 $logDir = Join-Path $dataDir 'logs'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
@@ -90,11 +97,20 @@ $port = $listener.LocalEndpoint.Port
 $listener.Stop()
 $env:PORT = "$port"
 
+# Only this window gets the token for this run; the server refuses every request without it
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$token = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+$env:DEVLAUNCH_SESSION_TOKEN = $token
+$appUrl = "http://127.0.0.1:$port/#token=$token"
+
 $serverEntry = Join-Path $InstallRoot 'assets\server\index.js'
 $stderrLog = Join-Path $logDir 'server-stderr.log'
 $nodeProc = Start-Process -FilePath $nodeExe -ArgumentList "`"$serverEntry`"" -RedirectStandardError $stderrLog -WindowStyle Hidden -PassThru
 Set-Content -Path $pidFile -Value "$($nodeProc.Id)"
-Set-Content -Path $portFile -Value "$port"
+Remove-Item Env:\DEVLAUNCH_SESSION_TOKEN
 
 try {
   $ready = $false
@@ -104,7 +120,7 @@ try {
       throw "DevLaunch backend exited unexpectedly (exit code $($nodeProc.ExitCode)). Check $stderrLog."
     }
     try {
-      $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$port/api/health" -UseBasicParsing -TimeoutSec 2
+      $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$port/api/health" -Headers @{ 'X-DevLaunch-Token' = $token } -UseBasicParsing -TimeoutSec 8
       if ($resp.StatusCode -eq 200) { $ready = $true; break }
     } catch {}
   }
@@ -113,19 +129,17 @@ try {
     throw "DevLaunch local engine failed to start on port $port."
   }
 
+  Set-Content -Path $urlFile -Value $appUrl
+
   if ($HeadlessTest) {
     Write-Output "READY:$port"
     exit 0
   }
 
-  $edgeProfile = Join-Path $dataDir 'edge-profile'
-  $edgeExe = Get-EdgePath
-
-  if ($edgeExe) {
-    $browserProc = Start-Process -FilePath $edgeExe -ArgumentList "--app=http://127.0.0.1:$port", "--user-data-dir=`"$edgeProfile`"" -PassThru
+  $browserProc = Open-DevLaunchWindow $appUrl
+  if ($browserProc) {
     $browserProc.WaitForExit()
   } else {
-    Start-Process "http://127.0.0.1:$port"
     # This window is hidden, so waiting for a key press here would leave the server running forever
     Add-Type -AssemblyName System.Windows.Forms
     [System.Windows.Forms.MessageBox]::Show('DevLaunch is open in your browser. Click OK here when you want to stop it.', 'DevLaunch', 'OK', 'Information') | Out-Null
@@ -135,7 +149,7 @@ try {
     Stop-Process -Id $nodeProc.Id -Force -ErrorAction SilentlyContinue
   }
   Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
-  Remove-Item $portFile -Force -ErrorAction SilentlyContinue
+  Remove-Item $urlFile -Force -ErrorAction SilentlyContinue
   $mutex.ReleaseMutex()
   $mutex.Dispose()
 }

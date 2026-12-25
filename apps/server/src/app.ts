@@ -1,5 +1,4 @@
 import express from 'express';
-import cors from 'cors';
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -29,6 +28,7 @@ import {
   queueInstallationJob,
   retryInstallationJob,
 } from './services/installerService.js';
+import { requireLocalHost, requireSession, securityHeaders } from './services/localAccess.js';
 import { applySafeDiagnosticFix, runEnvironmentScan } from './services/doctorService.js';
 import { askAssistant, getLlmConfigMasked, saveLlmConfig } from './services/aiService.js';
 import { computeNextLearningAction, computeSkillGapAnalysis } from './services/learningService.js';
@@ -71,20 +71,18 @@ function validStages(json: unknown): string | null {
   }
 }
 
-export function createApp(db: DatabaseSync) {
+export interface AppOptions {
+  /** Every /api request must carry this value. There is deliberately no default. */
+  sessionToken: string;
+}
+
+export function createApp(db: DatabaseSync, options: AppOptions) {
   const app = express();
-  app.use(
-    cors({
-      origin(origin, callback) {
-        // Allow same-origin/non-browser requests and localhost/127.0.0.1 origins only
-        if (!origin) return callback(null, true);
-        if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error('CORS origin not allowed'));
-      },
-    })
-  );
+  app.disable('x-powered-by');
+  app.use(securityHeaders());
+  app.use(requireLocalHost());
+  // Authorize before reading the body, so refused requests are not even parsed
+  app.use('/api', requireSession(options.sessionToken));
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', asyncRoute(async (_req, res) => {
@@ -167,6 +165,9 @@ export function createApp(db: DatabaseSync) {
     const primaryFieldId = String(body.primaryFieldId || '').trim();
     if (!username || !primaryFieldId) {
       return res.status(400).json({ error: 'username and primaryFieldId are required.' });
+    }
+    if (!listAllFields(db).some((f) => f.id === primaryFieldId)) {
+      return res.status(400).json({ error: 'Unknown primary field.' });
     }
 
     const now = new Date().toISOString();
@@ -287,17 +288,17 @@ export function createApp(db: DatabaseSync) {
     `).run(
       hwId,
       user.id,
-      String(hw.os || existing?.os || 'windows'),
-      String(hw.osVersion || existing?.osVersion || '11'),
-      String(hw.cpuModel || existing?.cpuModel || 'Unknown CPU'),
-      Number(hw.cpuCores || existing?.cpuCores || 4),
-      String(hw.cpuArch || existing?.cpuArch || 'x64'),
-      Number(hw.ramGb || existing?.ramGb || 8),
-      String(hw.gpuModel || existing?.gpuModel || 'Integrated Graphics'),
-      String(hw.gpuType || existing?.gpuType || 'integrated'),
-      Number(hw.vramGb ?? existing?.vramGb ?? 0),
-      Number(hw.freeStorageGb ?? existing?.freeStorageGb ?? 50),
-      Number(hw.totalStorageGb ?? existing?.totalStorageGb ?? 256),
+      VALID_OS.has(String(hw.os)) ? String(hw.os) : (existing?.os ?? 'windows'),
+      String(hw.osVersion || existing?.osVersion || '11').slice(0, 64),
+      String(hw.cpuModel || existing?.cpuModel || 'Unknown CPU').slice(0, 128),
+      clampNumber(hw.cpuCores ?? existing?.cpuCores, 1, 256, existing?.cpuCores ?? 4),
+      String(hw.cpuArch || existing?.cpuArch || 'x64').slice(0, 32),
+      clampNumber(hw.ramGb ?? existing?.ramGb, 1, 2048, existing?.ramGb ?? 8),
+      String(hw.gpuModel || existing?.gpuModel || 'Integrated Graphics').slice(0, 128),
+      String(hw.gpuType || existing?.gpuType || 'integrated').slice(0, 32),
+      clampNumber(hw.vramGb ?? existing?.vramGb, 0, 256, existing?.vramGb ?? 0),
+      clampNumber(hw.freeStorageGb ?? existing?.freeStorageGb, 0, 100000, existing?.freeStorageGb ?? 50),
+      clampNumber(hw.totalStorageGb ?? existing?.totalStorageGb, 1, 100000, existing?.totalStorageGb ?? 256),
       hw.detectedAutomatically ? 1 : 0,
       now
     );
@@ -319,6 +320,9 @@ export function createApp(db: DatabaseSync) {
     if (!name) return res.status(400).json({ error: 'Field name is required.' });
     const id = sanitizeSlugId(String(b.id || name));
     if (!id) return res.status(400).json({ error: 'Valid field slug/id is required.' });
+    if (listAllFields(db).some((f) => f.id === id)) {
+      return res.status(409).json({ error: 'A field with this name already exists.' });
+    }
     db.prepare(`
       INSERT INTO technical_fields (
         id, slug, name, category, summary, what_professionals_do,
@@ -1170,7 +1174,8 @@ export function createApp(db: DatabaseSync) {
       db.exec('COMMIT');
     } catch (err) {
       db.exec('ROLLBACK');
-      return res.status(500).json({ error: (err as Error).message });
+      console.error(err);
+      return res.status(500).json({ error: 'The backup could not be restored. Nothing was changed.' });
     }
 
     return res.json({ ok: true, restored: filename });
@@ -1202,20 +1207,30 @@ export function createApp(db: DatabaseSync) {
     res.json({ ok: true });
   });
 
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'Unknown API address.' });
+  });
+
   // Serve built frontend static bundle when configured (for Desktop / single-process mode)
   const staticDir = process.env.DEVLAUNCH_STATIC_DIR;
   if (staticDir && fs.existsSync(staticDir)) {
     app.use(express.static(staticDir));
-    app.get('*', (req, res, next) => {
-      if (req.path.startsWith('/api')) return next();
+    app.get('*', (_req, res) => {
       res.sendFile(path.join(staticDir, 'index.html'));
     });
   }
 
-  // Global error handler — return safe JSON without leaking stack traces
-  app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    const status = err.message === 'CORS origin not allowed' ? 403 : 500;
-    res.status(status).json({ error: err.message || 'Internal server error' });
+  // Global error handler: always JSON, and never internal details
+  app.use((err: Error & { type?: string }, _req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (res.headersSent) return next(err);
+    if (err.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'The request is not valid JSON.' });
+    }
+    if (err.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'The request is too large.' });
+    }
+    console.error(err);
+    return res.status(500).json({ error: 'Something went wrong in DevLaunch. Details are in the log file.' });
   });
 
   return app;
