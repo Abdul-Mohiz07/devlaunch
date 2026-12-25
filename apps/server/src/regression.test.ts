@@ -113,8 +113,9 @@ describe('Regressions found in the v1.0.0 audit', () => {
   });
 
   it('returns an error instead of exiting when an async route fails', async () => {
-    db.prepare("UPDATE app_settings SET value = 'not json' WHERE key = 'llm_config'").run();
+    db.exec('ALTER TABLE ai_conversations RENAME TO ai_conversations_away');
     assert.equal((await call('POST', '/api/ai/chat', { message: 'hello' })).status, 500);
+    db.exec('ALTER TABLE ai_conversations_away RENAME TO ai_conversations');
     assert.equal((await call('GET', '/api/health')).status, 200);
   });
 

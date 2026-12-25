@@ -30,7 +30,7 @@ import {
 } from './services/installerService.js';
 import { requireLocalHost, requireSession, securityHeaders } from './services/localAccess.js';
 import { applySafeDiagnosticFix, runEnvironmentScan } from './services/doctorService.js';
-import { askAssistant, getLlmConfigMasked, saveLlmConfig } from './services/aiService.js';
+import { LlmConfigError, askAssistant, getLlmConfigMasked, saveLlmConfig } from './services/aiService.js';
 import { computeNextLearningAction, computeSkillGapAnalysis } from './services/learningService.js';
 import {
   VALID_DIAG_MODES,
@@ -806,7 +806,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
 
   app.post('/api/ai/chat', asyncRoute(async (req, res) => {
     const { message } = req.body as { message?: string };
-    if (!message || !message.trim()) {
+    if (typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ error: 'message is required.' });
     }
     const result = await askAssistant(db, message.trim());
@@ -818,8 +818,13 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
   });
 
   app.put('/api/settings/llm', (req, res) => {
-    saveLlmConfig(db, req.body);
-    res.json(getLlmConfigMasked(db));
+    try {
+      const { keyRemoved } = saveLlmConfig(db, req.body);
+      return res.json({ ...getLlmConfigMasked(db), keyRemoved });
+    } catch (err) {
+      if (err instanceof LlmConfigError) return res.status(400).json({ error: err.message });
+      throw err;
+    }
   });
 
   // Dashboard Summary

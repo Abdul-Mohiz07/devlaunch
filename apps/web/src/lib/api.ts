@@ -31,6 +31,14 @@ export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T
   return res.json() as Promise<T>;
 }
 
+export interface LlmSettings {
+  configured: boolean;
+  provider: string;
+  model: string;
+  baseUrl: string;
+  sendsKeyTo: string;
+}
+
 export const api = {
   getHealth: () =>
     apiFetch<{
@@ -101,8 +109,9 @@ export const api = {
   deleteEnvironment: (id: string) => apiFetch(`/api/environments/${id}`, { method: 'DELETE' }),
   getAiHistory: () => apiFetch<{ messages: any[] }>('/api/ai/history'),
   sendAiMessage: (message: string) => apiFetch<{ reply: string; usedExternalLlm: boolean }>('/api/ai/chat', { method: 'POST', body: JSON.stringify({ message }) }),
-  getLlmSettings: () => apiFetch<{ configured: boolean; provider: string; model: string }>('/api/settings/llm'),
-  saveLlmSettings: (payload: any) => apiFetch('/api/settings/llm', { method: 'PUT', body: JSON.stringify(payload) }),
+  getLlmSettings: () => apiFetch<LlmSettings>('/api/settings/llm'),
+  saveLlmSettings: (payload: { provider?: string; model?: string; baseUrl?: string; apiKey?: string }) =>
+    apiFetch<LlmSettings & { keyRemoved: boolean }>('/api/settings/llm', { method: 'PUT', body: JSON.stringify(payload) }),
   getActivity: () => apiFetch<{ activity: any[] }>('/api/activity'),
   exportData: () => apiFetch<any>('/api/export'),
   getBackups: () => apiFetch<{ backups: any[] }>('/api/backups'),

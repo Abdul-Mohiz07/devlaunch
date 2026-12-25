@@ -3,43 +3,163 @@ import type { DatabaseSync } from 'node:sqlite';
 import { getHardwareProfile, getPrimaryUser, listAllFields, listFieldMappings, listAllTools } from '../db/queries.js';
 import { encryptSecret, tryDecryptSecret } from './cryptoService.js';
 
+type LlmProvider = 'gemini' | 'openai_compatible';
+
 interface LlmConfig {
-  provider: 'gemini' | 'openai_compatible';
-  apiKey: string;
+  provider: LlmProvider;
+  apiKey: string; // encrypted
   model: string;
   baseUrl?: string;
 }
 
-export function getLlmConfigMasked(db: DatabaseSync): { configured: boolean; provider: string; model: string } {
-  const row = db.prepare("SELECT value FROM app_settings WHERE key = 'llm_config'").get() as { value: string } | undefined;
-  if (!row) {
-    return { configured: false, provider: 'gemini', model: 'gemini-2.5-flash' };
+const PROVIDERS = new Set<string>(['gemini', 'openai_compatible']);
+const DEFAULT_MODEL: Record<LlmProvider, string> = { gemini: 'gemini-2.5-flash', openai_compatible: 'gpt-4o-mini' };
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta';
+const OPENAI_URL = 'https://api.openai.com/v1';
+const REQUEST_TIMEOUT_MS = 60_000;
+
+/** A problem with what the user entered; its message is safe to show. */
+export class LlmConfigError extends Error {}
+
+/** HTTPS only, except for a model server on this PC (such as Ollama), where the key never leaves the machine. */
+export function normalizeBaseUrl(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw new LlmConfigError('Enter a full API address, such as https://api.openai.com/v1.');
   }
-  const parsed = JSON.parse(row.value) as LlmConfig;
+  const isThisPc = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isThisPc)) {
+    throw new LlmConfigError('The API address must start with https://. Only a model server on this PC may use http://.');
+  }
+  if (url.username || url.password || url.search || url.hash) {
+    throw new LlmConfigError('The API address must not contain a user name, password, query or fragment.');
+  }
+  return (url.origin + url.pathname).replace(/\/+$/, '');
+}
+
+/** Where the key is sent. A saved key belongs to this origin and is never sent to another one. */
+function keyDestination(config: Pick<LlmConfig, 'provider' | 'baseUrl'>): string {
+  return new URL(config.provider === 'gemini' ? GEMINI_URL : config.baseUrl || OPENAI_URL).origin;
+}
+
+/** Stored settings are checked again on every read, so a damaged or edited value can never redirect the key. */
+function readLlmConfig(db: DatabaseSync): LlmConfig | null {
+  const row = db.prepare("SELECT value FROM app_settings WHERE key = 'llm_config'").get() as { value: string } | undefined;
+  if (!row) return null;
+  try {
+    const stored = JSON.parse(row.value) as Record<string, unknown>;
+    if (!PROVIDERS.has(String(stored.provider))) return null;
+    const provider = stored.provider as LlmProvider;
+    return {
+      provider,
+      apiKey: typeof stored.apiKey === 'string' ? stored.apiKey : '',
+      model: typeof stored.model === 'string' && stored.model ? stored.model : DEFAULT_MODEL[provider],
+      baseUrl: provider === 'openai_compatible' && stored.baseUrl ? normalizeBaseUrl(String(stored.baseUrl)) : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface MaskedLlmConfig {
+  configured: boolean;
+  provider: string;
+  model: string;
+  baseUrl: string;
+  /** The only address the saved key is sent to */
+  sendsKeyTo: string;
+}
+
+export function getLlmConfigMasked(db: DatabaseSync): MaskedLlmConfig {
+  const config = readLlmConfig(db) ?? { provider: 'gemini' as const, apiKey: '', model: DEFAULT_MODEL.gemini };
   return {
-    configured: Boolean(parsed.apiKey && parsed.apiKey.trim().length > 0),
-    provider: parsed.provider || 'gemini',
-    model: parsed.model || 'gemini-2.5-flash',
+    configured: Boolean(config.apiKey),
+    provider: config.provider,
+    model: config.model,
+    baseUrl: config.baseUrl ?? '',
+    sendsKeyTo: keyDestination(config),
   };
 }
 
-export function saveLlmConfig(db: DatabaseSync, config: Partial<LlmConfig>): void {
-  const existingRow = db.prepare("SELECT value FROM app_settings WHERE key = 'llm_config'").get() as { value: string } | undefined;
-  const existing: LlmConfig = existingRow
-    ? JSON.parse(existingRow.value)
-    : { provider: 'gemini', apiKey: '', model: 'gemini-2.5-flash' };
+/** Returns true when the saved key was removed because the new settings would have sent it somewhere else. */
+export function saveLlmConfig(db: DatabaseSync, input: unknown): { keyRemoved: boolean } {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new LlmConfigError('Settings are missing.');
+  const body = input as Record<string, unknown>;
+  const existing = readLlmConfig(db);
 
-  const next: LlmConfig = {
-    provider: config.provider ?? existing.provider,
-    apiKey: config.apiKey !== undefined ? encryptSecret(config.apiKey.trim()) : existing.apiKey,
-    model: config.model ?? existing.model,
-    baseUrl: config.baseUrl ?? existing.baseUrl,
-  };
+  const provider = (body.provider ?? existing?.provider ?? 'gemini') as LlmProvider;
+  if (typeof provider !== 'string' || !PROVIDERS.has(provider)) throw new LlmConfigError('Unknown AI provider.');
 
+  const sameProvider = existing?.provider === provider;
+  const model = body.model ?? (sameProvider ? existing?.model : undefined) ?? DEFAULT_MODEL[provider];
+  if (typeof model !== 'string' || !/^[\w.:/@-]{1,120}$/.test(model.trim()) || model.includes('..')) {
+    throw new LlmConfigError('Enter a valid model name, using letters, numbers and . : / @ _ - only.');
+  }
+
+  if (body.baseUrl !== undefined && typeof body.baseUrl !== 'string') throw new LlmConfigError('Enter a valid API address.');
+  const requestedUrl = typeof body.baseUrl === 'string' ? body.baseUrl.trim() : (existing?.baseUrl ?? '');
+  const baseUrl = provider === 'openai_compatible' && requestedUrl ? normalizeBaseUrl(requestedUrl) : undefined;
+
+  let apiKey = existing?.apiKey ?? '';
+  let keyRemoved = false;
+  if (body.apiKey !== undefined) {
+    if (typeof body.apiKey !== 'string') throw new LlmConfigError('Enter a valid API key.');
+    const plain = body.apiKey.trim();
+    if (plain && !/^[\x21-\x7e]{8,512}$/.test(plain)) {
+      throw new LlmConfigError('This does not look like an API key. Copy it again without spaces or line breaks.');
+    }
+    apiKey = encryptSecret(plain); // an empty value removes the key
+  } else if (apiKey && existing && keyDestination(existing) !== keyDestination({ provider, baseUrl })) {
+    apiKey = '';
+    keyRemoved = true;
+  }
+
+  const next: LlmConfig = { provider, apiKey, model: model.trim(), baseUrl };
   db.prepare(`
     INSERT INTO app_settings (key, value, updated_at) VALUES ('llm_config', ?, ?)
     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
   `).run(JSON.stringify(next), new Date().toISOString());
+  return { keyRemoved };
+}
+
+/** The key travels only in a header (never in the address), and a redirect may not carry it to another site. */
+async function requestCompletion(config: LlmConfig, apiKey: string, systemPrompt: string, message: string): Promise<string> {
+  const isGemini = config.provider === 'gemini';
+  const url = isGemini
+    ? `${GEMINI_URL}/models/${encodeURIComponent(config.model)}:generateContent`
+    : `${config.baseUrl ?? OPENAI_URL}/chat/completions`;
+  const res = await fetch(url, {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    headers: {
+      'Content-Type': 'application/json',
+      ...(isGemini ? { 'x-goog-api-key': apiKey } : { Authorization: `Bearer ${apiKey}` }),
+    },
+    body: JSON.stringify(
+      isGemini
+        ? {
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: message }] }],
+          }
+        : {
+            model: config.model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: message },
+            ],
+          }
+    ),
+  });
+  if (!res.ok) throw new Error(`the provider answered with status ${res.status}`);
+  const data = (await res.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const text = isGemini ? data.candidates?.[0]?.content?.parts?.[0]?.text : data.choices?.[0]?.message?.content;
+  return text?.trim() || 'No response generated.';
 }
 
 function buildUserContextSummary(db: DatabaseSync): string {
@@ -127,8 +247,7 @@ export async function askAssistant(db: DatabaseSync, message: string): Promise<{
     now
   );
 
-  const row = db.prepare("SELECT value FROM app_settings WHERE key = 'llm_config'").get() as { value: string } | undefined;
-  const cfg: LlmConfig | null = row ? JSON.parse(row.value) : null;
+  const cfg = readLlmConfig(db);
 
   let reply = '';
   let usedExternalLlm = false;
@@ -147,48 +266,11 @@ export async function askAssistant(db: DatabaseSync, message: string): Promise<{
     ].join('\n');
 
     try {
-      if (cfg.provider === 'gemini') {
-        const model = cfg.model || 'gemini-2.5-flash';
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(plainApiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: message }] }],
-          }),
-        });
-        if (!res.ok) throw new Error(`Gemini API returned ${res.status}`);
-        const data = (await res.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-        };
-        reply = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || 'No response generated.';
-        usedExternalLlm = true;
-      } else {
-        const base = (cfg.baseUrl || 'https://api.openai.com/v1').replace(/\/$/, '');
-        const res = await fetch(`${base}/chat/completions`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${plainApiKey}`,
-          },
-          body: JSON.stringify({
-            model: cfg.model || 'gpt-4o-mini',
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: message },
-            ],
-          }),
-        });
-        if (!res.ok) throw new Error(`LLM API returned ${res.status}`);
-        const data = (await res.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-        };
-        reply = data.choices?.[0]?.message?.content?.trim() || 'No response generated.';
-        usedExternalLlm = true;
-      }
+      reply = await requestCompletion(cfg, plainApiKey, systemPrompt, message);
+      usedExternalLlm = true;
     } catch (err) {
-      reply = `External LLM request failed (${(err as Error).message}). Falling back to local context guidance:\n\n${generateLocalContextAwareAnswer(
+      const reason = (err as Error).name === 'TimeoutError' ? 'the provider did not answer in time' : (err as Error).message;
+      reply = `The AI provider could not be used (${reason}). Here is local guidance instead:\n\n${generateLocalContextAwareAnswer(
         db,
         message
       )}`;

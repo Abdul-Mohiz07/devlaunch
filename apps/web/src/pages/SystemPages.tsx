@@ -12,7 +12,7 @@ import {
   Loader2,
   CheckCircle2,
 } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, type LlmSettings } from '../lib/api';
 
 export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string }> = ({ fields, primaryFieldId }) => {
   const [envs, setEnvs] = useState<any[]>([]);
@@ -431,6 +431,9 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
   const [model, setModel] = useState('gemini-2.5-flash');
   const [apiKey, setApiKey] = useState('');
   const [llmConfigured, setLlmConfigured] = useState(false);
+  const [baseUrl, setBaseUrl] = useState('');
+  const [sendsKeyTo, setSendsKeyTo] = useState('');
+  const [llmError, setLlmError] = useState('');
   const [backups, setBackups] = useState<any[]>([]);
   const [feedbackList, setFeedbackList] = useState<any[]>([]);
   const [fbCategory, setFbCategory] = useState('suggestion');
@@ -439,6 +442,14 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
   const [updateInfo, setUpdateInfo] = useState<any | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
+
+  const showLlmSettings = (s: LlmSettings) => {
+    setLlmConfigured(s.configured);
+    setProvider(s.provider);
+    setModel(s.model);
+    setBaseUrl(s.baseUrl);
+    setSendsKeyTo(s.sendsKeyTo);
+  };
 
   const loadBackups = async () => {
     const res = await api.getBackups();
@@ -451,11 +462,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
   };
 
   useEffect(() => {
-    api.getLlmSettings().then((s) => {
-      setLlmConfigured(s.configured);
-      setProvider(s.provider);
-      setModel(s.model);
-    });
+    api.getLlmSettings().then(showLlmSettings).catch((err) => setLlmError((err as Error).message));
     loadBackups();
     loadFeedback();
   }, []);
@@ -466,13 +473,28 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
     onRefresh();
   };
 
-  const handleSaveLlm = async () => {
-    await api.saveLlmSettings({ provider, model, apiKey: apiKey || undefined });
-    setApiKey('');
-    const s = await api.getLlmSettings();
-    setLlmConfigured(s.configured);
-    setSavedMsg('LLM provider settings saved securely on server.');
+  const saveLlm = async (payload: Parameters<typeof api.saveLlmSettings>[0], message: string) => {
+    setLlmError('');
+    setSavedMsg('');
+    try {
+      const saved = await api.saveLlmSettings(payload);
+      setApiKey('');
+      showLlmSettings(saved);
+      setSavedMsg(
+        saved.keyRemoved
+          ? 'Settings saved. Your previous key was removed because it belongs to another provider. Enter the key for this one.'
+          : message
+      );
+    } catch (err) {
+      setLlmError((err as Error).message);
+    }
   };
+
+  const handleSaveLlm = () =>
+    saveLlm(
+      { provider, model, baseUrl: provider === 'openai_compatible' ? baseUrl : undefined, apiKey: apiKey || undefined },
+      'AI settings saved.'
+    );
 
   const handleExport = async () => {
     const data = await api.exportData();
@@ -550,7 +572,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-100">AI Provider Configuration</h2>
           <span className={`text-xs px-2 py-0.5 rounded ${llmConfigured ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}`}>
-            {llmConfigured ? 'API Key Stored on Server' : 'Local Context Mode'}
+            {llmConfigured ? 'API Key Saved' : 'Local Context Mode'}
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -558,7 +580,10 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
             <label className="block text-xs text-slate-400 mb-1">Provider</label>
             <select
               value={provider}
-              onChange={(e) => setProvider(e.target.value)}
+              onChange={(e) => {
+                setProvider(e.target.value);
+                setModel(e.target.value === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini');
+              }}
               className="w-full px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
             >
               <option value="gemini">Google Gemini</option>
@@ -576,7 +601,7 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
           </div>
         </div>
         <div>
-          <label className="block text-xs text-slate-400 mb-1">API Key (stored server-side only, never exposed to browser)</label>
+          <label className="block text-xs text-slate-400 mb-1">API Key (encrypted on this PC, never shown again)</label>
           <input
             type="password"
             value={apiKey}
@@ -585,12 +610,45 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
             className="w-full px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
           />
         </div>
-        <button
-          onClick={handleSaveLlm}
-          className="px-4 py-2 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-500 text-white"
-        >
-          Save AI Settings
-        </button>
+        {provider === 'openai_compatible' && (
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">API Address (leave blank for OpenAI)</label>
+            <input
+              type="url"
+              value={baseUrl}
+              onChange={(e) => setBaseUrl(e.target.value)}
+              placeholder="https://api.openai.com/v1"
+              className="w-full px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
+            />
+          </div>
+        )}
+        {llmConfigured && (
+          <p className="text-xs text-slate-400">
+            Your saved key is only sent to <span className="font-mono text-slate-200">{sendsKeyTo}</span>. Changing the provider or
+            address to another site removes it.
+          </p>
+        )}
+        {llmError && (
+          <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+            {llmError}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={handleSaveLlm}
+            className="px-4 py-2 rounded-lg text-xs font-medium bg-cyan-600 hover:bg-cyan-500 text-white"
+          >
+            Save AI Settings
+          </button>
+          {llmConfigured && (
+            <button
+              onClick={() => saveLlm({ apiKey: '' }, 'The saved API key was removed.')}
+              className="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+            >
+              Remove Saved Key
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="p-5 rounded-xl bg-[#0b1120] border border-slate-800/90 space-y-3">
