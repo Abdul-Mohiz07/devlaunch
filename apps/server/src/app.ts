@@ -54,6 +54,13 @@ function compareSemver(a: string, b: string): number {
   return 0;
 }
 
+// Express 4 does not catch rejected promises: without this one failing handler ends the whole process
+function asyncRoute(handler: (req: express.Request, res: express.Response) => Promise<unknown>): express.RequestHandler {
+  return (req, res, next) => {
+    handler(req, res).catch(next);
+  };
+}
+
 export function createApp(db: DatabaseSync) {
   const app = express();
   app.use(
@@ -70,7 +77,7 @@ export function createApp(db: DatabaseSync) {
   );
   app.use(express.json({ limit: '1mb' }));
 
-  app.get('/api/health', async (_req, res) => {
+  app.get('/api/health', asyncRoute(async (_req, res) => {
     const winget = await checkWingetAvailable();
     res.json({
       ok: true,
@@ -82,9 +89,9 @@ export function createApp(db: DatabaseSync) {
       wingetAvailable: winget.available,
       wingetVersion: winget.version,
     });
-  });
+  }));
 
-  app.get('/api/app/update-check', async (_req, res) => {
+  app.get('/api/app/update-check', asyncRoute(async (_req, res) => {
     const currentVersion = '1.0.0';
     const releaseNotes = [
       'v1.0.0 Stable: Complete Windows-first IT & Engineering Career Launch Platform.',
@@ -132,7 +139,7 @@ export function createApp(db: DatabaseSync) {
         checkedAt: new Date().toISOString(),
       });
     }
-  });
+  }));
 
   // Onboarding & User Profile
   app.get('/api/profile', (_req, res) => {
@@ -241,11 +248,11 @@ export function createApp(db: DatabaseSync) {
   });
 
   // Hardware Detection & Update
-  app.get('/api/hardware/detect', async (_req, res) => {
+  app.get('/api/hardware/detect', asyncRoute(async (_req, res) => {
     const user = getPrimaryUser(db);
     const detected = await detectLocalHardware(user?.id ?? 'preview');
     res.json(detected);
-  });
+  }));
 
   app.put('/api/hardware', (req, res) => {
     const user = getPrimaryUser(db);
@@ -459,7 +466,7 @@ export function createApp(db: DatabaseSync) {
     });
   });
 
-  app.post('/api/tools/scan', async (_req, res) => {
+  app.post('/api/tools/scan', asyncRoute(async (_req, res) => {
     const tools = listAllTools(db);
     const results = await Promise.all(tools.map((t) => checkToolInstalled(t)));
 
@@ -489,7 +496,7 @@ export function createApp(db: DatabaseSync) {
     }
 
     res.json({ scannedCount: results.length, installedCount: results.filter((r) => r.installed).length, results });
-  });
+  }));
 
   // Installation Center
   app.get('/api/install/jobs', (_req, res) => {
@@ -516,11 +523,11 @@ export function createApp(db: DatabaseSync) {
     return res.status(201).json({ jobs: created });
   });
 
-  app.post('/api/install/jobs/:id/approve', async (req, res) => {
+  app.post('/api/install/jobs/:id/approve', asyncRoute(async (req, res) => {
     const job = await approveAndRunJob(db, req.params.id);
     if (!job) return res.status(404).json({ error: 'Job not found.' });
     return res.json({ job });
-  });
+  }));
 
   app.post('/api/install/jobs/:id/cancel', (req, res) => {
     const job = cancelInstallationJob(db, req.params.id);
@@ -551,21 +558,21 @@ export function createApp(db: DatabaseSync) {
     });
   });
 
-  app.post('/api/doctor/scan', async (req, res) => {
+  app.post('/api/doctor/scan', asyncRoute(async (req, res) => {
     const { mode = 'quick', fieldId } = (req.body || {}) as { mode?: 'quick' | 'full' | 'field'; fieldId?: string };
     if (!VALID_DIAG_MODES.has(mode)) {
       return res.status(400).json({ error: 'Invalid diagnostic scan mode.' });
     }
     const report = await runEnvironmentScan(db, mode, fieldId);
     return res.json({ report });
-  });
+  }));
 
-  app.post('/api/doctor/fix', async (req, res) => {
+  app.post('/api/doctor/fix', asyncRoute(async (req, res) => {
     const { fixId } = req.body as { fixId?: string };
     if (!fixId) return res.status(400).json({ error: 'fixId is required.' });
     const result = await applySafeDiagnosticFix(db, fixId);
     return res.json(result);
-  });
+  }));
 
   // Learning Roadmaps & Learning Intelligence
   app.get('/api/roadmaps', (req, res) => {
@@ -783,14 +790,14 @@ export function createApp(db: DatabaseSync) {
     });
   });
 
-  app.post('/api/ai/chat', async (req, res) => {
+  app.post('/api/ai/chat', asyncRoute(async (req, res) => {
     const { message } = req.body as { message?: string };
     if (!message || !message.trim()) {
       return res.status(400).json({ error: 'message is required.' });
     }
     const result = await askAssistant(db, message.trim());
     return res.json(result);
-  });
+  }));
 
   app.get('/api/settings/llm', (_req, res) => {
     res.json(getLlmConfigMasked(db));

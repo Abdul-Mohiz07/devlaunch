@@ -40,6 +40,15 @@ export function encryptSecret(plaintext: string): string {
   return `enc:v1:${iv.toString('hex')}:${tag.toString('hex')}:${encrypted.toString('hex')}`;
 }
 
+/** Returns null instead of throwing when the key file was replaced or the stored value is damaged. */
+export function tryDecryptSecret(stored: string): string | null {
+  try {
+    return decryptSecret(stored);
+  } catch {
+    return null;
+  }
+}
+
 export function decryptSecret(stored: string): string {
   if (!stored) return '';
   if (!stored.startsWith('enc:v1:')) {

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { getHardwareProfile, getPrimaryUser, listAllFields, listFieldMappings, listAllTools } from '../db/queries.js';
-import { encryptSecret, decryptSecret } from './cryptoService.js';
+import { encryptSecret, tryDecryptSecret } from './cryptoService.js';
 
 interface LlmConfig {
   provider: 'gemini' | 'openai_compatible';
@@ -133,8 +133,10 @@ export async function askAssistant(db: DatabaseSync, message: string): Promise<{
   let reply = '';
   let usedExternalLlm = false;
 
-  if (cfg?.apiKey && decryptSecret(cfg.apiKey).trim().length > 0) {
-    const plainApiKey = decryptSecret(cfg.apiKey).trim();
+  const decryptedKey = cfg?.apiKey ? tryDecryptSecret(cfg.apiKey) : '';
+  const plainApiKey = decryptedKey?.trim() ?? '';
+
+  if (cfg && plainApiKey) {
     const systemPrompt = [
       'You are the DevLaunch Technical Assistant.',
       'Be accurate, concise, beginner-friendly, and grounded in the user context below.',
@@ -192,7 +194,11 @@ export async function askAssistant(db: DatabaseSync, message: string): Promise<{
       )}`;
     }
   } else {
-    reply = generateLocalContextAwareAnswer(db, message);
+    const unreadable =
+      decryptedKey === null
+        ? 'Your saved AI key can no longer be read on this computer. Enter it again in **Settings > AI Provider**.\n\n'
+        : '';
+    reply = unreadable + generateLocalContextAwareAnswer(db, message);
   }
 
   db.prepare('INSERT INTO ai_conversations (id, role, content, context_snapshot, created_at) VALUES (?, ?, ?, ?, ?)').run(
