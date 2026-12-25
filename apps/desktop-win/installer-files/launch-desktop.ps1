@@ -126,8 +126,9 @@ try {
     $browserProc.WaitForExit()
   } else {
     Start-Process "http://127.0.0.1:$port"
-    Write-Host "DevLaunch running at http://127.0.0.1:$port. Press Enter to stop."
-    [void](Read-Host)
+    # This window is hidden, so waiting for a key press here would leave the server running forever
+    Add-Type -AssemblyName System.Windows.Forms
+    [System.Windows.Forms.MessageBox]::Show('DevLaunch is open in your browser. Click OK here when you want to stop it.', 'DevLaunch', 'OK', 'Information') | Out-Null
   }
 } finally {
   if ($nodeProc -and -not $nodeProc.HasExited) {

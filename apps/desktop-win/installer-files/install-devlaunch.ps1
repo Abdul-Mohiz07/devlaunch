@@ -3,9 +3,6 @@
   [string]$InstallDir = ''
 )
 
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type -AssemblyName System.Drawing
-
 $ErrorActionPreference = 'Stop'
 # Windows reuses process IDs, so only stop the recorded PID if it really is the DevLaunch server.
 function Stop-DevLaunchServer([string]$PidFile) {
@@ -33,6 +30,49 @@ function Resolve-DevLaunchDir([string]$Dir) {
   throw "The folder '$sub' already contains other files. Choose an empty folder."
 }
 
+# Files DevLaunch owns: the recorded manifest, or the known layout of versions that had no manifest.
+function Get-OwnedFiles([string]$Dir) {
+  $sep = [System.IO.Path]::DirectorySeparatorChar
+  $manifest = Join-Path $Dir 'install-manifest.txt'
+  if (Test-Path -LiteralPath $manifest) {
+    $files = @(Get-Content -LiteralPath $manifest)
+  } else {
+    $root = (Resolve-Path -LiteralPath $Dir).ProviderPath.TrimEnd($sep)
+    $files = @('icon.ico', 'launch-desktop.ps1', 'uninstall.ps1')
+    foreach ($part in 'server', 'web', 'runtime') {
+      $sub = Join-Path (Join-Path $Dir 'assets') $part
+      if (Test-Path -LiteralPath $sub) {
+        $files += Get-ChildItem -LiteralPath $sub -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($root.Length + 1) }
+      }
+    }
+  }
+  # Never follow an entry that points outside the install folder
+  $files | ForEach-Object { "$_".Trim() -replace '[\\/]', $sep } |
+    Where-Object { $_ -and $_ -notmatch '(^|[\\/])\.\.([\\/]|$)' -and $_ -notmatch '^([A-Za-z]:|[\\/])' } |
+    Select-Object -Unique
+}
+
+function Remove-OwnedFiles([string]$Dir, [string[]]$Files) {
+  foreach ($file in $Files) {
+    $path = Join-Path $Dir $file
+    for ($try = 0; $try -lt 10 -and (Test-Path -LiteralPath $path -PathType Leaf); $try++) {
+      Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+      if (Test-Path -LiteralPath $path) { Start-Sleep -Milliseconds 300 }
+    }
+  }
+  # Then remove the folders those files were in, deepest first, and only if nothing else is left in them
+  $folders = foreach ($file in $Files) {
+    $parent = Split-Path $file -Parent
+    while ($parent) { $parent; $parent = Split-Path $parent -Parent }
+  }
+  $folders | Select-Object -Unique | Sort-Object Length -Descending | ForEach-Object {
+    $path = Join-Path $Dir $_
+    if ((Test-Path -LiteralPath $path) -and -not (Get-ChildItem -LiteralPath $path -Force | Select-Object -First 1)) {
+      Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+    }
+  }
+}
+
 $sourceDir = $PSScriptRoot
 $defaultDir = if ($InstallDir) { $InstallDir } else { Join-Path $env:LOCALAPPDATA 'Programs\DevLaunch' }
 
@@ -41,6 +81,8 @@ $createStartMenu = $true
 $targetDir = $defaultDir
 
 if (-not $Silent) {
+  Add-Type -AssemblyName System.Windows.Forms
+  Add-Type -AssemblyName System.Drawing
   $form = New-Object System.Windows.Forms.Form
   $form.Text = 'DevLaunch Setup (v1.0.0)'
   $form.Size = New-Object System.Drawing.Size(500, 300)
@@ -131,31 +173,21 @@ New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
 
 # Extract payload zip
 $payloadZip = Join-Path $sourceDir 'devlaunch-payload.zip'
+$previousFiles = if (Test-Path (Join-Path $targetDir 'assets\server\index.js')) { @(Get-OwnedFiles $targetDir) } else { @() }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [System.IO.Compression.ZipFile]::OpenRead($payloadZip)
+try {
+  $newFiles = @($zip.Entries | ForEach-Object { $_.FullName -replace '[\\/]', [System.IO.Path]::DirectorySeparatorChar } | Where-Object { $_ -notmatch '[\\/]$' })
+} finally {
+  $zip.Dispose()
+}
 Expand-Archive -Path $payloadZip -DestinationPath $targetDir -Force
+Set-Content -LiteralPath (Join-Path $targetDir 'install-manifest.txt') -Value $newFiles -Encoding UTF8
 
-# Create shortcuts
-$wsh = New-Object -ComObject WScript.Shell
+# Remove files of the previous version that this version no longer has
+Remove-OwnedFiles $targetDir @($previousFiles | Where-Object { $newFiles -notcontains $_ })
+
 $iconPath = Join-Path $targetDir 'icon.ico'
-$launchScript = Join-Path $targetDir 'launch-desktop.ps1'
-
-function New-DevLaunchShortcut([string]$lnkPath) {
-  $sc = $wsh.CreateShortcut($lnkPath)
-  $sc.TargetPath = 'powershell.exe'
-  $sc.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launchScript`""
-  $sc.WorkingDirectory = $targetDir
-  if (Test-Path $iconPath) { $sc.IconLocation = $iconPath }
-  $sc.Description = 'DevLaunch — IT & Engineering Career Launch Ecosystem'
-  $sc.Save()
-}
-
-if ($createStartMenu) {
-  $smLnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk'
-  New-DevLaunchShortcut $smLnk
-}
-if ($createDesktop) {
-  $dtLnk = Join-Path $env:USERPROFILE 'Desktop\DevLaunch.lnk'
-  New-DevLaunchShortcut $dtLnk
-}
 
 # Register Uninstaller in Windows Add/Remove Programs (HKCU)
 $uninstallReg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch'
@@ -171,6 +203,35 @@ Set-ItemProperty -Path $uninstallReg -Name 'NoModify' -Value 1 -Type DWord
 Set-ItemProperty -Path $uninstallReg -Name 'NoRepair' -Value 1 -Type DWord
 Set-ItemProperty -Path $uninstallReg -Name 'UninstallString' -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$uninstallScript`""
 
+# Create shortcuts
+$launchScript = Join-Path $targetDir 'launch-desktop.ps1'
+
+function New-DevLaunchShortcut([string]$lnkPath) {
+  New-Item -ItemType Directory -Force -Path (Split-Path $lnkPath -Parent) | Out-Null
+  $wsh = New-Object -ComObject WScript.Shell
+  $sc = $wsh.CreateShortcut($lnkPath)
+  $sc.TargetPath = 'powershell.exe'
+  $sc.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launchScript`""
+  $sc.WorkingDirectory = $targetDir
+  if (Test-Path $iconPath) { $sc.IconLocation = $iconPath }
+  $sc.Description = 'DevLaunch — IT & Engineering Career Launch Ecosystem'
+  $sc.Save()
+}
+
+# A shortcut that cannot be created must not undo a working installation
+$shortcutWarning = ''
+$links = @()
+if ($createStartMenu) { $links += Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk' }
+if ($createDesktop) {
+  $desktop = [Environment]::GetFolderPath('Desktop') # follows OneDrive and other folder redirection
+  if (-not $desktop) { $desktop = Join-Path $env:USERPROFILE 'Desktop' }
+  $links += Join-Path $desktop 'DevLaunch.lnk'
+}
+foreach ($link in $links) {
+  try { New-DevLaunchShortcut $link } catch { $shortcutWarning += "`n`nCould not create the shortcut $link" }
+}
+
+
 if (-not $Silent) {
-  [System.Windows.Forms.MessageBox]::Show("DevLaunch v1.0.0 was installed successfully to:`n$targetDir`n`nUser data is preserved in %LOCALAPPDATA%\\DevLaunch.", 'DevLaunch Setup', 'OK', 'Information') | Out-Null
+  [System.Windows.Forms.MessageBox]::Show("DevLaunch v1.0.0 was installed successfully to:`n$targetDir`n`nUser data is preserved in %LOCALAPPDATA%\DevLaunch.$shortcutWarning", 'DevLaunch Setup', 'OK', 'Information') | Out-Null
 }

@@ -61,6 +61,16 @@ function asyncRoute(handler: (req: express.Request, res: express.Response) => Pr
   };
 }
 
+/** Stored stage lists are parsed on every read, so a damaged value must never reach the database. */
+function validStages(json: unknown): string | null {
+  try {
+    const stages = JSON.parse(String(json));
+    return Array.isArray(stages) && stages.every((n) => Number.isInteger(n) && n >= 0) ? JSON.stringify(stages) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createApp(db: DatabaseSync) {
   const app = express();
   app.use(
@@ -1049,7 +1059,16 @@ export function createApp(db: DatabaseSync) {
       return res.status(404).json({ error: 'Backup file not found.' });
     }
 
-    const snapshot = JSON.parse(fs.readFileSync(target, 'utf8')) as {
+    let parsedBackup: unknown;
+    try {
+      parsedBackup = JSON.parse(fs.readFileSync(target, 'utf8'));
+    } catch {
+      parsedBackup = null;
+    }
+    if (!parsedBackup || typeof parsedBackup !== 'object' || Array.isArray(parsedBackup)) {
+      return res.status(400).json({ error: 'This backup file is damaged and was not restored.' });
+    }
+    const snapshot = parsedBackup as {
       user?: any;
       hardware?: any;
       // status, completed_exercises, completed_stages, bookmarks and feedback are absent in version 1 backups
@@ -1124,7 +1143,7 @@ export function createApp(db: DatabaseSync) {
           'UPDATE projects SET status = ?, github_url = ?, notes = ?, completed_stages = COALESCE(?, completed_stages) WHERE id = ?'
         );
         for (const p of snapshot.projects) {
-          updPr.run(p.status || 'not_started', p.github_url || '', p.notes || '', p.completed_stages ?? null, p.id);
+          updPr.run(p.status || 'not_started', p.github_url || '', p.notes || '', validStages(p.completed_stages), p.id);
         }
       }
       for (const e of snapshot.environments ?? []) {

@@ -37,6 +37,17 @@ export function buildVerifyCommand(verifyCommand: string): string {
     : verifyCommand;
 }
 
+/** Stops the installer and everything it started: killing only PowerShell would leave winget running. */
+function stopProcessTree(child: ReturnType<typeof spawn>) {
+  if (process.platform === 'win32' && child.pid) {
+    execFile('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true }, (err) => {
+      if (err) child.kill();
+    });
+  } else {
+    child.kill();
+  }
+}
+
 function startNextQueuedJob(db: DatabaseSync) {
   if (activeProcesses.size > 0 || startingJobId) return;
   const next = db
@@ -257,8 +268,7 @@ export async function approveAndRunJob(
         logs.push(`[${new Date().toISOString()}] ${msg}`);
         updateJob(db, jobId, { status: 'timed_out', logs, verified: false, errorMessage: msg });
         recordActivity(db, 'install', `${toolName} installation timed out`, msg, 'warning');
-        child.kill();
-        activeProcesses.delete(jobId);
+        stopProcessTree(child); // stays registered until it has closed, so the next job waits for it
       }, stallTimeoutMs);
       activeWatchdogs.set(jobId, timer);
     };
@@ -412,8 +422,7 @@ export function cancelInstallationJob(db: DatabaseSync, jobId: string): Installa
   clearWatchdog(jobId);
   const proc = activeProcesses.get(jobId);
   if (proc) {
-    proc.kill();
-    activeProcesses.delete(jobId);
+    stopProcessTree(proc);
   }
   const row = db.prepare('SELECT logs FROM installation_jobs WHERE id = ?').get(jobId) as { logs: string } | undefined;
   if (!row) return null;

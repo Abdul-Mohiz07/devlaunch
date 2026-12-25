@@ -15,6 +15,49 @@ function Stop-DevLaunchServer([string]$PidFile) {
   }
 }
 
+# Files DevLaunch owns: the recorded manifest, or the known layout of versions that had no manifest.
+function Get-OwnedFiles([string]$Dir) {
+  $sep = [System.IO.Path]::DirectorySeparatorChar
+  $manifest = Join-Path $Dir 'install-manifest.txt'
+  if (Test-Path -LiteralPath $manifest) {
+    $files = @(Get-Content -LiteralPath $manifest)
+  } else {
+    $root = (Resolve-Path -LiteralPath $Dir).ProviderPath.TrimEnd($sep)
+    $files = @('icon.ico', 'launch-desktop.ps1', 'uninstall.ps1')
+    foreach ($part in 'server', 'web', 'runtime') {
+      $sub = Join-Path (Join-Path $Dir 'assets') $part
+      if (Test-Path -LiteralPath $sub) {
+        $files += Get-ChildItem -LiteralPath $sub -Recurse -File -Force | ForEach-Object { $_.FullName.Substring($root.Length + 1) }
+      }
+    }
+  }
+  # Never follow an entry that points outside the install folder
+  $files | ForEach-Object { "$_".Trim() -replace '[\\/]', $sep } |
+    Where-Object { $_ -and $_ -notmatch '(^|[\\/])\.\.([\\/]|$)' -and $_ -notmatch '^([A-Za-z]:|[\\/])' } |
+    Select-Object -Unique
+}
+
+function Remove-OwnedFiles([string]$Dir, [string[]]$Files) {
+  foreach ($file in $Files) {
+    $path = Join-Path $Dir $file
+    for ($try = 0; $try -lt 10 -and (Test-Path -LiteralPath $path -PathType Leaf); $try++) {
+      Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+      if (Test-Path -LiteralPath $path) { Start-Sleep -Milliseconds 300 }
+    }
+  }
+  # Then remove the folders those files were in, deepest first, and only if nothing else is left in them
+  $folders = foreach ($file in $Files) {
+    $parent = Split-Path $file -Parent
+    while ($parent) { $parent; $parent = Split-Path $parent -Parent }
+  }
+  $folders | Select-Object -Unique | Sort-Object Length -Descending | ForEach-Object {
+    $path = Join-Path $Dir $_
+    if ((Test-Path -LiteralPath $path) -and -not (Get-ChildItem -LiteralPath $path -Force | Select-Object -First 1)) {
+      Remove-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+    }
+  }
+}
+
 $targetDir = $PSScriptRoot
 
 # Stop any running DevLaunch server before removing files
@@ -23,7 +66,9 @@ Stop-DevLaunchServer $pidFile
 Remove-Item $pidFile -Force
 
 Remove-Item (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk') -Force
-Remove-Item (Join-Path $env:USERPROFILE 'Desktop\DevLaunch.lnk') -Force
+# The Desktop may be redirected to OneDrive; older versions always used the profile's Desktop folder
+@([Environment]::GetFolderPath('Desktop'), (Join-Path $env:USERPROFILE 'Desktop')) | Where-Object { $_ } | Select-Object -Unique |
+  ForEach-Object { Remove-Item (Join-Path $_ 'DevLaunch.lnk') -Force }
 Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch' -Recurse -Force
 
 if (-not $Silent) {
@@ -31,14 +76,7 @@ if (-not $Silent) {
   Write-Host 'Your SQLite database and settings in %LOCALAPPDATA%\DevLaunch were preserved.'
 }
 
-# Remove only what the installer put here. The folder is chosen by the user and may hold other files,
-# so it must never be deleted recursively.
+# Remove only the files the installer put here. The user chose this folder and may keep other files in it.
 Set-Location ([System.IO.Path]::GetTempPath())
-foreach ($item in 'assets', 'icon.ico', 'launch-desktop.ps1', 'uninstall.ps1') {
-  $itemPath = Join-Path $targetDir $item
-  for ($try = 0; $try -lt 10 -and (Test-Path $itemPath); $try++) {
-    Remove-Item $itemPath -Recurse -Force
-    if (Test-Path $itemPath) { Start-Sleep -Milliseconds 300 }
-  }
-}
-if (-not (Get-ChildItem $targetDir -Force)) { Remove-Item $targetDir -Force }
+Remove-OwnedFiles $targetDir (@(Get-OwnedFiles $targetDir) + 'install-manifest.txt')
+if (-not (Get-ChildItem -LiteralPath $targetDir -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $targetDir -Force }
