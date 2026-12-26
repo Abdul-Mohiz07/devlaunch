@@ -133,7 +133,7 @@ print("best epoch:", best_epoch, "with loss", losses[best_epoch])
 print("last three:", losses[-3:])
 ` }],
         ['Functions measure the same way every time', [
-          'You need the accuracy after every epoch and at the end. Write the calculation once, as a function. The names in brackets are its inputs, and "return" hands the result back. The function "zip" pairs the first guess with the first label, the second with the second, and so on.',
+          'You need the accuracy after every epoch and at the end. Write the calculation once, as a function. The names in brackets receive the inputs. The word "return" hands the result back. The function "zip" pairs the first guess with the first label, the second with the second, and so on.',
           'Three of the five guesses below are right, so the result is 0.6. Test each function with a tiny case that you can check in your head. An error in a measuring function is worse than an error in the network, because it makes a bad network look good.',
         ], { lang: 'python', code: `
 def accuracy(guesses, labels):

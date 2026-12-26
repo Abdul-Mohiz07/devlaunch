@@ -191,7 +191,7 @@ print("balcony:   ", reactions(4, [(10, 6)]))
       lesson: [
         ['From directions to coordinates', [
           'You walk around a plot with a compass or a total station and note a bearing and a distance for each side. A bearing of 62 degrees points between north and east. The step to the east is the distance times the sine, and the step to the north is the distance times the cosine.',
-          'After the last side you should stand at 0, 0 again. The program shows a gap of about 2 cm on 289.5 m, or 1 part in 13,840. For a farm plot this is good. A gap of 1 in 500 would mean that you misread something, and spreading the error over all points would only hide it.',
+          'After the last side you should stand at 0, 0 again. The program shows a gap of about 17 mm on 289.4 m, or 1 part in 17,500. For a farm plot this is good. A gap of 1 in 500 would mean that you misread something, and spreading the error over all points would only hide it.',
         ], { lang: 'python', code: `
 from math import radians, sin, cos, hypot
 sides = [(62.0, 84.20), (148.5, 61.75), (241.0, 79.90), (324.7, 63.56)]

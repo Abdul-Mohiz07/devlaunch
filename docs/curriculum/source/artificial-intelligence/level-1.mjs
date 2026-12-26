@@ -382,7 +382,7 @@ print(steps((1, 1), (4, 5)), steps((4, 5), (1, 1)))`, prints: true, a: ['7 7', '
         ]],
         ['The complete program', [
           'The dictionary "parent" does two jobs. It remembers which states are already known, and for each one it stores the previous state and the action. When the goal is reached, the program walks back along the parents and turns the list round.',
-          'BFS finds six steps after examining 14 states: fill 5, pour into 3, empty 3, pour, fill 5, pour. Check it with a pencil. With one changed word, frontier.pop(), the program takes the newest state instead. This is depth-first search. It examined fewer states here, but its plan has 8 steps.',
+          'BFS finds six steps after examining 13 states: fill 5, pour into 3, empty 3, pour, fill 5, pour. Check it with a pencil. With one changed word, frontier.pop(), the program takes the newest state instead. This is depth-first search. It examined fewer states here, but its plan has 8 steps.',
         ], { lang: 'python', code: `
 from collections import deque
 def pour(state):
