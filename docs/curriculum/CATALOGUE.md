@@ -1,12 +1,12 @@
 # Catalogue of the learning content
 
-Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 7 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
+Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 8 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
 
-Total: 177 modules, 77 projects, 877 questions, 605 exercises.
+Total: 202 modules, 87 projects, 1002 questions, 682 exercises.
 
 | Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Status |
 |---|---|---|---|---|---|---|---|
-| Artificial Intelligence | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+| Artificial Intelligence | 6 of 6 | 25 | 10 | 125 | 77 | 19 (3 / 15 / 1) | Awaiting learner trial |
 | Backend Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Big Data | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Blockchain | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
@@ -51,6 +51,83 @@ Total: 177 modules, 77 projects, 877 questions, 605 exercises.
 | Mechatronics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Robotics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Telecommunications | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+
+## Artificial Intelligence
+
+Artificial intelligence builds programs that perceive a situation and choose actions to reach a goal. The field is wider than machine learning. It includes search, games, logic, planning, reasoning with probabilities, learning from rewards and from data, and the language and vision models that are in the news.
+
+Study time: about 474 hours with all projects.
+
+### Orientation
+
+Describe any AI system by what it perceives, what it does and how success is counted, and say which family of methods it needs.
+
+- **Look at an AI system as an agent** (4 h): Agent and environment, Percepts and actions, Performance measure, Reflex and memory, Kinds of environments
+- **Tell rules, search and learning apart** (5 h): Written rules, Search, Learning from examples, Language models, Choosing a method
+- Project: **Test an AI system that you use every day** (6 h)
+
+### Beginner
+
+Write tested Python programs that describe a small world and search it for the best route.
+
+- **Write your first decisions in Python** (9 h): Variables and types, Functions, if, elif, else, while and for, Error messages
+- **Represent a world as data** (9 h): Grids, Rows and columns, Dictionaries, Sets, Tuples as states, Memory of an agent
+- **Write code that others can trust** (8 h): Functions with one job, assert and pytest, Random tests, Seeds, Git, Virtual environments
+- **Find a way by searching in order** (9 h): State space, Frontier, Breadth-first search, Depth-first search, Rebuilding the path, Growth
+- **Reach the goal with less searching** (10 h): Costs, Priority queue, Uniform-cost search, Heuristic, A*, Weighted A*
+- Project: **Compare four cleaning robots in 200 random rooms** (14 h)
+- Project: **Plan the best routes in your own town** (20 h)
+
+### Foundation
+
+Solve games, constraint puzzles, logic problems, plans and uncertain situations with classic algorithms that you write yourself and can explain.
+
+- **Choose a move against an opponent** (9 h): Game tree, Minimax, Alpha-beta pruning, Move order, Depth limit, Evaluation function
+- **Solve a puzzle with rules that must all hold** (9 h): Variables and domains, Constraints, Backtracking, Forward checking, Variable order, Local repair
+- **Store knowledge and derive new facts** (8 h): Propositions, Implication, Models and entailment, Truth tables, Forward chaining, Limits of rules
+- **Plan a series of actions to reach a goal** (9 h): States as sets of facts, Actions with effects, Plan search, Heuristics for planning, Replanning
+- **Update beliefs with Bayes rule** (10 h): Probability and conditional probability, Bayes rule, Base rates, Bayesian networks, Enumeration, Independence
+- Project: **Build a Connect Four player with five levels** (16 h)
+- Project: **Make an exam timetable for a school of 600 students** (24 h)
+
+### Intermediate
+
+Build agents that decide under uncertainty and learn from rewards, train and honestly evaluate models that learn from data, and explain how a small neural network learns.
+
+- **Decide when actions have uncertain results** (10 h): Markov decision process, Reward and discount, Expected value, Bellman update, Value iteration, Policy
+- **Learn what to do from rewards alone** (10 h): Learning from experience, Q-values, Temporal difference update, Exploration and exploitation, Learning rate, Failures
+- **Learn a rule from labelled examples** (10 h): Features and labels, Training and test data, k nearest neighbours, Linear regression, Gradient descent, Overfitting
+- **Measure a model so that the number can be trusted** (9 h): Confusion table, Accuracy, precision and recall, Rare events, Thresholds, Cross-validation, Leakage
+- **Train a small neural network and see how it learns** (12 h): Neuron, Layers and activation, Forward pass, Loss, Backpropagation, PyTorch
+- Project: **Teach a courier agent to cross a city with traffic** (20 h)
+- Project: **Compare three digit readers honestly** (18 h)
+
+### Advanced
+
+Explain how language and vision models work inside, build applications on language model APIs with retrieval and tools, and judge such systems for harm and legal risk.
+
+- **Follow how a transformer reads text and images** (12 h): Tokens, Embeddings, Self-attention, Next-token prediction and temperature, Convolution, Pretraining and fine-tuning
+- **Call a language model from code and handle its failures** (11 h): Messages and roles, Tokens and cost, Structured output, Validation and retry, Timeouts, Concurrency with asyncio
+- **Let a model answer from your own documents** (12 h): Chunking, Vectors and similarity, TF-IDF, Vector stores, Recall at k, Grounded prompts
+- **Build an agent that uses tools within safe limits** (12 h): Agent loop, Tool schemas, Validation, Step limits, Human approval, Prompt injection
+- **Check a system for unfair results and legal duties** (9 h): Group metrics, Selection rate, Error rates by group, Sources of bias, Data protection, Risk-based regulation
+- Project: **Build a question assistant for a set of documents** (26 h)
+- Project: **Build a tool agent for a small shop with guardrails** (24 h)
+
+### Expert
+
+Prove with numbers that an AI system works and when it does not, run it in production within cost and time limits, and state clearly where it must not be trusted.
+
+- **Show with a test set that version B is really better** (14 h): Test sets, Grading rules, Uncertainty of a pass rate, Bootstrap, Paired comparison, Model as judge, Regression tests
+- **Run an AI service with a time budget and a cost budget** (14 h): Service architecture, Latency percentiles, Caching, Concurrency, Cost per request, Drift monitoring, Rollout and fallback
+- **Say where an AI system must not be trusted** (12 h): Distribution shift, Extrapolation, Calibration, Specification gaming, Oversight, Open problems
+- Project: **Deliver a complete AI product with proof, limits and a service** (60 h)
+
+Roles: AI Engineer, Junior Machine Learning Engineer, Applied AI Specialist, AI Test and Evaluation Engineer, Decision Support and Optimisation Engineer, AI Solutions Architect.
+
+Resources: [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared); [AI 101](https://ocw.mit.edu/courses/res-6-013-ai-101-fall-2021/) (link found, page not opened); [The Nature of Code](https://natureofcode.com/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Think Python](https://allendowney.github.io/ThinkPython/) (public source compared); [Code for Artificial Intelligence: A Modern Approach](https://github.com/aimacode/aima-python) (public source compared); [Planning tutorial and Fast Downward](https://www.fast-downward.org/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [Deep Reinforcement Learning Course](https://huggingface.co/learn/deep-rl-course) (public source compared); [Gymnasium documentation](https://gymnasium.farama.org/) (public source compared); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) (public source compared); [AI Agents Course](https://huggingface.co/learn/agents-course) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
 
 ## Cybersecurity
 
