@@ -1,3 +1,4 @@
+import { copyBeforeUpgrade } from '../services/learningCenter.js';
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -18,9 +19,11 @@ export function getDb(dbPath?: string): DatabaseSync {
     fs.mkdirSync(path.dirname(resolvedPath), { recursive: true });
   }
 
+  copyBeforeUpgrade(resolvedPath, (file) => new DatabaseSync(file));
   const db = new DatabaseSync(resolvedPath);
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');
+  db.exec('PRAGMA busy_timeout = 5000;'); // the reminder check may be writing at the same moment
   initializeSchema(db);
 
   if (!dbPath) {
@@ -283,6 +286,40 @@ export function initializeSchema(db: DatabaseSync): void {
     CREATE TABLE IF NOT EXISTS schema_migrations (
       version TEXT PRIMARY KEY,
       applied_at TEXT NOT NULL
+    );
+
+    -- v1.1.0: what the learner does. The lessons themselves ship with the app, so an update never touches these.
+    CREATE TABLE IF NOT EXISTS learning_journeys (
+      field_id TEXT PRIMARY KEY,
+      status TEXT NOT NULL DEFAULT 'active',
+      started_at TEXT NOT NULL,
+      last_activity_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS module_progress (
+      module_id TEXT PRIMARY KEY,
+      field_id TEXT NOT NULL,
+      exercises TEXT NOT NULL DEFAULT '[]', -- JSON: ids of finished exercises
+      best_score INTEGER,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      earlier INTEGER NOT NULL DEFAULT 0, -- completed in DevLaunch 1.0, without an assessment
+      notes TEXT NOT NULL DEFAULT '',
+      completed_at TEXT,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS project_scores (
+      project_id TEXT PRIMARY KEY,
+      scores TEXT NOT NULL, -- JSON: percent for each rubric line, given by the learner
+      total INTEGER NOT NULL,
+      reflection TEXT NOT NULL,
+      scored_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS learning_activity (
+      id TEXT PRIMARY KEY,
+      field_id TEXT NOT NULL,
+      item_id TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      minutes INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS beta_feedback (

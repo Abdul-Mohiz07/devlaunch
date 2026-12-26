@@ -31,6 +31,7 @@ import {
   retryInstallationJob,
 } from './services/installerService.js';
 import { createPresence } from './services/presence.js';
+import { backupLearning, registerLearningRoutes, restoreLearning } from './learningRoutes.js';
 import { requireLocalHost, requireSession, securityHeaders } from './services/localAccess.js';
 import { applySafeDiagnosticFix, runEnvironmentScan } from './services/doctorService.js';
 import { LlmConfigError, askAssistant, getLlmConfigMasked, saveLlmConfig } from './services/aiService.js';
@@ -603,7 +604,9 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const skillGap = computeSkillGapAnalysis(db, fieldId);
     const nextAction = computeNextLearningAction(db, fieldId);
     const projects = listProjects(db, fieldId);
-    const resources = listResources(db, fieldId);
+    // A stage can recommend a resource that belongs to another field, so those must be included
+    const wanted = new Set(roadmap?.milestones.flatMap((m) => m.recommendedResourceIds));
+    const resources = listResources(db).filter((r) => r.fieldId === fieldId || wanted.has(r.id));
     res.json({ roadmap, skillGap, nextAction, projects, resources });
   });
 
@@ -667,6 +670,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
 
     return res.json({ ok: true, status: nextStatus, completed: Boolean(nextCompleted) });
   });
+
+  registerLearningRoutes(app, db);
 
   // Project Lab
   app.get('/api/projects', (req, res) => {
@@ -1042,7 +1047,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const feedback = db.prepare('SELECT * FROM beta_feedback').all();
 
     const snapshot = {
-      version: 2,
+      version: 3,
+      learning: backupLearning(db),
       createdAt: new Date().toISOString(),
       user,
       hardware,
@@ -1159,6 +1165,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
           updPr.run(p.status || 'not_started', p.github_url || '', p.notes || '', validStages(p.completed_stages), p.id);
         }
       }
+      restoreLearning(db, (parsedBackup as { learning?: unknown }).learning);
       for (const e of snapshot.environments ?? []) {
         db.prepare(`
           INSERT OR REPLACE INTO environment_profiles
@@ -1202,6 +1209,10 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       DELETE FROM hardware_profiles;
       DELETE FROM users;
       DELETE FROM app_settings;
+      DELETE FROM learning_journeys;
+      DELETE FROM module_progress;
+      DELETE FROM project_scores;
+      DELETE FROM learning_activity;
       DELETE FROM beta_feedback;
       DELETE FROM bookmarks;
       DELETE FROM environment_profiles WHERE id <> 'env-ds-starter';

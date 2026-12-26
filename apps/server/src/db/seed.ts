@@ -1,9 +1,15 @@
 import { DatabaseSync } from 'node:sqlite';
 import { SEED_FIELDS, SEED_COMPARISONS } from './seedFields.js';
 import { SEED_TOOLS, SEED_FIELD_TOOL_MAPPINGS } from './seedTools.js';
+import { syncCurriculum } from '../services/learningCenter.js';
 import { SEED_ROADMAPS, SEED_PROJECTS, SEED_RESOURCES } from './seedLearning.js';
 
 export function seedDatabase(db: DatabaseSync): void {
+  seedCatalog(db);
+  syncCurriculum(db);
+}
+
+function seedCatalog(db: DatabaseSync): void {
   const existingFields = db.prepare('SELECT COUNT(*) as cnt FROM technical_fields').get() as { cnt: number };
   if (existingFields.cnt > 0) {
     // Non-destructive catalog sync for newly added tools & mappings on existing DBs

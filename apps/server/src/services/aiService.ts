@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { getHardwareProfile, getPrimaryUser, listAllFields, listFieldMappings, listAllTools } from '../db/queries.js';
+import { learningSummary } from './learningCenter.js';
 import { encryptSecret, tryDecryptSecret } from './cryptoService.js';
 
 type LlmProvider = 'gemini' | 'openai_compatible';
@@ -190,6 +191,7 @@ function buildUserContextSummary(db: DatabaseSync): string {
         ? installedRows.map((r) => `${r.tool_id} (${r.detected_version ?? 'detected'})`).join(', ')
         : 'None scanned yet'
     }`,
+    learningSummary(db),
     latestDiag ? `Latest Environment Doctor (${latestDiag.mode}): ${latestDiag.summary}` : 'No diagnostic scan run yet.',
   ].join('\n');
 }

@@ -1,0 +1,127 @@
+import type express from 'express';
+import type { DatabaseSync } from 'node:sqlite';
+import type { ReminderSettings } from '@devlaunch/shared';
+import {
+  getDiscipline, getModule, getOverview, getProfile, getProjectDetail, getSetting, journeysForReminders, parseProfile, recordActivity,
+  saveSetting, scoreProject, setJourney, submitAssessment, updateModule, type JourneyStatus,
+} from './services/learningCenter.js';
+import { findModule } from './curriculum/index.js';
+import { DEFAULT_REMINDERS, decideReminder, parseReminderSettings, reminderText, type ReminderState } from './services/reminderService.js';
+import { notificationStatus, setReminderTask, showReminder } from './services/windowsReminders.js';
+
+export const readReminders = (db: DatabaseSync): ReminderSettings => ({ ...DEFAULT_REMINDERS, ...getSetting<Partial<ReminderSettings>>(db, 'learning_reminders') });
+const readState = (db: DatabaseSync) => getSetting<ReminderState>(db, 'learning_reminder_state') ?? {};
+
+async function reminderView(db: DatabaseSync) {
+  const settings = readReminders(db);
+  const state = readState(db);
+  const journeys = journeysForReminders(db);
+  const decision = decideReminder(settings, state, journeys, new Date());
+  const active = journeys.filter((j) => j.status === 'active');
+  const preview = active.find((j) => j.primary) ?? active[0];
+  return {
+    settings,
+    windows: await notificationStatus(),
+    journeys,
+    lastActivityAt: active.map((j) => j.lastActivityAt).sort().at(-1) ?? null,
+    nextAt: decision.show ? new Date().toISOString() : (decision.nextAt?.toISOString() ?? null),
+    waiting: decision.show ? null : decision.reason,
+    lastResult: state.lastResult ?? null,
+    preview: preview ? reminderText(preview, settings.inactivityHours) : null,
+  };
+}
+
+export function registerLearningRoutes(app: express.Express, db: DatabaseSync): void {
+  type Req = express.Request<{ id: string }>;
+  const route = (handler: (req: Req, res: express.Response) => unknown): express.RequestHandler<{ id: string }> => (req, res, next) => {
+    Promise.resolve().then(() => handler(req, res)).catch(next);
+  };
+  const bad = (res: express.Response, error: string) => res.status(error.endsWith('not found.') ? 404 : 400).json({ error });
+  const fieldExists = (id: string) => Boolean(db.prepare('SELECT 1 FROM technical_fields WHERE id = ?').get(id));
+
+  app.get('/api/learning/overview', route((_req, res) => res.json(getOverview(db))));
+  app.get('/api/learning/disciplines/:id', route((req, res) =>
+    fieldExists(req.params.id) ? res.json(getDiscipline(db, req.params.id)) : bad(res, 'Discipline not found.')
+  ));
+  app.get('/api/learning/modules/:id', route((req, res) => {
+    const m = getModule(db, req.params.id);
+    return m ? res.json(m) : bad(res, 'Module not found.');
+  }));
+  app.patch('/api/learning/modules/:id', route((req, res) => {
+    const error = updateModule(db, req.params.id, req.body ?? {});
+    return error ? bad(res, error) : res.json(getModule(db, req.params.id));
+  }));
+  app.post('/api/learning/modules/:id/assessment', route((req, res) => {
+    const result = submitAssessment(db, req.params.id, (req.body as { answers?: Record<string, unknown> }).answers ?? {});
+    return result ? res.json(result) : bad(res, 'Module not found.');
+  }));
+  app.post('/api/learning/modules/:id/study', route((req, res) => {
+    const found = findModule(req.params.id);
+    if (!found) return bad(res, 'Module not found.');
+    const minutes = Number((req.body as { minutes?: unknown }).minutes);
+    if (!Number.isInteger(minutes) || minutes < 5 || minutes > 480) return bad(res, 'Study time must be from 5 to 480 minutes.');
+    recordActivity(db, found.fieldId, found.module.id, 'study', minutes);
+    return res.json({ ok: true });
+  }));
+  app.get('/api/learning/projects/:id', route((req, res) => {
+    const p = getProjectDetail(db, req.params.id);
+    return p ? res.json(p) : bad(res, 'Project not found.');
+  }));
+  app.post('/api/learning/projects/:id/score', route((req, res) => {
+    const result = scoreProject(db, req.params.id, req.body ?? {});
+    return typeof result === 'string' ? bad(res, result) : res.json(result);
+  }));
+  app.put('/api/learning/journeys/:id', route((req, res) => {
+    const status = (req.body as { status?: JourneyStatus }).status;
+    if (!fieldExists(req.params.id)) return bad(res, 'Discipline not found.');
+    if (!status || !['active', 'paused', 'completed'].includes(status)) return bad(res, 'Invalid journey status.');
+    setJourney(db, req.params.id, status);
+    return res.json({ ok: true });
+  }));
+  app.put('/api/learning/profile', route((req, res) => {
+    const profile = parseProfile(req.body ?? {});
+    if (typeof profile === 'string') return bad(res, profile);
+    saveSetting(db, 'learning_profile', profile);
+    return res.json(getProfile(db));
+  }));
+
+  app.get('/api/learning/reminders', route(async (_req, res) => res.json(await reminderView(db))));
+  app.put('/api/learning/reminders', route(async (req, res) => {
+    const before = readReminders(db);
+    const settings = parseReminderSettings(req.body ?? {}, before);
+    if (typeof settings === 'string') return bad(res, settings);
+    if (settings.enabled !== before.enabled) {
+      const error = await setReminderTask(settings.enabled);
+      if (error && settings.enabled) return res.status(502).json({ error });
+    }
+    saveSetting(db, 'learning_reminders', settings);
+    return res.json(await reminderView(db));
+  }));
+  app.post('/api/learning/reminders/test', route(async (_req, res) => {
+    const view = await reminderView(db);
+    const result = await showReminder({ title: 'DevLaunch test reminder', body: view.preview?.body ?? 'This is what a learning reminder will look like.', link: 'open' });
+    return result === 'shown' ? res.json({ ok: true }) : res.status(502).json({ error: result });
+  }));
+}
+
+const TABLES = ['learning_journeys', 'module_progress', 'project_scores', 'learning_activity'] as const;
+export const backupLearning = (db: DatabaseSync) => ({
+  ...Object.fromEntries(TABLES.map((t) => [t, db.prepare(`SELECT * FROM ${t}`).all()])),
+  profile: getSetting(db, 'learning_profile'),
+});
+
+/** Version 3 backups only; older ones have no learning part and leave the current progress alone. */
+export function restoreLearning(db: DatabaseSync, data: unknown): void {
+  if (!data || typeof data !== 'object') return;
+  const parts = data as Record<string, unknown>;
+  for (const t of TABLES) {
+    const rows = parts[t];
+    if (!Array.isArray(rows)) continue;
+    const columns = (db.prepare(`PRAGMA table_info(${t})`).all() as Array<{ name: string }>).map((c) => c.name);
+    db.exec(`DELETE FROM ${t}`);
+    const insert = db.prepare(`INSERT INTO ${t} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`);
+    for (const row of rows as Array<Record<string, string | number | null>>) insert.run(...columns.map((c) => row[c] ?? null));
+  }
+  const profile = parts.profile && parseProfile(parts.profile as Record<string, unknown>);
+  if (profile && typeof profile !== 'string') saveSetting(db, 'learning_profile', profile);
+}
