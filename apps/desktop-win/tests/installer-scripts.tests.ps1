@@ -22,7 +22,7 @@ New-Item -ItemType Directory $root | Out-Null
 $saved = @{}
 foreach ($name in 'ProgramFiles(x86)', 'ProgramFiles', 'LOCALAPPDATA', 'APPDATA', 'USERPROFILE') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
 try {
-  foreach ($file in 'install-devlaunch.ps1', 'launch-desktop.ps1', 'uninstall.ps1') {
+  foreach ($file in 'install-devlaunch.ps1', 'launch-desktop.ps1', 'uninstall.ps1', 'reminder-task.ps1', 'reminder-toast.ps1', 'open-link.ps1') {
     $errors = $null
     [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $scripts $file), [ref]$null, [ref]$errors)
     Check "$file has no syntax errors" ($errors.Count -eq 0)
@@ -73,6 +73,24 @@ try {
     Reset 1000 { $script:nodeProc = [pscustomobject]@{ HasExited = $true; ExitCode = 1; Id = 1 }; -1 }
     $message = try { Watch-DevLaunch $gone $start 1 'x' $edge $log -PauseMs 10; '' } catch { $_.Exception.Message }
     Check 'a server that cannot run is not restarted forever' ($script:starts -eq 5 -and $message -like '*keeps stopping*')
+  }
+
+  # Links from notifications: any website can open them, so everything unexpected is refused
+  & {
+    . (Get-ScriptFunction 'open-link.ps1' 'Read-DevLaunchLink')
+    $nonce = 'a' * 32
+    Check 'link: opens a module' ((Read-DevLaunchLink 'devlaunch://continue/data-science/ds-1-values').Page -eq 'learn/data-science/ds-1-values')
+    Check 'link: snooze carries the secret' ((Read-DevLaunchLink "devlaunch://snooze/?n=$nonce").Nonce -eq $nonce)
+    $bad = 'devlaunch://continue/../../x', 'devlaunch://continue/a b', 'devlaunch://disable', "devlaunch://disable?n=$nonce&x=1", 'devlaunch://continue/a -Page x',
+      'devlaunch://run/calc.exe', 'http://open', '', "devlaunch://open`" -Command calc", "devlaunch://snooze?n=$($nonce.ToUpper())"
+    Check 'link: anything else is refused' (@($bad | Where-Object { Read-DevLaunchLink $_ }).Count -eq 0)
+  }
+  # Notification text is data, never markup
+  & {
+    . (Get-ScriptFunction 'reminder-toast.ps1' 'New-ReminderXml')
+    $xml = [xml](New-ReminderXml ([pscustomobject]@{ title = 'A & B <b>'; body = '"x" </text><text>y'; link = 'continue/data-science/ds-1-git'; nonce = 'a' * 32 }))
+    Check 'reminder: special characters stay text' ($xml.toast.visual.binding.text.Count -eq 2 -and $xml.toast.visual.binding.text[0] -eq 'A & B <b>')
+    Check 'reminder: three buttons, each a devlaunch link' (@($xml.toast.actions.action | Where-Object { $_.arguments -like 'devlaunch://*' -and $_.activationType -eq 'protocol' }).Count -eq 3)
   }
 
   # Install folder

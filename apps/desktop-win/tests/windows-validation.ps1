@@ -202,8 +202,35 @@ Test-Step 'Process cleanup' 'A stale process number does not stop another progra
   Stop-Process -Id $other.Id -Force -ErrorAction SilentlyContinue
   $alive
 }
-Test-Step 'Uninstall' 'Shortcuts, registration and program folder are removed' {
+# Learning reminders: only in versions that have them
+$reminderTask = Join-Path $default 'reminder-task.ps1'
+if (Test-Path $reminderTask) {
+  $taskName = 'DevLaunch Learning Reminder'
+  Test-Step 'Reminders' 'No task exists before the learner agrees' { -not (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) }
+  Test-Step 'Reminders' 'Turning on creates one task, also when repeated' {
+    [void](Invoke-Script $reminderTask '-Enable'); [void](Invoke-Script $reminderTask '-Enable')
+    @(Get-ScheduledTask -TaskName $taskName).Count -eq 1
+  }
+  Test-Step 'Reminders' 'The task runs and ends without an error' {
+    Start-ScheduledTask -TaskName $taskName
+    Start-Sleep -Seconds 2
+    (Wait-For { (Get-ScheduledTask -TaskName $taskName).State -eq 'Ready' } 60) -and (Get-ScheduledTaskInfo -TaskName $taskName).LastTaskResult -eq 0
+  }
+  Test-Step 'Reminders' 'Windows accepts a notification' {
+    $env:DEVLAUNCH_REMINDER = '{"title":"DevLaunch test","body":"A reminder looks like this.","link":"open"}'
+    try { (Invoke-Script (Join-Path $default 'reminder-toast.ps1')) -eq 0 } finally { Remove-Item Env:\DEVLAUNCH_REMINDER }
+  }
+  Test-Step 'Reminders' 'Turning off removes the task and the link' {
+    [void](Invoke-Script $reminderTask '-Disable')
+    -not (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) -and -not (Test-Path 'HKCU:\Software\Classes\devlaunch')
+  }
+  [void](Invoke-Script $reminderTask '-Enable') # so that uninstalling has something to remove
+}
+Test-Step 'Uninstall' 'The reminder task is removed too' {
   [void](Invoke-Script (Join-Path $default 'uninstall.ps1') '-Silent')
+  -not (Get-ScheduledTask -TaskName 'DevLaunch Learning Reminder' -ErrorAction SilentlyContinue)
+}
+Test-Step 'Uninstall' 'Shortcuts, registration and program folder are removed' {
   -not (Test-Path $default) -and -not (Test-Path $registry) -and -not (Test-Path $startMenu)
 }
 

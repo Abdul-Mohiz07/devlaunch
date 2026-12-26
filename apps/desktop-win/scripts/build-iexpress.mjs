@@ -29,8 +29,9 @@ const payloadSrc = path.join(stageDir, 'payload');
 fs.mkdirSync(payloadSrc, { recursive: true });
 fs.cpSync(path.join(appDir, 'assets'), path.join(payloadSrc, 'assets'), { recursive: true });
 fs.copyFileSync(path.join(appDir, 'build', 'icon.ico'), path.join(payloadSrc, 'icon.ico'));
-fs.copyFileSync(path.join(appDir, 'installer-files', 'launch-desktop.ps1'), path.join(payloadSrc, 'launch-desktop.ps1'));
-fs.copyFileSync(path.join(appDir, 'installer-files', 'uninstall.ps1'), path.join(payloadSrc, 'uninstall.ps1'));
+for (const script of ['launch-desktop.ps1', 'uninstall.ps1', 'reminder-task.ps1', 'reminder-toast.ps1', 'open-link.ps1']) {
+  fs.copyFileSync(path.join(appDir, 'installer-files', script), path.join(payloadSrc, script));
+}
 
 // Copy only Express's transitive runtime dependencies into assets/server/node_modules
 const rootNm = path.join(rootDir, 'node_modules');

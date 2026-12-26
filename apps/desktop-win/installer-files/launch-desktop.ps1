@@ -1,5 +1,6 @@
 param(
   [string]$InstallRoot = $PSScriptRoot,
+  [string]$Page = '',
   [switch]$HeadlessTest
 )
 
@@ -115,6 +116,9 @@ function Watch-DevLaunch($Browser, [scriptblock]$StartServer, [int]$Port, [strin
   & $write 'DevLaunch was closed'
 }
 
+# The page to open first, for example from a reminder
+$fragment = if ($Page -cmatch '^learn/[a-z0-9-]{1,60}(/[a-z0-9-]{1,60})?$') { "&page=$Page" } else { '' }
+
 $dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 Set-Location $dataDir # a program's working folder cannot be deleted, so do not stay in the install folder
@@ -129,7 +133,7 @@ if (-not $createdNew) {
   if (Test-Path $urlFile) {
     $activeUrl = "$(Get-Content $urlFile -Raw)".Trim()
     if ($activeUrl -match '^http://127\.0\.0\.1:\d+/#token=[0-9a-f]{64}$') {
-      [void](Open-DevLaunchWindow $activeUrl)
+      [void](Open-DevLaunchWindow "$activeUrl$fragment")
       exit 0
     }
   }
@@ -209,7 +213,7 @@ try {
     exit 0
   }
 
-  $browserProc = Open-DevLaunchWindow $appUrl
+  $browserProc = Open-DevLaunchWindow "$appUrl$fragment"
   $launcherLog = Join-Path $logDir 'launcher.log' # never write the address here: it holds the session token
   Set-Content $launcherLog "DevLaunch started at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
   # Without Edge, DevLaunch is a tab in the normal browser, which may put it to sleep: wait longer before closing

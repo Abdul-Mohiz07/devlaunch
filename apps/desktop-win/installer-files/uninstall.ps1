@@ -70,6 +70,9 @@ function Remove-OwnedFiles([string]$Dir, [string[]]$Files) {
 
 $targetDir = $PSScriptRoot
 
+# Remove the reminder task and link before the files they point to
+& { try { & (Join-Path $targetDir 'reminder-task.ps1') -Disable } catch {} }
+
 # Stop any running DevLaunch server before removing files
 Stop-DevLaunchLauncher $targetDir
 $pidFile = Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid'
