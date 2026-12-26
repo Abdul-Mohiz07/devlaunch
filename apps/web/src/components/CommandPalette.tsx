@@ -21,7 +21,7 @@ const SECTION_COMMANDS: { id: NavSection; label: string; group: string }[] = [
   { id: 'installer', label: 'Software Installation Center', group: 'Navigate' },
   { id: 'doctor', label: 'Environment Doctor Diagnostics', group: 'Navigate' },
   { id: 'environments', label: 'Environment Manager', group: 'Navigate' },
-  { id: 'roadmaps', label: 'Learning Roadmaps', group: 'Navigate' },
+  { id: 'roadmaps', label: 'Learning Center', group: 'Navigate' },
   { id: 'projects', label: 'Project Lab', group: 'Navigate' },
   { id: 'ai', label: 'AI Technical Assistant', group: 'Navigate' },
   { id: 'knowledge', label: 'Knowledge & Resource Center', group: 'Navigate' },

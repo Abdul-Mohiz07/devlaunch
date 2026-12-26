@@ -1,0 +1,133 @@
+import React, { useEffect, useState } from 'react';
+import { api } from '../../lib/api';
+import type { NavSection } from '../../components/Layout';
+import { LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, Section, type Go } from './ui';
+
+const STATUS: Record<string, string> = { active: 'Active', paused: 'Paused', completed: 'Completed' };
+
+export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: (s: NavSection) => void }> = ({ primaryFieldId, go, onNavigate }) => {
+  const [data, setData] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const load = () => api.learning.overview().then(setData, (e: Error) => setError(e.message));
+  useEffect(() => {
+    void load();
+  }, []);
+  const change = (work: Promise<unknown>) => work.then(load, (e: Error) => setError(e.message));
+
+  if (!data) return error ? <Problem text={error} /> : <p role="status" className="text-slate-400">Loading your learning…</p>;
+  const current = data.journeys.find((j: any) => j.status === 'active' && j.primary) ?? data.journeys.find((j: any) => j.status === 'active');
+  const minutes = data.week.reduce((n: number, d: any) => n + d.minutes, 0);
+  const most = Math.max(30, ...data.week.map((d: any) => d.minutes));
+  const days = data.week.filter((d: any) => d.activities > 0).length;
+  const matches = data.disciplines.filter((d: any) => d.name.toLowerCase().includes(search.trim().toLowerCase()));
+  const primaryName = data.disciplines.find((d: any) => d.id === primaryFieldId)?.name;
+  const open = (next: any) => go({ kind: /-p\d-/.test(next.moduleId) ? 'project' : 'module', id: next.moduleId });
+
+  return (
+    <div className="max-w-4xl space-y-8">
+      <h1 className="text-2xl font-semibold text-slate-100">Learning Center</h1>
+      <Problem text={error} />
+
+      {current?.next ? (
+        <section aria-label="Next step" className="space-y-3 border-l-2 border-cyan-400 pl-5">
+          <p className="text-sm text-slate-400">
+            {current.fieldName}, {LEVEL_NAMES[current.level]} level
+          </p>
+          <h2 className="text-xl font-semibold text-slate-100">{current.next.title}</h2>
+          <p className="text-slate-300">Your next step takes about {current.next.minutes} minutes.</p>
+          <Primary onClick={() => open(current.next)}>Continue learning</Primary>
+        </section>
+      ) : (
+        <section aria-label="Start" className="space-y-3 border-l-2 border-cyan-400 pl-5">
+          <h2 className="text-xl font-semibold text-slate-100">Choose what you want to learn</h2>
+          <p className="text-slate-300">Your main field is {primaryName}. Look at its learning path first, or choose another one below.</p>
+          <Primary onClick={() => go({ kind: 'discipline', id: primaryFieldId })}>Look at {primaryName}</Primary>
+        </section>
+      )}
+
+      {data.journeys.length > 0 && (
+        <Section title="Your journeys">
+          <ul className="divide-y divide-slate-800">
+            {data.journeys.map((j: any) => (
+              <li key={j.fieldId} className="py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <div className="flex-1 min-w-56">
+                  <LinkButton onClick={() => go({ kind: 'discipline', id: j.fieldId })}>{j.fieldName}</LinkButton>
+                  <p className="text-sm text-slate-400">
+                    {STATUS[j.status]}. {j.modulesTotal > 0 && `${j.modulesDone} of ${j.modulesTotal} available modules completed. `}
+                    Last studied {new Date(j.lastActivityAt).toLocaleDateString()}.
+                  </p>
+                </div>
+                {j.status === 'active' ? (
+                  <Secondary onClick={() => change(api.learning.setJourney(j.fieldId, 'paused'))} aria-label={`Pause ${j.fieldName}`}>Pause</Secondary>
+                ) : j.status === 'paused' ? (
+                  <Secondary onClick={() => change(api.learning.setJourney(j.fieldId, 'active'))} aria-label={`Resume ${j.fieldName}`}>Resume</Secondary>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section title="The last seven days">
+        <div className="flex items-end gap-3 h-28" role="img" aria-label={data.week.map((d: any) => `${d.day} ${d.minutes} minutes`).join(', ')}>
+          {data.week.map((d: any, i: number) => (
+            <div key={i} className="flex-1 flex flex-col items-center justify-end gap-1 h-full text-xs text-slate-400">
+              {d.minutes > 0 && <span>{d.minutes}</span>}
+              <div className="w-full max-w-10 rounded-sm bg-cyan-500/70" style={{ height: d.minutes ? `${(d.minutes / most) * 70}%` : d.activities ? '6px' : '1px' }} />
+              <span>{d.day}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-slate-300">
+          {minutes} minutes recorded, learning on {days} {days === 1 ? 'day' : 'days'}. Completed so far: modules {data.modulesCompleted}, projects {data.projectsScored}.
+        </p>
+      </Section>
+
+      <Section title="Your weekly goal">
+        <fieldset className="flex flex-wrap items-center gap-3 text-slate-300">
+          <legend className="sr-only">Hours per week</legend>
+          {[5, 10, 15].map((h) => (
+            <label key={h} className="inline-flex items-center gap-2">
+              <input type="radio" name="weekly" checked={data.profile.weeklyHours === h} onChange={() => change(api.learning.saveProfile({ ...data.profile, weeklyHours: h }))} />
+              {h} hours
+            </label>
+          ))}
+          <label className="inline-flex items-center gap-2">
+            Other
+            <input
+              type="number" min={1} max={60} key={data.profile.weeklyHours} defaultValue={data.profile.weeklyHours}
+              onBlur={(e) => Number(e.target.value) !== data.profile.weeklyHours && change(api.learning.saveProfile({ ...data.profile, weeklyHours: Number(e.target.value) }))}
+              className="w-20 px-2 py-1 rounded bg-[#060913] border border-slate-700 text-slate-100"
+            />
+          </label>
+        </fieldset>
+        <p className="text-sm text-slate-400">
+          The learning paths use this to estimate how long you need. Reminders are in{' '}
+          <LinkButton onClick={() => onNavigate('settings')}>Settings</LinkButton>.
+        </p>
+      </Section>
+
+      <Section title="All 45 disciplines">
+        <p className="text-slate-300">
+          The new learning paths are being written one discipline at a time. All others are marked “in preparation” and keep their shorter roadmap until then.
+        </p>
+        <input
+          type="search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search disciplines" placeholder="Search disciplines"
+          className="w-full max-w-sm px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
+        />
+        <ul className="grid sm:grid-cols-2 gap-x-8 divide-y divide-slate-800/70 sm:divide-y-0">
+          {matches.map((d: any) => (
+            <li key={d.id} className="py-1.5 flex justify-between gap-3">
+              <LinkButton onClick={() => go({ kind: 'discipline', id: d.id })}>{d.name}</LinkButton>
+              <span className={`text-sm shrink-0 ${d.started ? 'text-amber-300' : 'text-slate-400'}`}>
+                {d.status === 'complete' ? 'Complete' : d.started ? 'First levels ready' : 'In preparation'}
+              </span>
+            </li>
+          ))}
+        </ul>
+        {matches.length === 0 && <p className="text-slate-400">No discipline has this name.</p>}
+      </Section>
+    </div>
+  );
+};

@@ -65,7 +65,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Learn & Build',
     items: [
-      { id: 'roadmaps', label: 'Learning Roadmaps', icon: Map },
+      { id: 'roadmaps', label: 'Learning Center', icon: Map },
       { id: 'projects', label: 'Project Lab', icon: FlaskConical },
       { id: 'knowledge', label: 'Knowledge Center', icon: BookOpen },
       { id: 'ai', label: 'AI Assistant', icon: Bot },

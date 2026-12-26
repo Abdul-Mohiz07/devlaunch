@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { APP_VERSION } from '@devlaunch/shared';
 import { api, type LlmSettings } from '../lib/api';
+import { ReminderSettings } from '../components/ReminderSettings';
 
 export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string }> = ({ fields, primaryFieldId }) => {
   const [envs, setEnvs] = useState<any[]>([]);
@@ -860,6 +861,8 @@ export const SettingsPage: React.FC<{ hardware: any; onRefresh: () => void }> = 
           </div>
         )}
       </div>
+
+      <ReminderSettings />
 
       <div className="p-5 rounded-xl bg-[#0b1120] border border-slate-800/90 flex flex-wrap items-center justify-between gap-3">
         <div>

@@ -6,8 +6,12 @@ const TOKEN_KEY = 'devlaunch-session';
  * The launcher opens the app as /#token=…. Fragments are never sent to a server; keep the token for this tab
  * only (sessionStorage is separate for every origin, including the port) and remove it from the address.
  */
+let requestedPage: string | null = null;
+
 function readSessionToken(): string {
-  const fromUrl = new URLSearchParams(window.location.hash.slice(1)).get('token');
+  const fragment = new URLSearchParams(window.location.hash.slice(1));
+  const fromUrl = fragment.get('token');
+  requestedPage = fragment.get('page');
   if (fromUrl) {
     sessionStorage.setItem(TOKEN_KEY, fromUrl);
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -16,6 +20,12 @@ function readSessionToken(): string {
 }
 
 const tokenHeader = { 'X-DevLaunch-Token': readSessionToken() };
+
+/** The discipline and module that a reminder asked for, if the app was opened by one */
+export function startPage(): { fieldId: string; moduleId?: string } | null {
+  const found = /^learn\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/.exec(requestedPage ?? '');
+  return found ? { fieldId: found[1], moduleId: found[2] } : null;
+}
 
 export const stayConnected = () => holdConnection(tokenHeader);
 
@@ -112,6 +122,24 @@ export const api = {
     apiFetch('/api/roadmaps/reset', { method: 'POST', body: JSON.stringify({ fieldId, confirm: true }) }),
   updateMilestone: (id: string, patch: { completed?: boolean; status?: string; completedExercises?: number; notes?: string }) =>
     apiFetch(`/api/roadmaps/milestones/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+  learning: {
+    overview: () => apiFetch<any>('/api/learning/overview'),
+    discipline: (id: string) => apiFetch<any>(`/api/learning/disciplines/${id}`),
+    module: (id: string) => apiFetch<any>(`/api/learning/modules/${id}`),
+    updateModule: (id: string, patch: { exercises?: string[]; notes?: string }) =>
+      apiFetch<any>(`/api/learning/modules/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
+    submit: (id: string, answers: Record<string, string>) =>
+      apiFetch<any>(`/api/learning/modules/${id}/assessment`, { method: 'POST', body: JSON.stringify({ answers }) }),
+    study: (id: string, minutes: number) => apiFetch(`/api/learning/modules/${id}/study`, { method: 'POST', body: JSON.stringify({ minutes }) }),
+    project: (id: string) => apiFetch<any>(`/api/learning/projects/${id}`),
+    scoreProject: (id: string, scores: number[], reflection: string) =>
+      apiFetch<{ total: number }>(`/api/learning/projects/${id}/score`, { method: 'POST', body: JSON.stringify({ scores, reflection }) }),
+    setJourney: (id: string, status: string) => apiFetch(`/api/learning/journeys/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
+    saveProfile: (profile: { weeklyHours: number; days: number[] }) => apiFetch('/api/learning/profile', { method: 'PUT', body: JSON.stringify(profile) }),
+    reminders: () => apiFetch<any>('/api/learning/reminders'),
+    saveReminders: (patch: Record<string, unknown>) => apiFetch<any>('/api/learning/reminders', { method: 'PUT', body: JSON.stringify(patch) }),
+    testReminder: () => apiFetch('/api/learning/reminders/test', { method: 'POST' }),
+  },
   getProjects: (fieldId?: string) =>
     apiFetch<{ projects: any[] }>(`/api/projects${fieldId ? `?fieldId=${encodeURIComponent(fieldId)}` : ''}`),
   updateProject: (id: string, patch: { status?: string; githubUrl?: string; notes?: string; completedStages?: number[] }) =>

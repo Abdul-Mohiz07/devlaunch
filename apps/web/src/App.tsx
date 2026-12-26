@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { api } from './lib/api';
+import { api, startPage } from './lib/api';
 import { Layout, type NavSection } from './components/Layout';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { CommandPalette } from './components/CommandPalette';
@@ -10,7 +10,8 @@ import { CareerPathsPage } from './pages/CareerPathsPage';
 import { ToolkitsPage } from './pages/ToolkitsPage';
 import { InstallerPage } from './pages/InstallerPage';
 import { DoctorPage } from './pages/DoctorPage';
-import { KnowledgePage, ProjectsPage, RoadmapsPage } from './pages/LearningPages';
+import { KnowledgePage, ProjectsPage } from './pages/LearningPages';
+import { LearningCenter } from './pages/LearningCenter';
 import { ActivityPage, AiAssistantPage, EnvironmentsPage, SettingsPage, UpdatesPage } from './pages/SystemPages';
 
 export function App() {
@@ -19,7 +20,7 @@ export function App() {
   const [profile, setProfile] = useState<{ onboardingCompleted: boolean; user: any; hardware: any } | null>(null);
   const [fieldsData, setFieldsData] = useState<{ fields: any[]; comparisons: any[] }>({ fields: [], comparisons: [] });
   const [dashboard, setDashboard] = useState<any>(null);
-  const [section, setSection] = useState<NavSection>('overview');
+  const [section, setSection] = useState<NavSection>(startPage() ? 'roadmaps' : 'overview');
   const [scanning, setScanning] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
@@ -182,7 +183,7 @@ export function App() {
         <EnvironmentsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
       )}
       {section === 'roadmaps' && (
-        <RoadmapsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
+        <LearningCenter fields={fieldsData.fields} primaryFieldId={primaryFieldId} onNavigate={changeSection} />
       )}
       {section === 'projects' && (
         <ProjectsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
