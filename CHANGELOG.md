@@ -2,17 +2,22 @@
 
 ## v1.1.0-alpha.1 — In development on `feature/learning-1.1.0`, no installer yet
 ### Learning Center
-- Lessons ship with the app, and progress is stored apart from them, so an update can no longer skip or overwrite either. The database is copied to `backups/before-1.1.0.db` before the first start.
-- Data Science: the Orientation and Beginner levels (8 modules, 3 projects, 7 checked resources). The discipline is marked "in preparation" until all six levels are ready. The other 44 keep their earlier roadmap, with the same label.
+- Lessons ship with the app, and progress is stored apart from them, so an update can no longer skip or overwrite either.
+- Data Science: all six levels, 27 modules, 11 projects and 20 checked resources. It stays marked "in preparation" until a real learner has worked through it. The other 44 disciplines keep their earlier roadmap, with the same label.
+- Placement check: up to 32 questions, level by level. It suggests where to begin and opens those levels. Skipped modules stay "not assessed".
+- Search through all lessons and projects, a library with filters for type, difficulty, provider, cost, discipline and certificate, saved items, a learning history, and upcoming milestones with dates calculated from your weekly goal.
+- Study days: reminders come only on the days that were chosen.
 - A module is complete with a passed assessment and finished exercises. A level is achieved with its modules and one self-scored project. Everything can be read early.
 - Progress from 1.0 is kept as "completed earlier, not assessed".
 - Projects go to Project Lab, tools to the Installation Center with the usual approval, and the AI Assistant sees recorded progress only.
 - Backups (version 3) include learning. Versions 1 and 2 still restore.
+- Before the first start of every new version, DevLaunch makes a checked copy of the database (`backups/before-<version>.db`). If that fails, the upgrade does not start.
+- A list of released lesson ids makes sure that no later version drops something with progress on it.
 - A test refuses content with unknown links, missing steps, wrong order or repeated sentences.
 ### Learning reminders
 - Off until the learner turns them on. Interval, repeat, snooze and quiet hours can be set.
 - A Windows task for the current user checks every 30 minutes, also when DevLaunch is closed. It shows at most one reminder, stays silent after three unanswered ones, and is removed when reminders are turned off or DevLaunch is uninstalled.
-- Not tested on Windows yet.
+- Not tested on Windows yet. `apps/desktop-win/reminder-test` holds a test for Windows Sandbox that needs no installer.
 ### Fixed
 - Course links in the earlier roadmaps that belong to another field were hidden (12 of 35).
 
