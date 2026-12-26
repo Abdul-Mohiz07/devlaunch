@@ -118,7 +118,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
           <button
             onClick={() =>
               learningNext
-                ? onOpenLearning({ kind: /-p\d-/.test(learningNext.moduleId) ? 'project' : 'module', id: learningNext.moduleId })
+                ? onOpenLearning({ kind: learningNext.kind, id: learningNext.id })
                 : onNavigate(nextAction.kind === 'project' ? 'projects' : 'roadmaps')
             }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-700 hover:bg-cyan-800 text-white shrink-0"
