@@ -2,6 +2,14 @@
 
 DevLaunch is a Windows-first, offline-capable career and environment launch ecosystem for Computer Science, IT, and Engineering students and professionals.
 
+> **Status:** in testing. There is no stable release yet.
+
+![Overview page with toolkit readiness, hardware and recommended next steps](docs/images/overview.png)
+
+| Toolkits matched to your hardware | Learning roadmaps |
+| --- | --- |
+| ![Toolkits page with compatibility results for each tool](docs/images/toolkits.png) | ![Learning roadmap with stages and skill gaps](docs/images/roadmaps.png) |
+
 ## Core Capabilities
 - **45+ Technical Disciplines**: Interactive Field Explorer, comparisons, and Career Discovery Assistant.
 - **Hardware-Aware Toolkits**: Automatic Windows CPU, RAM, GPU/VRAM, and storage detection with Lightweight, Balanced, and Professional recommendations plus cloud fallbacks (Google Colab, Onshape).
