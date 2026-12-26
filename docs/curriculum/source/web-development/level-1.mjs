@@ -141,7 +141,7 @@ p { color: black; }               /* 0,0,1 */
 ` }],
         ['Text that people can read', [
           'Set font sizes in rem and not in pixels. One rem is the basic size that the visitor has chosen in the browser, normally 16 pixels. A person with weak eyes may have set 24, and with rem your whole page follows.',
-          'Long lines tire the eye. max-width: 65ch keeps a line at roughly 65 characters. A line height of about 1.5 gives Latin letters enough air. Then check the contrast. The accessibility guidelines ask for at least 4.5 to 1 for normal text and 3 to 1 for large text. Pure white with light grey letters looks elegant on a designer screen and disappears on a cheap phone in the sun.',
+          'Long lines tire the eye. max-width: 65ch keeps a line at roughly 65 characters. A line height of about 1.5 gives Latin letters enough air. Then check the contrast. The accessibility guidelines ask for at least 4.5 to 1 for normal text and 3 to 1 for large text. Light grey letters on white look elegant on a designer screen and disappear on a cheap phone in the sun.',
         ]],
         ['Ask the browser, do not guess', [
           'Right-click an element and choose Inspect. The Styles list shows every rule that matches, with the winner on top. Losers are crossed out. If your rule is not in the list at all, the selector does not match or the file did not load. If it is crossed out, you have a question of weight. If it carries a warning sign, you misspelled the property or the value.',

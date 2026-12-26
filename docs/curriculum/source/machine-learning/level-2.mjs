@@ -185,7 +185,7 @@ print(w.round(2), round(b, 2), exact.coef_.round(2))
         ['Calculate on paper the log loss of two predictions: truth 1 with p = 0.8, and truth 0 with p = 0.3.', 'The two losses are 0.223 and 0.357, and the mean is 0.290.', 'For truth 0, use the logarithm of 1 - p.'],
         ['Find the most likely p for 3 payments in 4 loans with a grid from 0.01 to 0.99.', 'The program returns 0.75.'],
         ['Print the accuracy of the two-column model at the limit 0.5 and compare it with the lazy baseline.', 'The model reaches about 0.89 on its own training rows, and always "benign" reaches 0.63.'],
-        ['Add the column mean perimeter to the two columns and train again. Compare the weights.', 'The weights of radius and perimeter change strongly or have different signs, while the log loss changes little.'],
+        ['Add the column mean perimeter to the two columns and train again. Compare the weights.', 'The two size columns now have weights near 21 and -26, with opposite signs, although both measure size. The log loss falls from 0.256 to 0.192, so the prediction improved while the weights became unreadable.'],
       ],
       tools: ['python', 'jupyterlab'],
       skills: ['Logistic regression', 'Maximum likelihood', 'Log loss', 'Model reading'],
@@ -473,7 +473,7 @@ for limit in [0.5, 0.2, 0.04, 0.01]:
       exercises: [
         ['For the twelve payments, calculate precision and recall at the limit 0.55 by hand.', 'There are 6 alarms with 3 frauds, so precision is 0.50 and recall is 0.75.'],
         ['Calculate the ROC AUC of the twelve payments by counting pairs of one fraud and one honest payment.', '28 of 32 pairs are in the right order, so the value is 0.875. roc_auc_score agrees.', 'The fraud with 0.40 beats only five of the eight honest payments.'],
-        ['Change the price of a check to 1,000 rupees. Calculate the new limit first, then test five limits with the program.', 'The formula gives 0.2, and the cost curve is lowest in that area.'],
+        ['Change the price of a check to 1,000 rupees. Calculate the new limit first, then test five limits with the program.', 'The formula gives 0.2. Between 0.1 and 0.4 the cost hardly changes, and at 0.05 it is clearly higher. The exact limit matters less than the right region.'],
         ['Write the metric sentence for a model that predicts how many loaves a bakery needs.', 'It names one main metric, a second limit and the smallest useful gain, and it says whether too many or too few loaves cost more.'],
       ],
       tools: ['python', 'jupyterlab'],
