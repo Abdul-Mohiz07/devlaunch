@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
-import { LEVELS, type Curriculum, type CurriculumModule, type Question } from '@devlaunch/shared';
+import { APP_VERSION, LEVELS, type Curriculum, type CurriculumModule, type Question } from '@devlaunch/shared';
 import { getPrimaryUser, listAllFields } from '../db/queries.js';
 import { CURRICULA, allProjects, disciplineStatus, findModule, findProject } from '../curriculum/index.js';
 import { RESOURCE_MAP } from '../curriculum/resources.js';
@@ -35,6 +35,7 @@ export function saveSetting(db: DatabaseSync, key: string, value: unknown): void
 
 /** Runs at every start: adds new projects to Project Lab and, once, carries progress over from the 1.0 roadmaps. */
 export function syncCurriculum(db: DatabaseSync): void {
+  if (getSetting(db, 'database_version') !== APP_VERSION) saveSetting(db, 'database_version', APP_VERSION);
   const levels = ['beginner', 'beginner', 'intermediate', 'intermediate', 'portfolio', 'research'];
   const upsert = db.prepare(`
     INSERT INTO projects (
@@ -84,17 +85,28 @@ export function syncCurriculum(db: DatabaseSync): void {
   }
 }
 
-/** A full copy of the database from before the first start of 1.1.0. Never overwritten. */
-export function copyBeforeUpgrade(dbPath: string, open: (file: string) => DatabaseSync): string | null {
+/**
+ * A full, checked copy of the database before the first start of every new version: `backups/before-<version>.db`.
+ * An existing copy is never overwritten. If no sound copy can be made, the upgrade does not start.
+ */
+export function copyBeforeUpgrade(dbPath: string, open: (file: string) => DatabaseSync, version: string = APP_VERSION): string | null {
   if (dbPath === ':memory:' || !fs.existsSync(dbPath)) return null;
-  const target = path.join(path.dirname(dbPath), 'backups', 'before-1.1.0.db');
-  if (fs.existsSync(target)) return null;
   const db = open(dbPath);
   try {
     const has = (name: string) => Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name));
-    if (!has('users') || has('module_progress')) return null; // empty, or already upgraded
+    if (!has('users') || !has('app_settings')) return null; // empty: nothing to protect
+    if (getSetting(db, 'database_version') === version) return null;
+    const target = path.join(path.dirname(dbPath), 'backups', `before-${version}.db`);
+    if (fs.existsSync(target)) return null;
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    db.prepare('VACUUM INTO ?').run(target);
+    const partial = `${target}.part`; // a half-written copy must never look like a good one
+    fs.rmSync(partial, { force: true });
+    db.prepare('VACUUM INTO ?').run(partial);
+    const copy = open(partial);
+    const result = (copy.prepare('PRAGMA integrity_check').get() as { integrity_check: string }).integrity_check;
+    copy.close();
+    if (result !== 'ok') throw new Error(`The safety copy before the upgrade is damaged (${result}). Your data was not changed.`);
+    fs.renameSync(partial, target);
     return target;
   } finally {
     db.close();
@@ -128,6 +140,11 @@ function progressOf(m: CurriculumModule, row: ProgressRow | undefined): ModulePr
   };
 }
 
+/** Where the placement check suggests to begin. It opens levels, but proves nothing: modules stay "not assessed". */
+export interface Placement { start: number; checkedAt: string }
+export const getPlacement = (db: DatabaseSync, fieldId: string): Placement | null =>
+  getSetting<Record<string, Placement>>(db, 'learning_placement')?.[fieldId] ?? null;
+
 function loadProgress(db: DatabaseSync, c: Curriculum) {
   const rows = new Map(
     (db.prepare('SELECT * FROM module_progress WHERE field_id = ?').all(c.fieldId) as unknown as ProgressRow[]).map((r) => [r.module_id, r])
@@ -140,14 +157,16 @@ function loadProgress(db: DatabaseSync, c: Curriculum) {
   const achieved = c.levels.map(
     (l) => l.modules.every((m) => modules.get(m.id)!.completed) && (!l.projects.length || l.projects.some((p) => (scores.get(p.id) ?? 0) >= PASS_PERCENT))
   );
-  const open = c.levels.map((_, i) => i === 0 || achieved.slice(0, i).every(Boolean));
-  return { modules, scores, achieved, open };
+  const start = Math.min(getPlacement(db, c.fieldId)?.start ?? 0, c.levels.length - 1);
+  const open = c.levels.map((_, i) => i <= start || achieved.slice(start, i).every(Boolean));
+  return { modules, scores, achieved, open, start };
 }
 
 const stepMinutes = (m: CurriculumModule) => Math.max(10, Math.round((m.hours * 60) / (m.exercises.length + 2) / 5) * 5);
 
 function nextStep(c: Curriculum, p: ReturnType<typeof loadProgress>) {
   for (const [i, level] of c.levels.entries()) {
+    if (i < p.start) continue; // skipped by the placement check; still there to read
     const m = level.modules.find((x) => !p.modules.get(x.id)!.completed);
     if (m) {
       const state = p.modules.get(m.id)!;
@@ -163,8 +182,32 @@ function nextStep(c: Curriculum, p: ReturnType<typeof loadProgress>) {
   return null; // everything that has been written so far is done
 }
 
+const DAY = 86_400_000;
+/** The next goals, with dates that follow from the hours of the modules and the learner's own weekly goal. */
+function milestones(c: Curriculum, p: ReturnType<typeof loadProgress>, weeklyHours: number, today = Date.now()) {
+  const list: Array<{ kind: 'module' | 'project' | 'level'; id: string; title: string; hoursAway: number; date: string }> = [];
+  let hours = 0;
+  const add = (kind: 'module' | 'project' | 'level', id: string, title: string) =>
+    list.push({ kind, id, title, hoursAway: hours, date: new Date(today + (hours / weeklyHours) * 7 * DAY).toISOString() });
+  for (const [i, level] of c.levels.entries()) {
+    if (i < p.start || p.achieved[i]) continue;
+    for (const m of level.modules) {
+      if (p.modules.get(m.id)!.completed) continue;
+      hours += m.hours;
+      if (!list.length) add('module', m.id, m.title);
+    }
+    const project = level.projects[0];
+    if (project && !level.projects.some((x) => (p.scores.get(x.id) ?? 0) >= PASS_PERCENT)) {
+      hours += project.hours;
+      if (!list.some((x) => x.kind === 'project')) add('project', project.id, project.title);
+    }
+    add('level', level.id, level.id);
+  }
+  return list;
+}
+
 /** The browser gets questions without answers: they are marked here. */
-const hideAnswer = (q: Question) => ({ ...q, answer: undefined, why: undefined });
+export const hideAnswer = (q: Question) => ({ ...q, answer: undefined, why: undefined });
 
 export function getDiscipline(db: DatabaseSync, fieldId: string) {
   const c = CURRICULA.get(fieldId);
@@ -173,7 +216,7 @@ export function getDiscipline(db: DatabaseSync, fieldId: string) {
   const all = c.levels.flatMap((l) => l.modules);
   const hours = c.levels.reduce((sum, l) => sum + l.modules.reduce((n, m) => n + m.hours, 0) + (l.projects[0]?.hours ?? 0), 0);
   const left = c.levels.reduce(
-    (sum, l, i) => sum + l.modules.reduce((n, m) => n + (p.modules.get(m.id)!.completed ? 0 : m.hours), 0) + (p.achieved[i] ? 0 : (l.projects[0]?.hours ?? 0)),
+    (sum, l, i) => i < p.start ? sum : sum + l.modules.reduce((n, m) => n + (p.modules.get(m.id)!.completed ? 0 : m.hours), 0) + (p.achieved[i] ? 0 : (l.projects[0]?.hours ?? 0)),
     0
   );
   const done = all.filter((m) => p.modules.get(m.id)!.completed);
@@ -186,6 +229,8 @@ export function getDiscipline(db: DatabaseSync, fieldId: string) {
     careers: c.careers, readiness: c.readiness, specializations: c.specializations,
     journey: getJourney(db, fieldId),
     next: nextStep(c, p),
+    placement: getPlacement(db, fieldId),
+    milestones: milestones(c, p, getProfile(db).weeklyHours),
     hours, hoursLeft: left,
     weeksLeft: Math.ceil(left / getProfile(db).weeklyHours),
     modulesDone: done.length, modulesTotal: all.length,
@@ -197,13 +242,22 @@ export function getDiscipline(db: DatabaseSync, fieldId: string) {
         written: Boolean(l),
         goal: l?.goal ?? null,
         open: p.open[i] ?? false,
+        skipped: i < p.start && !p.achieved[i],
         achieved: p.achieved[i] ?? false,
         modules: (l?.modules ?? []).map((m) => ({ id: m.id, title: m.title, why: m.why, hours: m.hours, ...summary(p.modules.get(m.id)!) })),
         projects: (l?.projects ?? []).map((x) => ({ id: x.id, title: x.title, hours: x.hours, problem: x.problem, score: p.scores.get(x.id) ?? null })),
       };
     }),
-    resources: [...new Set(all.flatMap((m) => m.resources.map((r) => r.id)))].map((id) => RESOURCE_MAP.get(id)!),
+    resources: withBookmarks(db, [...new Set(all.flatMap((m) => m.resources.map((r) => r.id)))].map((id) => RESOURCE_MAP.get(id)!)),
   };
+}
+export const isBookmarked = (db: DatabaseSync, type: string) => {
+  const ids = new Set((db.prepare('SELECT item_id FROM bookmarks WHERE item_type = ?').all(type) as Array<{ item_id: string }>).map((b) => b.item_id));
+  return (id: string) => ids.has(id);
+};
+export function withBookmarks<T extends { id: string }>(db: DatabaseSync, items: T[]): Array<T & { bookmarked: boolean }> {
+  const marked = isBookmarked(db, 'course');
+  return items.map((r) => ({ ...r, bookmarked: marked(r.id) }));
 }
 const summary = (p: ModuleProgress) => ({ evidence: p.evidence, completed: p.completed, bestScore: p.bestScore });
 
@@ -221,7 +275,8 @@ export function getModule(db: DatabaseSync, id: string) {
     level: LEVELS[level],
     levelOpen: p.open[level],
     assessment: m.assessment.map(hideAnswer),
-    resources: m.resources.map((r) => ({ ...RESOURCE_MAP.get(r.id)!, use: r.use })),
+    bookmarked: isBookmarked(db, 'module')(id),
+    resources: withBookmarks(db, m.resources.map((r) => ({ ...RESOURCE_MAP.get(r.id)!, use: r.use }))),
     projects: m.projectIds.map((pid) => ({ id: pid, title: findProject(pid)!.project.title })),
     missingPrerequisites: m.prerequisites.filter((x) => !p.modules.get(x)!.completed).map((x) => ({ id: x, title: findModule(x)!.module.title })),
     progress: p.modules.get(id)!,
@@ -235,7 +290,7 @@ export function getProjectDetail(db: DatabaseSync, id: string) {
   const score = db.prepare('SELECT scores, total, reflection, scored_at FROM project_scores WHERE project_id = ?').get(id) as
     | { scores: string; total: number; reflection: string; scored_at: string } | undefined;
   return {
-    ...found.project, fieldId: found.fieldId, level: LEVELS[found.level],
+    ...found.project, bookmarked: isBookmarked(db, 'project')(id), fieldId: found.fieldId, level: LEVELS[found.level],
     score: score ? { scores: JSON.parse(score.scores), total: score.total, reflection: score.reflection, scoredAt: score.scored_at } : null,
   };
 }
@@ -291,15 +346,17 @@ export function updateModule(db: DatabaseSync, id: string, patch: { exercises?: 
   return null;
 }
 
+export function isCorrect(q: Question, given: unknown): boolean {
+  const value = given === '' || given === null || given === undefined ? NaN : Number(String(given).replace(',', '.'));
+  return q.kind === 'choice' ? value === q.answer : Math.abs(value - q.answer) <= q.tolerance;
+}
+
 export function submitAssessment(db: DatabaseSync, id: string, answers: Record<string, unknown>) {
   const found = findModule(id);
   if (!found) return null;
   const { module: m, fieldId } = found;
   const results = m.assessment.map((q) => {
-    const given = answers[q.id];
-    const value = given === '' || given === null || given === undefined ? NaN : Number(String(given).replace(',', '.'));
-    const correct = q.kind === 'choice' ? value === q.answer : Math.abs(value - q.answer) <= q.tolerance;
-    return { id: q.id, correct, answer: q.kind === 'choice' ? q.options[q.answer] : `${q.answer}${q.unit ?? ''}`, why: q.why };
+    return { id: q.id, correct: isCorrect(q, answers[q.id]), answer: q.kind === 'choice' ? q.options[q.answer] : `${q.answer}${q.unit ?? ''}`, why: q.why };
   });
   const score = Math.round((results.filter((r) => r.correct).length / results.length) * 100);
   ensureRow(db, id, fieldId);
@@ -391,12 +448,12 @@ export function getOverview(db: DatabaseSync, today = new Date()) {
     profile: getProfile(db),
     journeys: journeys.map((j) => {
       const d = details.find((x) => x.fieldId === j.fieldId);
-      return { ...j, modulesDone: d?.modulesDone ?? 0, modulesTotal: d?.modulesTotal ?? 0, level: d?.next?.level ?? null, weeksLeft: d?.weeksLeft ?? null };
+      return { ...j, milestones: d?.milestones ?? [], modulesDone: d?.modulesDone ?? 0, modulesTotal: d?.modulesTotal ?? 0, level: d?.next?.level ?? null, weeksLeft: d?.weeksLeft ?? null };
     }),
     week,
     modulesCompleted: details.reduce((n, d) => n + d.modulesDone, 0),
     projectsScored: (db.prepare('SELECT COUNT(*) AS n FROM project_scores WHERE total >= ?').get(PASS_PERCENT) as { n: number }).n,
-    disciplines: fields.map((f) => ({ id: f.id, name: f.name, category: f.category, status: disciplineStatus(f.id), started: CURRICULA.has(f.id) })),
+    disciplines: fields.map((f) => ({ id: f.id, name: f.name, category: f.category, status: disciplineStatus(f.id), levelsWritten: CURRICULA.get(f.id)?.levels.length ?? 0 })),
   };
 }
 

@@ -6,6 +6,7 @@ import {
   saveSetting, scoreProject, setJourney, submitAssessment, updateModule, type JourneyStatus,
 } from './services/learningCenter.js';
 import { findModule } from './curriculum/index.js';
+import { checkPlacement, getHistory, getLibrary, placementQuestions, resetPlacement, restorePlacement, searchLessons } from './services/learningLibrary.js';
 import { DEFAULT_REMINDERS, decideReminder, parseReminderSettings, reminderText, type ReminderState } from './services/reminderService.js';
 import { notificationStatus, setReminderTask, showReminder } from './services/windowsReminders.js';
 
@@ -16,7 +17,7 @@ async function reminderView(db: DatabaseSync) {
   const settings = readReminders(db);
   const state = readState(db);
   const journeys = journeysForReminders(db);
-  const decision = decideReminder(settings, state, journeys, new Date());
+  const decision = decideReminder(settings, state, journeys, new Date(), getProfile(db).days);
   const active = journeys.filter((j) => j.status === 'active');
   const preview = active.find((j) => j.primary) ?? active[0];
   return {
@@ -43,6 +44,21 @@ export function registerLearningRoutes(app: express.Express, db: DatabaseSync): 
   app.get('/api/learning/disciplines/:id', route((req, res) =>
     fieldExists(req.params.id) ? res.json(getDiscipline(db, req.params.id)) : bad(res, 'Discipline not found.')
   ));
+  app.get('/api/learning/search', route((req, res) => res.json({ results: searchLessons(String(req.query.q ?? '')) })));
+  app.get('/api/learning/library', route((_req, res) => res.json(getLibrary(db))));
+  app.get('/api/learning/history', route((req, res) => res.json(getHistory(db, String(req.query.fieldId ?? ''), Number(req.query.offset) || 0))));
+  app.get('/api/learning/disciplines/:id/placement', route((req, res) => {
+    const levels = placementQuestions(req.params.id);
+    return levels ? res.json({ levels }) : bad(res, 'Placement check not found.');
+  }));
+  app.post('/api/learning/disciplines/:id/placement', route((req, res) => {
+    const result = checkPlacement(db, req.params.id, (req.body as { answers?: Record<string, unknown> }).answers ?? {});
+    return result ? res.json(result) : bad(res, 'Placement check not found.');
+  }));
+  app.delete('/api/learning/disciplines/:id/placement', route((req, res) => {
+    resetPlacement(db, req.params.id);
+    return res.json({ ok: true });
+  }));
   app.get('/api/learning/modules/:id', route((req, res) => {
     const m = getModule(db, req.params.id);
     return m ? res.json(m) : bad(res, 'Module not found.');
@@ -108,6 +124,7 @@ const TABLES = ['learning_journeys', 'module_progress', 'project_scores', 'learn
 export const backupLearning = (db: DatabaseSync) => ({
   ...Object.fromEntries(TABLES.map((t) => [t, db.prepare(`SELECT * FROM ${t}`).all()])),
   profile: getSetting(db, 'learning_profile'),
+  placement: getSetting(db, 'learning_placement'),
 });
 
 /** Version 3 backups only; older ones have no learning part and leave the current progress alone. */
@@ -124,4 +141,5 @@ export function restoreLearning(db: DatabaseSync, data: unknown): void {
   }
   const profile = parts.profile && parseProfile(parts.profile as Record<string, unknown>);
   if (profile && typeof profile !== 'string') saveSetting(db, 'learning_profile', profile);
+  restorePlacement(db, parts.placement);
 }

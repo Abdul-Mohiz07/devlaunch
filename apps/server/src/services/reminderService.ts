@@ -33,7 +33,7 @@ export interface JourneyForReminder {
 
 export type ReminderDecision =
   | { show: true; journey: JourneyForReminder }
-  | { show: false; reason: 'disabled' | 'no_active_journey' | 'waiting_for_learner' | 'clock_changed' | 'quiet_hours' | 'not_due'; nextAt?: Date };
+  | { show: false; reason: 'disabled' | 'no_active_journey' | 'waiting_for_learner' | 'clock_changed' | 'quiet_hours' | 'not_study_day' | 'not_due'; nextAt?: Date };
 
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
@@ -42,6 +42,15 @@ export function inQuietHours(at: Date, start: string, end: string): boolean {
   const now = at.getHours() * 60 + at.getMinutes();
   const [a, b] = [minutes(start), minutes(end)];
   return a <= b ? now >= a && now < b : now >= a || now < b;
+}
+
+/** The first allowed moment from `at` on: outside the quiet hours and, if the learner chose study days, on one of them. */
+function nextAllowed(at: Date, s: ReminderSettings, days: number[]): Date {
+  let t = afterQuietHours(at, s);
+  for (let i = 0; days.length && !days.includes(t.getDay()) && i < 7; i++) {
+    t = afterQuietHours(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1), s);
+  }
+  return t;
 }
 
 function afterQuietHours(at: Date, s: ReminderSettings): Date {
@@ -53,7 +62,7 @@ function afterQuietHours(at: Date, s: ReminderSettings): Date {
 }
 
 /** Pure: the same inputs always give the same answer, whatever ran or did not run before. */
-export function decideReminder(s: ReminderSettings, state: ReminderState, journeys: JourneyForReminder[], now: Date): ReminderDecision {
+export function decideReminder(s: ReminderSettings, state: ReminderState, journeys: JourneyForReminder[], now: Date, days: number[] = []): ReminderDecision {
   if (!s.enabled) return { show: false, reason: 'disabled' };
   const active = journeys.filter((j) => j.status === 'active');
   if (!active.length) return { show: false, reason: 'no_active_journey' };
@@ -72,8 +81,9 @@ export function decideReminder(s: ReminderSettings, state: ReminderState, journe
   const ignored = shown > last;
   if (ignored && (state.unanswered ?? 0) >= MAX_UNANSWERED) return { show: false, reason: 'waiting_for_learner' };
   const due = new Date(Math.max(last + s.inactivityHours * HOUR, ignored ? shown + s.repeatHours * HOUR : 0, time(state.snoozedUntil)));
-  if (due > now) return { show: false, reason: 'not_due', nextAt: afterQuietHours(due, s) };
-  if (inQuietHours(now, s.quietStart, s.quietEnd)) return { show: false, reason: 'quiet_hours', nextAt: afterQuietHours(now, s) };
+  if (due > now) return { show: false, reason: 'not_due', nextAt: nextAllowed(due, s, days) };
+  if (inQuietHours(now, s.quietStart, s.quietEnd)) return { show: false, reason: 'quiet_hours', nextAt: nextAllowed(now, s, days) };
+  if (days.length && !days.includes(now.getDay())) return { show: false, reason: 'not_study_day', nextAt: nextAllowed(now, s, days) };
 
   const journey = active.find((j) => j.primary && j.next) ?? [...active].sort((a, b) => time(b.lastActivityAt) - time(a.lastActivityAt))[0];
   return { show: true, journey };

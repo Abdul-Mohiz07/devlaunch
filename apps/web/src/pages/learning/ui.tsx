@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { api } from '../../lib/api';
 
 export const LEVEL_NAMES: Record<string, string> = {
   orientation: 'Orientation', beginner: 'Beginner', foundation: 'Foundation', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert',
@@ -10,7 +11,8 @@ export const TYPES: Record<string, string> = {
   course: 'Course', video: 'Video', playlist: 'Video series', documentation: 'Documentation', interactive: 'Interactive', book: 'Book', paper: 'Paper', practice: 'Practice',
 };
 
-export type View = { kind: 'home' } | { kind: 'discipline'; id: string } | { kind: 'module'; id: string } | { kind: 'project'; id: string };
+export type View = { kind: 'home' } | { kind: 'discipline'; id: string } | { kind: 'module'; id: string } | { kind: 'project'; id: string }
+  | { kind: 'placement'; id: string } | { kind: 'library' } | { kind: 'saved' } | { kind: 'history' };
 export type Go = (view: View) => void;
 
 export const Primary: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = ({ className = '', ...props }) => (
@@ -55,6 +57,64 @@ export const Code: React.FC<{ label: string; children: string }> = ({ label, chi
     </pre>
   </figure>
 );
+
+/** The four parts of the Learning Center that do not belong to one discipline */
+export const Tabs: React.FC<{ current: View['kind']; go: Go }> = ({ current, go }) => (
+  <nav aria-label="Learning Center" className="flex flex-wrap gap-x-6 gap-y-2 border-b border-slate-800">
+    {([['home', 'My learning'], ['library', 'Courses and books'], ['saved', 'Saved'], ['history', 'History']] as const).map(([kind, label]) => (
+      <button
+        key={kind} type="button" aria-current={current === kind ? 'page' : undefined} onClick={() => go({ kind })}
+        className={`-mb-px pb-2 text-sm border-b-2 ${current === kind ? 'border-cyan-400 text-slate-100' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+      >
+        {label}
+      </button>
+    ))}
+  </nav>
+);
+
+export const SaveButton: React.FC<{ type: 'module' | 'project' | 'course'; id: string; saved: boolean; title: string; onChange?: (saved: boolean) => void }> = ({ type, id, saved, title, onChange }) => {
+  const [on, setOn] = useState(saved);
+  const [failed, setFailed] = useState(false);
+  const text = failed ? 'Not saved, try again:' : on ? 'Saved' : 'Save';
+  return (
+    <button
+      type="button" aria-label={`${text} ${title}`} title={on ? 'Remove from your saved items' : 'Add to your saved items'}
+      onClick={() => api.toggleBookmark(type, id).then((r) => { setOn(r.bookmarked); setFailed(false); onChange?.(r.bookmarked); }, () => setFailed(true))}
+      className={`shrink-0 text-sm underline-offset-4 hover:underline ${on ? 'text-amber-300' : 'text-slate-400'}`}
+    >
+      {text}
+    </button>
+  );
+};
+
+/** One question, with radio buttons or a number field. Used by assessments and the placement check. */
+export const QuestionFields: React.FC<{ q: any; n: number; value: string; onChange: (value: string) => void; unsure?: boolean }> = ({ q, n, value, onChange, unsure }) => (
+  <>
+    <legend className="font-medium text-slate-100">{n}. {q.prompt}</legend>
+    {q.code && <Code label={`Code for question ${n}`}>{q.code}</Code>}
+    {q.kind === 'choice' ? (
+      q.options.map((o: string, i: number) => (
+        <label key={o} className="flex gap-3 text-slate-300">
+          <input type="radio" name={q.id} value={i} checked={value === String(i)} onChange={() => onChange(String(i))} />
+          {o}
+        </label>
+      ))
+    ) : (
+      <label className="flex items-center gap-2 text-slate-300">
+        Your answer
+        <input inputMode="decimal" value={value === UNSURE ? '' : value} onChange={(e) => onChange(e.target.value)} className="w-32 px-2 py-1 rounded bg-[#060913] border border-slate-700 text-slate-100" />
+        {q.unit}
+      </label>
+    )}
+    {unsure && (
+      <label className="flex gap-3 text-slate-400">
+        <input type="checkbox" checked={value === UNSURE} onChange={(e) => onChange(e.target.checked ? UNSURE : '')} />
+        I do not know
+      </label>
+    )}
+  </>
+);
+export const UNSURE = 'unsure';
 
 export const EvidenceMark: React.FC<{ completed: boolean; evidence: string; score: number | null }> = ({ completed, evidence, score }) => {
   const text = completed

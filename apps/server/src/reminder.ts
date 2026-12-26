@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { ReminderSettings } from '@devlaunch/shared';
-import { getSetting, journeysForReminders, saveSetting } from './services/learningCenter.js';
+import { getProfile, getSetting, journeysForReminders, saveSetting } from './services/learningCenter.js';
 import { DEFAULT_REMINDERS, decideReminder, reminderText, type ReminderState } from './services/reminderService.js';
 import { setReminderTask, showReminder } from './services/windowsReminders.js';
 
@@ -27,7 +27,7 @@ export async function checkReminder(db: DatabaseSync, now = new Date(), show = s
   db.exec('BEGIN IMMEDIATE');
   try {
     const { settings, state } = read(db);
-    const decision = decideReminder(settings, state, journeysForReminders(db), now);
+    const decision = decideReminder(settings, state, journeysForReminders(db), now, getProfile(db).days);
     if (!decision.show) {
       if (decision.reason === 'clock_changed') saveSetting(db, STATE, { ...state, baselineAt: now.toISOString() });
       db.exec('COMMIT');

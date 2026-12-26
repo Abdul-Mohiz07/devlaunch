@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
-import { Bullets, LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, Section, type Go } from './ui';
+import { Bullets, LEVEL_NAMES, LinkButton, Primary, Problem, SaveButton, Secondary, Section, type Go } from './ui';
 
 const MARKS = [{ value: 0, label: 'Not yet' }, { value: 50, label: 'Partly' }, { value: 100, label: 'Fully' }];
 
@@ -38,7 +38,7 @@ export const ProjectView: React.FC<{ id: string; fieldName: (id: string) => stri
         <LinkButton onClick={() => go({ kind: 'discipline', id: p.fieldId })}>← {fieldName(p.fieldId)}, {LEVEL_NAMES[p.level]} level</LinkButton>
         <h1 className="text-3xl font-semibold text-slate-100">{p.title}</h1>
         <p className="text-lg text-slate-300">{p.problem}</p>
-        <p className="text-sm text-slate-400">Project, about {p.hours} hours. You practise: {p.skills.join(', ')}.</p>
+        <p className="text-sm text-slate-400">Project, about {p.hours} hours. You practise: {p.skills.join(', ')}. <SaveButton type="project" id={id} saved={p.bookmarked} title={p.title} /></p>
         <div className="flex flex-wrap gap-3">
           <Primary onClick={() => run(async () => { await api.updateProject(id, { status: 'in_progress' }); await api.learning.setJourney(p.fieldId, 'active'); onNavigate('projects'); })}>
             Start in Project Lab

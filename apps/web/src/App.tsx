@@ -20,6 +20,7 @@ export function App() {
   const [profile, setProfile] = useState<{ onboardingCompleted: boolean; user: any; hardware: any } | null>(null);
   const [fieldsData, setFieldsData] = useState<{ fields: any[]; comparisons: any[] }>({ fields: [], comparisons: [] });
   const [dashboard, setDashboard] = useState<any>(null);
+  const [visit, setVisit] = useState(0); // choosing the Learning Center again leads back to its first page
   const [section, setSection] = useState<NavSection>(startPage() ? 'roadmaps' : 'overview');
   const [scanning, setScanning] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -78,6 +79,7 @@ export function App() {
 
   const changeSection = (next: NavSection) => {
     setSection(next);
+    setVisit((n) => n + 1);
     window.scrollTo(0, 0);
     // Tell keyboard and screen reader users that the page changed, once the new page is drawn
     setTimeout(() => document.getElementById('main-content')?.focus({ preventScroll: true }), 0);
@@ -183,7 +185,7 @@ export function App() {
         <EnvironmentsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
       )}
       {section === 'roadmaps' && (
-        <LearningCenter fields={fieldsData.fields} primaryFieldId={primaryFieldId} onNavigate={changeSection} />
+        <LearningCenter key={visit} fields={fieldsData.fields} primaryFieldId={primaryFieldId} onNavigate={changeSection} />
       )}
       {section === 'projects' && (
         <ProjectsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />

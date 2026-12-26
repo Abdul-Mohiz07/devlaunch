@@ -8,9 +8,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { getDb } from './db/schema.js';
 import { seedDatabase } from './db/seed.js';
 import { createApp } from './app.js';
-import { findModule } from './curriculum/index.js';
+import { APP_VERSION } from '@devlaunch/shared';
+import { CURRICULA, findModule } from './curriculum/index.js';
+import { backupLearning } from './learningRoutes.js';
+import { restorePlacement } from './services/learningLibrary.js';
 import { createSessionToken } from './services/localAccess.js';
-import { learningSummary } from './services/learningCenter.js';
+import { copyBeforeUpgrade, getModule, learningSummary, updateModule } from './services/learningCenter.js';
 
 describe('Learning Center', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'devlaunch-learning-'));
@@ -76,7 +79,7 @@ describe('Learning Center', () => {
     d = (await call('GET', '/api/learning/disciplines/data-science')).body;
     assert.deepEqual([d.levels[0].achieved, d.levels[1].open, d.next.id], [true, true, 'ds-1-values']);
     assert.equal(d.status, 'in_preparation');
-    assert.equal(d.levels[5].written, false);
+    assert.deepEqual(d.missing, ['a trial by a real learner'], 'passing the automatic checks alone is not "complete"');
   });
 
   it('calculates the remaining weeks from the hours that are left', async () => {
@@ -106,7 +109,7 @@ describe('Learning Center', () => {
 
   it('tells the AI Assistant only what is recorded', () => {
     const text = learningSummary(db);
-    assert.match(text, /2 of 8 modules completed/);
+    assert.match(text, /2 of 27 modules completed/);
     assert.match(text, /Next: Values, variables and text/);
     assert.match(text, /self-scored 83%/);
   });
@@ -144,6 +147,7 @@ describe('Learning Center', () => {
       DROP TABLE module_progress; DROP TABLE learning_journeys; DROP TABLE project_scores; DROP TABLE learning_activity;
       DELETE FROM schema_migrations WHERE version LIKE '1.1.0%';
       DELETE FROM projects WHERE id LIKE 'ds-p%';
+      DELETE FROM app_settings WHERE key = 'database_version';
       UPDATE roadmap_milestones SET status = 'completed', completed = 1, notes = 'venv tip' WHERE id = 'ds-m1';
     `);
     old.close();
@@ -152,11 +156,147 @@ describe('Learning Center', () => {
     const row = old.prepare("SELECT earlier, best_score, notes FROM module_progress WHERE module_id = 'ds-1-git'").get() as any;
     assert.deepEqual({ ...row }, { earlier: 1, best_score: null, notes: 'venv tip' });
     assert.equal((old.prepare("SELECT status FROM roadmap_milestones WHERE id = 'ds-m1'").get() as any).status, 'completed', 'the old record stays');
-    assert.equal((old.prepare("SELECT COUNT(*) AS n FROM projects WHERE id LIKE 'ds-p%'").get() as any).n, 3, 'new projects arrive');
-    const copy = new DatabaseSync(path.join(dir, 'old', 'backups', 'before-1.1.0.db'));
+    assert.equal((old.prepare("SELECT COUNT(*) AS n FROM projects WHERE id LIKE 'ds-p%'").get() as any).n, 11, 'new projects arrive');
+    const copy = new DatabaseSync(path.join(dir, 'old', 'backups', `before-${APP_VERSION}.db`));
     assert.equal(copy.prepare("SELECT 1 AS x FROM sqlite_master WHERE name = 'module_progress'").get(), undefined);
     copy.close();
     old.close();
+  });
+});
+
+describe('Placement, search, library, history and milestones', () => {
+  const db2 = getDb(':memory:');
+  seedDatabase(db2);
+  const token2 = createSessionToken();
+  const server2 = createApp(db2, { sessionToken: token2 }).listen(0, '127.0.0.1');
+  after(() => server2.close());
+  const api = async (method: string, url: string, body?: unknown) => {
+    const r = await fetch(`http://127.0.0.1:${(server2.address() as { port: number }).port}/api/learning/${url}`, {
+      method, headers: { 'content-type': 'application/json', 'x-devlaunch-token': token2 }, body: body ? JSON.stringify(body) : undefined,
+    });
+    return { status: r.status, body: (await r.json()) as any };
+  };
+  const right = (q: any) => {
+    const m = CURRICULA.get('data-science')!.levels.flatMap((l) => l.modules).find((x) => x.assessment.some((a) => a.id === q.id))!;
+    return String(m.assessment.find((a) => a.id === q.id)!.answer);
+  };
+
+  it('suggests the first level that was not passed, and proves nothing', async () => {
+    const { levels } = (await api('GET', 'disciplines/data-science/placement')).body;
+    assert.equal(levels.length, 6);
+    assert.ok(levels.every((l: any) => l.questions.length >= 4));
+    assert.ok(!JSON.stringify(levels).includes('"answer"') && !JSON.stringify(levels).includes('"why"'), 'no answers in the browser');
+    const answers: Record<string, string> = {};
+    for (const q of levels[0].questions) answers[q.id] = right(q);
+    let r = (await api('POST', 'disciplines/data-science/placement', { answers })).body;
+    assert.deepEqual([r.finished, r.start], [false, 'beginner']);
+    for (const q of levels[1].questions) answers[q.id] = right(q);
+    for (const q of levels[2].questions) answers[q.id] = 'unsure';
+    r = (await api('POST', 'disciplines/data-science/placement', { answers })).body;
+    assert.deepEqual([r.finished, r.start], [true, 'foundation']);
+    const d = (await api('GET', 'disciplines/data-science')).body;
+    assert.deepEqual([d.next.id, d.modulesDone, d.skills.length], ['ds-2-numpy', 0, 0]);
+    assert.deepEqual(d.levels.map((l: any) => l.open), [true, true, true, false, false, false]);
+    assert.deepEqual(d.levels.map((l: any) => l.achieved), Array(6).fill(false));
+    assert.ok(d.hoursLeft < d.hours);
+    await api('DELETE', 'disciplines/data-science/placement');
+    assert.equal((await api('GET', 'disciplines/data-science')).body.next.id, 'ds-0-what-is-data-science');
+    assert.equal((await api('POST', 'disciplines/data-science/placement', { answers: {} })).status, 404);
+    assert.equal((await api('GET', 'disciplines/robotics/placement')).status, 404);
+  });
+
+  it('finds lessons by title and content', async () => {
+    const find = async (q: string) => (await api('GET', `search?q=${encodeURIComponent(q)}`)).body.results;
+    assert.equal((await find('forecast'))[0].id, 'ds-4-time');
+    assert.equal((await find('confusion matrix'))[0].id, 'ds-3-classification');
+    assert.ok((await find('Kidney STONES')).some((r: any) => r.id === 'ds-3-experiments'));
+    assert.deepEqual(await find('zebra'), []);
+    assert.deepEqual(await find('.*('), []);
+    assert.deepEqual(await find('a'), []);
+  });
+
+  it('lists resources with their disciplines, and what was saved', async () => {
+    const toggle = (itemType: string, itemId: string) => fetch(`http://127.0.0.1:${(server2.address() as { port: number }).port}/api/bookmarks/toggle`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-devlaunch-token': token2 }, body: JSON.stringify({ itemType, itemId }),
+    });
+    await toggle('course', 'islp');
+    await toggle('module', 'ds-3-regression');
+    await toggle('project', 'ds-p3-prediction');
+    const lib = (await api('GET', 'library')).body;
+    assert.ok(lib.resources.every((r: any) => r.disciplines.length && r.checkedOn));
+    assert.deepEqual(lib.resources.filter((r: any) => r.bookmarked).map((r: any) => r.id), ['islp']);
+    assert.deepEqual(lib.saved.map((x: any) => x.id).sort(), ['ds-3-regression', 'ds-p3-prediction']);
+    assert.equal((await api('GET', 'modules/ds-3-regression')).body.bookmarked, true);
+  });
+
+  it('keeps a history, newest first, in pages, also for withdrawn lessons', async () => {
+    await api('POST', 'modules/ds-1-values/study', { minutes: 30 });
+    await api('PATCH', 'modules/ds-1-values', { exercises: ['ds-1-1-e1'] });
+    const add = db2.prepare("INSERT INTO learning_activity (id, field_id, item_id, kind, minutes, created_at) VALUES (?, 'data-science', 'gone', 'study', 5, ?)");
+    for (let i = 0; i < 60; i++) add.run(`old-${i}`, new Date(2020, 0, 1, 0, i).toISOString());
+    const first = (await api('GET', 'history')).body;
+    assert.deepEqual([first.entries.length, first.more, first.entries[0].kind, first.entries[0].title], [50, true, 'exercise', 'Values, variables and text']);
+    const second = (await api('GET', 'history?offset=50')).body;
+    assert.deepEqual([second.entries.length, second.more, second.entries[0].target], [12, false, null]);
+    assert.equal((await api('GET', 'history?fieldId=robotics')).body.entries.length, 0);
+  });
+
+  it('calculates milestones from the module hours and the weekly goal', async () => {
+    await api('PUT', 'profile', { weeklyHours: 7, days: [1, 3] });
+    const d = (await api('GET', 'disciplines/data-science')).body;
+    const c = CURRICULA.get('data-science')!;
+    assert.deepEqual(d.milestones[0].title, c.levels[0].modules[0].title);
+    assert.equal(d.milestones.filter((x: any) => x.kind === 'level').length, 6);
+    assert.equal(d.milestones.at(-1).hoursAway, d.hoursLeft);
+    const days = (Date.parse(d.milestones.at(-1).date) - Date.now()) / 86_400_000;
+    assert.ok(Math.abs(days - d.hoursLeft) < 0.01, '7 hours a week are 1 hour a day');
+  });
+
+  it('keeps placement and bookmarks in a backup, and ignores nonsense in one', () => {
+    restorePlacement(db2, { 'data-science': { start: 2, checkedAt: '2026-12-26T10:00:00.000Z', x: 1 }, robotics: { start: 1, checkedAt: '2026-12-26T10:00:00.000Z' } });
+    assert.deepEqual((backupLearning(db2) as any).placement, { 'data-science': { start: 2, checkedAt: '2026-12-26T10:00:00.000Z' } });
+    restorePlacement(db2, { 'data-science': { start: 99, checkedAt: 'x' } });
+    assert.deepEqual((backupLearning(db2) as any).placement, {});
+  });
+});
+
+describe('Future upgrades', () => {
+  it('makes one checked copy per version and never replaces it', () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'devlaunch-up-')), 'devlaunch.db');
+    const db = getDb(file);
+    seedDatabase(db);
+    updateModule(db, 'ds-1-values', { exercises: ['ds-1-1-e1'], notes: 'my notes' });
+    db.prepare("UPDATE projects SET notes = 'project notes', github_url = 'https://github.com/x/y' WHERE id = 'ds-p1-survey-study'").run();
+    db.close();
+    const open = (f: string) => new DatabaseSync(f);
+    assert.equal(copyBeforeUpgrade(file, open), null, 'same version: nothing to do');
+    const copy = copyBeforeUpgrade(file, open, '1.2.0')!;
+    assert.equal(path.basename(copy), 'before-1.2.0.db');
+    assert.equal(copyBeforeUpgrade(file, open, '1.2.0'), null, 'the first copy stays');
+    assert.ok(copyBeforeUpgrade(file, open, '1.3.0'), 'the next version gets its own');
+    // The copy is a working database with everything in it
+    const old = open(copy);
+    assert.equal((old.prepare("SELECT notes FROM module_progress WHERE module_id = 'ds-1-values'").get() as any).notes, 'my notes');
+    old.close();
+    // The new version starts with the same data
+    const next = getDb(file);
+    seedDatabase(next);
+    assert.deepEqual(getModule(next, 'ds-1-values')!.progress.exercises, ['ds-1-1-e1']);
+    assert.equal((next.prepare("SELECT notes FROM projects WHERE id = 'ds-p1-survey-study'").get() as any).notes, 'project notes');
+    next.close();
+  });
+
+  it('stops before touching a damaged database', () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'devlaunch-bad-')), 'devlaunch.db');
+    const db = getDb(file);
+    seedDatabase(db);
+    db.close();
+    const bytes = fs.readFileSync(file);
+    bytes.fill(0xff, 40_000, 90_000);
+    fs.writeFileSync(file, bytes);
+    assert.throws(() => copyBeforeUpgrade(file, (f) => new DatabaseSync(f), '1.2.0'));
+    assert.ok(!fs.existsSync(path.join(path.dirname(file), 'backups', 'before-1.2.0.db')), 'no copy that only looks good');
+    assert.deepEqual(fs.readFileSync(file), bytes, 'the file was not changed');
   });
 });
 

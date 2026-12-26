@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
 import { RoadmapsPage } from '../LearningPages';
-import { Bullets, COST, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, Section, TYPES, type Go } from './ui';
+import { Bullets, COST, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, SaveButton, Secondary, Section, TYPES, type Go } from './ui';
 
 interface Props {
   id: string;
@@ -54,7 +54,8 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
         ))}
         {d.status !== 'complete' && (
           <p className="max-w-2xl p-3 rounded-lg border border-amber-500/40 text-sm text-amber-200">
-            In preparation. You can study the levels that are ready. Still missing: {d.missing.join(', ')}.
+            {d.levels.every((l: any) => l.written) ? 'All six levels are ready to study. The path stays marked “in preparation” until it also has: ' : 'In preparation. You can study the levels that are ready. Still missing: '}
+            {d.missing.join(', ')}.
           </p>
         )}
         <div className="flex flex-wrap items-center gap-4">
@@ -68,8 +69,25 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
             {d.weeksLeft === 1 ? 'week' : 'weeks'} at your weekly goal.
           </span>
         </div>
+        <p className="text-sm text-slate-300">
+          {d.placement ? (
+            <>
+              The placement check on {new Date(d.placement.checkedAt).toLocaleDateString()} suggests the {LEVEL_NAMES[d.levels[d.placement.start].id]} level.{' '}
+              <LinkButton onClick={() => go({ kind: 'placement', id })}>Repeat it</LinkButton> or{' '}
+              <LinkButton onClick={() => api.learning.resetPlacement(id).then(load, (e: Error) => setError(e.message))}>start from the beginning</LinkButton>.
+            </>
+          ) : (
+            <>Do you know some of this already? <LinkButton onClick={() => go({ kind: 'placement', id })}>Take the placement check</LinkButton>.</>
+          )}
+        </p>
         <Problem text={error} />
       </header>
+
+      {d.milestones.length > 0 && (
+        <Section title="Upcoming milestones">
+          <MilestoneList items={d.milestones} />
+        </Section>
+      )}
 
       <Section title="Before you start">
         <dl className="grid sm:grid-cols-[10rem_1fr] gap-x-6 gap-y-2 text-slate-300">
@@ -91,7 +109,7 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
                 <h3 className="font-semibold text-slate-100">
                   {LEVEL_NAMES[l.id]}
                   <span className="ml-3 text-sm font-normal text-slate-400">
-                    {!l.written ? 'In preparation' : l.achieved ? 'Achieved' : l.open ? 'Open' : 'Opens after the level before it. You can already read it.'}
+                    {!l.written ? 'In preparation' : l.achieved ? 'Achieved' : l.skipped ? 'Skipped after the placement check. Not assessed.' : l.open ? 'Open' : 'Opens after the level before it. You can already read it.'}
                   </span>
                 </h3>
                 {l.goal && <p className="text-slate-300">{l.goal}</p>}
@@ -124,7 +142,9 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
         </ol>
       </Section>
 
-      <ResourceLibrary resources={d.resources} />
+      <Section title="Courses and books"><ResourceLibrary resources={d.resources} /></Section>
+
+      {d.specializations.length > 0 && <Section title="Where to go afterwards"><Bullets items={d.specializations} /></Section>}
 
       <Section title="Jobs this prepares you for">
         {d.careers.map((c: any) => (
@@ -145,17 +165,35 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
   );
 };
 
-const ResourceLibrary: React.FC<{ resources: any[] }> = ({ resources }) => {
-  const [filter, setFilter] = useState({ type: '', difficulty: '', provider: '', free: false, certificate: false });
+export const MilestoneList: React.FC<{ items: any[] }> = ({ items }) => (
+  <>
+    <ol className="space-y-2">
+      {items.map((x) => (
+        <li key={`${x.kind}-${x.id}`} className="flex flex-wrap justify-between gap-x-6 text-slate-200">
+          <span>{x.kind === 'level' ? `${LEVEL_NAMES[x.id]} level achieved` : x.kind === 'project' ? `Project scored: ${x.title}` : `Module completed: ${x.title}`}</span>
+          <span className="text-sm text-slate-400">about {new Date(x.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}, {x.hoursAway} h of study</span>
+        </li>
+      ))}
+    </ol>
+    <p className="text-sm text-slate-400">The dates are estimates from the study hours and your weekly goal. They move with you; nothing happens if you need longer.</p>
+  </>
+);
+
+export const ResourceLibrary: React.FC<{ resources: any[]; fieldName?: (id: string) => string }> = ({ resources, fieldName }) => {
+  const [filter, setFilter] = useState({ text: '', type: '', difficulty: '', provider: '', cost: '', discipline: '', certificate: false, saved: false });
+  const [saved, setSaved] = useState(() => new Set(resources.filter((r) => r.bookmarked).map((r) => r.id)));
   const shown = resources.filter(
     (r) =>
       (!filter.type || r.type === filter.type) &&
       (!filter.difficulty || r.difficulty === filter.difficulty) &&
       (!filter.provider || r.provider === filter.provider) &&
-      (!filter.free || r.cost === 'free') &&
+      (!filter.cost || r.cost === filter.cost) &&
+      (!filter.discipline || r.disciplines?.includes(filter.discipline)) &&
+      (!filter.saved || saved.has(r.id)) &&
+      `${r.title} ${r.provider} ${r.outcome}`.toLowerCase().includes(filter.text.trim().toLowerCase()) &&
       (!filter.certificate || r.certificate !== 'None')
   );
-  const select = (key: 'type' | 'difficulty' | 'provider', label: string, names: Record<string, string> = {}) => (
+  const select = (key: 'type' | 'difficulty' | 'provider' | 'cost', label: string, names: Record<string, string> = {}) => (
     <select aria-label={label} value={filter[key]} onChange={(e) => setFilter({ ...filter, [key]: e.target.value })} className="px-2 py-1.5 max-w-52 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-200">
       <option value="">{label}: all</option>
       {[...new Set(resources.map((r) => r[key]))].map((v) => (
@@ -164,27 +202,39 @@ const ResourceLibrary: React.FC<{ resources: any[] }> = ({ resources }) => {
     </select>
   );
   return (
-    <Section title="Courses and books">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
         {select('type', 'Type', TYPES)}
         {select('difficulty', 'Difficulty')}
         {select('provider', 'Provider')}
-        <label className="inline-flex items-center gap-2"><input type="checkbox" checked={filter.free} onChange={(e) => setFilter({ ...filter, free: e.target.checked })} />Completely free</label>
+        {select('cost', 'Cost', COST)}
+        {fieldName && (
+          <select aria-label="Discipline" value={filter.discipline} onChange={(e) => setFilter({ ...filter, discipline: e.target.value })} className="px-2 py-1.5 max-w-52 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-200">
+            <option value="">Discipline: all</option>
+            {[...new Set(resources.flatMap((r) => r.disciplines))].map((id) => <option key={id} value={id}>{fieldName(id)}</option>)}
+          </select>
+        )}
+        <input type="search" aria-label="Search courses and books" placeholder="Search" value={filter.text} onChange={(e) => setFilter({ ...filter, text: e.target.value })} className="w-40 px-2 py-1.5 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100" />
+        <label className="inline-flex items-center gap-2"><input type="checkbox" checked={filter.saved} onChange={(e) => setFilter({ ...filter, saved: e.target.checked })} />Saved only</label>
         <label className="inline-flex items-center gap-2"><input type="checkbox" checked={filter.certificate} onChange={(e) => setFilter({ ...filter, certificate: e.target.checked })} />Certificate</label>
       </div>
-      <ul className="divide-y divide-slate-800">{shown.map((r) => <ResourceItem key={r.id} r={r} />)}</ul>
+      <ul className="divide-y divide-slate-800">{shown.map((r) => (
+        <ResourceItem key={r.id} r={r} onSaved={(on) => setSaved((s) => { const n = new Set(s); if (on) n.add(r.id); else n.delete(r.id); return n; })} />
+      ))}</ul>
+      <p role="status" className="text-sm text-slate-400">{shown.length} of {resources.length} shown.</p>
       {shown.length === 0 && <p className="text-slate-400">Nothing matches these filters.</p>}
-    </Section>
+    </div>
   );
 };
 
-export const ResourceItem: React.FC<{ r: any }> = ({ r }) => (
+export const ResourceItem: React.FC<{ r: any; onSaved?: (saved: boolean) => void }> = ({ r, onSaved }) => (
   <li className="py-3 space-y-1">
     <a href={r.url} target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-4">{r.title}</a>
-    <span className="text-slate-400"> by {r.provider}</span>
+    <span className="text-slate-400"> by {r.provider}</span>{' '}
+    <SaveButton type="course" id={r.id} saved={r.bookmarked} title={r.title} onChange={onSaved} />
     {r.use && <p className="text-slate-300">{r.use}</p>}
     <p className="text-sm text-slate-400">
-      {TYPES[r.type]}, {r.difficulty}{r.hours ? `, about ${r.hours} hours` : ''}, {r.language}. {COST[r.cost]}: {r.access}.
+      {TYPES[r.type]}, {r.difficulty}{r.hours ? `, about ${r.hours} hours` : ''}, {r.language}. <strong className={r.cost === 'free' ? 'font-medium text-emerald-300' : 'font-medium text-amber-300'}>{COST[r.cost]}</strong>: {r.access}.
     </p>
     <p className="text-sm text-slate-400">Certificate: {r.certificate}. Before you start: {r.prerequisites}. Checked on {r.checkedOn}.</p>
   </li>

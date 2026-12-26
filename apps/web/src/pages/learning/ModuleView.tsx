@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
 import { ResourceItem } from './DisciplineView';
-import { Bullets, Code, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, Section, type Go } from './ui';
+import { Bullets, Code, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, QuestionFields, SaveButton, Secondary, Section, type Go } from './ui';
 
 interface Props {
   id: string;
@@ -44,6 +44,7 @@ export const ModuleView: React.FC<Props> = ({ id, fieldName, go, onNavigate }) =
         <p className="flex flex-wrap gap-x-4 text-sm text-slate-400">
           <span>About {m.hours} hours</span>
           <EvidenceMark completed={m.progress.completed} evidence={m.progress.evidence} score={m.progress.bestScore} />
+          <SaveButton type="module" id={id} saved={m.bookmarked} title={m.title} />
         </p>
         {m.missingPrerequisites.length > 0 && (
           <p className="p-3 rounded-lg border border-amber-500/40 text-sm text-amber-200">
@@ -171,22 +172,7 @@ const Assessment: React.FC<{ module: any; onDone: () => void }> = ({ module: m, 
           const r = result?.results.find((x: any) => x.id === q.id);
           return (
             <fieldset key={q.id} disabled={Boolean(result)} className="space-y-2">
-              <legend className="font-medium text-slate-100">{i + 1}. {q.prompt}</legend>
-              {q.code && <Code label={`Code for question ${i + 1}`}>{q.code}</Code>}
-              {q.kind === 'choice' ? (
-                q.options.map((o: string, n: number) => (
-                  <label key={o} className="flex gap-3 text-slate-300">
-                    <input type="radio" name={q.id} value={n} checked={answers[q.id] === String(n)} onChange={() => setAnswers({ ...answers, [q.id]: String(n) })} />
-                    {o}
-                  </label>
-                ))
-              ) : (
-                <label className="flex items-center gap-2 text-slate-300">
-                  Your answer
-                  <input inputMode="decimal" value={answers[q.id] ?? ''} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} className="w-32 px-2 py-1 rounded bg-[#060913] border border-slate-700 text-slate-100" />
-                  {q.unit}
-                </label>
-              )}
+              <QuestionFields q={q} n={i + 1} value={answers[q.id] ?? ''} onChange={(v) => setAnswers({ ...answers, [q.id]: v })} />
               {r && (
                 <p className={`text-sm ${r.correct ? 'text-emerald-300' : 'text-amber-300'}`}>
                   {r.correct ? 'Correct. ' : `Not correct. The answer is: ${r.answer}. `}{r.why}

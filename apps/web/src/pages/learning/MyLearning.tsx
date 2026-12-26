@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
-import { LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, Section, type Go } from './ui';
+import { MilestoneList } from './DisciplineView';
+import { LessonSearch } from './LibraryViews';
+import { LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, Section, Tabs, type Go } from './ui';
 
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const STATUS: Record<string, string> = { active: 'Active', paused: 'Paused', completed: 'Completed' };
 
 export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: (s: NavSection) => void }> = ({ primaryFieldId, go, onNavigate }) => {
@@ -14,6 +17,13 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
     void load();
   }, []);
   const change = (work: Promise<unknown>) => work.then(load, (e: Error) => setError(e.message));
+
+  // Shown at once and saved behind it, so that two quick clicks do not overwrite each other
+  const saveProfile = (patch: { weeklyHours?: number; days?: number[] }) => {
+    const profile = { ...data.profile, ...patch };
+    setData({ ...data, profile });
+    void change(api.learning.saveProfile(profile));
+  };
 
   if (!data) return error ? <Problem text={error} /> : <p role="status" className="text-slate-400">Loading your learning…</p>;
   const current = data.journeys.find((j: any) => j.status === 'active' && j.primary) ?? data.journeys.find((j: any) => j.status === 'active');
@@ -27,6 +37,8 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
   return (
     <div className="max-w-4xl space-y-8">
       <h1 className="text-2xl font-semibold text-slate-100">Learning Center</h1>
+      <Tabs current="home" go={go} />
+      <LessonSearch fieldName={(id) => data.disciplines.find((d: any) => d.id === id)?.name ?? id} go={go} />
       <Problem text={error} />
 
       {current?.next ? (
@@ -44,6 +56,12 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
           <p className="text-slate-300">Your main field is {primaryName}. Look at its learning path first, or choose another one below.</p>
           <Primary onClick={() => go({ kind: 'discipline', id: primaryFieldId })}>Look at {primaryName}</Primary>
         </section>
+      )}
+
+      {current?.milestones.length > 0 && (
+        <Section title="Upcoming milestones">
+          <MilestoneList items={current.milestones.slice(0, 3)} />
+        </Section>
       )}
 
       {data.journeys.length > 0 && (
@@ -84,12 +102,30 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
         </p>
       </Section>
 
+      <Section title="Your study days">
+        <fieldset className="flex flex-wrap gap-x-5 gap-y-2 text-slate-300">
+          <legend className="sr-only">Days on which you want to study</legend>
+          {[1, 2, 3, 4, 5, 6, 0].map((d) => (
+            <label key={d} className="inline-flex items-center gap-2">
+              <input
+                type="checkbox" checked={data.profile.days.includes(d)}
+                onChange={(e) => saveProfile({ days: e.target.checked ? [...data.profile.days, d] : data.profile.days.filter((x: number) => x !== d) })}
+              />
+              {DAYS[d]}
+            </label>
+          ))}
+        </fieldset>
+        <p className="text-sm text-slate-400">
+          {data.profile.days.length ? `Reminders come only on these days. For your weekly goal, plan about ${Math.round((data.profile.weeklyHours / data.profile.days.length) * 10) / 10} hours on each.` : 'No day chosen: reminders may come on any day.'}
+        </p>
+      </Section>
+
       <Section title="Your weekly goal">
         <fieldset className="flex flex-wrap items-center gap-3 text-slate-300">
           <legend className="sr-only">Hours per week</legend>
           {[5, 10, 15].map((h) => (
             <label key={h} className="inline-flex items-center gap-2">
-              <input type="radio" name="weekly" checked={data.profile.weeklyHours === h} onChange={() => change(api.learning.saveProfile({ ...data.profile, weeklyHours: h }))} />
+              <input type="radio" name="weekly" checked={data.profile.weeklyHours === h} onChange={() => saveProfile({ weeklyHours: h })} />
               {h} hours
             </label>
           ))}
@@ -97,7 +133,7 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
             Other
             <input
               type="number" min={1} max={60} key={data.profile.weeklyHours} defaultValue={data.profile.weeklyHours}
-              onBlur={(e) => Number(e.target.value) !== data.profile.weeklyHours && change(api.learning.saveProfile({ ...data.profile, weeklyHours: Number(e.target.value) }))}
+              onBlur={(e) => Number(e.target.value) !== data.profile.weeklyHours && saveProfile({ weeklyHours: Number(e.target.value) })}
               className="w-20 px-2 py-1 rounded bg-[#060913] border border-slate-700 text-slate-100"
             />
           </label>
@@ -120,8 +156,8 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
           {matches.map((d: any) => (
             <li key={d.id} className="py-1.5 flex justify-between gap-3">
               <LinkButton onClick={() => go({ kind: 'discipline', id: d.id })}>{d.name}</LinkButton>
-              <span className={`text-sm shrink-0 ${d.started ? 'text-amber-300' : 'text-slate-400'}`}>
-                {d.status === 'complete' ? 'Complete' : d.started ? 'First levels ready' : 'In preparation'}
+              <span className={`text-sm shrink-0 ${d.levelsWritten ? 'text-amber-300' : 'text-slate-400'}`}>
+                {d.status === 'complete' ? 'Complete' : d.levelsWritten === 6 ? 'Ready to study, in trial' : d.levelsWritten ? 'First levels ready' : 'In preparation'}
               </span>
             </li>
           ))}

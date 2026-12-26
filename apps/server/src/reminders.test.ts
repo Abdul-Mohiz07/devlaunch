@@ -23,6 +23,23 @@ const why = (s = on, state: ReminderState = {}, j = [journey()], now = at(2, 13)
   return d.show ? 'show' : d.reason;
 };
 
+describe('Study days', () => {
+  // 2 March 2027 is a Tuesday (2)
+  const ask = (days: number[], now = at(2, 13)) => decideReminder(on, {}, [journey()], now, days);
+  it('reminds only on chosen days and names the next one', () => {
+    assert.equal(ask([2]).show, true);
+    const d = ask([4]);
+    assert.ok(!d.show && d.reason === 'not_study_day');
+    assert.equal((d as any).nextAt.getTime(), at(4, 8).getTime(), 'Thursday, after the quiet hours');
+  });
+  it('no chosen day means every day', () => assert.equal(ask([]).show, true));
+  it('plans the next reminder on a study day', () => {
+    const d = decideReminder(on, {}, [journey({ lastActivityAt: at(2, 12).toISOString() })], at(2, 13), [5]);
+    assert.ok(!d.show && d.reason === 'not_due');
+    assert.equal((d as any).nextAt.getTime(), at(5, 8).getTime());
+  });
+});
+
 describe('Reminder rules', () => {
   it('is off until the learner turns it on', () => {
     assert.equal(DEFAULT_REMINDERS.enabled, false);

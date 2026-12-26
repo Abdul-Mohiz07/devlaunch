@@ -3,6 +3,7 @@ import { startPage } from '../lib/api';
 import type { NavSection } from '../components/Layout';
 import { DisciplineView } from './learning/DisciplineView';
 import { ModuleView } from './learning/ModuleView';
+import { HistoryView, LibraryView, PlacementView, SavedView } from './learning/LibraryViews';
 import { MyLearning } from './learning/MyLearning';
 import { ProjectView } from './learning/ProjectView';
 import type { View } from './learning/ui';
@@ -35,5 +36,9 @@ export const LearningCenter: React.FC<Props> = ({ fields, primaryFieldId, onNavi
   }
   if (view.kind === 'module') return <ModuleView key={view.id} id={view.id} fieldName={fieldName} go={go} onNavigate={onNavigate} />;
   if (view.kind === 'project') return <ProjectView key={view.id} id={view.id} fieldName={fieldName} go={go} onNavigate={onNavigate} />;
+  if (view.kind === 'placement') return <PlacementView key={view.id} id={view.id} fieldName={fieldName} go={go} />;
+  if (view.kind === 'library') return <LibraryView fieldName={fieldName} go={go} />;
+  if (view.kind === 'saved') return <SavedView fieldName={fieldName} go={go} />;
+  if (view.kind === 'history') return <HistoryView fieldName={fieldName} go={go} />;
   return <MyLearning primaryFieldId={primaryFieldId} go={go} onNavigate={onNavigate} />;
 };

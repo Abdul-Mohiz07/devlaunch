@@ -136,6 +136,13 @@ export const api = {
       apiFetch<{ total: number }>(`/api/learning/projects/${id}/score`, { method: 'POST', body: JSON.stringify({ scores, reflection }) }),
     setJourney: (id: string, status: string) => apiFetch(`/api/learning/journeys/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
     saveProfile: (profile: { weeklyHours: number; days: number[] }) => apiFetch('/api/learning/profile', { method: 'PUT', body: JSON.stringify(profile) }),
+    search: (q: string) => apiFetch<{ results: any[] }>(`/api/learning/search?q=${encodeURIComponent(q)}`),
+    library: () => apiFetch<{ resources: any[]; saved: any[] }>('/api/learning/library'),
+    history: (fieldId: string, offset: number) => apiFetch<{ entries: any[]; more: boolean }>(`/api/learning/history?fieldId=${encodeURIComponent(fieldId)}&offset=${offset}`),
+    placement: (id: string) => apiFetch<{ levels: any[] }>(`/api/learning/disciplines/${id}/placement`),
+    checkPlacement: (id: string, answers: Record<string, string>) =>
+      apiFetch<any>(`/api/learning/disciplines/${id}/placement`, { method: 'POST', body: JSON.stringify({ answers }) }),
+    resetPlacement: (id: string) => apiFetch(`/api/learning/disciplines/${id}/placement`, { method: 'DELETE' }),
     reminders: () => apiFetch<any>('/api/learning/reminders'),
     saveReminders: (patch: Record<string, unknown>) => apiFetch<any>('/api/learning/reminders', { method: 'PUT', body: JSON.stringify(patch) }),
     testReminder: () => apiFetch('/api/learning/reminders/test', { method: 'POST' }),
