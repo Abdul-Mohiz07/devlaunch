@@ -1,0 +1,57 @@
+export default {
+  introduction: [
+    'Networks carry every call, payment and web page from one device to another. Network professionals plan these ways, connect the devices, protect them, and find out why something does not arrive.',
+    'Here you start with a single cable and a single address. You end with the design of a network for two sites that survives failures. You calculate much, build most labs in free software on your own computer, and break them on purpose. Work with real hardware in racks and with angry customers cannot be learned from a screen, so look for practice as early as you can.',
+  ],
+  whoFor: 'Students and beginners who like to find causes, and people from IT support or system administration who want to understand what happens between the computers.',
+  prerequisites: 'You can use a computer, install programs and multiply without fear. Python appears from the first lesson, and the samples can be run without knowing the language. Before the project "A first-aid program that names the broken layer", learn variables, lists, loops and functions.',
+  start: 'Begin with "Follow one message across a network". If you already have experience, take the placement check.',
+  equipment: 'A computer with 8 GB of memory is enough until the advanced level, and 16 GB is more comfortable for the last two projects. All software is free: Python, Wireshark, VirtualBox, FRRouting and Containerlab. You need no switches or routers. A used router that OpenWrt supports is useful but optional.',
+  careers: [
+    { title: 'NOC technician', stage: 'entry', does: 'Watches the alarms of many networks in shifts, does the first tests, writes tickets and informs customers or engineers. Reachable after the Foundation level.', skills: ['Structured troubleshooting', 'Ticket writing', 'IPv4 addressing', 'Reading monitoring data'], tools: ['wireshark'], interview: ['A customer says that the internet is down. Which five questions and tests come first?', 'Ping fails, but the website opens. How is this possible?'] },
+    { title: 'Junior network administrator', stage: 'entry', does: 'Looks after the switches, Wi-Fi, addresses and user problems of one company or school, and documents every change. Reachable after the Intermediate level.', skills: ['VLANs', 'DHCP and DNS', 'Wi-Fi operation', 'Documentation'], tools: ['wireshark', 'nmap'], interview: ['PCs in one VLAN get no address. How do you find the reason?', 'What does a switch do with a frame for an unknown MAC address?'] },
+    { title: 'Network engineer', stage: 'middle', does: 'Plans and builds networks for sites and customers, with routing, firewalls and tunnels, and takes over the faults that others could not solve. Reachable with the Advanced level and some years of practice.', skills: ['OSPF and BGP', 'Firewall design', 'VPN', 'Packet analysis', 'Change planning'], tools: ['wireshark', 'python', 'git'], interview: ['Two OSPF neighbours stay in ExStart. What do you check, and why?', 'Which means do you have to influence incoming traffic with two providers?'] },
+    { title: 'NetOps engineer', stage: 'middle', does: 'Treats configurations like software: data, templates, tests and automatic rollouts for hundreds of devices. Reachable after the automation module and its project, with practice in operations.', skills: ['Network automation', 'Python', 'Data validation', 'Staged rollout'], tools: ['python', 'git', 'docker-desktop', 'vscode'], interview: ['How do you stop a wrong template before it reaches 200 devices?', 'A device differs from your data. What do you do?'] },
+    { title: 'Network security engineer', stage: 'middle', does: 'Designs zones and firewall rules, protects switches and tunnels, and examines suspicious traffic together with the security team. Reachable with the Expert level and practice.', skills: ['Segmentation', 'Firewall rules', 'Traffic monitoring', 'LAN security'], tools: ['nmap', 'wireshark', 'python'], interview: ['How do you limit the damage of one infected laptop?', 'Why is NAT no replacement for a firewall?'] },
+    { title: 'Network architect', stage: 'senior', does: 'Decides about the design of large networks, compares variants by risk and cost, sets standards and explains the decisions to managers. Usually reachable after many years as an engineer.', skills: ['Availability design', 'Data centre design', 'Capacity planning', 'Decision records', 'Presentation'], tools: ['python', 'git'], interview: ['Two lines from two providers failed at the same time. What did the design miss?', 'When would you refuse an overlay network?'] },
+  ],
+  career: {
+    overview: 'Providers, hospitals, banks, universities, factories, data centres and IT service companies need network staff. The work is a mix of planned projects and sudden faults, and it often includes evenings, nights and on-call duty, because changes happen when others sleep. Getting in is hard without practice, since nobody gives a beginner access to a live network. A documented lab with measured failures shows that you work carefully. Cloud services move part of the work from cables to software, so programming grows in importance.',
+    entryRoutes: [
+      'Start at a help desk or in IT support, and take the network tickets that others avoid',
+      'Work in shifts at the operations centre of a provider, where you see many kinds of faults in a short time',
+      'Do an internship with a company that installs cables, Wi-Fi and cameras, and learn the physical side',
+      'Look after the network of a school, club or small shop with the permission of the owner, and document it',
+    ],
+    portfolio: [
+      'The casebook with six captures: it proves that you can find a cause and write it down',
+      'The lab with three sites and the table of measured interruptions: it shows routing and careful testing',
+      'The configuration pipeline with a failed rollout that returns by itself: it is the strongest piece for NetOps roles',
+      'The final project with its failure table and handover package: it shows design and communication',
+    ],
+    certifications: [
+      ['cisco-ccna', 'Helps with a first job, because many employers know it. It covers switching, routing and basic security at the level of the first four levels here, with the commands of one maker. It does not replace lab work.'],
+      ['comptia-network', 'A neutral alternative without the focus on one maker. Useful for support roles. If you already plan the Cisco exam, you rarely need both.'],
+    ],
+  },
+  readiness: [
+    'I can calculate the network, the usable range and the broadcast address of any IPv4 prefix by hand in one minute',
+    'I can plan IPv6 for several sites and say why a normal network gets a /64',
+    'I can find a fault with a fixed order of tests and write a ticket that others can continue',
+    'I can separate network time from server time in a capture',
+    'I can configure VLANs, trunks and OSPF, and predict what happens when a link fails',
+    'I can write firewall rules with a default of deny and prove them with tests',
+    'I can connect two sites with an encrypted tunnel and choose the right MTU',
+    'I can explain which routes a company with two providers may announce, and filter everything else',
+    'I can create configurations from data, check them, and roll them out in stages',
+    'I can calculate availability and name a common cause that destroys the result',
+    'I have handed over a network that another person could repair with my documents',
+  ],
+  specializations: [
+    'Data centre networks: for people who like scale and automation. Continue with EVPN, large BGP designs and the operation of fabrics.',
+    'Network automation: for people who enjoy programming. Go deeper into Nornir, NetBox, testing and streaming measurements from devices.',
+    'Network security: for people who think like an opponent. Continue with the Cybersecurity path, with detection rules and with secure remote access.',
+    'Wireless networks: for people who like measuring in buildings. Learn site surveys, antennas, roaming and private mobile networks.',
+    'Provider networks: for people who want to run the backbone. Learn MPLS, segment routing, internet exchanges and routing policies.',
+  ],
+};

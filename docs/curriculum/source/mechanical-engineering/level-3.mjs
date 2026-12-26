@@ -348,7 +348,6 @@ for mm in [20, 25, 32]:
       example: 'A farmer buys a stronger pump because the field gets too little water. The flow rises by only a tenth. The real problem was 200 m of thin pipe, and the new pump mostly heats it.',
       resources: {
         'scipy-docs': 'Look up the function brentq and read how root finding between two limits works.',
-        'learncheme': 'Search for short videos on pump curves, system curves and suction head.',
       },
       exercises: [
         ['Change the program to two floors more, a static head of 15 m. Find the flow for 25 mm.', 'About 30 litres per minute instead of 38.5.'],

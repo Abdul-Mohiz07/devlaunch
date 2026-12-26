@@ -38,7 +38,7 @@ for corner, notch in [("large fillet", 1.3), ("small fillet", 1.8), ("sharp", 2.
 ` }],
         ['Different loads share one life', [
           'A mixer sees heavy, medium and light starts. For each stress the S-N curve gives the cycles to failure. Here it is a straight line in a chart with logarithmic axes, from 540 MPa at 1,000 cycles to 178 MPa at a million. Miner proposed to add the used shares: cycles done / cycles possible.',
-          'In one year the sum is 0.49, so the shaft lasts about two years. The heavy starts are only 1% of the cycles but cause a tenth of the damage. The sum is a rough rule. Real parts fail between about half and twice the predicted life, or even further away, so inspect them earlier.',
+          'In one year the sum is 0.48, so the shaft lasts about two years. The heavy starts are only 1% of the cycles but cause a tenth of the damage. The sum is a rough rule. Real parts fail between about half and twice the predicted life, or even further away, so inspect them earlier.',
         ], { lang: 'python', code: `
 from math import log10
 b = log10(178 / 540) / 3                   # slope of the S-N line
@@ -216,7 +216,6 @@ for celsius in [35, 45, 55]:
       example: 'A shop owner wants a larger cooling unit because his drinks stay warm. The technician measures 58 degrees at the condenser, removes a cardboard box from its front, and no new unit is needed.',
       resources: {
         'coolprop': 'Look up how enthalpy and entropy are requested, and repeat the cycle with another refrigerant.',
-        'ocw-unified-thermo': 'Use the material on heat engines and cycles to see the ideal cycles in pressure and volume diagrams.',
       },
       exercises: [
         ['Calculate the ideal efficiency for compression ratios of 8, 10, 12 and 14, and draw the curve.', '56, 60, 63 and 65%. Each further step brings less.'],
@@ -367,7 +366,7 @@ print("tip:", round(u[2], 2), "mm, formula:",
           'The first line of the output shows the weakness. The block stops at 191.7 degrees. At 200 the error would be zero, the power would be zero, and the block would cool. So a rest of the error must stay. The integral part cures this. It adds up the remaining error over time and pushes until the error is gone.',
         ]],
         ['Too eager is worse than too slow', [
-          'If a small gain is good, why not take a large one? Because the sensor sits a few millimetres away, and heat needs time. In the third case the sensor reports 3 seconds late, and the gain is five times higher. The controller heats too long, then waits too long, and the temperature swings between 195 and 207 degrees for ever.',
+          'If a small gain is good, why not take a large one? Because the sensor sits a few millimetres away, and heat needs time. In the third case the sensor reports 3 seconds late, and the gain is five times higher. The controller heats too long, then waits too long, and the temperature swings between 194 and 207 degrees for ever.',
           'Two cures exist. Lower the gain, or move the sensor closer to the heater. The second one is mechanical design, and it is often the better one.',
         ], { lang: 'python', code: `
 def heat(gain, integral, delay, step=0.05, seconds=600):
@@ -397,7 +396,6 @@ print("eager and late", heat(10, 0.05, 3))
       example: 'A positioning table hunts around its target and hums. The programmer has changed the gain for two days. A mechanic turns the screw by hand, feels the play in a worn nut, and solves it in an hour.',
       resources: {
         'python-control': 'Follow the introductory examples to build a system from its equation and to draw its step response.',
-        'ocw-feedback-control': 'Use the course notes for the theory of stability when the simulation makes you curious.',
       },
       exercises: [
         ['Calculate the final temperature for a pure proportional gain of 5 by hand, then with the program.', '196.6 degrees.', 'Balance: 5 x (200 - T) = 0.1 x (T - 25).'],

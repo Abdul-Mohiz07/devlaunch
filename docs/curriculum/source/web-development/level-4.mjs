@@ -146,7 +146,7 @@ console.log(mayChange({ method: 'POST', origin: 'https://prizes.example' }));
 console.log(mayChange({ method: 'POST' }));
 ` }],
         ['Tell the browser what to refuse', [
-          'Headers form a second line of defence. The policy below allows scripts only from your own address. If a comment smuggles a script into the page, the browser refuses to run it. frame-ancestors forbids other sites to show yours in a frame. Strict-Transport-Security keeps browsers on https for the given number of seconds.',
+          'Headers form a second line of defence. The first one is broken into two lines here, but it is sent as one. This policy allows scripts only from your own address. If a comment smuggles a script into the page, the browser refuses to run it. frame-ancestors forbids other sites to show yours in a frame. Strict-Transport-Security keeps browsers on https for the given number of seconds.',
           'Start a CSP in report mode with the header Content-Security-Policy-Report-Only. The console then lists what would be blocked, such as a map or a video. Change the site or allow these sources, and switch the policy on afterwards.',
         ], { lang: 'http', code: `
 Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self';

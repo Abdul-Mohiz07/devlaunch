@@ -273,7 +273,6 @@ for mm in [25, 32, 40, 50]:
       example: 'A cooling circuit runs too warm after a repair. Somebody had replaced two metres of 25 mm hose by a piece of 16 mm, and the pump could no longer push enough water through.',
       resources: {
         'openstax-physics': 'Read the part on fluid mechanics, from pressure to the Bernoulli equation and viscosity.',
-        'ocw-unified-fluids': 'Continue here if you want a university course with problems on flow and drag.',
       },
       exercises: [
         ['A water tank stands with its surface 6 m above a tap of 12 mm diameter. Find the pressure at the closed tap.', '58.9 kPa, about 0.59 bar. The diameter was not needed.'],

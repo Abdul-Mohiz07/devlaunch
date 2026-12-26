@@ -1,8 +1,8 @@
 # Catalogue of the learning content
 
-Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 1 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
+Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 7 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
 
-Total: 27 modules, 11 projects, 127 questions, 85 exercises.
+Total: 177 modules, 77 projects, 877 questions, 605 exercises.
 
 | Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Status |
 |---|---|---|---|---|---|---|---|
@@ -12,13 +12,13 @@ Total: 27 modules, 11 projects, 127 questions, 85 exercises.
 | Blockchain | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Cloud Computing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Computer Vision | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Cybersecurity | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+| Cybersecurity | 6 of 6 | 25 | 11 | 125 | 75 | 20 (1 / 19 / 0) | Awaiting learner trial |
 | Data Analytics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Data Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Data Science | 6 of 6 | 27 | 11 | 127 | 85 | 20 (20 / 0 / 0) | Awaiting learner trial |
 | Database Administration | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Deep Learning | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| DevOps | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+| DevOps | 6 of 6 | 25 | 11 | 125 | 83 | 20 (1 / 18 / 1) | Awaiting learner trial |
 | Digital Forensics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Ethical Hacking | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Frontend Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
@@ -26,15 +26,15 @@ Total: 27 modules, 11 projects, 127 questions, 85 exercises.
 | Game Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Generative AI | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | IT Support | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Machine Learning | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+| Machine Learning | 6 of 6 | 25 | 11 | 125 | 97 | 20 (12 / 8 / 0) | Awaiting learner trial |
 | Mobile Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Natural Language Processing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Networking | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+| Networking | 6 of 6 | 25 | 11 | 125 | 85 | 20 (0 / 18 / 2) | Awaiting learner trial |
 | Quality Assurance and Testing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Software Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Systems Administration | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | UI/UX Design | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Web Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+| Web Development | 6 of 6 | 25 | 11 | 125 | 82 | 25 (2 / 22 / 1) | Awaiting learner trial |
 | Aerospace Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Automation | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Biomedical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
@@ -47,10 +47,88 @@ Total: 27 modules, 11 projects, 127 questions, 85 exercises.
 | Environmental Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Industrial Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Internet of Things | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Mechanical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+| Mechanical Engineering | 6 of 6 | 25 | 11 | 125 | 98 | 20 (1 / 11 / 8) | Awaiting human review |
 | Mechatronics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Robotics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
 | Telecommunications | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+
+## Cybersecurity
+
+Cybersecurity protects data, systems and the people who depend on them. A clinic, a bank or a school cannot work when its files are encrypted, its payments are redirected or its records are public. Defenders make such attacks harder, notice them early and bring things back in order.
+
+Study time: about 441 hours with all projects.
+
+### Orientation
+
+Explain how a typical attack unfolds, say where it could have been stopped, and own a closed lab in which you may practise.
+
+- **Follow one attack from the email to the damage** (4 h): Confidentiality, integrity, availability, Phishing, Vulnerability, threat and risk, Layers of defence, Prevent, detect, respond
+- **Build a closed lab and stay inside the law** (5 h): Written permission, Virtual machines, Network modes, Snapshots, Checksums
+- Project: **Build a closed lab and prove that it is closed** (6 h)
+
+### Beginner
+
+Read logs, network captures, Linux and Windows machines well enough to say what is normal and what is not, and store passwords correctly.
+
+- **Let Python read a log for you** (8 h): Splitting text, Loops and conditions, Dictionaries and counters, Regular expressions, Untrusted text
+- **Read TCP/IP, DNS and HTTP in a capture** (9 h): Addresses and ports, TCP handshake, DNS, HTTP and HTTPS, Wireshark filters
+- **Find out who can do what on a Linux machine** (9 h): Accounts and root, Permissions, SUID files, Listening services, Places for persistence
+- **Read accounts, startup entries and events on Windows** (8 h): Administrators, Access control lists, Security events, Logon types, Autostart places, PowerShell
+- **Store passwords so that a theft hurts less** (7 h): Hash functions, Salt, Slow password hashing, Length and block lists, One-time codes and passkeys
+- Project: **Explain every connection of your laptop for ten minutes** (8 h)
+- Project: **Find the one real intrusion in 5,000 login lines** (10 h)
+
+### Foundation
+
+Protect data, networks, servers, web applications and mailboxes with well-chosen measures, and prove with a check that they work.
+
+- **Choose the right cryptography for the job** (8 h): Authenticated encryption, Key pairs and signatures, Certificates and TLS, Nonces, Key storage
+- **Close what nobody needs: firewalls, zones and port scans** (9 h): Port scan, Rule order, Default deny, Zones, Outgoing traffic
+- **Find and repair common web weaknesses** (10 h): SQL injection, Cross-site scripting, Access control, Sessions and cookies, Writing a finding
+- **Harden a server and prove it with a check** (9 h): Baseline, SSH settings, Automatic checks, Safe changes, Drift and exceptions
+- **Stop deception by email with technology and with people** (7 h): Mail headers, SPF, DKIM and DMARC, Lookalike names, Payment fraud, Awareness and reporting
+- Project: **Harden a server and show the difference in numbers** (14 h)
+- Project: **Break and repair a small web application of your own** (18 h)
+
+### Intermediate
+
+Notice an attack in the logs, judge weaknesses and suspicious files, lead a small incident to its end, and bring systems back.
+
+- **Collect logs that answer questions later** (8 h): Log sources, UTC and clock errors, Normalisation, Storage and retention, Silent sources
+- **Write a detection rule and measure it** (10 h): Indicators and behaviour, Time windows, Sigma, Base rate, Rule tests
+- **Decide which weaknesses to repair first** (9 h): CVE and CVSS, KEV and EPSS, Priorities, Deadlines, Verification
+- **Judge a suspicious file without running it** (9 h): Kinds of malware, File signatures, Entropy and packing, Readable strings, YARA, Safe handling
+- **Handle an incident from the first alert to the report** (10 h): Phases and roles, Triage, Timeline, Containment, Evidence, Report and lessons
+- **Prove that you can come back after ransomware** (7 h): RPO and RTO, The 3-2-1 rule, Unchangeable copies, Restore time, Restore tests, Order of recovery
+- Project: **Assess three lab machines and write a repair plan** (20 h)
+- Project: **Build a tested set of ten detection rules** (20 h)
+- Project: **Investigate a staged incident and report it** (22 h)
+
+### Advanced
+
+Find attackers who hide in normal traffic, protect cloud accounts and company identities, and discover design flaws before a system is built.
+
+- **Find hidden connections in network records** (10 h): Flow records and Zeek, Beacons, DNS tunnels, Exfiltration, Suricata rules, Hypotheses
+- **Check a cloud account for the mistakes that matter** (9 h): Shared responsibility, Access policies, Configuration checks, Keys and roles, Containers, Audit logs
+- **Protect identity in a company network** (10 h): Directory and Kerberos, Attack paths, Service accounts, Tokens, Joiner, mover, leaver
+- **Find design flaws before the code is written** (8 h): Data flow diagram, Trust boundaries, STRIDE, Attack trees, Requirements and tests
+- Project: **Hunt for a silent caller in a week of network records** (24 h)
+- Project: **Design a safe booking system for a clinic** (26 h)
+
+### Expert
+
+Run security as a service for a whole organisation: a team that keeps up, automation that does no harm, and decisions that the management understands.
+
+- **Run a security operations centre that keeps up** (11 h): Life of an alert, Workload, Coverage, Measures, Handover and hunting
+- **Automate the response without causing the next incident** (9 h): Choosing a task, Enrichment, Guard rails, Tests and records, Language models in the SOC
+- **Lead a security programme with risk, policy and proof** (10 h): Policies and roles, NIST CSF, ISO/IEC 27001 and CIS Controls, Risk in money, Audit evidence, Reporting duties, Report to the management
+- Project: **Run a small security operations centre for two weeks** (60 h)
+
+Roles: Junior SOC analyst, IT support or system administrator with security tasks, Vulnerability analyst, Incident responder, Detection engineer, Security engineer, Head of security.
+
+Resources: [Security 101 for Beginners](https://github.com/microsoft/Security-101) (public source compared); [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Wireshark](https://www.wireshark.org/) (public source compared); [Linux Journey](https://labex.io/linuxjourney) (public source compared); [Sysinternals documentation](https://learn.microsoft.com/sysinternals/) (public source compared); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [KeePassXC](https://keepassxc.org/) (public source compared); [Nmap](https://nmap.org/) (public source compared); [osquery](https://osquery.io/) (public source compared); [MITRE ATT&CK](https://attack.mitre.org/) (public source compared); [Wazuh](https://wazuh.com/) (public source compared); [Sigma rules](https://sigmahq.io/) (public source compared); [Trivy](https://trivy.dev/) (public source compared); [YARA documentation](https://virustotal.github.io/yara/) (public source compared); [Zeek documentation](https://zeek.org/) (public source compared); [Suricata User Guide](https://suricata.io/) (public source compared); [OWASP Threat Dragon](https://www.threatdragon.com/) (public source compared); [Application Security Verification Standard](https://github.com/OWASP/ASVS) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
 
 ## Data Science
 
@@ -131,3 +209,393 @@ Roles: Junior Data Analyst, Data Scientist, Research or Reporting Assistant, Lea
 Resources: [Principles of Data Science](https://openstax.org/books/principles-data-science/pages/1-introduction) (page opened); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [Summarizing quantitative data](https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data) (page opened); [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) (page opened); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [OpenIntro Statistics](https://www.openintro.org/book/os/) (page opened); [Causal Inference for The Brave and True](https://matheusfacure.github.io/python-causality-handbook/landing-page.html) (page opened); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Machine learning in Python with scikit-learn](https://inria.github.io/scikit-learn-mooc/) (page opened); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [Clustering](https://scikit-learn.org/stable/modules/clustering.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Interpretable Machine Learning, 3rd edition](https://christophm.github.io/interpretable-ml-book/) (page opened); [The Turing Way: Guide for Reproducible Research](https://book.the-turing-way.org/reproducible-research) (page opened); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## DevOps
+
+DevOps joins the writing of software with its operation. Its engineers build the route on which a change travels from a laptop to the users: tests, packages, servers in files, clusters, measurements and a safe way back. Without this route, good software waits for weeks, and each release is a risk.
+
+Study time: about 446 hours with all projects.
+
+### Orientation
+
+Explain why changes wait on their way to the users, measure this waiting, and give a Linux machine its first commands.
+
+- **Follow one change from the keyboard to the user** (4 h): Development and operations, Lead time, Batch size, Four measures of delivery, Learning without blame
+- **Give a Linux server its first commands** (7 h): Shell and commands, Directory tree, Pipes, Permissions, Redirection
+- Project: **Measure how a real project ships its changes** (6 h)
+
+### Beginner
+
+Run a service on a Linux server, find out why it does not answer, automate the repeated work, and keep all of it in Git.
+
+- **Keep a program running when nobody is watching** (7 h): Processes and signals, systemd units, Restart rules, Clean stop, Journal, disk and load
+- **Find out why a service does not answer** (7 h): DNS and TTL, Ports, Refused and timeout, HTTP status codes, TLS certificates
+- **Write scripts that stop at the first mistake** (8 h): Exit codes, set -euo pipefail, Quoting, Idempotent steps, Locks and clean-up, Python for data
+- **Bring small changes into one main branch** (8 h): Commits, Branches, Conflicts, Pull requests, Revert, Bisect
+- Project: **Break a server in ten ways and write the repair book** (10 h)
+- Project: **Write a health check that a night shift can trust** (14 h)
+
+### Foundation
+
+Test every change on a machine, build one package from it, and run that package in containers on any computer.
+
+- **Let a machine check every change** (8 h): Pipeline stages, Workflow files, Required checks, Parallel jobs, Flaky tests
+- **Build once and know exactly what you built** (6 h): Artifacts, Semantic versioning, Checksums, Configuration by environment, Retention
+- **Put a program and its surroundings into a container** (8 h): Images and containers, Dockerfile, Ports, Volumes, Limits and signals
+- **Make images small, quick to build and safe** (7 h): Build cache, Multi-stage builds, Layers and secrets, Running without root, Scanning and digests
+- **Start a whole application with one command** (7 h): Compose files, Service names, Health checks, Retry with pauses, Reverse proxy, Volumes and backup
+- Project: **Build a pipeline that refuses bad changes** (16 h)
+- Project: **Package an application that a stranger starts in five minutes** (18 h)
+
+### Intermediate
+
+Create servers and a small cluster from files, run a service on it that repairs itself, and notice trouble from its measurements.
+
+- **Describe infrastructure in files and read the plan** (9 h): Declarative files, Providers and resources, Plan and apply, State, Drift, Replacement
+- **Set up forty servers with one playbook** (8 h): Inventory, Playbooks, Templates, Handlers, Rolling changes, Check mode
+- **Let Kubernetes keep your containers running** (10 h): Control loop, Pods and Deployments, Services and labels, Pod faults, Rolling update
+- **Tell the cluster what your service needs** (9 h): Startup, readiness and liveness, Requests and limits, CPU throttling, OOM kill, Scheduling, Autoscaling
+- **Measure a service and call people only when it matters** (9 h): Metric types, Rates, Histograms and percentiles, Alert rules, Labels and cost
+- Project: **Destroy your servers and rebuild them with two commands** (20 h)
+- Project: **Attack your own cluster and count the lost requests** (22 h)
+
+### Advanced
+
+Deliver to several environments from Git, protect the secrets, explain slow requests, and release at a speed that the users can bear.
+
+- **Let the cluster follow a Git repository** (9 h): Helm charts, Values and overrides, GitOps, Self-healing, Promotion and rollback
+- **Handle passwords and keys that will leak one day** (8 h): Leaks in history, Encoding and encryption, Short-lived tokens, Rotation, Reaction to a leak
+- **Follow one slow request through five services** (9 h): Structured logs, Spans and traces, Context propagation, Sampling, From alarm to cause
+- **Agree how much failure is allowed** (9 h): SLI, SLO and SLA, Error budget, Burn rate, Alarms with two windows, Dependencies
+- **Release so that a mistake hurts only a few** (9 h): Blue-green, Canary, Automatic analysis, Feature flags, Expand and contract, Rollback
+- Project: **Make every slow request explain itself** (26 h)
+- Project: **Deliver from Git with a canary that turns back by itself** (28 h)
+
+### Expert
+
+Lead the reaction to a failure, prove where your software comes from, survive the loss of everything, and offer all this to other teams as a platform with a known price.
+
+- **Lead an incident from the alarm to the review** (8 h): Roles, Severity, Mitigation first, Timeline, Review without blame, On-call load
+- **Prove where your software comes from** (9 h): Transitive dependencies, Pinned versions, SBOM, Signatures, Provenance, Pipeline rights
+- **Come back after everything is gone** (9 h): RPO and RTO, Backup design, Restore tests, Recovery time, Start order, Cost of protection
+- **Build a platform that teams choose, and know its price** (10 h): Toil, Paved road, Self-service, Policy as code, Unit cost, Savings
+- Project: **Refuse every image whose origin you cannot prove** (24 h)
+- Project: **Run a small platform for four weeks and hand it over** (60 h)
+
+Roles: Junior DevOps Engineer, Cloud and Systems Support Engineer, Release Engineer, DevOps Engineer, Site Reliability Engineer, Platform Engineer.
+
+Resources: [Software Engineering at Google](https://abseil.io/resources/swe-book) (public source compared); [Linux Journey](https://labex.io/linuxjourney) (public source compared); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [ShellCheck](https://www.shellcheck.net/) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [GitHub Docs](https://docs.github.com/) (public source compared); [pytest documentation](https://docs.pytest.org/) (public source compared); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Docker documentation](https://docs.docker.com/) (public source compared); [Trivy](https://trivy.dev/) (public source compared); [OpenTofu documentation](https://opentofu.org/) (public source compared); [Ansible documentation](https://docs.ansible.com/) (public source compared); [Kubernetes documentation](https://kubernetes.io/docs/) (public source compared); [kind](https://kind.sigs.k8s.io/) (public source compared); [Prometheus documentation](https://prometheus.io/) (public source compared); [Helm documentation](https://helm.sh/) (public source compared); [Argo CD documentation](https://argo-cd.readthedocs.io/) (public source compared); [OpenTelemetry documentation](https://opentelemetry.io/) (public source compared); [SRE workbook table of content](https://sre.google/workbook/table-of-contents/) (link found, page not opened); [FinOps Framework](https://www.finops.org/framework/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Machine Learning
+
+Machine learning builds programs whose rules come from examples. Such models sort payments by their risk of fraud, estimate arrival times, order search results and warn of machine failures.
+
+Study time: about 559 hours with all projects.
+
+### Orientation
+
+You can say whether a problem needs a learned model, and you can score a simple rule with a few lines of Python.
+
+- **Decide whether a problem needs a learned model** (5 h): Rules and learned limits, Features and labels, Regression, classification, ranking, clustering, Value and cost of a model, Reasons to say no
+- **Set up Python and score your first rule** (7 h): Virtual environments, Variables and lists, Loops and conditions, Accuracy and baseline, Git commits
+- Project: **Label 150 messages and beat a written rule** (7 h)
+
+### Beginner
+
+You can turn raw records into a training table and write a small learner yourself that predicts new cases from similar old ones.
+
+- **Write a learner with functions, dictionaries and a class** (14 h): Functions, Dictionaries, Classes, Mean absolute error, Unseen categories
+- **Build a training table with pandas** (11 h): One row per decision, Cutoff dates, Grouping, Missing values and duplicates, Label quality
+- **Treat every row as a point: vectors and distances** (9 h): Vectors, Dot product, Matrices and shapes, Euclidean distance, Standardization
+- **Predict from the nearest neighbours** (9 h): k-nearest neighbours, Training and test rows, Choice of k, Scaling inside the model, Cost of prediction
+- Project: **Read handwritten digits with your own nearest-neighbour package** (14 h)
+
+### Foundation
+
+You can train linear and logistic models from scratch, test a whole pipeline without cheating, and choose a metric and a threshold that fit the costs.
+
+- **Fit a line step by step with gradient descent** (13 h): Loss functions, Derivatives, Gradient descent, Learning rate, Linear regression, Mini-batches
+- **Turn scores into probabilities with logistic regression** (12 h): Likelihood, Log loss, Sigmoid, Decision boundary, Odds, More than two classes
+- **Test the whole pipeline without cheating** (10 h): Cross-validation, Pipelines, Leakage, Grouped rows, Train, validation and test
+- **See overfitting and stop it** (9 h): Model complexity, Learning curves, Ridge, Lasso, Irreducible error
+- **Choose a metric and a threshold that fit the costs** (10 h): Confusion matrix, Precision and recall, ROC AUC and average precision, Cost-based threshold, MAE and RMSE
+- Project: **Predict the strength of concrete with your own gradient descent** (18 h)
+- Project: **Choose the thousand customers whom a bank should call** (18 h)
+
+### Intermediate
+
+You can build features safely, explain and train tree ensembles, tune them within a budget, and deliver probabilities that hold for rare cases.
+
+- **Turn raw columns into features a model can use** (13 h): ColumnTransformer, One-hot encoding, Target encoding, Missing indicators, Cyclic time, Logarithms and ratios
+- **Grow a decision tree from scratch** (12 h): Gini impurity, Split search, Recursion, Leaves, Tree size, Limits of greedy search
+- **Combine many trees: forests and boosting** (13 h): Bagging, Random forest, Out-of-bag score, Gradient boosting, Early stopping, Monotonic constraints
+- **Tune within a budget and record every run** (10 h): Random search, Search spaces, Selection luck, Nested validation, Experiment tracking, MLflow
+- **Handle rare cases and repair the probabilities** (11 h): Class imbalance, Class weights, Undersampling, Calibration, Brier score, Alert budgets
+- Project: **Rediscover the failure rules of a milling machine with your own tree** (18 h)
+- Project: **Find card fraud with 100 alerts a day** (24 h)
+
+### Advanced
+
+You can work without labels, across time, with rankings and with small neural networks, and you can say where a model fails and why.
+
+- **Group, compress and inspect rows without labels** (12 h): k-means, Starting points, Stability of clusters, PCA, Anomaly detection, Isolation forest
+- **Predict the future with time-aware validation** (13 h): Forward validation, Lag features, Rolling windows, Lead time, Quantile loss, Seasonal baselines
+- **Recommend and rank items for each user** (15 h): Matrix factorization, Embeddings, NDCG, Pairwise learning to rank, Two-stage systems, Cold start, Position bias
+- **Build a first neural network and know when to use it** (15 h): Hidden units, ReLU, Backpropagation, PyTorch training loop, Dropout, Networks or trees
+- **Find out where a model fails and what it relies on** (12 h): Error slices, Permutation importance, Partial dependence, Shapley values, Correlated features, Limits of explanations
+- Project: **Forecast hourly bike rentals for the next day** (26 h)
+- Project: **Build a two-stage film recommender** (30 h)
+
+### Expert
+
+You can run a model as a product: trained by an automatic pipeline, served within a time and cost limit, watched, renewed, and stopped when it harms people.
+
+- **Turn a notebook into a training pipeline with tests** (14 h): Data checks, Reproducible training, Behaviour tests, Model registry, Promotion gates, Scheduling
+- **Serve predictions fast enough and cheap enough** (15 h): Batch and online serving, FastAPI, Containers, Latency percentiles, Queues, Running cost, Fallbacks
+- **Watch a live model and decide when to retrain** (14 h): Four layers of monitoring, Population stability index, Data drift and concept drift, Late labels, Retraining windows, Incidents
+- **Judge a model that decides about people** (12 h): Group error rates, Conflicting fairness goals, Proxy features, Biased labels, Model cards, Human review
+- Project: **Audit a credit model for groups, reasons and harm** (24 h)
+- Project: **Put a fraud scorer behind an API with a time limit** (30 h)
+- Project: **Run an air pollution warning for twelve simulated months** (60 h)
+
+Roles: Data labelling and quality specialist, Junior machine learning engineer, Machine learning engineer, Applied machine learning scientist, MLOps engineer, Lead machine learning engineer.
+
+Resources: [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [NumPy Tutorials](https://numpy.org/numpy-tutorials/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine learning in Python with scikit-learn](https://inria.github.io/scikit-learn-mooc/) (page opened); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [MLflow documentation](https://mlflow.org/) (public source compared); [Clustering](https://scikit-learn.org/stable/modules/clustering.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Interpretable Machine Learning, 3rd edition](https://christophm.github.io/interpretable-ml-book/) (page opened); [MLOps Zoomcamp](https://github.com/DataTalksClub/mlops-zoomcamp) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [Evidently](https://docs.evidentlyai.com/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Networking
+
+Networks carry every call, payment and web page from one device to another. Network professionals plan these ways, connect the devices, protect them, and find out why something does not arrive.
+
+Study time: about 494 hours with all projects.
+
+### Orientation
+
+Explain how a message travels from one device to another, and calculate roughly how long it takes.
+
+- **Follow one message across a network** (4 h): Packets, Switch, access point and router, Headers, ping and traceroute, Finding the broken part
+- **Count in bits, bytes and seconds** (5 h): Binary numbers, Hexadecimal, Mbit/s and MB/s, Transmission time, Travel time
+- Project: **Map and measure the network around you** (5 h)
+
+### Beginner
+
+Connect devices in a small network, explain how they find each other, and locate a fault with a fixed order of tests.
+
+- **Cables, frames and MAC addresses** (6 h): Copper and fibre, Power over Ethernet, Frame format, MAC addresses, MAC address table, Interface errors
+- **IPv4 addresses and the next hop** (7 h): IPv4 address, Mask and prefix length, Default gateway, ARP, Private addresses
+- **DHCP and DNS: addresses and names without typing** (8 h): DHCP messages, Lease and pool, DNS hierarchy, Record types, Time to live, Typical faults
+- **Ports, connections and lost packets** (8 h): Ports, Three-way handshake, Acknowledgement and repetition, UDP, Window and round-trip time
+- **Find a fault layer by layer** (7 h): OSI model, TCP/IP model, Bottom-up and divide in the middle, Test commands, Tickets
+- Project: **A first-aid program that names the broken layer** (12 h)
+
+### Foundation
+
+Divide a network into subnets and VLANs for IPv4 and IPv6, connect them with routes, and prove with a capture what really happens.
+
+- **Cut an IPv4 network into subnets** (10 h): Prefix and size, Block size method, Subnets of different sizes, Summary routes, Room for growth
+- **IPv6 addresses and subnets** (7 h): Notation, Prefix sizes, Link-local and global addresses, Neighbour discovery, Dual stack
+- **Separate groups with VLANs** (9 h): Broadcast domain, Access port, Trunk and 802.1Q tag, Routing between VLANs, DHCP relay
+- **Routing tables and static routes** (8 h): Routing table, Longest prefix match, Return path, Default and backup routes, Network namespaces
+- **Read a capture with Wireshark** (10 h): Capture point, Capture and display filters, Response time, TCP warnings, Report
+- Project: **Address plan for a college, with a program that checks it** (16 h)
+- Project: **Casebook: six captures and what they prove** (18 h)
+
+### Intermediate
+
+Build a network with several sites that survives a broken link, is protected at its edge, and offers Wi-Fi and encrypted tunnels.
+
+- **Second links without loops** (8 h): Broadcast storm, Root bridge, Port roles, BPDU guard, Link aggregation
+- **Routes that repair themselves with OSPF** (11 h): Link-state database, Cost, Neighbour states, FRRouting configuration, Areas and summaries, Failure detection
+- **NAT and firewalls at the edge** (9 h): Port translation, Connection table, Rule order, nftables, Published servers, Carrier-grade NAT
+- **Plan a Wi-Fi network** (9 h): dBm and decibels, Path loss, Channels, Airtime, Roaming, WPA2 and WPA3
+- **Connect sites through an encrypted tunnel** (9 h): Encapsulation, Key exchange, WireGuard, IPsec, MTU and MSS, Split tunnel
+- Project: **Three sites that survive a broken line** (26 h)
+- Project: **A safe edge for a small company** (24 h)
+
+### Advanced
+
+Connect a company to the internet with two providers, keep important traffic clear, watch the network, and change it safely with programs.
+
+- **Connect to the internet with BGP** (11 h): Autonomous systems, AS path, Best path selection, Two providers, Route filters, RPKI
+- **Keep voice clear when a link is full** (8 h): Queues and load, Buffers, DSCP marking, Priority queue, Shaping and policing, Voice traffic
+- **See a problem before the users call** (9 h): SNMP counters, Percentiles, Logs and flows, Alarm rules, Baseline and forecast
+- **Configure devices with Python** (12 h): Source of truth, Templates, Validation, Difference and idempotence, Netmiko, Staged rollout
+- Project: **A company with two providers and strict filters** (26 h)
+- Project: **From one data file to a tested network** (32 h)
+- Project: **A monitoring station that finds the cause** (24 h)
+
+### Expert
+
+Design, protect and hand over a complete network, and defend every decision with numbers and tests.
+
+- **Protect the network from the inside** (11 h): ARP and DHCP attacks, DHCP snooping, 802.1X, Segmentation, Management network, Intrusion detection
+- **Design a data centre with leaf and spine** (10 h): East-west traffic, Oversubscription, Equal-cost paths, BGP in the fabric, Failure of a spine
+- **Overlays and software-defined networks** (10 h): Underlay and overlay, VXLAN, EVPN, Control plane and data plane, Controllers, SD-WAN
+- **Design for failure, changes and handover** (11 h): Availability, Common causes, VRRP, Failure tests, Change plan, Network documentation
+- Project: **A leaf and spine fabric with virtual networks** (34 h)
+- Project: **Final project: design, build and defend the network of a clinic** (60 h)
+
+Roles: NOC technician, Junior network administrator, Network engineer, NetOps engineer, Network security engineer, Network architect.
+
+Resources: [Free Computer Networking Course by Cisco: Start Learning Now](https://www.netacad.com/courses/networking-basics?courseLang=en-US) (link found, page not opened); [Computer Networking: Principles, Protocols and Practice](https://www.computer-networking.info/) (public source compared); [iPerf3](https://software.es.net/iperf/) (public source compared); [Linux Journey](https://labex.io/linuxjourney) (public source compared); [OpenWrt](https://openwrt.org/) (public source compared); [NetBox documentation](https://netbox.dev/) (public source compared); [Mininet](https://mininet.org/) (public source compared); [Wireshark](https://www.wireshark.org/) (public source compared); [FRRouting](https://frrouting.org/) (public source compared); [Containerlab](https://containerlab.dev/) (public source compared); [Nmap](https://nmap.org/) (public source compared); [Lecture 20: Introduction of Wireless Communication](https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/resources/lecture-20-introduction-of-wireless-communication/) (link found, page not opened); [Asterisk documentation](https://docs.asterisk.org/) (public source compared); [ns-3 network simulator](https://www.nsnam.org/) (public source compared); [Zeek documentation](https://zeek.org/) (public source compared); [Netmiko](https://github.com/ktbyers/netmiko) (public source compared); [Nornir](https://github.com/nornir-automation/nornir) (public source compared); [Ansible documentation](https://docs.ansible.com/) (public source compared); [Suricata User Guide](https://suricata.io/) (public source compared); [Security Onion](https://securityonionsolutions.com/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Web Development
+
+Web developers build the sites through which shops sell, clinics give appointments and schools inform parents. Such a site must load on a cheap phone, work for people with disabilities, protect data and still be editable in three years.
+
+Study time: about 440 hours with all projects.
+
+### Orientation
+
+Explain what happens between typing an address and seeing a page, and publish a first page that anybody can open.
+
+- **What happens when you open a page** (4 h): Web addresses, DNS, Requests and responses, Status codes, HTML, CSS and JavaScript, Browser tools
+- **Put your first page online** (5 h): The job of a web developer, Folders and file names, Relative paths, The skeleton of a page, Static hosting
+- Project: **One page that replaces a forwarded poster** (5 h)
+
+### Beginner
+
+Build a small site by hand that reads well on every screen, keep its history in Git, and write first programs in JavaScript.
+
+- **Give a page a clear structure** (7 h): Headings, Landmarks, Links and buttons, Lists and tables, Text alternatives, Page title and description
+- **Style text, colour and space** (8 h): Selectors, The cascade, Specificity, Box model, Units, Contrast, Custom properties
+- **Lay out a page that fits every screen** (9 h): Normal flow, Flexbox, Grid, Media queries, Responsive images, Overflow
+- **Keep every version of a site with Git** (6 h): Commits, Differences, Branches, Merging, Remote repositories, Undoing, Ignored files
+- **First programs in JavaScript** (10 h): Values and variables, Text and numbers, Conditions, Functions, Arrays and objects, Loops, Error messages
+- Project: **A five-page site for a shop in your street** (16 h)
+
+### Foundation
+
+Make pages that react, ask, speak more than one language and show live data, and that everybody can operate.
+
+- **Filter, sort and sum lists of data** (8 h): filter and map, Sorting, Totals per group, Copies and references, JSON, Modules
+- **Make a page react to people** (9 h): The DOM, Events, State and rendering, Event delegation, Safe text, Debouncing, Local storage
+- **Build forms that people can finish** (7 h): Labels, Input types, Autocomplete, Validation, Error messages, GET and POST, Double submission
+- **Test a site without mouse and without eyes** (8 h): Keyboard operation, Visible focus, Contrast, ARIA, Dialogs, Screen reader tests, WCAG
+- **Build pages in Urdu, Arabic and English** (8 h): lang and dir, Mixed direction, Logical properties, Nastaliq fonts, Intl, Plural forms, Unicode, Addresses per language
+- **Show live data from an API** (8 h): APIs and endpoints, Promises and await, Status checks, Loading states, Timeouts, Race conditions, CORS, Keys and limits
+- Project: **An order form that writes the chat message** (12 h)
+- Project: **A clinic site in English and Urdu that passes a keyboard test** (16 h)
+- Project: **An earthquake board from a public data feed** (14 h)
+
+### Intermediate
+
+Build sites with moving parts: typed code, components, a small server, a database and an editor for the client.
+
+- **Catch mistakes with TypeScript and a build step** (9 h): npm and package.json, Vite, Object types, Unions, Narrowing, unknown, ESLint
+- **Build an interface from components with React** (12 h): When to use a framework, Components, Props, State, Keys, Controlled fields, Effects
+- **Write a small server for forms and data** (10 h): Routes, Methods and status codes, Express, Environment variables, Error handling, Logging, Sending mail
+- **Store bookings and customers in a database** (11 h): Tables and keys, Constraints, Joins, Grouping, SQL injection, Transactions, Migrations, PostgreSQL
+- **Give the client an editor with a CMS** (9 h): Who edits what, Content models, WordPress, Themes and plugins, Roles, Slugs, Structured data
+- Project: **An appointment picker for a hair salon** (20 h)
+- Project: **An enquiry inbox with server and PostgreSQL** (24 h)
+- Project: **A school site that the secretary can edit** (20 h)
+
+### Advanced
+
+Protect accounts and data, prove with tests that a site works, and find out by measurement why it is slow.
+
+- **Accounts, sessions and permissions** (10 h): Authentication and authorization, Password hashing, Sessions, Cookie attributes, Access control, Password reset, Second factor
+- **Close the common holes in a site** (9 h): Threat list, Cross-site scripting, Escaping, Cross-site request forgery, Content Security Policy, Uploads, Dependencies
+- **Test what the client would notice** (9 h): Risk list, Unit tests, Browser tests, Time in tests, Continuous integration, Unstable tests
+- **Find out why a page is slow** (9 h): Core Web Vitals, Lab and field data, Largest element, Compression, Long tasks, Layout shifts, Caching
+- Project: **A login area with roles, tests and a security report** (28 h)
+- Project: **Rescue a slow page and prove it** (14 h)
+
+### Expert
+
+Launch, maintain and hand over complete sites for paying clients, with clear agreements and without unpleasant surprises.
+
+- **Move a site to its domain without losing visitors** (9 h): Crawling and indexing, Canonical addresses, Redirects, DNS records and TTL, Certificates, Server configuration, Launch plan
+- **Keep a site alive for years** (8 h): Care plan, Backups, Restoring, Version numbers, Monitoring, Availability, Incidents
+- **Work with clients: price, contract, handover** (9 h): First talk, Hourly rate, Estimates, Scope and changes, Contracts, Ownership and licences, Handover
+- Project: **A complete site for a real client, from first talk to handover** (60 h)
+
+Roles: Junior Web Developer, CMS Developer, Freelance Web Developer, Full Stack Developer, Web Quality Specialist, Lead Web Developer.
+
+Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [Web Development for Beginners](https://github.com/microsoft/Web-Dev-For-Beginners) (public source compared); [GitHub Docs](https://docs.github.com/) (public source compared); [The Odin Project curriculum](https://www.theodinproject.com/) (public source compared); [Web Accessibility Tutorials](https://www.w3.org/WAI/tutorials/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [The A11Y Project](https://www.a11yproject.com/) (public source compared); [web.dev](https://web.dev/) (public source compared); [MDN Web Docs](https://developer.mozilla.org/) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [ESLint documentation](https://eslint.org/) (public source compared); [React documentation](https://react.dev/) (public source compared); [Full Stack Open](https://fullstackopen.com/en/) (public source compared); [Vue.js documentation](https://vuejs.org/) (public source compared); [Express documentation](https://expressjs.com/) (public source compared); [Django documentation](https://docs.djangoproject.com/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Learning paths (Web Security Academy)](https://portswigger.net/web-security/learning-paths) (link found, page not opened); [Vitest documentation](https://vitest.dev/) (public source compared); [NGINX documentation](https://nginx.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Mechanical Engineering
+
+Mechanical engineers design everything that moves, carries a load, or heats and cools: machines, vehicles, pumps, tools and the factories that make them. They decide shape, material and process, and they prove with numbers and tests that the result works and does not hurt anybody.
+
+Study time: about 534 hours with all projects.
+
+### Orientation
+
+You can say what a mechanical engineer decides, handle forces and units without mixing them up, and check a calculation with an estimate and a few lines of Python.
+
+- **Follow one part from the load to the drawing** (4 h): The work of a mechanical engineer, Force and weight, Moment, Stress as force per area, Unit systems, Factor of safety
+- **Estimate first, then let Python repeat the work** (9 h): Rough estimates, Python variables and functions, Loops, Work and power, Significant digits, Checking results
+- Project: **Take a broken machine apart and explain every part** (7 h)
+
+### Beginner
+
+You can find the forces on a resting part, choose a material for it, model it in FreeCAD, put it on a clear drawing and predict how a machine starts, moves and stops.
+
+- **Find the forces that keep things still** (12 h): Free body diagrams, Supports and reactions, Equilibrium of forces and moments, Linear equations in Python, Friction
+- **See how materials stretch, yield and break** (10 h): Normal stress and strain, Young's modulus, Tensile test, Ductile and brittle materials, Factor of safety, Thermal expansion
+- **Model a part in FreeCAD that survives changes** (12 h): Parametric modelling, Sketch constraints, Pads, pockets and holes, Spreadsheet parameters, Volume and mass check
+- **Make a drawing that a workshop can use** (10 h): Projection methods, Dimensioning, General tolerances, Sections, Threads and surface finish, Title block
+- **Predict how machines start, turn and stop** (12 h): Newton's second law, Torque and angular acceleration, Moment of inertia, Kinetic energy, Time stepping, Impact
+- Project: **Find the safe load of a workshop crane for every reach** (11 h)
+- Project: **Design a wall bracket and have a stranger rebuild it** (13 h)
+
+### Foundation
+
+You can calculate how beams and shafts bend and twist, follow energy through a machine, and predict pressure losses and heat flow, with a test that shows how far you were off.
+
+- **Predict how far a beam bends and where it fails** (13 h): Shear force and bending moment, Second moment of area, Section modulus, Bending stress, Deflection, Superposition
+- **Size a shaft that bends and twists** (12 h): Torsion, Angle of twist, Von Mises stress, Shaft diameter, Stress concentration, Buckling
+- **Follow the energy through a machine** (12 h): System boundary, Specific heat, Ideal gas, Second law and Carnot limit, Saturation and latent heat, Compression
+- **Work with water and air at rest and in motion** (12 h): Hydrostatic pressure, Hydraulic press, Continuity, Bernoulli equation, Reynolds number, Pipe friction, Drag
+- **Calculate how fast heat moves** (12 h): Conduction, Convection, Radiation, Thermal resistance, Insulation, Cooling over time
+- Project: **Predict a beam, then measure how wrong you were** (12 h)
+- Project: **Keep water hot with waste material** (13 h)
+
+### Intermediate
+
+You can turn calculated parts into an assembly that fits, can be made at a known cost, stays tight, runs on gears and bearings, and moves water with the right pump.
+
+- **Choose fits and tolerances so that parts go together** (12 h): ISO fits, Clearance and interference, Tolerance chains, Monte Carlo simulation, Geometric tolerances, Measuring temperature
+- **Choose a process and calculate what the part costs** (12 h): Machining, Sheet metal, Casting and moulding, 3D printing, Break-even quantity, Design for manufacture, Process capability
+- **Join parts with bolts and welds that hold** (12 h): Bolt grades, Preload, Tightening torque, Joint opening, Friction joints, Fillet welds
+- **Change speed with gears and carry shafts on bearings** (13 h): Gear ratio, Module, Tooth forces, Tooth bending, Bearing life, Bearing arrangement, Lubrication
+- **Match a pump to its pipes** (11 h): Head, System curve, Minor losses, Working point, Cavitation and NPSH, Affinity laws, Water hammer
+- Project: **Design a small machine vice with a full drawing set** (30 h)
+- Project: **Choose pump and pipe for a roof tank** (13 h)
+
+### Advanced
+
+You can judge machines over their whole life: fatigue, vibration, engine and cooling cycles, a finite element program of your own, and the control loop around the machine.
+
+- **Design parts that survive a million cycles** (14 h): Load cycles, S-N curve, Endurance limit, Notch factor, Goodman line, Damage sum, Crack growth
+- **Find and quiet the vibration of a machine** (13 h): Natural frequency, Damping, Resonance, Transmissibility, Isolation, Frequency spectrum, Unbalance
+- **Calculate engines and refrigerators** (13 h): Otto cycle, Compression ratio, Mean effective pressure, Fuel consumption, Refrigeration cycle, Coefficient of performance, Refrigerant safety
+- **Write a small finite element program** (15 h): Stiffness matrix, Assembly, Boundary conditions, Convergence, Beam element, Verification
+- **Let a machine control itself** (12 h): Control loop, Actuators, Sensors and resolution, Proportional and integral action, Delay and oscillation, Safe stop
+- Project: **Program your own solver for flat frames** (26 h)
+- Project: **Plan a small cold store for vegetables** (24 h)
+
+### Expert
+
+You can defend a simulation, lead a design from an unclear request to a safe release, and find out why a part failed so that it does not fail again.
+
+- **Get finite element results that you can defend** (16 h): Purpose of the model, Idealization, Supports and contacts, Mesh convergence, Singularities, Verification and validation, Analysis report
+- **Lead a design from request to safe release** (14 h): Requirements, Concept selection, FMEA, Risk reduction, Standards, Design review, Revision control
+- **Find out why a part broke** (14 h): Evidence, Fracture surfaces, Crack growth life, Weibull analysis, Root causes, Corrective action
+- Project: **Explain a cracked lever and prove the repair** (24 h)
+- Project: **Design a gearbox for a grain conveyor, ready for release** (60 h)
+
+Roles: CAD Engineer, Junior Mechanical Design Engineer, Manufacturing Engineer, Building Services or Cooling Engineer, Simulation Engineer, Lead Mechanical Engineer.
+
+Resources: [Mechanical Engineering (LL EDUCATE: Introduction to Engineering Concepts)](https://ocw.mit.edu/courses/res.ll-004-ll-educate-introduction-to-engineering-concepts-spring-2022/pages/mechanical-engineering/) (link found, page not opened); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [Engineering Statics: Open and Interactive](https://engineeringstatics.org/) (public source compared); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [FreeCAD documentation](https://wiki.freecad.org/) (public source compared); [How to CAD Almost Anything](https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/) (link found, page not opened); [Design and Manufacturing II](https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/) (link found, page not opened); [Lecture Notes (Elements of Mechanical Design)](https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/pages/lecture-notes/) (link found, page not opened); [CoolProp](https://www.coolprop.org) (public source compared); [Introduction to Heat Transfer](https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/) (link found, page not opened); [Training and Reference Materials Library](https://www.osha.gov/training/library/materials) (link found, page not opened); [SciPy documentation](https://scipy.org/) (public source compared); [Mechanics and Materials II](https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/) (link found, page not opened); [PyNite](https://github.com/JWock82/Pynite) (public source compared); [PrePoMax and CalculiX, solver mirror](https://github.com/Dhondtguido/CalculiX) (public source compared); [Python Control Systems Library](https://python-control.org/) (public source compared); [Fundamentals of Engineering (FE) MECHANICAL CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Mec-CBT-specs.pdf) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.

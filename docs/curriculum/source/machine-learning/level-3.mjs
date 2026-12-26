@@ -313,7 +313,7 @@ for name, rule in [("free", None), ("rising", [1])]:
       example: 'In a credit team, the first boosted model was rejected by the risk department because the risk fell with more missed payments. One line with a monotonic rule solved it, at a cost of 0.001 in ROC AUC.',
       resources: {
         'islp': 'Read the second half of the chapter on tree-based methods: bagging, random forests and boosting.',
-        'ml-zoomcamp': 'Follow the part on decision trees and ensemble learning, and repeat its tuning order on your own data.',
+        'sklearn-mooc': 'Do the module on ensembles of models, and compare its bagging and boosting examples with your two loops.',
       },
       exercises: [
         ['Run the boosting program with the learning rates 0.5 and 0.02, up to 1,500 trees, and find the best number of trees for each.', 'The rate 0.5 is best after about 25 trees and 0.02 after nearly 600. The best errors are almost equal, about 6.8 to 6.9.'],
@@ -513,7 +513,7 @@ for name, m in [("raw", GaussianNB()), ("calibrated", fixed)]:
       ],
       example: 'An insurer multiplied fraud scores by the claim amount to sort its inspections. The scores came from a balanced model, so small claims with inflated probabilities filled the list until the odds were corrected.',
       resources: {
-        'ml-zoomcamp': 'Look for the part on evaluation of classification, and note what it says about class imbalance.',
+        'sklearn-mooc': 'Return to the part on classification metrics and repeat its exercise with a class share of 2%.',
         'islp': 'Read the part on naive Bayes in the chapter on classification and find the assumption that makes it too sure.',
       },
       exercises: [

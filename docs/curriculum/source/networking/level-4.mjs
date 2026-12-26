@@ -124,7 +124,7 @@ for prefix, origin in (("203.0.113.0/24", 64496), ("203.0.113.0/24", 64505),
       lesson: [
         ['The last percent are the expensive ones', [
           'Packets do not arrive evenly. When two come at the same time, one has to wait. The program sends packets of 1,500 bytes at random times over a line of 10 Mbit/s. Sending one takes 1.2 ms.',
-          'At half load, a packet waits 0.6 ms on average. At 80% it waits 2.4 ms, and at 95% already about 11 ms. Real traffic comes in larger bursts, so real waiting times are worse. This is why planners act at 70 or 80% and not at 100%. An average of five minutes also hides peaks of one second.',
+          'At half load, a packet waits 0.6 ms on average. At 80% it waits 2.4 ms, and at 95% already about 11 ms. Real traffic comes in larger bursts, so its waiting times are worse. This is why planners act at 70 or 80% and not at 100%.',
         ], { lang: 'python', code: `
 import numpy as np
 rng = np.random.default_rng(1)
@@ -137,12 +137,12 @@ for load in (0.5, 0.8, 0.95):
     print(f"load {load:.0%}: average wait {total / 400_000:4.1f} ms")
 ` }],
         ['A buffer that is too large', [
-          'Memory in a router seems useful, because fewer packets are lost. But a full buffer of 1 MB in front of a line of 10 Mbit/s needs 8,000,000 / 10,000,000 = 0.8 s to empty. Every packet behind it is late by 0.8 s. The upload of one person makes video calls useless for all.',
+          'More memory in a router means fewer lost packets. But a full buffer of 1 MB in front of a line of 10 Mbit/s needs 8,000,000 / 10,000,000 = 0.8 s to empty. Every packet behind it is late by 0.8 s. The upload of one person makes video calls useless for all.',
           'You can test this at home. Ping a near server, start a large upload, and watch the time. If it rises from 20 to 500 ms, the buffer is too large. The cure is a queue method that keeps waiting times short, for example fq_codel in Linux. Limit the rate a little below the real speed of the line. Then the waiting happens in your router, where you control it, and not in the modem.',
         ]],
         ['Recognise and mark', [
-          'A device can treat packets differently only if it recognises them. The first switch or router sorts them by VLAN, address or port and writes a mark into the IP header. All later devices only read it. The number 46 stands for voice and is called EF. Normal traffic has 0.',
-          'The mark has 6 bits and stands in the upper part of a byte. So a capture shows 46 as b8. Do not believe the marks of every PC. Otherwise somebody marks his downloads as voice. The trust boundary is your access switch: it keeps the marks of known phones and resets all others.',
+          'A device can treat packets differently only if it recognises them. The first switch or router sorts them by VLAN, address or port and writes a mark into the IP header. The number 46 stands for voice and is called EF. Normal traffic has 0.',
+          'The mark has 6 bits and stands in the upper part of a byte. So a capture shows 46 as b8. Do not believe the marks of every PC. The trust boundary is your access switch: it keeps the marks of known phones and resets all others.',
         ], { lang: 'python', code: `
 marks = {"voice (EF)": 46, "video (AF41)": 34, "normal": 0}
 for name, dscp in marks.items():
@@ -161,7 +161,7 @@ print(f"priority queue: {sending:.1f} ms at most")
 ` }],
         ['How much do calls need?', [
           'The classic codec G.711 produces 64 kbit/s. Every 20 ms, 160 bytes of speech leave, so 50 packets per second. Each one carries 40 bytes of headers. That makes 200 bytes x 50 x 8 = 80 kbit/s in each direction, and 87.2 with the Ethernet frame. Thirty calls need about 2.6 Mbit/s. For good calls, plan less than 150 ms in one direction, little jitter and below 1% loss.',
-          'Priorities create no bandwidth. If all traffic is voice, everybody waits. On the open internet, foreign networks usually ignore your marks. So first measure where packets wait. Often it is only the one line to the provider.',
+          'Priorities create no bandwidth. If all traffic is voice, everybody waits. On the open internet, foreign networks usually ignore your marks. So first measure where packets wait.',
         ]],
       ],
       example: 'Every day at 17:00 the calls of a travel agency break up. A backup starts at that time and fills the upload, and a limit for the backup costs nothing and solves it.',
@@ -221,7 +221,7 @@ print(f"full round at 1 Gbit/s: {2 ** 32 * 8 / 1e9:.1f} s")
 ` }],
         ['The average lies politely', [
           'A line carries 120 Mbit/s for 20 hours and 880 Mbit/s for 4 hours. The average is 247 Mbit/s, which looks comfortable on a line of 1 Gbit/s. In the four hours in which people work, it is nearly full.',
-          'The 95th percentile gives 880. It means that 95% of the measurements were at or below this value. Many providers charge for it as well. For response times, use the 50th and the 95th percentile together: the normal case and the bad one. Keep the maximum in mind, and always write the interval next to the value.',
+          'The 95th percentile gives 880. It means that 95% of the measurements were at or below this value. Many providers charge for it as well. For response times, use the 50th and the 95th percentile together: the normal case and the bad one. Always write the interval next to the value.',
         ], { lang: 'python', code: `
 import numpy as np
 day = np.array([120] * 240 + [880] * 48)     # one value for every 5 minutes
@@ -230,10 +230,10 @@ print(f"95th percentile {np.percentile(day, 95):.0f} Mbit/s")
 ` }],
         ['Four sources, four questions', [
           'Counters answer "how much?". They are small, so you can keep them for years. Logs answer "what happened?", for example "interface down" at 10:14:03. Flow records answer "who and with whom?". They show that one PC uploads 40 GB. Test packets answer "what does the user feel?", because they measure delay and loss from end to end.',
-          'All of them need the same clock. If two devices differ by three minutes, cause and effect change places. So synchronise every device by NTP. Send the logs to a central server, because a router that has crashed cannot show you its last messages. Lower syslog levels are more serious: 0 is an emergency, 3 an error and 7 only a detail.',
+          'If two clocks differ by three minutes, cause and effect change places. So synchronise every device by NTP. Send the logs to a central server, because a router that has crashed cannot show you its last messages. Lower syslog levels are more serious: 0 is an emergency, 3 an error and 7 only a detail.',
         ]],
         ['Alarms that somebody reads', [
-          'A value jumps around the limit of 80%. A simple rule sends a message at each crossing. The better rule waits until three values in a row are too high, and it ends the alarm only below 70%. In the output, seven messages become one.',
+          'A value jumps around the limit of 80%. A simple rule sends a message at each crossing. The better rule waits until three values in a row are too high, and it ends the alarm only below 70%. In the output, five messages become one.',
           'Raise an alarm only when a person must act now. Everything else belongs into a report. Each alarm says what is affected, since when, and what to check first. Also tell the system what depends on what. If the router of a branch fails, you need one message and not forty about each device behind it.',
         ], { lang: 'python', code: `
 values = [75, 82, 78, 83, 79, 85, 77, 81, 86, 88, 91, 84, 79, 82, 76, 69, 60]
@@ -343,7 +343,7 @@ for line in difflib.unified_diff(on_device, wanted, "device", "wanted", n=0, lin
 print("second run:", list(difflib.unified_diff(wanted, wanted)))
 ` }],
         ['Talk to a real device', [
-          'Netmiko opens an SSH session, waits for the prompt and sends commands. The sample needs a device in your lab, so it was not run. It looks first, changes one thing, checks the result, and only then saves. If the check fails, the configuration is not saved, and a restart brings the old state back.',
+          'Netmiko opens an SSH session, waits for the prompt and sends commands. The sample needs a device in your lab, so it was not run. It looks for the time server first, adds it if needed, checks the result, and only then saves. If the check fails, the configuration is not saved, and a restart brings the old state back.',
           'The key is in a file outside of the project, and no password stands in the code. Use an own account for the program, so that the log shows who made a change. For many devices, Nornir runs such tasks in parallel, and Ansible describes them in YAML files.',
         ], { lang: 'python', run: false, code: `
 from netmiko import ConnectHandler
@@ -351,12 +351,14 @@ from netmiko import ConnectHandler
 lab_switch = {"device_type": "cisco_ios", "host": "10.3.99.11", "username": "netops",
               "use_keys": True, "key_file": "/home/netops/.ssh/lab_key"}
 with ConnectHandler(**lab_switch) as device:
-    if "GUEST" not in device.send_command("show vlan brief"):
-        device.send_config_set(["vlan 40", "name GUEST"])
-    if "GUEST" in device.send_command("show vlan brief"):
+    show = "show running-config | include ntp server"
+    line = "ntp server 10.3.10.5"
+    if line not in device.send_command(show):
+        device.send_config_set([line])
+    if line in device.send_command(show):
         device.save_config()
     else:
-        raise SystemExit("VLAN 40 is missing, nothing was saved")
+        raise SystemExit("time server is missing, nothing was saved")
 ` }],
         ['One, then five, then all', [
           'Never change all devices at once. Start with one that hurts nobody, and test from the view of a user. Then take five, then the rest in groups. After each group, compare before and after: number of neighbours, routes, MAC addresses, errors. Stop when something differs that you did not expect.',
@@ -403,7 +405,7 @@ print(t.render(vlans=[10, 20, 30, 40]).strip())`, prints: true, a: ['30 40', '10
       materials: 'A Linux machine or virtual machine with 8 GB of memory, Containerlab and FRRouting images. The lab has 7 routers: two of the company, two providers, one exchange, one distant network and one attacker. Use only example prefixes and AS numbers.',
       requires: ['bgp', 'ospf'],
       steps: [
-        ['Draw the world', 'Draw the 7 systems with AS numbers from 64496 to 64511 and the relations customer, provider and peer. The company owns 203.0.113.0/24 and 2001:db8:44::/48.'],
+        ['Draw the world', 'Draw the 6 autonomous systems with numbers from 64496 to 64511 and the relations customer, provider and peer. The company owns 203.0.113.0/24 and 2001:db8:44::/48.'],
         ['Start the sessions', 'Bring up external BGP on all links and internal BGP between the two company routers. Leave the filters open for a short time and look at what you receive and send.'],
         ['Show the danger', 'Prove that the company passes routes from one provider to the other. Save the output. Then close it with outgoing filters.'],
         ['Steer outgoing traffic', 'Prefer provider A by local preference. Show with traceroute from both company routers that A is used.'],
