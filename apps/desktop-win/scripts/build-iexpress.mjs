@@ -13,7 +13,9 @@ const outDir = path.join(appDir, 'dist-installer');
 
 const { version } = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
 const targetExe = path.join(outDir, `DevLaunch-Setup-${version}.exe`);
-if (fs.existsSync(targetExe)) {
+// Only the plain app files, for tests before there is an installer
+const filesOnly = process.argv.includes('--files-only');
+if (!filesOnly && fs.existsSync(targetExe)) {
   throw new Error(`${targetExe} already exists. Built installers are never overwritten: raise the version, or move that file away.`);
 }
 
@@ -71,6 +73,10 @@ function removeDevFiles(dir) {
   }
 }
 removeDevFiles(serverNm);
+if (filesOnly) {
+  console.log(`App files (no installer): ${payloadSrc}`);
+  process.exit(0);
+}
 
 const payloadZip = path.join(stageDir, 'devlaunch-payload.zip');
 execFileSync('powershell.exe', [
