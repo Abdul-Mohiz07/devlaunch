@@ -20,7 +20,7 @@ export default {
       lesson: [
         ['Cut the beam and look inside', [
           'A beam of 1 m rests on two supports and carries 600 N in the middle. Each support pushes up with 300 N. Now cut the beam in your mind, 0.2 m from the left support. For the left piece to stay at rest, the cut must carry a force of 300 N and a moment of 300 x 0.2 = 60 N m.',
-          'Move the cut to the right, and the moment grows until it reaches 300 x 0.5 = 150 N m under the load. That is the critical place. In general, a load F in the middle of a span L gives F x L / 4. If the same beam sticks out of a wall with the load at its tip, the moment at the wall is F x L = 600 N m, four times as much.',
+          'Move the cut to the right, and the moment grows until it reaches 300 x 0.5 = 150 N m under the load. In general, a load F in the middle of a span L gives F x L / 4. If the same beam sticks out of a wall with the load at its tip, the moment at the wall is F x L = 600 N m, four times as much.',
         ]],
         ['Material far from the middle works hardest', [
           'When a beam sags, its lower side stretches and its upper side is squeezed. In between lies the neutral axis, which feels nothing. The stress grows with the distance from this axis, so the outermost fibres fail first.',
@@ -28,10 +28,10 @@ export default {
         ]],
         ['Deflection usually decides', [
           'For a load in the middle, the sag is F x L cubed / (48 x E x I). The flat bar gives 600 x 1,000 cubed / (48 x 210,000 x 3,333) = 17.9 mm. On its edge it sags only 1.1 mm. For the cantilever, the 48 becomes a 3, so the tip moves sixteen times as far.',
-          'The length counts three times. A beam that is twice as long sags eight times as much. When a frame feels soft, first shorten the free length or add a support. Then make the section higher. More width helps least.',
+          'The length counts three times. A beam that is twice as long sags eight times as much. When a frame feels soft, first shorten the free length. Then make the section higher. More width helps least.',
         ]],
         ['Compare sections before you order', [
-          'The program puts four sections of similar mass under the same load. The square tube is 11% heavier than the flat bar but sags thirty times less. Its material sits far from the neutral axis, where it does useful work. This is why frames are made from tubes, and roofs from I-shaped beams.',
+          'The program puts four sections of similar mass under the same load. The square tube is 11% heavier than the flat bar but sags thirty times less. Its material sits far from the neutral axis, where it does useful work.',
           'There is a limit. If you make the wall ever thinner, it buckles locally like a drink can that you squeeze. Standard tubes stay on the safe side of this effect.',
         ], { lang: 'python', code: `
 load, span, E = 600, 1000, 210_000        # N, mm, MPa
@@ -48,7 +48,7 @@ for name, (area, I, c) in sections.items():
     print(f"{name:13}{area * 7.85e-3:5.2f} kg/m {stress:6.1f} MPa {sag:6.2f} mm")
 ` }],
         ['Add cases, and know what is missing', [
-          'As long as the beam stays elastic, you may add results. Calculate the sag from the load and the sag from the own weight, and sum them. Tables in handbooks give formulas for many supports and loads, and you combine them.',
+          'As long as the beam stays elastic, you may add results. Calculate the sag from the load and the sag from the own weight, and sum them. Handbooks give formulas for many supports and loads.',
           'Watch three traps. Mixed units spoil the result by factors of a thousand, because the length enters to the third power. A drilled hole near the outer edge hurts far more than one at the neutral axis. And in short, high beams, or in wood, the shear force can split the beam along its length before it breaks from bending.',
         ]],
       ],
@@ -100,7 +100,7 @@ for name, (area, I, c) in sections.items():
         ]],
         ['Bending joins in', [
           'A belt pulls sideways on a pulley, so the shaft bends too. Take a bending moment of 90 N m and a torque of 60 N m at the critical place, and a diameter of 25 mm. Bending gives 32 x 90,000 / (pi x 15,625) = 58.7 MPa. Torsion gives 19.6 MPa.',
-          'These two act in different directions, so you may not simply add them. For ductile metals engineers use the von Mises stress: the square root of (bending squared plus three times shear squared). Here it is 67.8 MPa. Compare this single number with the yield strength from the tensile test.',
+          'These two act in different directions, so you may not simply add them. For ductile metals engineers use the von Mises stress: the square root of (bending squared plus three times shear squared). Here it is 67.7 MPa. Compare this single number with the yield strength from the tensile test.',
         ]],
         ['Let a loop choose the diameter', [
           'Shafts turn, so every point of the surface is stretched and squeezed once per turn. In a later module you learn about fatigue. Until then stay far below yield, for example at 80 MPa for an ordinary steel. The program tries common diameters and marks the first one that passes.',
@@ -116,7 +116,7 @@ for d in [15, 17, 20, 25, 30]:
 ` }],
         ['Stress piles up at corners', [
           'Picture the force as lines that flow through a plate. At a hole they crowd together. A plate of 60 x 6 mm with a hole of 12 mm carries 20 kN. The remaining area is 48 x 6 = 288 mm2, so the average stress is 69 MPa. For this width handbooks give a concentration factor of about 2.5, so the edge of the hole feels 174 MPa.',
-          'A ductile metal under a steady load yields a little there and survives. Under repeated load a crack starts at this very place. So give every shoulder of a shaft a fillet, as large as the bearing next to it permits. A sharp inner corner is a drawing mistake.',
+          'A ductile metal under a steady load yields a little there and survives. Under repeated load a crack starts at this very place. So give every shoulder of a shaft a fillet, as large as the bearing next to it permits.',
         ]],
         ['Slender rods fail sideways', [
           'Push on a long ruler, and it jumps out sideways long before the material is crushed. The critical force for a rod with hinged ends is pi squared x E x I / length squared. A steel rod with 10 mm diameter and 800 mm length has I = 491 mm4 and buckles at 1,590 N. Its stress is then only 20 MPa.',
@@ -188,7 +188,7 @@ for bar in [0.7, 1.013, 2, 10]:
 ` }],
         ['Heat never becomes work completely', [
           'Friction turns work into heat without any limit. The way back is limited. A heat engine takes heat from something hot and must pass a part of it to something cold. The best possible share is 1 minus cold temperature / hot temperature, in kelvin.',
-          'A steam plant with 540 degrees (813 K) and a cooling river near 40 degrees (313 K) can reach 1 - 313 / 813 = 61% at most. Real steam plants reach roughly 40%. If somebody offers you an engine above the limit, you do not need to look for the mistake. It is there.',
+          'A steam plant with 540 degrees (813 K) and a cooling river near 40 degrees (313 K) can reach 1 - 313 / 813 = 61% at most. Real steam plants reach roughly 40%. If somebody offers you an engine above the limit, the offer is wrong.',
         ]],
         ['Why a compressor gets hot', [
           'Air flows into a compressor at 20 degrees and 1 bar, and leaves at 8 bar. Quick compression without cooling multiplies the absolute temperature by the pressure ratio to the power 0.286. This gives 293 x 8 to the power 0.286 = 531 K, or 258 degrees.',
@@ -278,7 +278,7 @@ for mm in [25, 32, 40, 50]:
       exercises: [
         ['A water tank stands with its surface 6 m above a tap of 12 mm diameter. Find the pressure at the closed tap.', '58.9 kPa, about 0.59 bar. The diameter was not needed.'],
         ['Fill a bucket from a hose and measure flow and diameter. Calculate speed and Reynolds number, and decide which kind of flow you have.', 'Typical garden hoses give 0.5 to 2 m/s and a Reynolds number above 10,000, so the flow is turbulent.'],
-        ['Change the program: which pipe keeps the loss for 2 litres per second over 80 m below 0.3 bar?', 'You need 50 mm. It loses about 0.18 bar, while 40 mm loses about 0.52 bar.'],
+        ['Change the program: which pipe keeps the loss for 2 litres per second over 80 m below 0.3 bar?', 'You need 50 mm. It loses about 0.17 bar, while 40 mm loses about 0.50 bar.'],
         ['Hold a flat hand out of the window of a slow vehicle as a passenger, at 20 and at 40 km/h, or use a fan with two speeds. Compare the forces.', 'At double the speed the force feels about four times as large.'],
       ],
       tools: ['python'],
@@ -418,11 +418,11 @@ for name, extra in [("bare", {}), ("insulated", {"foam": 0.05 / 0.035})]:
         ['Measure both at the same time', 'Fill both bottles with the same mass at 60 degrees. Read the temperature every 10 minutes for 3 hours. Shake gently before each reading and close the bottle again.'],
         ['Fit the model', 'Draw the logarithm of the difference to the room over time. Fit a line with NumPy and read the real time constant of each bottle.'],
         ['Correct your assumptions', 'Calculate from the bare bottle which coefficient was real. Then calculate from the insulated bottle which conductivity the layer had.'],
-        ['Recommend', 'Use the corrected model to find the thickness that keeps the water above 50 degrees for three hours. Test this version once.'],
+        ['Recommend', 'Use the corrected model to find the thickness that keeps the water above 45 degrees for three hours. Test this version once.'],
         ['Report', 'Write 3 pages for the tea seller and one page of calculation for an engineer.'],
       ],
       deliverables: ['Predictions with a date before the test', 'A table with at least 18 readings per bottle', 'A chart with model and measurement', 'Corrected values for the coefficient and the conductivity', 'A recommendation with a tested thickness'],
-      expected: 'A bare half-litre bottle has a time constant of roughly 80 to 100 minutes. Ten millimetres of dry insulation make it two to three times as long. The points lie on a nearly straight line in the logarithmic chart.',
+      expected: 'A bare half-litre bottle has a time constant of roughly 70 to 100 minutes. Ten millimetres of dry insulation make it two to three times as long. The points lie on a nearly straight line in the logarithmic chart.',
       rubric: [
         ['Model', 30, 'All resistances are listed with units, and the outer surface changes with the thickness'],
         ['Measurement', 25, 'Equal start conditions, regular readings, and the room temperature is recorded'],

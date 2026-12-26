@@ -247,7 +247,7 @@ count "$file"
 bash -c  'TARGET=/srv/shop; echo "delete $TARGT/cache"'
 bash -uc 'TARGET=/srv/shop; echo "delete $TARGT/cache"' 2> /dev/null || echo "stopped"
 grep ERROR missing.log 2> /dev/null | wc -l && echo "looks fine"
-bash -c 'set -o pipefail; grep ERROR missing.log 2>&- | wc -l' || echo "failure seen"
+bash -c 'set -o pipefail; grep ERROR missing.log 2> /dev/null | wc -l' || echo "failure seen"
 ` }],
         ['Run it three times', [
           'A script often breaks in the middle, and you start it again. So each step should describe a result, not an action. "mkdir -p" accepts a folder that exists. "ln -sfn" sets a link, whether it was there or not. "add_line" looks before it writes.',
@@ -263,7 +263,7 @@ done
 echo "lines: $(wc -l < app.conf), current: $(readlink release/current)"
 ` }],
         ['One at a time, and tidy afterwards', [
-          'A systemd timer starts your job every 5 minutes. One day the job needs 7 minutes, and two copies write into the same file. "flock" prevents this: the second copy finds the lock and leaves.',
+          'Cron, the classic timetable of Linux, starts your job every 5 minutes. One day the job needs 7 minutes, and two copies write into the same file. "flock" prevents this: the second copy finds the lock and leaves. A systemd timer does not start a service that is still running, but a start by hand can still collide.',
           'The job works in a temporary folder from "mktemp". The trap removes this folder at the end, after success and after an error. Before you trust a script, let ShellCheck read it. It finds missing quotes better than any colleague.',
         ], { lang: 'bash', code: `
 job() {
@@ -309,7 +309,7 @@ print("exit code", code)
 echo $?`, prints: true, a: ['0', '1', 'false'], why: 'Without pipefail, only the last command of the pipe counts, and "true" succeeds. This is how a failed dump in front of gzip stays unnoticed.' },
         { q: 'A script contains rm -rf "$DIR/tmp", and DIR is empty because of a typing error. Which setting would have stopped it?', a: ['set -u, which treats an unknown variable as an error', 'set -e, which stops as soon as rm deletes something', 'Single quotation marks around the path'], why: 'The rm command would succeed, so "set -e" sees no failure. Single quotes would pass the letters $DIR unchanged and never delete the right folder.' },
         { q: 'Which step is idempotent?', a: ['Copy app.conf to /etc/shop/app.conf', 'Append the line "port=8080" to app.conf', 'Add one more server to the group'], why: 'Copying the same file again gives the same result. Appending adds a second line, and adding one more server grows the group with every run.' },
-        { q: 'A timer starts a report every 10 minutes. The report normally takes 4 minutes, today it takes 25. What happens without a lock?', a: ['Several copies run at the same time and slow each other down', 'systemd stops the first copy before it starts the next one, so data is lost', 'The timer waits until the machine is idle again'], why: 'For example cron starts a new copy no matter what the old one does. More copies make each copy slower, and the problem grows. (A systemd service unit runs only once at a time, but cron and hand starts do not care.)' },
+        { q: 'Cron starts a report every 10 minutes. The report normally takes 4 minutes, today it takes 25. What happens without a lock?', a: ['Several copies run at the same time and slow each other down', 'Cron stops the first copy before it starts the next one, so data is lost', 'Cron waits until the first copy has finished'], why: 'Cron starts a new copy no matter what the old one does. More copies make each copy slower, and the problem grows.' },
         { q: 'You must read 300 JSON files, join them and calculate averages. Which tool do you choose?', a: ['Python, because it handles nested data and numbers directly', 'Bash with grep and cut, because it is installed on every server', 'Bash with one long line of sed'], why: 'JSON has nested parts and changing line breaks. Text tools that work line by line fail on it sooner or later.' },
       ],
       projects: ['server-watchdog'],
