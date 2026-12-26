@@ -1,6 +1,6 @@
-import type { CurriculumLevel } from '@devlaunch/shared';
+import type { AuthoredLevel } from './authored.js';
 
-export const foundation: CurriculumLevel = {
+export const foundation: AuthoredLevel = {
   id: 'foundation',
   goal: 'Take tables from files and databases, clean and combine them, draw charts that do not mislead, and say how much chance is in a result.',
   modules: [

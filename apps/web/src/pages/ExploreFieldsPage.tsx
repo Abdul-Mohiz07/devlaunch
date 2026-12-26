@@ -1,19 +1,21 @@
 import React, { useState } from 'react';
 import { Search, Compass, Scale, Plus, CheckCircle2 } from 'lucide-react';
 import { api } from '../lib/api';
+import { LearningPathLine, type View as LearningView } from './learning/ui';
 
 interface ExploreFieldsPageProps {
   fields: any[];
   comparisons: any[];
   activeFieldIds: string[];
   onRefresh: () => void;
+  onOpenLearning: (view: LearningView) => void;
 }
 
 export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
   fields,
   comparisons,
   activeFieldIds,
-  onRefresh,
+  onRefresh, onOpenLearning,
 }) => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'all' | 'cs_it' | 'engineering'>('all');
@@ -188,6 +190,8 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
                   </button>
                 )}
               </div>
+
+              <LearningPathLine fieldId={selectedField.id} onOpen={onOpenLearning} />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 <div className="p-3.5 rounded-lg bg-[#060913] border border-slate-800">

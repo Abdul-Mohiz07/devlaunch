@@ -205,9 +205,17 @@ export function listRoadmaps(db: DatabaseSync, fieldId?: string): LearningRoadma
 }
 
 export function listProjects(db: DatabaseSync, fieldId?: string): ProjectTemplate[] {
-  const rows = fieldId
+  const all = fieldId
     ? (db.prepare('SELECT * FROM projects WHERE field_id = ?').all(fieldId) as Array<Record<string, unknown>>)
     : (db.prepare('SELECT * FROM projects').all() as Array<Record<string, unknown>>);
+  // Projects of the learning paths have ids such as ds-p2-open-data. Where they exist, the generic starter project of
+  // version 1.0 is shown only to people who have used it. It stays in the database.
+  const isPath = (r: Record<string, unknown>) => /-p\d-/.test(String(r.id));
+  const withPath = new Set(all.filter(isPath).map((r) => r.field_id));
+  const touched = (r: Record<string, unknown>) => r.status !== 'not_started' || r.notes || r.github_url || r.completed_stages !== '[]';
+  const rows = all
+    .filter((r) => !withPath.has(r.field_id) || !/^proj-.+-starter$/.test(String(r.id)) || touched(r))
+    .sort((a, b) => Number(isPath(b)) - Number(isPath(a)) || (isPath(a) ? String(a.id).match(/-p(\d)-/)![1].localeCompare(String(b.id).match(/-p(\d)-/)![1]) : 0));
 
   return rows.map((r) => ({
     id: String(r.id),

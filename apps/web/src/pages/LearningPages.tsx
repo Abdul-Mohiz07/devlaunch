@@ -12,6 +12,7 @@ import {
   Target,
 } from 'lucide-react';
 import { api } from '../lib/api';
+import { LinkButton, type View as LearningView } from './learning/ui';
 
 export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> = ({ fields, primaryFieldId }) => {
   const [fieldId, setFieldId] = useState(primaryFieldId || 'data-science');
@@ -326,7 +327,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
   );
 };
 
-export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> = ({ fields, primaryFieldId }) => {
+export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onOpenLearning: (view: LearningView) => void }> = ({ fields, primaryFieldId, onOpenLearning }) => {
   const [fieldId, setFieldId] = useState(primaryFieldId || 'data-science');
   const [projects, setProjects] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -408,6 +409,9 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     </span>
                   </div>
                   <p className="text-sm text-slate-300 mt-1">{p.overview}</p>
+                  {/-p\d-/.test(p.id) && (
+                    <LinkButton className="mt-2 text-sm" onClick={() => onOpenLearning({ kind: 'project', id: p.id })}>Full instructions and scoring</LinkButton>
+                  )}
                   {p.prerequisites?.length > 0 && (
                     <div className="text-xs text-slate-400 mt-1.5">
                       <strong className="text-slate-300">Prerequisites:</strong> {p.prerequisites.join(' · ')}
@@ -443,12 +447,12 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     ))}
                   </div>
                 </div>
-                <div className="p-3 rounded-lg bg-[#060913] border border-slate-800">
+                {p.repoStructure.length > 0 && <div className="p-3 rounded-lg bg-[#060913] border border-slate-800">
                   <div className="font-semibold text-slate-300 mb-1.5">Suggested Repo Structure</div>
                   <pre className="font-mono text-[11px] text-cyan-300 whitespace-pre-wrap">
                     {p.repoStructure.join('\n')}
                   </pre>
-                </div>
+                </div>}
                 <div className="p-3 rounded-lg bg-[#060913] border border-slate-800 space-y-2">
                   <div>
                     <div className="font-semibold text-slate-300 mb-1">Testing Checklist</div>
@@ -492,7 +496,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
   );
 };
 
-export const KnowledgePage: React.FC = () => {
+export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => void }> = ({ onOpenLearning }) => {
   const [resources, setResources] = useState<any[]>([]);
   const [search, setSearch] = useState('');
   const [kindFilter, setKindFilter] = useState('all');
@@ -532,6 +536,7 @@ export const KnowledgePage: React.FC = () => {
           <p className="text-sm text-slate-400 mt-0.5">
             Curated official documentation, free courses, and interactive labs with verified URLs.
           </p>
+          <p className="text-sm text-slate-300 mt-2">The larger library, with cost, certificate and the date of the last check, is in the Learning Center. <LinkButton onClick={() => onOpenLearning({ kind: 'library' })}>Open courses and books</LinkButton></p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select

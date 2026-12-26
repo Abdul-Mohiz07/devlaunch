@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsc -p tsconfig.json && node --watch dist/index.js",
-    "build": "tsc -p tsconfig.json",
+    "dev": "npm run build && node --watch dist/index.js",
+    "build": "tsc -p tsconfig.json && node content-tools/copy.mjs",
     "start": "node dist/index.js",
-    "test": "tsc -p tsconfig.json && node --test \"dist/**/*.test.js\""
+    "test": "npm run build && node --test \"dist/**/*.test.js\""
   },
   "dependencies": {
     "@devlaunch/shared": "*",

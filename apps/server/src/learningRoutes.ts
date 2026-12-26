@@ -2,7 +2,7 @@ import type express from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import type { ReminderSettings } from '@devlaunch/shared';
 import {
-  getDiscipline, getModule, getOverview, getProfile, getProjectDetail, getSetting, journeysForReminders, parseProfile, recordActivity,
+  getCatalogue, getDiscipline, getModule, getOverview, getProfile, getProjectDetail, getSetting, journeysForReminders, parseProfile, recordActivity,
   saveSetting, scoreProject, setJourney, submitAssessment, updateModule, type JourneyStatus,
 } from './services/learningCenter.js';
 import { findModule } from './curriculum/index.js';
@@ -44,6 +44,7 @@ export function registerLearningRoutes(app: express.Express, db: DatabaseSync): 
   app.get('/api/learning/disciplines/:id', route((req, res) =>
     fieldExists(req.params.id) ? res.json(getDiscipline(db, req.params.id)) : bad(res, 'Discipline not found.')
   ));
+  app.get('/api/learning/catalogue', route((_req, res) => res.json({ disciplines: getCatalogue(db) })));
   app.get('/api/learning/search', route((req, res) => res.json({ results: searchLessons(String(req.query.q ?? '')) })));
   app.get('/api/learning/library', route((_req, res) => res.json(getLibrary(db))));
   app.get('/api/learning/history', route((req, res) => res.json(getHistory(db, String(req.query.fieldId ?? ''), Number(req.query.offset) || 0))));

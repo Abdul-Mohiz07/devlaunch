@@ -1,0 +1,3980 @@
+{
+ "tools": [
+  "python",
+  "miniconda",
+  "vscode",
+  "git",
+  "nodejs",
+  "postgresql",
+  "dbeaver",
+  "docker-desktop",
+  "pycharm",
+  "jupyterlab",
+  "google-colab",
+  "kaggle-notebooks",
+  "wireshark",
+  "nmap",
+  "burpsuite",
+  "virtualbox",
+  "kicad",
+  "ltspice",
+  "octave",
+  "freecad",
+  "onshape",
+  "qgis",
+  "arduino-ide",
+  "godot",
+  "figma",
+  "postman",
+  "powerbi"
+ ],
+ "fields": {
+  "data-science": {
+   "name": "Data Science",
+   "code": "ds",
+   "stages": [
+    {
+     "id": "ds-m1",
+     "title": "Python, Data Structures & Git"
+    },
+    {
+     "id": "ds-m2",
+     "title": "Probability, Statistics & Linear Algebra"
+    },
+    {
+     "id": "ds-m3",
+     "title": "NumPy, Pandas & PostgreSQL"
+    },
+    {
+     "id": "ds-m4",
+     "title": "Machine Learning with Scikit-learn"
+    },
+    {
+     "id": "ds-m5",
+     "title": "End-to-End Portfolio Build"
+    },
+    {
+     "id": "ds-m6",
+     "title": "Neural Networks & Cloud GPU Workflows"
+    },
+    {
+     "id": "ds-m7",
+     "title": "Portfolio Review & Technical Communication"
+    }
+   ],
+   "resources": []
+  },
+  "data-analytics": {
+   "name": "Data Analytics",
+   "code": "da",
+   "stages": [
+    {
+     "id": "data-analytics-m1",
+     "title": "Spreadsheets & Data Literacy"
+    },
+    {
+     "id": "data-analytics-m2",
+     "title": "SQL Querying"
+    },
+    {
+     "id": "data-analytics-m3",
+     "title": "Data Visualization (Power BI / Tableau)"
+    },
+    {
+     "id": "data-analytics-m4",
+     "title": "Python for Data Cleaning"
+    }
+   ],
+   "resources": [
+    "openstax-data-science",
+    "cs50p",
+    "kaggle-python",
+    "python-tutorial",
+    "mckinney-pandas",
+    "pro-git",
+    "khan-summarizing",
+    "wilke-dataviz",
+    "postgres-tutorial",
+    "openintro-stats",
+    "causal-brave",
+    "islp",
+    "sklearn-mooc",
+    "fpp-python",
+    "freecodecamp",
+    "pgexercises",
+    "sql-mystery",
+    "dbt-docs",
+    "gx-docs",
+    "duckdb-docs",
+    "superset",
+    "metabase",
+    "openrefine",
+    "ms-ml",
+    "ms-ds",
+    "think-stats",
+    "think-python",
+    "matplotlib-docs",
+    "seaborn-docs",
+    "openstax-statistics",
+    "openstax-python",
+    "openstax-workplace",
+    "sqlite-docs",
+    "dbeaver-docs",
+    "plotly-docs",
+    "streamlit",
+    "ocw-optimization-management",
+    "ocw-system-dynamics",
+    "ocw-analytics-edge",
+    "cs50-sql"
+   ]
+  },
+  "artificial-intelligence": {
+   "name": "Artificial Intelligence",
+   "code": "ai",
+   "stages": [
+    {
+     "id": "artificial-intelligence-m1",
+     "title": "Python & Software Engineering"
+    },
+    {
+     "id": "artificial-intelligence-m2",
+     "title": "APIs & Async Programming"
+    },
+    {
+     "id": "artificial-intelligence-m3",
+     "title": "ML Foundations"
+    },
+    {
+     "id": "artificial-intelligence-m4",
+     "title": "Deep Learning & Transformers"
+    },
+    {
+     "id": "artificial-intelligence-m5",
+     "title": "RAG & Agents"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "kaggle-python",
+    "islp",
+    "pytorch-basics",
+    "owasp-llm",
+    "ml-zoomcamp",
+    "hf-llm-course",
+    "hf-rl-course",
+    "hf-agents",
+    "d2l",
+    "ms-ml",
+    "ms-ai",
+    "ms-genai",
+    "spinningup",
+    "gymnasium",
+    "aima-python",
+    "mml-book",
+    "think-python",
+    "numpy-tutorials",
+    "ossu-cs",
+    "nature-of-code",
+    "openstax-python",
+    "stable-baselines",
+    "fast-downward",
+    "streamlit",
+    "ocw-algorithms",
+    "ocw-algorithms-advanced",
+    "ocw-optimization",
+    "ocw-robotics",
+    "ocw-ai-101"
+   ]
+  },
+  "machine-learning": {
+   "name": "Machine Learning",
+   "code": "ml",
+   "stages": [
+    {
+     "id": "ml-m1",
+     "title": "Python, Git & Virtual Environments"
+    },
+    {
+     "id": "ml-m2",
+     "title": "Linear Algebra, Calculus & Metrics"
+    },
+    {
+     "id": "ml-m3",
+     "title": "Scikit-learn & Experiment Tracking"
+    },
+    {
+     "id": "ml-m4",
+     "title": "Production ML Service"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "kaggle-python",
+    "python-tutorial",
+    "mckinney-pandas",
+    "pro-git",
+    "openintro-stats",
+    "islp",
+    "sklearn-mooc",
+    "sklearn-pitfalls",
+    "sklearn-clustering",
+    "fpp-python",
+    "pytorch-basics",
+    "molnar-iml",
+    "turing-way",
+    "fastapi-tutorial",
+    "spark-docs",
+    "mlops-zoomcamp",
+    "ml-zoomcamp",
+    "d2l",
+    "fastbook",
+    "ms-ml",
+    "mlflow",
+    "evidently",
+    "mml-book",
+    "think-stats",
+    "think-python",
+    "numpy-tutorials",
+    "matplotlib-docs",
+    "openstax-calculus",
+    "openstax-statistics",
+    "openstax-python",
+    "streamlit",
+    "ocw-optimization-management",
+    "ocw-optimization",
+    "ocw-ai-101",
+    "ocw-analytics-edge",
+    "ocw-calculus"
+   ]
+  },
+  "deep-learning": {
+   "name": "Deep Learning",
+   "code": "dl",
+   "stages": [
+    {
+     "id": "deep-learning-m1",
+     "title": "Python & NumPy"
+    },
+    {
+     "id": "deep-learning-m2",
+     "title": "Calculus & Backpropagation"
+    },
+    {
+     "id": "deep-learning-m3",
+     "title": "PyTorch Core"
+    },
+    {
+     "id": "deep-learning-m4",
+     "title": "CNNs & Transformers"
+    },
+    {
+     "id": "deep-learning-m5",
+     "title": "Distributed & Cloud GPU Training"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "pytorch-basics",
+    "hf-llm-course",
+    "hf-cv-course",
+    "hf-rl-course",
+    "hf-diffusion",
+    "hf-audio",
+    "d2l",
+    "fastbook",
+    "cs231n-notes",
+    "torchvision",
+    "ms-ai",
+    "spinningup",
+    "llms-from-scratch",
+    "nn-zero-to-hero",
+    "mlflow",
+    "mml-book",
+    "numpy-tutorials",
+    "openstax-calculus",
+    "transformers-docs"
+   ]
+  },
+  "computer-vision": {
+   "name": "Computer Vision",
+   "code": "cv",
+   "stages": [
+    {
+     "id": "computer-vision-m1",
+     "title": "Python & Linear Algebra"
+    },
+    {
+     "id": "computer-vision-m2",
+     "title": "OpenCV & Image Processing"
+    },
+    {
+     "id": "computer-vision-m3",
+     "title": "CNNs & Object Detection"
+    },
+    {
+     "id": "computer-vision-m4",
+     "title": "Edge Inference Optimization"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "sklearn-pitfalls",
+    "pytorch-basics",
+    "hf-cv-course",
+    "hf-diffusion",
+    "d2l",
+    "fastbook",
+    "cs231n-notes",
+    "opencv-tutorials",
+    "ultralytics",
+    "cvat",
+    "supervision",
+    "torchvision",
+    "ms-ai",
+    "mml-book",
+    "numpy-tutorials",
+    "pydicom",
+    "monai",
+    "openstax-python",
+    "transformers-docs"
+   ]
+  },
+  "natural-language-processing": {
+   "name": "Natural Language Processing",
+   "code": "nlp",
+   "stages": [
+    {
+     "id": "natural-language-processing-m1",
+     "title": "Python & Text Processing"
+    },
+    {
+     "id": "natural-language-processing-m2",
+     "title": "Classical NLP"
+    },
+    {
+     "id": "natural-language-processing-m3",
+     "title": "Embeddings & Transformers"
+    },
+    {
+     "id": "natural-language-processing-m4",
+     "title": "Fine-Tuning & Evaluation"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "sklearn-pitfalls",
+    "pytorch-basics",
+    "owasp-llm",
+    "llm-zoomcamp",
+    "hf-llm-course",
+    "hf-audio",
+    "d2l",
+    "fastbook",
+    "spacy-course",
+    "nltk-book",
+    "ms-ai",
+    "prompt-guide",
+    "llms-from-scratch",
+    "nn-zero-to-hero",
+    "openstax-python",
+    "transformers-docs",
+    "sentence-transformers",
+    "gensim-docs",
+    "stanza",
+    "faiss"
+   ]
+  },
+  "generative-ai": {
+   "name": "Generative AI",
+   "code": "gen",
+   "stages": [
+    {
+     "id": "generative-ai-m1",
+     "title": "Python or TypeScript"
+    },
+    {
+     "id": "generative-ai-m2",
+     "title": "REST APIs & Streaming"
+    },
+    {
+     "id": "generative-ai-m3",
+     "title": "Embeddings & Vector DBs"
+    },
+    {
+     "id": "generative-ai-m4",
+     "title": "RAG & Agentic Patterns"
+    },
+    {
+     "id": "generative-ai-m5",
+     "title": "Evaluations & Safety"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "pro-git",
+    "pytorch-basics",
+    "fastapi-tutorial",
+    "owasp-llm",
+    "llm-zoomcamp",
+    "hf-llm-course",
+    "hf-diffusion",
+    "hf-agents",
+    "d2l",
+    "ms-genai",
+    "ms-agents",
+    "prompt-guide",
+    "openai-cookbook",
+    "anthropic-courses",
+    "llms-from-scratch",
+    "nn-zero-to-hero",
+    "ragas",
+    "openstax-python",
+    "langgraph",
+    "transformers-docs",
+    "sentence-transformers",
+    "faiss",
+    "streamlit",
+    "ocw-ai-101"
+   ]
+  },
+  "cybersecurity": {
+   "name": "Cybersecurity",
+   "code": "sec",
+   "stages": [
+    {
+     "id": "sec-m1",
+     "title": "TCP/IP, DNS, HTTP & Packet Analysis"
+    },
+    {
+     "id": "sec-m2",
+     "title": "Isolated VM Labs & Linux Administration"
+    },
+    {
+     "id": "sec-m3",
+     "title": "Authorized Scanning & Web App Security"
+    },
+    {
+     "id": "sec-m4",
+     "title": "Incident Triage & Defensive Reporting"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "mdn-reference",
+    "missing-semester",
+    "linux-journey",
+    "sysinternals",
+    "owasp-top10",
+    "owasp-wstg",
+    "owasp-cheatsheets",
+    "owasp-asvs",
+    "owasp-mastg",
+    "owasp-llm",
+    "threat-dragon",
+    "juice-shop",
+    "webgoat",
+    "dvwa",
+    "attack",
+    "sigma",
+    "zeek",
+    "suricata",
+    "nmap-docs",
+    "wireshark-docs",
+    "wazuh",
+    "osquery",
+    "volatility",
+    "yara",
+    "velociraptor",
+    "security-onion",
+    "security-101",
+    "trivy",
+    "openstax-python",
+    "keepassxc",
+    "hayabusa",
+    "cyberchef",
+    "netacad-networking-basics",
+    "messer-sy0-701",
+    "messer-sy0-801",
+    "cs50-cybersecurity",
+    "portswigger-paths"
+   ]
+  },
+  "ethical-hacking": {
+   "name": "Ethical Hacking",
+   "code": "eh",
+   "stages": [
+    {
+     "id": "ethical-hacking-m1",
+     "title": "Networking & HTTP"
+    },
+    {
+     "id": "ethical-hacking-m2",
+     "title": "Linux & Virtual Labs"
+    },
+    {
+     "id": "ethical-hacking-m3",
+     "title": "Recon & Scanning"
+    },
+    {
+     "id": "ethical-hacking-m4",
+     "title": "Web App Exploitation"
+    },
+    {
+     "id": "ethical-hacking-m5",
+     "title": "Reporting & Remediation"
+    }
+   ],
+   "resources": [
+    "mdn-reference",
+    "linux-journey",
+    "owasp-top10",
+    "owasp-wstg",
+    "owasp-asvs",
+    "owasp-mastg",
+    "juice-shop",
+    "webgoat",
+    "dvwa",
+    "attack",
+    "nmap-docs",
+    "metasploit",
+    "ghidra",
+    "security-101",
+    "ethernaut",
+    "cyberchef",
+    "messer-sy0-701",
+    "messer-sy0-801",
+    "cs50-cybersecurity",
+    "portswigger-paths"
+   ]
+  },
+  "digital-forensics": {
+   "name": "Digital Forensics",
+   "code": "dfr",
+   "stages": [
+    {
+     "id": "digital-forensics-m1",
+     "title": "OS File Systems"
+    },
+    {
+     "id": "digital-forensics-m2",
+     "title": "Disk & Memory Imaging"
+    },
+    {
+     "id": "digital-forensics-m3",
+     "title": "Network Forensics"
+    },
+    {
+     "id": "digital-forensics-m4",
+     "title": "Timeline Reconstruction"
+    }
+   ],
+   "resources": [
+    "sysinternals",
+    "attack",
+    "sigma",
+    "zeek",
+    "wireshark-docs",
+    "osquery",
+    "volatility",
+    "autopsy",
+    "plaso",
+    "yara",
+    "velociraptor",
+    "ghidra",
+    "security-101",
+    "sleuthkit",
+    "timesketch",
+    "hayabusa",
+    "chainsaw",
+    "cyberchef",
+    "exiftool",
+    "artifacts"
+   ]
+  },
+  "web-development": {
+   "name": "Web Development",
+   "code": "web",
+   "stages": [
+    {
+     "id": "web-m1",
+     "title": "Semantic HTML, Modern CSS & Git"
+    },
+    {
+     "id": "web-m2",
+     "title": "JavaScript & TypeScript Essentials"
+    },
+    {
+     "id": "web-m3",
+     "title": "React Components & State Management"
+    },
+    {
+     "id": "web-m4",
+     "title": "Full-Stack APIs & PostgreSQL"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "postgres-tutorial",
+    "mdn-learn",
+    "mdn-reference",
+    "odin",
+    "freecodecamp",
+    "javascript-info",
+    "react-docs",
+    "typescript-handbook",
+    "aria-apg",
+    "wai-tutorials",
+    "github-docs",
+    "owasp-top10",
+    "owasp-cheatsheets",
+    "ms-web",
+    "django-docs",
+    "express-docs",
+    "fullstackopen",
+    "vue-docs",
+    "tailwind-docs",
+    "webdev",
+    "phaser",
+    "p5js",
+    "a11y-project",
+    "nginx-docs",
+    "eslint-docs",
+    "vitest",
+    "portswigger-paths"
+   ]
+  },
+  "frontend-development": {
+   "name": "Frontend Development",
+   "code": "fe",
+   "stages": [
+    {
+     "id": "frontend-development-m1",
+     "title": "Semantic HTML & Modern CSS"
+    },
+    {
+     "id": "frontend-development-m2",
+     "title": "JavaScript & DOM"
+    },
+    {
+     "id": "frontend-development-m3",
+     "title": "TypeScript"
+    },
+    {
+     "id": "frontend-development-m4",
+     "title": "React & State Management"
+    },
+    {
+     "id": "frontend-development-m5",
+     "title": "Testing & Performance"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "mdn-learn",
+    "mdn-reference",
+    "odin",
+    "freecodecamp",
+    "javascript-info",
+    "react-docs",
+    "typescript-handbook",
+    "aria-apg",
+    "wai-tutorials",
+    "wcag",
+    "playwright-docs",
+    "ms-web",
+    "fullstackopen",
+    "nextjs-docs",
+    "vue-docs",
+    "vite-docs",
+    "tailwind-docs",
+    "storybook-docs",
+    "cypress-docs",
+    "js-testing",
+    "govuk-design",
+    "uswds",
+    "carbon",
+    "webdev",
+    "a11y-project",
+    "material-web",
+    "eslint-docs",
+    "vitest",
+    "nng-ux-basics",
+    "laws-of-ux"
+   ]
+  },
+  "backend-development": {
+   "name": "Backend Development",
+   "code": "be",
+   "stages": [
+    {
+     "id": "backend-development-m1",
+     "title": "Language Foundations"
+    },
+    {
+     "id": "backend-development-m2",
+     "title": "HTTP & REST Design"
+    },
+    {
+     "id": "backend-development-m3",
+     "title": "Relational Databases (PostgreSQL)"
+    },
+    {
+     "id": "backend-development-m4",
+     "title": "Auth & Security"
+    },
+    {
+     "id": "backend-development-m5",
+     "title": "Containers & Caching"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "python-tutorial",
+    "pro-git",
+    "postgres-tutorial",
+    "fastapi-tutorial",
+    "mdn-learn",
+    "odin",
+    "freecodecamp",
+    "javascript-info",
+    "typescript-handbook",
+    "pytest-docs",
+    "docker-docs",
+    "missing-semester",
+    "owasp-top10",
+    "owasp-cheatsheets",
+    "postgres-manual",
+    "pgexercises",
+    "mongodb-docs",
+    "redis-docs",
+    "kafka-docs",
+    "eng-practices",
+    "system-design",
+    "ods",
+    "django-docs",
+    "express-docs",
+    "nestjs-docs",
+    "openapi-learn",
+    "graphql-docs",
+    "prisma-docs",
+    "rabbitmq-docs",
+    "go-tour",
+    "fullstackopen",
+    "k6-docs",
+    "js-testing",
+    "opentelemetry",
+    "localstack",
+    "twelve-factor",
+    "mariadb-docs",
+    "sqlite-docs",
+    "nginx-docs",
+    "ocw-algorithms",
+    "ocw-algorithms-2011",
+    "cs50-sql",
+    "portswigger-paths"
+   ]
+  },
+  "full-stack-development": {
+   "name": "Full Stack Development",
+   "code": "fs",
+   "stages": [
+    {
+     "id": "full-stack-development-m1",
+     "title": "Web Basics & Git"
+    },
+    {
+     "id": "full-stack-development-m2",
+     "title": "Frontend (React + TS)"
+    },
+    {
+     "id": "full-stack-development-m3",
+     "title": "Backend APIs"
+    },
+    {
+     "id": "full-stack-development-m4",
+     "title": "Databases & Auth"
+    },
+    {
+     "id": "full-stack-development-m5",
+     "title": "Deployment & Testing"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "postgres-tutorial",
+    "fastapi-tutorial",
+    "mdn-learn",
+    "mdn-reference",
+    "odin",
+    "freecodecamp",
+    "javascript-info",
+    "react-docs",
+    "typescript-handbook",
+    "wai-tutorials",
+    "playwright-docs",
+    "docker-docs",
+    "github-docs",
+    "missing-semester",
+    "owasp-top10",
+    "owasp-cheatsheets",
+    "postgres-manual",
+    "mongodb-docs",
+    "eng-practices",
+    "system-design",
+    "django-docs",
+    "express-docs",
+    "nestjs-docs",
+    "openapi-learn",
+    "graphql-docs",
+    "prisma-docs",
+    "fullstackopen",
+    "nextjs-docs",
+    "react-native-docs",
+    "twelve-factor",
+    "webdev",
+    "ethers-docs",
+    "eslint-docs",
+    "vitest",
+    "cs50-sql"
+   ]
+  },
+  "mobile-development": {
+   "name": "Mobile Development",
+   "code": "mob",
+   "stages": [
+    {
+     "id": "mobile-development-m1",
+     "title": "Dart or TypeScript"
+    },
+    {
+     "id": "mobile-development-m2",
+     "title": "UI Layouts & Navigation"
+    },
+    {
+     "id": "mobile-development-m3",
+     "title": "API & Local Storage"
+    },
+    {
+     "id": "mobile-development-m4",
+     "title": "Emulators & Debugging"
+    },
+    {
+     "id": "mobile-development-m5",
+     "title": "Store Deployment"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "mdn-learn",
+    "javascript-info",
+    "react-docs",
+    "owasp-cheatsheets",
+    "owasp-mastg",
+    "kotlin-docs",
+    "flutter-docs",
+    "react-native-docs",
+    "expo-docs",
+    "swift-book",
+    "sqlite-docs",
+    "nowinandroid",
+    "compose-samples",
+    "fastlane",
+    "android-basics-compose",
+    "apple-develop-in-swift",
+    "nng-ux-basics",
+    "laws-of-ux"
+   ]
+  },
+  "software-engineering": {
+   "name": "Software Engineering",
+   "code": "se",
+   "stages": [
+    {
+     "id": "software-engineering-m1",
+     "title": "Core Programming & OOP"
+    },
+    {
+     "id": "software-engineering-m2",
+     "title": "Data Structures & Algorithms"
+    },
+    {
+     "id": "software-engineering-m3",
+     "title": "Git & Testing"
+    },
+    {
+     "id": "software-engineering-m4",
+     "title": "Architecture & Databases"
+    },
+    {
+     "id": "software-engineering-m5",
+     "title": "CI/CD & Observability"
+    }
+   ],
+   "resources": [
+    "python-tutorial",
+    "pro-git",
+    "mdn-learn",
+    "odin",
+    "freecodecamp",
+    "typescript-handbook",
+    "playwright-docs",
+    "pytest-docs",
+    "github-docs",
+    "missing-semester",
+    "command-line-art",
+    "owasp-top10",
+    "owasp-cheatsheets",
+    "threat-dragon",
+    "swe-google",
+    "eng-practices",
+    "system-design",
+    "ods",
+    "ossu-cs",
+    "rust-book",
+    "twelve-factor",
+    "compiler-explorer",
+    "hypothesis-docs",
+    "ocw-algorithms",
+    "ocw-algorithms-2011",
+    "ocw-algorithms-advanced",
+    "nand2tetris",
+    "google-sre-book",
+    "android-basics-compose",
+    "apple-develop-in-swift"
+   ]
+  },
+  "devops": {
+   "name": "DevOps",
+   "code": "ops",
+   "stages": [
+    {
+     "id": "devops-m1",
+     "title": "Linux & Networking"
+    },
+    {
+     "id": "devops-m2",
+     "title": "Git & Scripting"
+    },
+    {
+     "id": "devops-m3",
+     "title": "Docker Containers"
+    },
+    {
+     "id": "devops-m4",
+     "title": "CI/CD Pipelines"
+    },
+    {
+     "id": "devops-m5",
+     "title": "Kubernetes & IaC"
+    }
+   ],
+   "resources": [
+    "python-tutorial",
+    "pro-git",
+    "fastapi-tutorial",
+    "pytest-docs",
+    "docker-docs",
+    "kubernetes-docs",
+    "terraform-docs",
+    "opentofu-docs",
+    "ansible-docs",
+    "prometheus-docs",
+    "grafana-docs",
+    "github-docs",
+    "missing-semester",
+    "linux-journey",
+    "command-line-art",
+    "shellcheck",
+    "trivy",
+    "mlops-zoomcamp",
+    "swe-google",
+    "go-tour",
+    "k6-docs",
+    "finops",
+    "opentelemetry",
+    "argocd",
+    "helm",
+    "kind",
+    "localstack",
+    "twelve-factor",
+    "nginx-docs",
+    "k3s-docs",
+    "google-sre-book",
+    "google-sre-workbook",
+    "google-sre-emergency"
+   ]
+  },
+  "cloud-computing": {
+   "name": "Cloud Computing",
+   "code": "cld",
+   "stages": [
+    {
+     "id": "cloud-computing-m1",
+     "title": "Networking & Linux"
+    },
+    {
+     "id": "cloud-computing-m2",
+     "title": "Core Cloud Services (Compute/Storage)"
+    },
+    {
+     "id": "cloud-computing-m3",
+     "title": "IAM & Security"
+    },
+    {
+     "id": "cloud-computing-m4",
+     "title": "Infrastructure as Code"
+    },
+    {
+     "id": "cloud-computing-m5",
+     "title": "Serverless & Containers"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "docker-docs",
+    "kubernetes-docs",
+    "terraform-docs",
+    "opentofu-docs",
+    "prometheus-docs",
+    "linux-journey",
+    "trivy",
+    "system-design",
+    "go-tour",
+    "finops",
+    "cnp3",
+    "opentelemetry",
+    "argocd",
+    "helm",
+    "kind",
+    "localstack",
+    "twelve-factor",
+    "azure-docs",
+    "k3s-docs",
+    "google-sre-book",
+    "google-sre-workbook",
+    "google-sre-emergency"
+   ]
+  },
+  "networking": {
+   "name": "Networking",
+   "code": "net",
+   "stages": [
+    {
+     "id": "networking-m1",
+     "title": "OSI & TCP/IP Models"
+    },
+    {
+     "id": "networking-m2",
+     "title": "IPv4/IPv6 Subnetting"
+    },
+    {
+     "id": "networking-m3",
+     "title": "Packet Analysis (Wireshark)"
+    },
+    {
+     "id": "networking-m4",
+     "title": "Routing & Switching Labs"
+    },
+    {
+     "id": "networking-m5",
+     "title": "Network Automation"
+    }
+   ],
+   "resources": [
+    "ansible-docs",
+    "linux-journey",
+    "zeek",
+    "suricata",
+    "nmap-docs",
+    "wireshark-docs",
+    "security-onion",
+    "cnp3",
+    "frr",
+    "containerlab",
+    "mininet",
+    "netbox",
+    "netmiko",
+    "nornir",
+    "openwrt",
+    "iperf",
+    "ns3",
+    "asterisk-docs",
+    "netacad-networking-basics",
+    "ocw-wireless-intro",
+    "messer-sy0-701",
+    "messer-sy0-801"
+   ]
+  },
+  "database-administration": {
+   "name": "Database Administration",
+   "code": "dba",
+   "stages": [
+    {
+     "id": "database-administration-m1",
+     "title": "Relational Modeling & SQL"
+    },
+    {
+     "id": "database-administration-m2",
+     "title": "PostgreSQL Administration"
+    },
+    {
+     "id": "database-administration-m3",
+     "title": "Indexing & Performance Tuning"
+    },
+    {
+     "id": "database-administration-m4",
+     "title": "Backups & High Availability"
+    }
+   ],
+   "resources": [
+    "postgres-tutorial",
+    "postgres-manual",
+    "pgexercises",
+    "sql-mystery",
+    "pgbackrest",
+    "mongodb-docs",
+    "redis-docs",
+    "duckdb-docs",
+    "mariadb-docs",
+    "sqlite-docs",
+    "patroni",
+    "pgbouncer",
+    "dbeaver-docs",
+    "cassandra-docs",
+    "clickhouse-docs",
+    "cs50-sql"
+   ]
+  },
+  "data-engineering": {
+   "name": "Data Engineering",
+   "code": "de",
+   "stages": [
+    {
+     "id": "data-engineering-m1",
+     "title": "Python & SQL"
+    },
+    {
+     "id": "data-engineering-m2",
+     "title": "Data Modeling"
+    },
+    {
+     "id": "data-engineering-m3",
+     "title": "ETL Pipelines & dbt"
+    },
+    {
+     "id": "data-engineering-m4",
+     "title": "Docker & Orchestration"
+    },
+    {
+     "id": "data-engineering-m5",
+     "title": "Distributed Processing"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "python-tutorial",
+    "mckinney-pandas",
+    "pro-git",
+    "postgres-tutorial",
+    "turing-way",
+    "fastapi-tutorial",
+    "docker-docs",
+    "grafana-docs",
+    "postgres-manual",
+    "pgexercises",
+    "sql-mystery",
+    "airflow-docs",
+    "spark-docs",
+    "kafka-docs",
+    "iceberg-docs",
+    "delta-docs",
+    "trino-docs",
+    "dbt-docs",
+    "gx-docs",
+    "duckdb-docs",
+    "superset",
+    "de-zoomcamp",
+    "mlflow",
+    "openstax-python",
+    "dbeaver-docs",
+    "clickhouse-docs",
+    "arrow-docs",
+    "beam-docs",
+    "cs50-sql"
+   ]
+  },
+  "big-data": {
+   "name": "Big Data",
+   "code": "bd",
+   "stages": [
+    {
+     "id": "big-data-m1",
+     "title": "Python & SQL"
+    },
+    {
+     "id": "big-data-m2",
+     "title": "Data Formats (Parquet)"
+    },
+    {
+     "id": "big-data-m3",
+     "title": "PySpark Core"
+    },
+    {
+     "id": "big-data-m4",
+     "title": "Cluster Tuning"
+    }
+   ],
+   "resources": [
+    "airflow-docs",
+    "spark-docs",
+    "kafka-docs",
+    "flink-docs",
+    "hadoop-docs",
+    "iceberg-docs",
+    "delta-docs",
+    "trino-docs",
+    "duckdb-docs",
+    "de-zoomcamp",
+    "system-design",
+    "cassandra-docs",
+    "clickhouse-docs",
+    "arrow-docs",
+    "beam-docs",
+    "hive-docs",
+    "ocw-analytics-edge",
+    "cs50-sql"
+   ]
+  },
+  "game-development": {
+   "name": "Game Development",
+   "code": "gd",
+   "stages": [
+    {
+     "id": "gd-m1",
+     "title": "Game Loop, Nodes & GDScript"
+    },
+    {
+     "id": "gd-m2",
+     "title": "Physics, UI & Audio Integration"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "ods",
+    "godot-docs",
+    "learn-gdscript",
+    "game-patterns",
+    "nature-of-code",
+    "openstax-college-physics",
+    "openstax-algebra",
+    "pygame",
+    "raylib",
+    "libgdx",
+    "book-of-shaders",
+    "tiled",
+    "learnopengl",
+    "phaser",
+    "p5js",
+    "laws-of-ux"
+   ]
+  },
+  "blockchain": {
+   "name": "Blockchain",
+   "code": "bc",
+   "stages": [
+    {
+     "id": "blockchain-m1",
+     "title": "JavaScript/TypeScript"
+    },
+    {
+     "id": "blockchain-m2",
+     "title": "Cryptography & Consensus"
+    },
+    {
+     "id": "blockchain-m3",
+     "title": "Solidity & Local Testnets"
+    },
+    {
+     "id": "blockchain-m4",
+     "title": "Security Auditing"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "rust-book",
+    "ethereum-dev",
+    "solidity-docs",
+    "mastering-ethereum",
+    "mastering-bitcoin",
+    "openzeppelin",
+    "foundry-book",
+    "ethernaut",
+    "contract-security",
+    "hardhat",
+    "eips",
+    "slither",
+    "secure-contracts",
+    "ethers-docs",
+    "ipfs-docs",
+    "fabric-docs",
+    "bitcoin-core"
+   ]
+  },
+  "ui-ux-design": {
+   "name": "UI/UX Design",
+   "code": "ux",
+   "stages": [
+    {
+     "id": "ux-m1",
+     "title": "Typography, Spacing & Figma Basics"
+    },
+    {
+     "id": "ux-m2",
+     "title": "Component Libraries & Interactive Prototypes"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "wilke-dataviz",
+    "mdn-learn",
+    "aria-apg",
+    "wai-tutorials",
+    "wcag",
+    "storybook-docs",
+    "govuk-design",
+    "uswds",
+    "18f-methods",
+    "carbon",
+    "webdev",
+    "penpot",
+    "a11y-project",
+    "material-web",
+    "nng-ux-basics",
+    "laws-of-ux"
+   ]
+  },
+  "qa-testing": {
+   "name": "Quality Assurance and Testing",
+   "code": "qa",
+   "stages": [
+    {
+     "id": "qa-testing-m1",
+     "title": "Testing Fundamentals"
+    },
+    {
+     "id": "qa-testing-m2",
+     "title": "Manual & API Testing"
+    },
+    {
+     "id": "qa-testing-m3",
+     "title": "Automated E2E (Playwright)"
+    },
+    {
+     "id": "qa-testing-m4",
+     "title": "CI/CD Integration"
+    }
+   ],
+   "resources": [
+    "python-tutorial",
+    "pro-git",
+    "openintro-stats",
+    "mdn-learn",
+    "mdn-reference",
+    "freecodecamp",
+    "aria-apg",
+    "wai-tutorials",
+    "wcag",
+    "playwright-docs",
+    "pytest-docs",
+    "github-docs",
+    "owasp-top10",
+    "owasp-wstg",
+    "owasp-asvs",
+    "juice-shop",
+    "swe-google",
+    "openapi-learn",
+    "storybook-docs",
+    "selenium-docs",
+    "cypress-docs",
+    "k6-docs",
+    "js-testing",
+    "openstax-statistics",
+    "webdev",
+    "eslint-docs",
+    "vitest",
+    "hypothesis-docs",
+    "allure"
+   ]
+  },
+  "systems-administration": {
+   "name": "Systems Administration",
+   "code": "sys",
+   "stages": [
+    {
+     "id": "systems-administration-m1",
+     "title": "OS Internals & CLI"
+    },
+    {
+     "id": "systems-administration-m2",
+     "title": "PowerShell & Bash Scripting"
+    },
+    {
+     "id": "systems-administration-m3",
+     "title": "Virtualization & Containers"
+    },
+    {
+     "id": "systems-administration-m4",
+     "title": "Identity & Monitoring"
+    }
+   ],
+   "resources": [
+    "python-tutorial",
+    "docker-docs",
+    "kubernetes-docs",
+    "terraform-docs",
+    "ansible-docs",
+    "prometheus-docs",
+    "grafana-docs",
+    "missing-semester",
+    "linux-journey",
+    "command-line-art",
+    "shellcheck",
+    "powershell-docs",
+    "windows-server-docs",
+    "sysinternals",
+    "nmap-docs",
+    "wireshark-docs",
+    "wazuh",
+    "osquery",
+    "ostep-projects",
+    "azure-docs",
+    "mariadb-docs",
+    "winget",
+    "glpi",
+    "iperf",
+    "nginx-docs",
+    "k3s-docs",
+    "systemd-docs",
+    "netacad-networking-basics",
+    "netacad-hardware-basics",
+    "messer-sy0-701",
+    "messer-sy0-801",
+    "cs50-cybersecurity",
+    "google-sre-book",
+    "google-sre-workbook",
+    "google-sre-emergency"
+   ]
+  },
+  "it-support": {
+   "name": "IT Support",
+   "code": "its",
+   "stages": [
+    {
+     "id": "it-support-m1",
+     "title": "PC Hardware & OS"
+    },
+    {
+     "id": "it-support-m2",
+     "title": "Networking Basics"
+    },
+    {
+     "id": "it-support-m3",
+     "title": "Troubleshooting Methodology"
+    },
+    {
+     "id": "it-support-m4",
+     "title": "PowerShell Automation"
+    }
+   ],
+   "resources": [
+    "linux-journey",
+    "powershell-docs",
+    "windows-server-docs",
+    "sysinternals",
+    "security-101",
+    "openstax-college-physics",
+    "openstax-workplace",
+    "winget",
+    "snipe-it",
+    "glpi",
+    "ventoy",
+    "memtest",
+    "keepassxc",
+    "rustdesk",
+    "netbox",
+    "netacad-networking-basics",
+    "netacad-hardware-basics",
+    "messer-sy0-701",
+    "messer-sy0-801",
+    "cs50-cybersecurity",
+    "google-sre-emergency"
+   ]
+  },
+  "electrical-engineering": {
+   "name": "Electrical Engineering",
+   "code": "ee",
+   "stages": [
+    {
+     "id": "ee-m1",
+     "title": "DC/AC Circuit Analysis in LTspice"
+    },
+    {
+     "id": "ee-m2",
+     "title": "Signals & Control in GNU Octave / Python"
+    },
+    {
+     "id": "ee-m3",
+     "title": "Schematic & 2-Layer PCB in KiCad"
+    }
+   ],
+   "resources": [
+    "think-dsp",
+    "scipy-docs",
+    "arduino-docs",
+    "pysdr",
+    "python-control",
+    "kalman-book",
+    "openplc",
+    "openmodelica",
+    "openstax-physics",
+    "openstax-college-physics",
+    "openstax-calculus",
+    "openstax-algebra",
+    "kicad-docs",
+    "pandapower",
+    "pypsa",
+    "pvlib",
+    "qucs-s",
+    "ocw-circuits",
+    "ocw-circuits-labs",
+    "ocw-signals",
+    "ocw-signals-video",
+    "ocw-computation-structures",
+    "ocw-feedback-control",
+    "aac-textbook",
+    "aac-plc",
+    "hdlbits",
+    "inductive-university",
+    "fe-electrical-spec",
+    "ocw-digital-communications",
+    "ocw-wireless",
+    "ocw-classical-mechanics",
+    "ocw-calculus",
+    "ocw-sustainable-energy",
+    "ocw-technical-communication",
+    "osha-library",
+    "nptel-courses"
+   ]
+  },
+  "electronics-engineering": {
+   "name": "Electronics Engineering",
+   "code": "el",
+   "stages": [
+    {
+     "id": "electronics-engineering-m1",
+     "title": "Analog & Digital Foundations"
+    },
+    {
+     "id": "electronics-engineering-m2",
+     "title": "SPICE Simulation"
+    },
+    {
+     "id": "electronics-engineering-m3",
+     "title": "KiCad Schematics & PCB"
+    },
+    {
+     "id": "electronics-engineering-m4",
+     "title": "Microcontroller Bring-up"
+    }
+   ],
+   "resources": [
+    "think-dsp",
+    "arduino-docs",
+    "projf",
+    "yosys",
+    "cocotb",
+    "pysdr",
+    "gnuradio",
+    "openstax-physics",
+    "openstax-college-physics",
+    "openstax-calculus",
+    "openstax-algebra",
+    "kicad-docs",
+    "qucs-s",
+    "openroad",
+    "skywater",
+    "ocw-circuits",
+    "ocw-circuits-labs",
+    "ocw-signals",
+    "ocw-signals-video",
+    "ocw-computation-structures",
+    "ocw-heat-transfer",
+    "nand2tetris",
+    "aac-textbook",
+    "hdlbits",
+    "fe-electrical-spec",
+    "ocw-digital-communications",
+    "ocw-calculus",
+    "ocw-solid-state-chemistry",
+    "ocw-technical-communication",
+    "nptel-courses"
+   ]
+  },
+  "mechanical-engineering": {
+   "name": "Mechanical Engineering",
+   "code": "me",
+   "stages": [
+    {
+     "id": "me-m1",
+     "title": "2D Sketching & Parametric 3D CAD"
+    },
+    {
+     "id": "me-m2",
+     "title": "Numerical Mechanics in Octave / Python"
+    }
+   ],
+   "resources": [
+    "think-python",
+    "numpy-tutorials",
+    "matplotlib-docs",
+    "scipy-docs",
+    "python-control",
+    "openmodelica",
+    "freecad-docs",
+    "openscad",
+    "cadquery",
+    "engineering-statics",
+    "cantera",
+    "coolprop",
+    "dolfinx-tutorial",
+    "su2",
+    "openmdao",
+    "pynite",
+    "openstax-physics",
+    "openstax-college-physics",
+    "openstax-calculus",
+    "openstax-chemistry",
+    "openstax-algebra",
+    "openstax-python",
+    "calculix",
+    "openfoam",
+    "ocw-feedback-control",
+    "ocw-ll-mechanical",
+    "ocw-machine-design",
+    "ocw-heat-mass",
+    "ocw-manufacturing",
+    "ocw-mechanics-materials",
+    "ocw-mechanics-materials-2",
+    "ocw-heat-transfer",
+    "ocw-unified",
+    "ocw-unified-fluids",
+    "ocw-unified-thermo",
+    "ocw-aerodynamics",
+    "ocw-dynamics",
+    "ocw-engineering-mechanics",
+    "ocw-chem-transport",
+    "nasa-bga",
+    "learncheme",
+    "fe-mechanical-spec",
+    "ocw-robotics",
+    "ocw-cad",
+    "ocw-classical-mechanics",
+    "ocw-calculus",
+    "ocw-solid-state-chemistry",
+    "ocw-sustainable-energy",
+    "ocw-technical-communication",
+    "osha-library",
+    "nptel-industrial-safety",
+    "nptel-courses"
+   ]
+  },
+  "civil-engineering": {
+   "name": "Civil Engineering",
+   "code": "civ",
+   "stages": [
+    {
+     "id": "ce-m1",
+     "title": "Geospatial Mapping & Terrain in QGIS"
+    },
+    {
+     "id": "ce-m2",
+     "title": "CAD & Engineering Calculation Scripts"
+    }
+   ],
+   "resources": [
+    "think-python",
+    "matplotlib-docs",
+    "scipy-docs",
+    "freecad-docs",
+    "engineering-statics",
+    "dolfinx-tutorial",
+    "opensees",
+    "pynite",
+    "concrete-properties",
+    "ifcopenshell",
+    "qgis-docs",
+    "epanet",
+    "swmm",
+    "modflow",
+    "openstax-physics",
+    "openstax-college-physics",
+    "openstax-calculus",
+    "openstax-algebra",
+    "openstax-python",
+    "calculix",
+    "openfoam",
+    "ocw-mechanics-materials",
+    "ocw-mechanics-materials-2",
+    "ocw-unified-fluids",
+    "ocw-environment-transport",
+    "ocw-engineering-mechanics",
+    "ocw-groundwater",
+    "ocw-water-quality",
+    "ocw-water-systems",
+    "epa-basins",
+    "ocw-cad",
+    "ocw-classical-mechanics",
+    "ocw-calculus",
+    "ocw-technical-communication",
+    "osha-library",
+    "osha-construction",
+    "nptel-construction-safety",
+    "nptel-courses",
+    "fhwa-structures-training",
+    "fhwa-local-aid-catalog"
+   ]
+  },
+  "mechatronics": {
+   "name": "Mechatronics",
+   "code": "mec",
+   "stages": [
+    {
+     "id": "mechatronics-m1",
+     "title": "Circuits & Mechanics"
+    },
+    {
+     "id": "mechatronics-m2",
+     "title": "Microcontrollers (PlatformIO)"
+    },
+    {
+     "id": "mechatronics-m3",
+     "title": "CAD Integration"
+    },
+    {
+     "id": "mechatronics-m4",
+     "title": "PID & Control Systems"
+    }
+   ],
+   "resources": [
+    "opencv-tutorials",
+    "scipy-docs",
+    "freertos-book",
+    "arduino-docs",
+    "python-control",
+    "kalman-book",
+    "ros2-docs",
+    "moveit",
+    "webots",
+    "modern-robotics",
+    "python-robotics",
+    "openplc",
+    "openmodelica",
+    "freecad-docs",
+    "openscad",
+    "cadquery",
+    "engineering-statics",
+    "px4",
+    "openstax-physics",
+    "openstax-college-physics",
+    "openstax-calculus",
+    "openstax-algebra",
+    "kicad-docs",
+    "platformio",
+    "ocw-circuits",
+    "ocw-circuits-labs",
+    "ocw-feedback-control",
+    "ocw-ll-mechanical",
+    "ocw-machine-design",
+    "ocw-manufacturing",
+    "ocw-mechanics-materials",
+    "ocw-dynamics",
+    "aac-textbook",
+    "aac-plc",
+    "inductive-university",
+    "fe-mechanical-spec",
+    "fe-other-spec",
+    "ocw-robotics",
+    "ocw-cad",
+    "ocw-classical-mechanics",
+    "ocw-technical-communication"
+   ]
+  },
+  "robotics": {
+   "name": "Robotics",
+   "code": "rob",
+   "stages": [
+    {
+     "id": "robotics-m1",
+     "title": "Python & C++"
+    },
+    {
+     "id": "robotics-m2",
+     "title": "Linux & Git"
+    },
+    {
+     "id": "robotics-m3",
+     "title": "Embedded & Sensors"
+    },
+    {
+     "id": "robotics-m4",
+     "title": "Kinematics & Control"
+    },
+    {
+     "id": "robotics-m5",
+     "title": "ROS2 & Simulation"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "pro-git",
+    "hf-rl-course",
+    "opencv-tutorials",
+    "gymnasium",
+    "arduino-docs",
+    "raspberrypi-docs",
+    "python-control",
+    "kalman-book",
+    "ros2-docs",
+    "nav2",
+    "moveit",
+    "gazebo",
+    "webots",
+    "modern-robotics",
+    "python-robotics",
+    "autonomous-robots",
+    "underactuated",
+    "freecad-docs",
+    "px4",
+    "ardupilot",
+    "openstax-physics",
+    "openstax-calculus",
+    "openstax-algebra",
+    "stable-baselines",
+    "fast-downward",
+    "ocw-signals",
+    "ocw-feedback-control",
+    "ocw-ll-mechanical",
+    "ocw-machine-design",
+    "ocw-aerospace-dynamics",
+    "ocw-dynamics",
+    "ocw-algorithms",
+    "aac-textbook",
+    "fe-other-spec",
+    "ocw-robotics",
+    "ocw-cad",
+    "ocw-classical-mechanics",
+    "ocw-technical-communication"
+   ]
+  },
+  "automation": {
+   "name": "Automation",
+   "code": "aut",
+   "stages": [
+    {
+     "id": "automation-m1",
+     "title": "Electrical Basics"
+    },
+    {
+     "id": "automation-m2",
+     "title": "Control Logic"
+    },
+    {
+     "id": "automation-m3",
+     "title": "Python & Serial/Modbus"
+    },
+    {
+     "id": "automation-m4",
+     "title": "Monitoring Dashboards"
+    }
+   ],
+   "resources": [
+    "cs50p",
+    "python-tutorial",
+    "ansible-docs",
+    "think-python",
+    "arduino-docs",
+    "mqtt",
+    "node-red",
+    "python-control",
+    "ros2-docs",
+    "webots",
+    "openplc",
+    "opcua-asyncio",
+    "pymodbus",
+    "openmodelica",
+    "cbe30338",
+    "openstax-college-physics",
+    "openstax-algebra",
+    "openstax-python",
+    "ocw-feedback-control",
+    "ocw-manufacturing",
+    "ocw-optimization-management",
+    "aac-textbook",
+    "aac-plc",
+    "inductive-university",
+    "fe-industrial-spec",
+    "ocw-robotics",
+    "ocw-technical-communication",
+    "osha-library",
+    "nptel-industrial-safety"
+   ]
+  },
+  "embedded-systems": {
+   "name": "Embedded Systems",
+   "code": "emb",
+   "stages": [
+    {
+     "id": "emb-m1",
+     "title": "C Programming & Serial I/O"
+    },
+    {
+     "id": "emb-m2",
+     "title": "I2C/SPI Sensors & PlatformIO Workflows"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "ms-iot",
+    "rust-book",
+    "freertos-book",
+    "zephyr-docs",
+    "arduino-docs",
+    "raspberrypi-docs",
+    "esp-idf",
+    "micropython",
+    "embedded-rust",
+    "quantum-leaps",
+    "bootlin",
+    "tflite-micro",
+    "edge-impulse",
+    "riscv-manual",
+    "fprime",
+    "openstax-physics",
+    "openstax-college-physics",
+    "openstax-algebra",
+    "kicad-docs",
+    "platformio",
+    "tinyusb",
+    "compiler-explorer",
+    "ocw-circuits",
+    "ocw-computation-structures",
+    "nand2tetris",
+    "nand2tetris-projects",
+    "aac-textbook",
+    "hdlbits"
+   ]
+  },
+  "internet-of-things": {
+   "name": "Internet of Things",
+   "code": "iot",
+   "stages": [
+    {
+     "id": "internet-of-things-m1",
+     "title": "Microcontrollers & Sensors"
+    },
+    {
+     "id": "internet-of-things-m2",
+     "title": "MQTT & Networking"
+    },
+    {
+     "id": "internet-of-things-m3",
+     "title": "Backend Ingestion"
+    },
+    {
+     "id": "internet-of-things-m4",
+     "title": "Dashboards & Edge Analytics"
+    }
+   ],
+   "resources": [
+    "grafana-docs",
+    "wireshark-docs",
+    "ms-iot",
+    "freertos-book",
+    "zephyr-docs",
+    "arduino-docs",
+    "raspberrypi-docs",
+    "esp-idf",
+    "micropython",
+    "bootlin",
+    "tflite-micro",
+    "edge-impulse",
+    "mqtt",
+    "mosquitto",
+    "node-red",
+    "home-assistant",
+    "pymodbus",
+    "kicad-docs",
+    "platformio",
+    "k3s-docs",
+    "aac-textbook",
+    "netacad-networking-basics",
+    "inductive-university",
+    "ocw-wireless-intro",
+    "ocw-wireless"
+   ]
+  },
+  "computer-engineering": {
+   "name": "Computer Engineering",
+   "code": "ce",
+   "stages": [
+    {
+     "id": "computer-engineering-m1",
+     "title": "C & Digital Logic"
+    },
+    {
+     "id": "computer-engineering-m2",
+     "title": "Computer Architecture"
+    },
+    {
+     "id": "computer-engineering-m3",
+     "title": "Operating Systems & Linux"
+    },
+    {
+     "id": "computer-engineering-m4",
+     "title": "Embedded & HDL"
+    }
+   ],
+   "resources": [
+    "pro-git",
+    "missing-semester",
+    "ods",
+    "ossu-cs",
+    "rust-book",
+    "cnp3",
+    "ostep-projects",
+    "freertos-book",
+    "riscv-manual",
+    "projf",
+    "yosys",
+    "cocotb",
+    "gem5",
+    "openstax-physics",
+    "openstax-algebra",
+    "kicad-docs",
+    "openroad",
+    "skywater",
+    "compiler-explorer",
+    "ocw-circuits",
+    "ocw-signals",
+    "ocw-computation-structures",
+    "ocw-algorithms",
+    "ocw-algorithms-2011",
+    "ocw-algorithms-advanced",
+    "nand2tetris",
+    "nand2tetris-projects",
+    "hdlbits",
+    "netacad-hardware-basics",
+    "fe-electrical-spec",
+    "ocw-technical-communication",
+    "nptel-courses"
+   ]
+  },
+  "telecommunications": {
+   "name": "Telecommunications",
+   "code": "tel",
+   "stages": [
+    {
+     "id": "telecommunications-m1",
+     "title": "Signals & Linear Algebra"
+    },
+    {
+     "id": "telecommunications-m2",
+     "title": "GNU Octave / Python Simulation"
+    },
+    {
+     "id": "telecommunications-m3",
+     "title": "IP & Packet Analysis"
+    },
+    {
+     "id": "telecommunications-m4",
+     "title": "RF & Wireless Systems"
+    }
+   ],
+   "resources": [
+    "wireshark-docs",
+    "think-dsp",
+    "cnp3",
+    "frr",
+    "mininet",
+    "pysdr",
+    "gnuradio",
+    "open5gs",
+    "sionna",
+    "openstax-physics",
+    "openstax-calculus",
+    "openstax-algebra",
+    "openstax-python",
+    "iperf",
+    "ns3",
+    "qucs-s",
+    "asterisk-docs",
+    "kamailio",
+    "ocw-circuits",
+    "ocw-signals",
+    "ocw-signals-video",
+    "aac-textbook",
+    "netacad-networking-basics",
+    "fe-electrical-spec",
+    "ocw-digital-communications",
+    "ocw-wireless-intro",
+    "ocw-wireless",
+    "ocw-calculus",
+    "ocw-technical-communication",
+    "nptel-courses"
+   ]
+  },
+  "industrial-engineering": {
+   "name": "Industrial Engineering",
+   "code": "ind",
+   "stages": [
+    {
+     "id": "industrial-engineering-m1",
+     "title": "Probability & Statistics"
+    },
+    {
+     "id": "industrial-engineering-m2",
+     "title": "SQL & Spreadsheets"
+    },
+    {
+     "id": "industrial-engineering-m3",
+     "title": "Python Optimization"
+    },
+    {
+     "id": "industrial-engineering-m4",
+     "title": "Simulation & Dashboards"
+    }
+   ],
+   "resources": [
+    "mckinney-pandas",
+    "openintro-stats",
+    "fpp-python",
+    "think-python",
+    "scipy-docs",
+    "openmdao",
+    "brightway",
+    "ortools",
+    "pulp",
+    "pyomo-cookbook",
+    "mo-book",
+    "ciw",
+    "openstax-calculus",
+    "openstax-statistics",
+    "openstax-algebra",
+    "openstax-python",
+    "openstax-workplace",
+    "ocw-manufacturing",
+    "ocw-water-systems",
+    "ocw-optimization-management",
+    "ocw-optimization",
+    "aac-plc",
+    "inductive-university",
+    "fe-industrial-spec",
+    "ocw-system-dynamics",
+    "ocw-system-dynamics-build",
+    "ocw-analytics-edge",
+    "ocw-cad",
+    "ocw-calculus",
+    "ocw-technical-communication",
+    "osha-library",
+    "osha-construction",
+    "nptel-industrial-safety",
+    "nptel-construction-safety",
+    "nptel-courses"
+   ]
+  },
+  "aerospace-engineering": {
+   "name": "Aerospace Engineering",
+   "code": "aero",
+   "stages": [
+    {
+     "id": "aerospace-engineering-m1",
+     "title": "Physics & Calculus"
+    },
+    {
+     "id": "aerospace-engineering-m2",
+     "title": "Numerical Computing (Python/Octave)"
+    },
+    {
+     "id": "aerospace-engineering-m3",
+     "title": "3D CAD"
+    },
+    {
+     "id": "aerospace-engineering-m4",
+     "title": "Flight Dynamics & Control"
+    }
+   ],
+   "resources": [
+    "think-python",
+    "numpy-tutorials",
+    "scipy-docs",
+    "python-control",
+    "kalman-book",
+    "python-robotics",
+    "freecad-docs",
+    "engineering-statics",
+    "cantera",
+    "dolfinx-tutorial",
+    "su2",
+    "aerosandbox",
+    "openvsp",
+    "openrocket",
+    "jsbsim",
+    "openmdao",
+    "px4",
+    "ardupilot",
+    "skyfield",
+    "fprime",
+    "openstax-physics",
+    "openstax-calculus",
+    "openstax-algebra",
+    "openstax-python",
+    "openfoam",
+    "ocw-feedback-control",
+    "ocw-machine-design",
+    "ocw-heat-mass",
+    "ocw-mechanics-materials",
+    "ocw-mechanics-materials-2",
+    "ocw-heat-transfer",
+    "ocw-unified",
+    "ocw-unified-fluids",
+    "ocw-unified-thermo",
+    "ocw-aerodynamics",
+    "ocw-aerospace-dynamics",
+    "ocw-dynamics",
+    "nasa-bga",
+    "nasa-bga-tours",
+    "fe-mechanical-spec",
+    "fe-other-spec",
+    "ocw-cad",
+    "ocw-classical-mechanics",
+    "ocw-calculus",
+    "ocw-technical-communication",
+    "nptel-courses"
+   ]
+  },
+  "biomedical-engineering": {
+   "name": "Biomedical Engineering",
+   "code": "bme",
+   "stages": [
+    {
+     "id": "biomedical-engineering-m1",
+     "title": "Biology & Circuit Basics"
+    },
+    {
+     "id": "biomedical-engineering-m2",
+     "title": "Python & Signal Processing"
+    },
+    {
+     "id": "biomedical-engineering-m3",
+     "title": "Biosensor Prototyping"
+    },
+    {
+     "id": "biomedical-engineering-m4",
+     "title": "Medical Data Analysis"
+    }
+   ],
+   "resources": [
+    "openintro-stats",
+    "think-python",
+    "think-dsp",
+    "scipy-docs",
+    "neurokit",
+    "mne",
+    "slicer",
+    "pydicom",
+    "monai",
+    "biopython",
+    "simpleitk",
+    "openstax-physics",
+    "openstax-calculus",
+    "openstax-chemistry",
+    "openstax-anatomy",
+    "openstax-statistics",
+    "openstax-algebra",
+    "openstax-biology",
+    "openstax-microbiology",
+    "openstax-python",
+    "kicad-docs",
+    "ocw-circuits",
+    "ocw-signals",
+    "ocw-mechanics-materials",
+    "ocw-reaction-engineering",
+    "ocw-bio-separation",
+    "ocw-biomolecular-kinetics",
+    "learncheme",
+    "fe-other-spec",
+    "ocw-cad",
+    "ocw-classical-mechanics",
+    "ocw-calculus",
+    "ocw-biology",
+    "ocw-solid-state-chemistry",
+    "ocw-technical-communication",
+    "nptel-courses"
+   ]
+  },
+  "chemical-engineering": {
+   "name": "Chemical Engineering",
+   "code": "che",
+   "stages": [
+    {
+     "id": "chemical-engineering-m1",
+     "title": "Mass & Energy Balances"
+    },
+    {
+     "id": "chemical-engineering-m2",
+     "title": "Thermodynamics"
+    },
+    {
+     "id": "chemical-engineering-m3",
+     "title": "Numerical Modeling (Python/Octave)"
+    },
+    {
+     "id": "chemical-engineering-m4",
+     "title": "Process Simulation"
+    }
+   ],
+   "resources": [
+    "think-python",
+    "matplotlib-docs",
+    "scipy-docs",
+    "python-control",
+    "cantera",
+    "coolprop",
+    "watertap",
+    "dwsim",
+    "thermo-py",
+    "cbe30338",
+    "biosteam",
+    "pyomo-cookbook",
+    "openstax-physics",
+    "openstax-calculus",
+    "openstax-chemistry",
+    "openstax-algebra",
+    "openstax-python",
+    "openfoam",
+    "ocw-heat-mass",
+    "ocw-heat-transfer",
+    "ocw-unified-fluids",
+    "ocw-unified-thermo",
+    "ocw-environment-transport",
+    "ocw-water-quality",
+    "ocw-reaction-engineering",
+    "ocw-separation",
+    "ocw-bio-separation",
+    "ocw-chem-transport",
+    "ocw-biomolecular-kinetics",
+    "learncheme",
+    "fe-chemical-spec",
+    "ocw-calculus",
+    "ocw-biology",
+    "ocw-solid-state-chemistry",
+    "ocw-sustainable-energy",
+    "ocw-technical-communication",
+    "osha-library",
+    "nptel-industrial-safety",
+    "nptel-courses"
+   ]
+  },
+  "environmental-engineering": {
+   "name": "Environmental Engineering",
+   "code": "env",
+   "stages": [
+    {
+     "id": "environmental-engineering-m1",
+     "title": "Environmental Science & Chemistry"
+    },
+    {
+     "id": "environmental-engineering-m2",
+     "title": "QGIS Spatial Mapping"
+    },
+    {
+     "id": "environmental-engineering-m3",
+     "title": "Python Data Analysis"
+    },
+    {
+     "id": "environmental-engineering-m4",
+     "title": "Process Modeling"
+    }
+   ],
+   "resources": [
+    "mckinney-pandas",
+    "openintro-stats",
+    "think-python",
+    "scipy-docs",
+    "qgis-docs",
+    "epanet",
+    "swmm",
+    "modflow",
+    "openaq",
+    "brightway",
+    "watertap",
+    "openstax-calculus",
+    "openstax-chemistry",
+    "openstax-statistics",
+    "openstax-algebra",
+    "openstax-biology",
+    "openstax-microbiology",
+    "openstax-python",
+    "pypsa",
+    "pvlib",
+    "openfoam",
+    "ocw-heat-mass",
+    "ocw-unified-fluids",
+    "ocw-environment-transport",
+    "ocw-engineering-mechanics",
+    "ocw-groundwater",
+    "ocw-water-quality",
+    "ocw-water-systems",
+    "ocw-reaction-engineering",
+    "ocw-separation",
+    "epa-basins",
+    "learncheme",
+    "ocw-system-dynamics",
+    "ocw-calculus",
+    "ocw-biology",
+    "ocw-sustainable-energy",
+    "ocw-climate-action",
+    "ocw-technical-communication",
+    "nptel-courses",
+    "fhwa-structures-training"
+   ]
+  }
+ },
+ "resources": {
+  "openstax-data-science": {
+   "checkedVia": "page"
+  },
+  "cs50p": {
+   "checkedVia": "page"
+  },
+  "kaggle-python": {
+   "checkedVia": "page"
+  },
+  "python-tutorial": {
+   "checkedVia": "page"
+  },
+  "mckinney-pandas": {
+   "checkedVia": "page"
+  },
+  "pro-git": {
+   "checkedVia": "page"
+  },
+  "khan-summarizing": {
+   "checkedVia": "page"
+  },
+  "wilke-dataviz": {
+   "checkedVia": "page"
+  },
+  "postgres-tutorial": {
+   "checkedVia": "page"
+  },
+  "openintro-stats": {
+   "checkedVia": "page"
+  },
+  "causal-brave": {
+   "checkedVia": "page"
+  },
+  "islp": {
+   "checkedVia": "page"
+  },
+  "sklearn-mooc": {
+   "checkedVia": "page"
+  },
+  "sklearn-pitfalls": {
+   "checkedVia": "page"
+  },
+  "sklearn-clustering": {
+   "checkedVia": "page"
+  },
+  "fpp-python": {
+   "checkedVia": "page"
+  },
+  "pytorch-basics": {
+   "checkedVia": "page"
+  },
+  "molnar-iml": {
+   "checkedVia": "page"
+  },
+  "turing-way": {
+   "checkedVia": "page"
+  },
+  "fastapi-tutorial": {
+   "checkedVia": "page"
+  },
+  "mdn-learn": {
+   "checkedVia": "source"
+  },
+  "mdn-reference": {
+   "checkedVia": "source"
+  },
+  "odin": {
+   "checkedVia": "source"
+  },
+  "freecodecamp": {
+   "checkedVia": "source"
+  },
+  "javascript-info": {
+   "checkedVia": "source"
+  },
+  "react-docs": {
+   "checkedVia": "source"
+  },
+  "typescript-handbook": {
+   "checkedVia": "source"
+  },
+  "aria-apg": {
+   "checkedVia": "source"
+  },
+  "wai-tutorials": {
+   "checkedVia": "source"
+  },
+  "wcag": {
+   "checkedVia": "source"
+  },
+  "playwright-docs": {
+   "checkedVia": "source"
+  },
+  "pytest-docs": {
+   "checkedVia": "source"
+  },
+  "docker-docs": {
+   "checkedVia": "source"
+  },
+  "kubernetes-docs": {
+   "checkedVia": "source"
+  },
+  "terraform-docs": {
+   "checkedVia": "source"
+  },
+  "opentofu-docs": {
+   "checkedVia": "source"
+  },
+  "ansible-docs": {
+   "checkedVia": "source"
+  },
+  "prometheus-docs": {
+   "checkedVia": "source"
+  },
+  "grafana-docs": {
+   "checkedVia": "source"
+  },
+  "github-docs": {
+   "checkedVia": "source"
+  },
+  "missing-semester": {
+   "checkedVia": "source"
+  },
+  "linux-journey": {
+   "checkedVia": "source"
+  },
+  "command-line-art": {
+   "checkedVia": "source"
+  },
+  "shellcheck": {
+   "checkedVia": "source"
+  },
+  "powershell-docs": {
+   "checkedVia": "source"
+  },
+  "windows-server-docs": {
+   "checkedVia": "source"
+  },
+  "sysinternals": {
+   "checkedVia": "source"
+  },
+  "owasp-top10": {
+   "checkedVia": "source"
+  },
+  "owasp-wstg": {
+   "checkedVia": "source"
+  },
+  "owasp-cheatsheets": {
+   "checkedVia": "source"
+  },
+  "owasp-asvs": {
+   "checkedVia": "source"
+  },
+  "owasp-mastg": {
+   "checkedVia": "source"
+  },
+  "owasp-llm": {
+   "checkedVia": "source"
+  },
+  "threat-dragon": {
+   "checkedVia": "source"
+  },
+  "juice-shop": {
+   "checkedVia": "source"
+  },
+  "webgoat": {
+   "checkedVia": "source"
+  },
+  "dvwa": {
+   "checkedVia": "source"
+  },
+  "attack": {
+   "checkedVia": "source"
+  },
+  "sigma": {
+   "checkedVia": "source"
+  },
+  "zeek": {
+   "checkedVia": "source"
+  },
+  "suricata": {
+   "checkedVia": "source"
+  },
+  "nmap-docs": {
+   "checkedVia": "source"
+  },
+  "wireshark-docs": {
+   "checkedVia": "source"
+  },
+  "metasploit": {
+   "checkedVia": "source"
+  },
+  "wazuh": {
+   "checkedVia": "source"
+  },
+  "osquery": {
+   "checkedVia": "source"
+  },
+  "volatility": {
+   "checkedVia": "source"
+  },
+  "autopsy": {
+   "checkedVia": "source"
+  },
+  "plaso": {
+   "checkedVia": "source"
+  },
+  "yara": {
+   "checkedVia": "source"
+  },
+  "velociraptor": {
+   "checkedVia": "source"
+  },
+  "ghidra": {
+   "checkedVia": "source"
+  },
+  "security-onion": {
+   "checkedVia": "source"
+  },
+  "security-101": {
+   "checkedVia": "source"
+  },
+  "trivy": {
+   "checkedVia": "source"
+  },
+  "postgres-manual": {
+   "checkedVia": "source"
+  },
+  "pgexercises": {
+   "checkedVia": "source"
+  },
+  "sql-mystery": {
+   "checkedVia": "source"
+  },
+  "pgbackrest": {
+   "checkedVia": "source"
+  },
+  "mongodb-docs": {
+   "checkedVia": "source"
+  },
+  "redis-docs": {
+   "checkedVia": "source"
+  },
+  "airflow-docs": {
+   "checkedVia": "source"
+  },
+  "spark-docs": {
+   "checkedVia": "source"
+  },
+  "kafka-docs": {
+   "checkedVia": "source"
+  },
+  "flink-docs": {
+   "checkedVia": "source"
+  },
+  "hadoop-docs": {
+   "checkedVia": "source"
+  },
+  "iceberg-docs": {
+   "checkedVia": "source"
+  },
+  "delta-docs": {
+   "checkedVia": "source"
+  },
+  "trino-docs": {
+   "checkedVia": "source"
+  },
+  "dbt-docs": {
+   "checkedVia": "source"
+  },
+  "gx-docs": {
+   "checkedVia": "source"
+  },
+  "duckdb-docs": {
+   "checkedVia": "source"
+  },
+  "superset": {
+   "checkedVia": "source"
+  },
+  "metabase": {
+   "checkedVia": "source"
+  },
+  "openrefine": {
+   "checkedVia": "source"
+  },
+  "de-zoomcamp": {
+   "checkedVia": "source"
+  },
+  "mlops-zoomcamp": {
+   "checkedVia": "source"
+  },
+  "ml-zoomcamp": {
+   "checkedVia": "source"
+  },
+  "llm-zoomcamp": {
+   "checkedVia": "source"
+  },
+  "hf-llm-course": {
+   "checkedVia": "source"
+  },
+  "hf-cv-course": {
+   "checkedVia": "source"
+  },
+  "hf-rl-course": {
+   "checkedVia": "source"
+  },
+  "hf-diffusion": {
+   "checkedVia": "source"
+  },
+  "hf-agents": {
+   "checkedVia": "source"
+  },
+  "hf-audio": {
+   "checkedVia": "source"
+  },
+  "d2l": {
+   "checkedVia": "source"
+  },
+  "fastbook": {
+   "checkedVia": "source"
+  },
+  "cs231n-notes": {
+   "checkedVia": "source"
+  },
+  "opencv-tutorials": {
+   "checkedVia": "source"
+  },
+  "ultralytics": {
+   "checkedVia": "source"
+  },
+  "cvat": {
+   "checkedVia": "source"
+  },
+  "supervision": {
+   "checkedVia": "source"
+  },
+  "torchvision": {
+   "checkedVia": "source"
+  },
+  "spacy-course": {
+   "checkedVia": "source"
+  },
+  "nltk-book": {
+   "checkedVia": "source"
+  },
+  "ms-ml": {
+   "checkedVia": "source"
+  },
+  "ms-ai": {
+   "checkedVia": "source"
+  },
+  "ms-genai": {
+   "checkedVia": "source"
+  },
+  "ms-agents": {
+   "checkedVia": "source"
+  },
+  "ms-ds": {
+   "checkedVia": "source"
+  },
+  "ms-iot": {
+   "checkedVia": "source"
+  },
+  "ms-web": {
+   "checkedVia": "source"
+  },
+  "spinningup": {
+   "checkedVia": "source"
+  },
+  "gymnasium": {
+   "checkedVia": "source"
+  },
+  "aima-python": {
+   "checkedVia": "source"
+  },
+  "prompt-guide": {
+   "checkedVia": "source"
+  },
+  "openai-cookbook": {
+   "checkedVia": "source"
+  },
+  "anthropic-courses": {
+   "checkedVia": "source"
+  },
+  "llms-from-scratch": {
+   "checkedVia": "source"
+  },
+  "nn-zero-to-hero": {
+   "checkedVia": "source"
+  },
+  "ragas": {
+   "checkedVia": "source"
+  },
+  "mlflow": {
+   "checkedVia": "source"
+  },
+  "evidently": {
+   "checkedVia": "source"
+  },
+  "mml-book": {
+   "checkedVia": "source"
+  },
+  "think-stats": {
+   "checkedVia": "source"
+  },
+  "think-python": {
+   "checkedVia": "source"
+  },
+  "think-dsp": {
+   "checkedVia": "source"
+  },
+  "numpy-tutorials": {
+   "checkedVia": "source"
+  },
+  "matplotlib-docs": {
+   "checkedVia": "source"
+  },
+  "seaborn-docs": {
+   "checkedVia": "source"
+  },
+  "scipy-docs": {
+   "checkedVia": "source"
+  },
+  "swe-google": {
+   "checkedVia": "source"
+  },
+  "eng-practices": {
+   "checkedVia": "source"
+  },
+  "system-design": {
+   "checkedVia": "source"
+  },
+  "ods": {
+   "checkedVia": "source"
+  },
+  "ossu-cs": {
+   "checkedVia": "source"
+  },
+  "django-docs": {
+   "checkedVia": "source"
+  },
+  "express-docs": {
+   "checkedVia": "source"
+  },
+  "nestjs-docs": {
+   "checkedVia": "source"
+  },
+  "openapi-learn": {
+   "checkedVia": "source"
+  },
+  "graphql-docs": {
+   "checkedVia": "source"
+  },
+  "prisma-docs": {
+   "checkedVia": "source"
+  },
+  "rabbitmq-docs": {
+   "checkedVia": "source"
+  },
+  "go-tour": {
+   "checkedVia": "source"
+  },
+  "rust-book": {
+   "checkedVia": "source"
+  },
+  "fullstackopen": {
+   "checkedVia": "source"
+  },
+  "nextjs-docs": {
+   "checkedVia": "source"
+  },
+  "vue-docs": {
+   "checkedVia": "source"
+  },
+  "vite-docs": {
+   "checkedVia": "source"
+  },
+  "tailwind-docs": {
+   "checkedVia": "source"
+  },
+  "storybook-docs": {
+   "checkedVia": "source"
+  },
+  "kotlin-docs": {
+   "checkedVia": "source"
+  },
+  "flutter-docs": {
+   "checkedVia": "source"
+  },
+  "react-native-docs": {
+   "checkedVia": "source"
+  },
+  "expo-docs": {
+   "checkedVia": "source"
+  },
+  "swift-book": {
+   "checkedVia": "source"
+  },
+  "godot-docs": {
+   "checkedVia": "source"
+  },
+  "learn-gdscript": {
+   "checkedVia": "source"
+  },
+  "game-patterns": {
+   "checkedVia": "source"
+  },
+  "nature-of-code": {
+   "checkedVia": "source"
+  },
+  "ethereum-dev": {
+   "checkedVia": "source"
+  },
+  "solidity-docs": {
+   "checkedVia": "source"
+  },
+  "mastering-ethereum": {
+   "checkedVia": "source"
+  },
+  "mastering-bitcoin": {
+   "checkedVia": "source"
+  },
+  "openzeppelin": {
+   "checkedVia": "source"
+  },
+  "foundry-book": {
+   "checkedVia": "source"
+  },
+  "ethernaut": {
+   "checkedVia": "source"
+  },
+  "contract-security": {
+   "checkedVia": "source"
+  },
+  "selenium-docs": {
+   "checkedVia": "source"
+  },
+  "cypress-docs": {
+   "checkedVia": "source"
+  },
+  "k6-docs": {
+   "checkedVia": "source"
+  },
+  "js-testing": {
+   "checkedVia": "source"
+  },
+  "govuk-design": {
+   "checkedVia": "source"
+  },
+  "uswds": {
+   "checkedVia": "source"
+  },
+  "18f-methods": {
+   "checkedVia": "source"
+  },
+  "carbon": {
+   "checkedVia": "source"
+  },
+  "finops": {
+   "checkedVia": "source"
+  },
+  "cnp3": {
+   "checkedVia": "source"
+  },
+  "frr": {
+   "checkedVia": "source"
+  },
+  "containerlab": {
+   "checkedVia": "source"
+  },
+  "mininet": {
+   "checkedVia": "source"
+  },
+  "ostep-projects": {
+   "checkedVia": "source"
+  },
+  "freertos-book": {
+   "checkedVia": "source"
+  },
+  "zephyr-docs": {
+   "checkedVia": "source"
+  },
+  "arduino-docs": {
+   "checkedVia": "source"
+  },
+  "raspberrypi-docs": {
+   "checkedVia": "source"
+  },
+  "esp-idf": {
+   "checkedVia": "source"
+  },
+  "micropython": {
+   "checkedVia": "source"
+  },
+  "embedded-rust": {
+   "checkedVia": "source"
+  },
+  "quantum-leaps": {
+   "checkedVia": "source"
+  },
+  "bootlin": {
+   "checkedVia": "source"
+  },
+  "tflite-micro": {
+   "checkedVia": "source"
+  },
+  "edge-impulse": {
+   "checkedVia": "source"
+  },
+  "mqtt": {
+   "checkedVia": "source"
+  },
+  "mosquitto": {
+   "checkedVia": "source"
+  },
+  "node-red": {
+   "checkedVia": "source"
+  },
+  "home-assistant": {
+   "checkedVia": "source"
+  },
+  "riscv-manual": {
+   "checkedVia": "source"
+  },
+  "projf": {
+   "checkedVia": "source"
+  },
+  "yosys": {
+   "checkedVia": "source"
+  },
+  "cocotb": {
+   "checkedVia": "source"
+  },
+  "gem5": {
+   "checkedVia": "source"
+  },
+  "pysdr": {
+   "checkedVia": "source"
+  },
+  "gnuradio": {
+   "checkedVia": "source"
+  },
+  "open5gs": {
+   "checkedVia": "source"
+  },
+  "sionna": {
+   "checkedVia": "source"
+  },
+  "python-control": {
+   "checkedVia": "source"
+  },
+  "kalman-book": {
+   "checkedVia": "source"
+  },
+  "ros2-docs": {
+   "checkedVia": "source"
+  },
+  "nav2": {
+   "checkedVia": "source"
+  },
+  "moveit": {
+   "checkedVia": "source"
+  },
+  "gazebo": {
+   "checkedVia": "source"
+  },
+  "webots": {
+   "checkedVia": "source"
+  },
+  "modern-robotics": {
+   "checkedVia": "source"
+  },
+  "python-robotics": {
+   "checkedVia": "source"
+  },
+  "autonomous-robots": {
+   "checkedVia": "source"
+  },
+  "underactuated": {
+   "checkedVia": "source"
+  },
+  "openplc": {
+   "checkedVia": "source"
+  },
+  "opcua-asyncio": {
+   "checkedVia": "source"
+  },
+  "pymodbus": {
+   "checkedVia": "source"
+  },
+  "openmodelica": {
+   "checkedVia": "source"
+  },
+  "freecad-docs": {
+   "checkedVia": "source"
+  },
+  "openscad": {
+   "checkedVia": "source"
+  },
+  "cadquery": {
+   "checkedVia": "source"
+  },
+  "engineering-statics": {
+   "checkedVia": "source"
+  },
+  "cantera": {
+   "checkedVia": "source"
+  },
+  "coolprop": {
+   "checkedVia": "source"
+  },
+  "dolfinx-tutorial": {
+   "checkedVia": "source"
+  },
+  "su2": {
+   "checkedVia": "source"
+  },
+  "aerosandbox": {
+   "checkedVia": "source"
+  },
+  "openvsp": {
+   "checkedVia": "source"
+  },
+  "openrocket": {
+   "checkedVia": "source"
+  },
+  "jsbsim": {
+   "checkedVia": "source"
+  },
+  "openmdao": {
+   "checkedVia": "source"
+  },
+  "px4": {
+   "checkedVia": "source"
+  },
+  "ardupilot": {
+   "checkedVia": "source"
+  },
+  "skyfield": {
+   "checkedVia": "source"
+  },
+  "fprime": {
+   "checkedVia": "source"
+  },
+  "opensees": {
+   "checkedVia": "source"
+  },
+  "pynite": {
+   "checkedVia": "source"
+  },
+  "concrete-properties": {
+   "checkedVia": "source"
+  },
+  "ifcopenshell": {
+   "checkedVia": "source"
+  },
+  "qgis-docs": {
+   "checkedVia": "source"
+  },
+  "epanet": {
+   "checkedVia": "source"
+  },
+  "swmm": {
+   "checkedVia": "source"
+  },
+  "modflow": {
+   "checkedVia": "source"
+  },
+  "openaq": {
+   "checkedVia": "source"
+  },
+  "brightway": {
+   "checkedVia": "source"
+  },
+  "watertap": {
+   "checkedVia": "source"
+  },
+  "dwsim": {
+   "checkedVia": "source"
+  },
+  "thermo-py": {
+   "checkedVia": "source"
+  },
+  "cbe30338": {
+   "checkedVia": "source"
+  },
+  "biosteam": {
+   "checkedVia": "source"
+  },
+  "neurokit": {
+   "checkedVia": "source"
+  },
+  "mne": {
+   "checkedVia": "source"
+  },
+  "slicer": {
+   "checkedVia": "source"
+  },
+  "pydicom": {
+   "checkedVia": "source"
+  },
+  "monai": {
+   "checkedVia": "source"
+  },
+  "biopython": {
+   "checkedVia": "source"
+  },
+  "simpleitk": {
+   "checkedVia": "source"
+  },
+  "ortools": {
+   "checkedVia": "source"
+  },
+  "pulp": {
+   "checkedVia": "source"
+  },
+  "pyomo-cookbook": {
+   "checkedVia": "source"
+  },
+  "mo-book": {
+   "checkedVia": "source"
+  },
+  "ciw": {
+   "checkedVia": "source"
+  },
+  "openstax-physics": {
+   "checkedVia": "source"
+  },
+  "openstax-college-physics": {
+   "checkedVia": "source"
+  },
+  "openstax-calculus": {
+   "checkedVia": "source"
+  },
+  "openstax-chemistry": {
+   "checkedVia": "source"
+  },
+  "openstax-anatomy": {
+   "checkedVia": "source"
+  },
+  "openstax-statistics": {
+   "checkedVia": "source"
+  },
+  "openstax-algebra": {
+   "checkedVia": "source"
+  },
+  "openstax-biology": {
+   "checkedVia": "source"
+  },
+  "openstax-microbiology": {
+   "checkedVia": "source"
+  },
+  "openstax-python": {
+   "checkedVia": "source"
+  },
+  "openstax-workplace": {
+   "checkedVia": "source"
+  },
+  "langgraph": {
+   "checkedVia": "source"
+  },
+  "opentelemetry": {
+   "checkedVia": "source"
+  },
+  "argocd": {
+   "checkedVia": "source"
+  },
+  "helm": {
+   "checkedVia": "source"
+  },
+  "kind": {
+   "checkedVia": "source"
+  },
+  "localstack": {
+   "checkedVia": "source"
+  },
+  "twelve-factor": {
+   "checkedVia": "source"
+  },
+  "azure-docs": {
+   "checkedVia": "source"
+  },
+  "kicad-docs": {
+   "checkedVia": "source"
+  },
+  "webdev": {
+   "checkedVia": "source"
+  },
+  "mariadb-docs": {
+   "checkedVia": "source"
+  },
+  "sqlite-docs": {
+   "checkedVia": "source"
+  },
+  "patroni": {
+   "checkedVia": "source"
+  },
+  "pgbouncer": {
+   "checkedVia": "source"
+  },
+  "dbeaver-docs": {
+   "checkedVia": "source"
+  },
+  "cassandra-docs": {
+   "checkedVia": "source"
+  },
+  "clickhouse-docs": {
+   "checkedVia": "source"
+  },
+  "arrow-docs": {
+   "checkedVia": "source"
+  },
+  "beam-docs": {
+   "checkedVia": "source"
+  },
+  "hive-docs": {
+   "checkedVia": "source"
+  },
+  "pygame": {
+   "checkedVia": "source"
+  },
+  "raylib": {
+   "checkedVia": "source"
+  },
+  "libgdx": {
+   "checkedVia": "source"
+  },
+  "book-of-shaders": {
+   "checkedVia": "source"
+  },
+  "tiled": {
+   "checkedVia": "source"
+  },
+  "learnopengl": {
+   "checkedVia": "source"
+  },
+  "phaser": {
+   "checkedVia": "source"
+  },
+  "p5js": {
+   "checkedVia": "source"
+  },
+  "hardhat": {
+   "checkedVia": "source"
+  },
+  "eips": {
+   "checkedVia": "source"
+  },
+  "slither": {
+   "checkedVia": "source"
+  },
+  "secure-contracts": {
+   "checkedVia": "source"
+  },
+  "ethers-docs": {
+   "checkedVia": "source"
+  },
+  "ipfs-docs": {
+   "checkedVia": "source"
+  },
+  "fabric-docs": {
+   "checkedVia": "source"
+  },
+  "bitcoin-core": {
+   "checkedVia": "source"
+  },
+  "winget": {
+   "checkedVia": "source"
+  },
+  "snipe-it": {
+   "checkedVia": "source"
+  },
+  "glpi": {
+   "checkedVia": "source"
+  },
+  "ventoy": {
+   "checkedVia": "source"
+  },
+  "memtest": {
+   "checkedVia": "source"
+  },
+  "keepassxc": {
+   "checkedVia": "source"
+  },
+  "rustdesk": {
+   "checkedVia": "source"
+  },
+  "sleuthkit": {
+   "checkedVia": "source"
+  },
+  "timesketch": {
+   "checkedVia": "source"
+  },
+  "hayabusa": {
+   "checkedVia": "source"
+  },
+  "chainsaw": {
+   "checkedVia": "source"
+  },
+  "cyberchef": {
+   "checkedVia": "source"
+  },
+  "exiftool": {
+   "checkedVia": "source"
+  },
+  "artifacts": {
+   "checkedVia": "source"
+  },
+  "transformers-docs": {
+   "checkedVia": "source"
+  },
+  "sentence-transformers": {
+   "checkedVia": "source"
+  },
+  "gensim-docs": {
+   "checkedVia": "source"
+  },
+  "stanza": {
+   "checkedVia": "source"
+  },
+  "faiss": {
+   "checkedVia": "source"
+  },
+  "nowinandroid": {
+   "checkedVia": "source"
+  },
+  "compose-samples": {
+   "checkedVia": "source"
+  },
+  "fastlane": {
+   "checkedVia": "source"
+  },
+  "netbox": {
+   "checkedVia": "source"
+  },
+  "netmiko": {
+   "checkedVia": "source"
+  },
+  "nornir": {
+   "checkedVia": "source"
+  },
+  "openwrt": {
+   "checkedVia": "source"
+  },
+  "iperf": {
+   "checkedVia": "source"
+  },
+  "ns3": {
+   "checkedVia": "source"
+  },
+  "penpot": {
+   "checkedVia": "source"
+  },
+  "a11y-project": {
+   "checkedVia": "source"
+  },
+  "material-web": {
+   "checkedVia": "source"
+  },
+  "pandapower": {
+   "checkedVia": "source"
+  },
+  "pypsa": {
+   "checkedVia": "source"
+  },
+  "pvlib": {
+   "checkedVia": "source"
+  },
+  "qucs-s": {
+   "checkedVia": "source"
+  },
+  "openroad": {
+   "checkedVia": "source"
+  },
+  "skywater": {
+   "checkedVia": "source"
+  },
+  "asterisk-docs": {
+   "checkedVia": "source"
+  },
+  "kamailio": {
+   "checkedVia": "source"
+  },
+  "platformio": {
+   "checkedVia": "source"
+  },
+  "tinyusb": {
+   "checkedVia": "source"
+  },
+  "compiler-explorer": {
+   "checkedVia": "source"
+  },
+  "nginx-docs": {
+   "checkedVia": "source"
+  },
+  "k3s-docs": {
+   "checkedVia": "source"
+  },
+  "systemd-docs": {
+   "checkedVia": "source"
+  },
+  "eslint-docs": {
+   "checkedVia": "source"
+  },
+  "vitest": {
+   "checkedVia": "source"
+  },
+  "hypothesis-docs": {
+   "checkedVia": "source"
+  },
+  "allure": {
+   "checkedVia": "source"
+  },
+  "calculix": {
+   "checkedVia": "source"
+  },
+  "openfoam": {
+   "checkedVia": "source"
+  },
+  "stable-baselines": {
+   "checkedVia": "source"
+  },
+  "fast-downward": {
+   "checkedVia": "source"
+  },
+  "plotly-docs": {
+   "checkedVia": "source"
+  },
+  "streamlit": {
+   "checkedVia": "source"
+  },
+  "ocw-circuits": {
+   "checkedVia": "listing"
+  },
+  "ocw-circuits-labs": {
+   "checkedVia": "listing"
+  },
+  "ocw-signals": {
+   "checkedVia": "listing"
+  },
+  "ocw-signals-video": {
+   "checkedVia": "listing"
+  },
+  "ocw-computation-structures": {
+   "checkedVia": "listing"
+  },
+  "ocw-feedback-control": {
+   "checkedVia": "listing"
+  },
+  "ocw-ll-mechanical": {
+   "checkedVia": "listing"
+  },
+  "ocw-machine-design": {
+   "checkedVia": "listing"
+  },
+  "ocw-heat-mass": {
+   "checkedVia": "listing"
+  },
+  "ocw-manufacturing": {
+   "checkedVia": "listing"
+  },
+  "ocw-mechanics-materials": {
+   "checkedVia": "page"
+  },
+  "ocw-mechanics-materials-2": {
+   "checkedVia": "listing"
+  },
+  "ocw-heat-transfer": {
+   "checkedVia": "listing"
+  },
+  "ocw-unified": {
+   "checkedVia": "listing"
+  },
+  "ocw-unified-fluids": {
+   "checkedVia": "listing"
+  },
+  "ocw-unified-thermo": {
+   "checkedVia": "listing"
+  },
+  "ocw-aerodynamics": {
+   "checkedVia": "listing"
+  },
+  "ocw-aerospace-dynamics": {
+   "checkedVia": "listing"
+  },
+  "ocw-dynamics": {
+   "checkedVia": "listing"
+  },
+  "ocw-environment-transport": {
+   "checkedVia": "listing"
+  },
+  "ocw-engineering-mechanics": {
+   "checkedVia": "listing"
+  },
+  "ocw-groundwater": {
+   "checkedVia": "listing"
+  },
+  "ocw-water-quality": {
+   "checkedVia": "listing"
+  },
+  "ocw-water-systems": {
+   "checkedVia": "listing"
+  },
+  "ocw-reaction-engineering": {
+   "checkedVia": "listing"
+  },
+  "ocw-separation": {
+   "checkedVia": "listing"
+  },
+  "ocw-bio-separation": {
+   "checkedVia": "listing"
+  },
+  "ocw-chem-transport": {
+   "checkedVia": "listing"
+  },
+  "ocw-biomolecular-kinetics": {
+   "checkedVia": "listing"
+  },
+  "ocw-algorithms": {
+   "checkedVia": "listing"
+  },
+  "ocw-algorithms-2011": {
+   "checkedVia": "listing"
+  },
+  "ocw-algorithms-advanced": {
+   "checkedVia": "listing"
+  },
+  "ocw-optimization-management": {
+   "checkedVia": "listing"
+  },
+  "ocw-optimization": {
+   "checkedVia": "listing"
+  },
+  "nasa-bga": {
+   "checkedVia": "listing"
+  },
+  "nasa-bga-tours": {
+   "checkedVia": "listing"
+  },
+  "epa-basins": {
+   "checkedVia": "listing"
+  },
+  "learncheme": {
+   "checkedVia": "listing"
+  },
+  "nand2tetris": {
+   "checkedVia": "listing"
+  },
+  "nand2tetris-projects": {
+   "checkedVia": "listing"
+  },
+  "aac-textbook": {
+   "checkedVia": "listing"
+  },
+  "aac-plc": {
+   "checkedVia": "listing"
+  },
+  "hdlbits": {
+   "checkedVia": "listing"
+  },
+  "netacad-networking-basics": {
+   "checkedVia": "listing"
+  },
+  "netacad-hardware-basics": {
+   "checkedVia": "listing"
+  },
+  "inductive-university": {
+   "checkedVia": "listing"
+  },
+  "fe-mechanical-spec": {
+   "checkedVia": "listing"
+  },
+  "fe-electrical-spec": {
+   "checkedVia": "listing"
+  },
+  "fe-industrial-spec": {
+   "checkedVia": "listing"
+  },
+  "fe-chemical-spec": {
+   "checkedVia": "listing"
+  },
+  "fe-other-spec": {
+   "checkedVia": "listing"
+  },
+  "ocw-robotics": {
+   "checkedVia": "listing"
+  },
+  "ocw-digital-communications": {
+   "checkedVia": "listing"
+  },
+  "ocw-wireless-intro": {
+   "checkedVia": "listing"
+  },
+  "ocw-wireless": {
+   "checkedVia": "listing"
+  },
+  "ocw-system-dynamics": {
+   "checkedVia": "listing"
+  },
+  "ocw-system-dynamics-build": {
+   "checkedVia": "listing"
+  },
+  "ocw-ai-101": {
+   "checkedVia": "listing"
+  },
+  "ocw-analytics-edge": {
+   "checkedVia": "listing"
+  },
+  "ocw-cad": {
+   "checkedVia": "listing"
+  },
+  "ocw-classical-mechanics": {
+   "checkedVia": "listing"
+  },
+  "ocw-calculus": {
+   "checkedVia": "listing"
+  },
+  "ocw-biology": {
+   "checkedVia": "listing"
+  },
+  "ocw-solid-state-chemistry": {
+   "checkedVia": "listing"
+  },
+  "ocw-sustainable-energy": {
+   "checkedVia": "listing"
+  },
+  "ocw-climate-action": {
+   "checkedVia": "listing"
+  },
+  "ocw-technical-communication": {
+   "checkedVia": "listing"
+  },
+  "messer-sy0-701": {
+   "checkedVia": "listing"
+  },
+  "messer-sy0-801": {
+   "checkedVia": "listing"
+  },
+  "cs50-cybersecurity": {
+   "checkedVia": "listing"
+  },
+  "cs50-sql": {
+   "checkedVia": "listing"
+  },
+  "portswigger-paths": {
+   "checkedVia": "listing"
+  },
+  "google-sre-book": {
+   "checkedVia": "listing"
+  },
+  "google-sre-workbook": {
+   "checkedVia": "listing"
+  },
+  "google-sre-emergency": {
+   "checkedVia": "listing"
+  },
+  "android-basics-compose": {
+   "checkedVia": "listing"
+  },
+  "apple-develop-in-swift": {
+   "checkedVia": "listing"
+  },
+  "nng-ux-basics": {
+   "checkedVia": "listing"
+  },
+  "laws-of-ux": {
+   "checkedVia": "listing"
+  },
+  "osha-library": {
+   "checkedVia": "listing"
+  },
+  "osha-construction": {
+   "checkedVia": "listing"
+  },
+  "nptel-industrial-safety": {
+   "checkedVia": "listing"
+  },
+  "nptel-construction-safety": {
+   "checkedVia": "listing"
+  },
+  "nptel-courses": {
+   "checkedVia": "listing"
+  },
+  "fhwa-structures-training": {
+   "checkedVia": "listing"
+  },
+  "fhwa-local-aid-catalog": {
+   "checkedVia": "listing"
+  }
+ },
+ "certifications": {
+  "ncees-fe": {
+   "name": "Fundamentals of Engineering (FE) exam",
+   "issuer": "NCEES",
+   "url": "https://ncees.org/exams/fe-exam/"
+  },
+  "cisco-ccna": {
+   "name": "Cisco Certified Network Associate (CCNA)",
+   "issuer": "Cisco",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html"
+  },
+  "istqb-certifications": {
+   "name": "ISTQB software testing certifications",
+   "issuer": "ISTQB",
+   "url": "https://istqb.org/certifications/"
+  },
+  "asq-cssgb": {
+   "name": "Six Sigma Green Belt Certification",
+   "issuer": "ASQ",
+   "url": "https://www.asq.org/cert/six-sigma-green-belt"
+  },
+  "asq-six-sigma": {
+   "name": "Six Sigma Certifications",
+   "issuer": "ASQ",
+   "url": "https://www.asq.org/cert/catalog/six-sigma"
+  },
+  "giac-gcfe": {
+   "name": "GIAC Certified Forensic Examiner (GCFE)",
+   "issuer": "GIAC Certifications",
+   "url": "https://www.giac.org/certifications/certified-forensic-examiner-gcfe"
+  },
+  "comptia-certifications": {
+   "name": "CompTIA certifications",
+   "issuer": "CompTIA",
+   "url": "https://www.comptia.org/en-us/"
+  },
+  "hashicorp-terraform-associate": {
+   "name": "Terraform Associate",
+   "issuer": "HashiCorp",
+   "url": "https://developer.hashicorp.com/certifications/terraform-associate"
+  },
+  "google-associate-cloud-engineer": {
+   "name": "Associate Cloud Engineer Certification",
+   "issuer": "Google Cloud",
+   "url": "https://cloud.google.com/learn/certification/cloud-engineer"
+  },
+  "cncf-cka": {
+   "name": "Certified Kubernetes Administrator (CKA)",
+   "issuer": "Cloud Native Computing Foundation and The Linux Foundation",
+   "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/"
+  },
+  "cncf-certifications": {
+   "name": "Cloud Native Certifications",
+   "issuer": "Cloud Native Computing Foundation",
+   "url": "https://www.cncf.io/training/certification/"
+  },
+  "microsoft-certifications": {
+   "name": "Microsoft certifications (Browse Credentials)",
+   "issuer": "Microsoft",
+   "url": "https://learn.microsoft.com/en-us/credentials/browse/?credential_types=certification"
+  },
+  "giac-certifications": {
+   "name": "GIAC Certifications",
+   "issuer": "GIAC Certifications",
+   "url": "https://www.giac.org/certifications"
+  },
+  "linux-foundation-certifications": {
+   "name": "Linux Foundation certifications",
+   "issuer": "The Linux Foundation",
+   "url": "https://training.linuxfoundation.org/certification-catalog/"
+  },
+  "aws-cloud-practitioner": {
+   "name": "AWS Certified Cloud Practitioner",
+   "issuer": "Amazon Web Services"
+  },
+  "aws-solutions-architect": {
+   "name": "AWS Certified Solutions Architect, Associate",
+   "issuer": "Amazon Web Services"
+  },
+  "comptia-a": {
+   "name": "CompTIA A+",
+   "issuer": "CompTIA"
+  },
+  "comptia-network": {
+   "name": "CompTIA Network+",
+   "issuer": "CompTIA"
+  },
+  "comptia-security": {
+   "name": "CompTIA Security+",
+   "issuer": "CompTIA"
+  },
+  "oscp": {
+   "name": "OffSec Certified Professional (OSCP)",
+   "issuer": "OffSec"
+  },
+  "rhcsa": {
+   "name": "Red Hat Certified System Administrator (RHCSA)",
+   "issuer": "Red Hat"
+  },
+  "lpic-1": {
+   "name": "LPIC-1 Linux Administrator",
+   "issuer": "Linux Professional Institute"
+  },
+  "cswa": {
+   "name": "Certified SOLIDWORKS Associate (CSWA)",
+   "issuer": "Dassault Systemes"
+  },
+  "pmp": {
+   "name": "Project Management Professional (PMP)",
+   "issuer": "Project Management Institute"
+  },
+  "psm": {
+   "name": "Professional Scrum Master I",
+   "issuer": "Scrum.org"
+  },
+  "pe-licence": {
+   "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+   "issuer": "The engineering council of the country"
+  },
+  "ms-powerbi": {
+   "name": "Microsoft Power BI Data Analyst",
+   "issuer": "Microsoft"
+  },
+  "ms-azure-fundamentals": {
+   "name": "Microsoft Azure Fundamentals",
+   "issuer": "Microsoft"
+  },
+  "oracle-dba": {
+   "name": "Oracle Database certifications",
+   "issuer": "Oracle"
+  },
+  "kcna": {
+   "name": "Kubernetes and Cloud Native Associate (KCNA)",
+   "issuer": "Cloud Native Computing Foundation"
+  }
+ }
+}

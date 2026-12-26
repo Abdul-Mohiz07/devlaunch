@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Stethoscope, CheckCircle2, AlertTriangle, Info, Wrench, Loader2 } from 'lucide-react';
 import { api } from '../lib/api';
+import { NextLessonTools, type View as LearningView } from './learning/ui';
 
 interface DoctorPageProps {
   primaryFieldId: string;
+  onOpenLearning: (view: LearningView) => void;
 }
 
-export const DoctorPage: React.FC<DoctorPageProps> = ({ primaryFieldId }) => {
+export const DoctorPage: React.FC<DoctorPageProps> = ({ primaryFieldId, onOpenLearning }) => {
   const [reports, setReports] = useState<any[]>([]);
   const [scanningMode, setScanningMode] = useState<string | null>(null);
   const [fixResult, setFixResult] = useState<string | null>(null);
@@ -72,6 +74,8 @@ export const DoctorPage: React.FC<DoctorPageProps> = ({ primaryFieldId }) => {
           ))}
         </div>
       </div>
+
+      <NextLessonTools onOpen={onOpenLearning} />
 
       {fixResult && (
         <div className="p-3 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-sm text-cyan-200">

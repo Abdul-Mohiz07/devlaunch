@@ -1,7 +1,8 @@
+import fs from 'node:fs';
 import type { CurriculumResource } from '@devlaunch/shared';
 
-/** One entry per course or book, shared by the disciplines that use it. Opened and compared on the day in `checkedOn`. */
-export const RESOURCES: CurriculumResource[] = [
+/** One entry per course or book, shared by the disciplines that use it. These pages were opened on the day in `checkedOn`. */
+const OPENED: CurriculumResource[] = [
   {
     id: 'openstax-data-science', title: 'Principles of Data Science', provider: 'OpenStax, Rice University',
     url: 'https://openstax.org/books/principles-data-science/pages/1-introduction',
@@ -142,5 +143,12 @@ export const RESOURCES: CurriculumResource[] = [
     access: 'Free, no account needed', certificate: 'None',
     prerequisites: 'Python functions', outcome: 'Offer a Python function as a web service with checked inputs', checkedOn: '2026-12-26',
   },
+];
+
+/** The larger part of the library is a data file. Each entry says how it was checked. */
+const file = new URL('./content/resources.json', import.meta.url);
+export const RESOURCES: CurriculumResource[] = [
+  ...OPENED.map((r) => ({ ...r, checkedVia: 'page' as const })),
+  ...(JSON.parse(fs.readFileSync(file, 'utf8')) as CurriculumResource[]),
 ];
 export const RESOURCE_MAP = new Map(RESOURCES.map((r) => [r.id, r]));

@@ -65,7 +65,7 @@ export const LibraryView: React.FC<Props> = ({ fieldName, go }) => {
   const { data, error } = useLoad(api.learning.library);
   return (
     <Page title="Courses and books" tab="library" go={go}>
-      <p className="max-w-2xl text-slate-300">Every entry was opened and compared on the date shown. Prices change, so look at the provider’s page before you pay for anything.</p>
+      <p className="max-w-2xl text-slate-300">Each entry says how and when it was checked. Prices change, so look at the provider’s page before you pay for anything.</p>
       <Problem text={error} />
       {data ? <ResourceLibrary resources={data.resources} fieldName={fieldName} /> : !error && <Loading />}
     </Page>

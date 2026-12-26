@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 
 export const LEVEL_NAMES: Record<string, string> = {
@@ -9,6 +9,69 @@ export const COST: Record<string, string> = {
 };
 export const TYPES: Record<string, string> = {
   course: 'Course', video: 'Video', playlist: 'Video series', documentation: 'Documentation', interactive: 'Interactive', book: 'Book', paper: 'Paper', practice: 'Practice',
+};
+
+/** The seven states of a learning path. People take the last two steps. */
+export const STATUS_TEXT: Record<string, string> = {
+  not_started: 'Not started', in_preparation: 'In preparation', content_written: 'Content written', awaiting_human_review: 'Awaiting human review',
+  awaiting_learner_trial: 'Awaiting learner trial', complete: 'Completed and approved',
+};
+const STEP_TEXT: Record<string, string> = {
+  content_written: 'Content written', checks_passed: 'Automatic checks passed', human_review: 'Human review', learner_trial: 'Learner trial',
+};
+export const StatusSteps: React.FC<{ status: string; steps: any[] }> = ({ status, steps }) => (
+  <details className="max-w-2xl rounded-lg border border-slate-700 p-3 text-sm">
+    <summary className="cursor-pointer text-slate-200">Status of this path: <strong className={status === 'complete' ? 'text-emerald-300' : 'text-amber-200'}>{STATUS_TEXT[status]}</strong></summary>
+    <ol className="mt-3 space-y-2">
+      {steps.filter((s) => s.needed).map((s) => (
+        <li key={s.step} className="grid grid-cols-[6.5rem_1fr] gap-x-3">
+          <span className={s.done ? 'text-emerald-300' : 'text-amber-200'}>{s.done ? 'Done' : 'Open'}</span>
+          <span className="text-slate-300"><strong className="font-medium text-slate-100">{STEP_TEXT[s.step]}.</strong> {s.note}</span>
+        </li>
+      ))}
+    </ol>
+  </details>
+);
+
+const LANGUAGES: Record<string, string> = {
+  python: 'Python', javascript: 'JavaScript', typescript: 'TypeScript', c: 'C', cpp: 'C++', java: 'Java', go: 'Go', rust: 'Rust', bash: 'Shell', sql: 'SQL', verilog: 'Verilog',
+  octave: 'Octave', spice: 'SPICE', solidity: 'Solidity', jsx: 'React (JSX)', tsx: 'React (TSX)', css: 'CSS', html: 'HTML', json: 'JSON', yaml: 'YAML', kotlin: 'Kotlin', swift: 'Swift',
+  dart: 'Dart', gdscript: 'GDScript', dockerfile: 'Dockerfile', hcl: 'Terraform', powershell: 'PowerShell', text: 'Text', xml: 'XML', csharp: 'C#', assembly: 'Assembly', glsl: 'GLSL', nginx: 'nginx', ini: 'Configuration', dax: 'DAX', st: 'Structured text',
+};
+export const languageName = (lang?: string) => LANGUAGES[lang ?? 'python'] ?? lang ?? 'Code';
+
+const TOOL_TEXT: Record<string, string> = { installed: 'installed', missing: 'not found', not_scanned: 'not checked yet', web: 'runs in the browser' };
+/** The programs of a lesson or project with their state on this computer, and the way to get what is missing */
+export const ToolCheck: React.FC<{ tools: any[]; other?: string[]; onNavigate: (s: any) => void; onError: (text: string) => void }> = ({ tools, other, onNavigate, onError }) => {
+  if (!tools.length && !other?.length) return null;
+  const missing = tools.filter((t) => t.state === 'missing' || t.state === 'not_scanned');
+  return (
+    <section aria-label="Software for this lesson" className="space-y-3 rounded-lg border border-slate-800 p-4 text-sm">
+      {tools.length > 0 && (
+        <ul className="flex flex-wrap gap-x-6 gap-y-1">
+          {tools.map((t) => (
+            <li key={t.id} className="text-slate-200">
+              {t.name}:{' '}
+              <span className={t.state === 'installed' || t.state === 'web' ? 'text-emerald-300' : 'text-amber-300'}>
+                {TOOL_TEXT[t.state]}{t.state === 'installed' && t.version ? `, version ${t.version}` : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {other && other.length > 0 && <p className="text-slate-300">Also useful, but not installed by DevLaunch: {other.join(', ')}.</p>}
+      {tools.length > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {missing.length > 0 && (
+            <Secondary onClick={() => api.queueInstall(missing.map((t) => t.id)).then(() => onNavigate('installer'), (e: Error) => onError(e.message))}>Prepare installation</Secondary>
+          )}
+          <Secondary onClick={() => onNavigate('doctor')}>Check my computer</Secondary>
+          <Secondary onClick={() => onNavigate('toolkits')}>See the tools</Secondary>
+          <Secondary onClick={() => onNavigate('environments')}>Set up an environment</Secondary>
+        </div>
+      )}
+    </section>
+  );
 };
 
 export type View = { kind: 'home' } | { kind: 'discipline'; id: string } | { kind: 'module'; id: string } | { kind: 'project'; id: string }
@@ -127,4 +190,57 @@ export const EvidenceMark: React.FC<{ completed: boolean; evidence: string; scor
           ? 'In progress'
           : 'Not started';
   return <span className={`text-sm shrink-0 ${completed ? 'text-emerald-300' : evidence === 'none' ? 'text-slate-400' : 'text-amber-300'}`}>{text}</span>;
+};
+
+/** One line about the learning path of a field, for the pages outside the Learning Center */
+export const LearningPathLine: React.FC<{ fieldId: string; onOpen: (view: View) => void }> = ({ fieldId, onOpen }) => {
+  const [d, setD] = useState<any>(null);
+  useEffect(() => {
+    let current = true;
+    api.learning.catalogue().then((r) => current && setD(r.disciplines.find((x) => x.id === fieldId) ?? null), () => undefined);
+    return () => {
+      current = false;
+    };
+  }, [fieldId]);
+  if (!d) return null;
+  return (
+    <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300">
+      <span>
+        Learning path: {d.modules ? `${d.modules} modules and ${d.projects} projects, about ${d.hours} hours. ${d.modulesDone ? `You have completed ${d.modulesDone}. ` : ''}` : ''}
+        {STATUS_TEXT[d.status]}.
+      </span>
+      <Secondary onClick={() => onOpen({ kind: 'discipline', id: fieldId })}>Open learning path</Secondary>
+    </p>
+  );
+};
+
+/** What the next lesson needs, for the pages that look after the computer */
+export const NextLessonTools: React.FC<{ onOpen: (view: View) => void }> = ({ onOpen }) => {
+  const [next, setNext] = useState<any>(null);
+  useEffect(() => {
+    let current = true;
+    api.learning.overview().then(async (o) => {
+      const journey = o.journeys.find((j: any) => j.status === 'active' && j.primary && j.next) ?? o.journeys.find((j: any) => j.status === 'active' && j.next);
+      if (!journey) return;
+      const project = /-p\d-/.test(journey.next.moduleId);
+      const item = await (project ? api.learning.project(journey.next.moduleId) : api.learning.module(journey.next.moduleId));
+      if (current) setNext({ ...item, project, fieldName: journey.fieldName });
+    }).catch(() => undefined); // an extra hint: the page works without it
+    return () => {
+      current = false;
+    };
+  }, []);
+  if (!next || !next.tools.length) return null;
+  return (
+    <section aria-label="Your next lesson" className="p-4 rounded-xl border border-slate-800 text-sm text-slate-300 space-y-2">
+      <p>
+        Your next step in {next.fieldName} is <LinkButton onClick={() => onOpen({ kind: next.project ? 'project' : 'module', id: next.id })}>{next.title}</LinkButton>. It uses:
+      </p>
+      <ul className="flex flex-wrap gap-x-6">
+        {next.tools.map((t: any) => (
+          <li key={t.id}>{t.name}: <span className={t.state === 'installed' || t.state === 'web' ? 'text-emerald-300' : 'text-amber-300'}>{TOOL_TEXT[t.state]}</span></li>
+        ))}
+      </ul>
+    </section>
+  );
 };

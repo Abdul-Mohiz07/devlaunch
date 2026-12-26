@@ -10,17 +10,19 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import type { NavSection } from '../components/Layout';
+import type { View as LearningView } from './learning/ui';
 
 interface DashboardPageProps {
   data: any;
   onNavigate: (s: NavSection) => void;
+  onOpenLearning: (view: LearningView) => void;
   onScanTools: () => void;
   scanning: boolean;
 }
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, onScanTools, scanning }) => {
+export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, onOpenLearning, onScanTools, scanning }) => {
   if (!data) return null;
-  const { user, hardware, hardwareTier, primaryField, stats, latestDiagnostic, currentRoadmap, projects, learningIntelligence, recentActivity } = data;
+  const { user, hardware, hardwareTier, primaryField, stats, latestDiagnostic, currentRoadmap, projects, learningIntelligence, learningNext, recentActivity } = data;
 
   const milestones = currentRoadmap?.milestones || [];
   const completedMilestones = milestones.filter((m: any) => m.status === 'completed' || m.completed).length;
@@ -102,20 +104,26 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
       </div>
 
       {/* Next Best Learning Action */}
-      {nextAction && (
+      {(nextAction || learningNext) && (
         <div className="p-4 rounded-xl bg-gradient-to-r from-blue-600/15 to-cyan-500/10 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
               Recommended Next Learning Action
             </div>
-            <div className="text-base font-semibold text-slate-100 mt-0.5">{nextAction.title}</div>
-            <div className="text-xs text-slate-300 mt-0.5">{nextAction.reason}</div>
+            <div className="text-base font-semibold text-slate-100 mt-0.5">{learningNext?.title ?? nextAction.title}</div>
+            <div className="text-xs text-slate-300 mt-0.5">
+              {learningNext ? `${learningNext.modulesDone} of ${learningNext.modulesTotal} modules completed.` : nextAction.reason}
+            </div>
           </div>
           <button
-            onClick={() => onNavigate(nextAction.kind === 'project' ? 'projects' : 'roadmaps')}
+            onClick={() =>
+              learningNext
+                ? onOpenLearning({ kind: /-p\d-/.test(learningNext.moduleId) ? 'project' : 'module', id: learningNext.moduleId })
+                : onNavigate(nextAction.kind === 'project' ? 'projects' : 'roadmaps')
+            }
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-700 hover:bg-cyan-800 text-white shrink-0"
           >
-            Open {nextAction.kind === 'project' ? 'Project Lab' : 'Roadmap'}
+            {learningNext ? 'Continue learning' : `Open ${nextAction.kind === 'project' ? 'Project Lab' : 'Roadmap'}`}
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

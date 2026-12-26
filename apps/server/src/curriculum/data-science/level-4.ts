@@ -1,6 +1,6 @@
-import type { CurriculumLevel } from '@devlaunch/shared';
+import type { AuthoredLevel } from './authored.js';
 
-export const advanced: CurriculumLevel = {
+export const advanced: AuthoredLevel = {
   id: 'advanced',
   goal: 'Choose stronger methods for the right reasons, forecast over time, find structure without labels, and check whom a model treats badly.',
   modules: [

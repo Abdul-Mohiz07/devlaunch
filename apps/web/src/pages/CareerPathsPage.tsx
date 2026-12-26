@@ -2,15 +2,17 @@ import React from 'react';
 import { GitBranch, Star, Trash2, ArrowRight } from 'lucide-react';
 import { api } from '../lib/api';
 import type { NavSection } from '../components/Layout';
+import { LearningPathLine, type View as LearningView } from './learning/ui';
 
 interface CareerPathsPageProps {
   user: any;
   fields: any[];
   onRefresh: () => void;
   onNavigate: (s: NavSection) => void;
+  onOpenLearning: (view: LearningView) => void;
 }
 
-export const CareerPathsPage: React.FC<CareerPathsPageProps> = ({ user, fields, onRefresh, onNavigate }) => {
+export const CareerPathsPage: React.FC<CareerPathsPageProps> = ({ user, fields, onRefresh, onNavigate, onOpenLearning }) => {
   const activeIds: string[] = user?.activeFieldIds || [];
   const activeFields = activeIds.map((id) => fields.find((f) => f.id === id)).filter(Boolean);
   const availableFields = fields.filter((f) => !activeIds.includes(f.id));
@@ -53,6 +55,8 @@ export const CareerPathsPage: React.FC<CareerPathsPageProps> = ({ user, fields, 
                   <p className="text-xs text-slate-400 mt-1.5">{f.summary}</p>
                 </div>
               </div>
+
+              <div className="mt-4"><LearningPathLine fieldId={f.id} onOpen={onOpenLearning} /></div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 {!isPrimary && (

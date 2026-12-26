@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
 import { ResourceItem } from './DisciplineView';
-import { Bullets, Code, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, QuestionFields, SaveButton, Secondary, Section, type Go } from './ui';
+import { Bullets, Code, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, QuestionFields, SaveButton, Secondary, Section, ToolCheck, languageName, type Go } from './ui';
 
 interface Props {
   id: string;
@@ -64,31 +64,21 @@ export const ModuleView: React.FC<Props> = ({ id, fieldName, go, onNavigate }) =
 
       <Section title="What you will be able to do"><Bullets items={m.objectives} /></Section>
 
-      {m.toolIds.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
-          <span>You need: {m.toolIds.join(', ')}.</span>
-          <Secondary onClick={() => onNavigate('toolkits')}>See the tools</Secondary>
-          <Secondary
-            onClick={async () => {
-              try {
-                await api.queueInstall(m.toolIds);
-                onNavigate('installer');
-              } catch (e) {
-                setError((e as Error).message);
-              }
-            }}
-          >
-            Prepare installation
-          </Secondary>
-          <Secondary onClick={() => onNavigate('doctor')}>Check my computer</Secondary>
-        </div>
-      )}
+      <ToolCheck tools={m.tools} other={m.otherTools} onNavigate={onNavigate} onError={setError} />
+
+      <Section title="Words you will meet">
+        <dl className="space-y-1.5">
+          {m.terms.map((t: any) => (
+            <div key={t.term}><dt className="inline font-medium text-slate-100">{t.term}: </dt><dd className="inline text-slate-300">{t.meaning}</dd></div>
+          ))}
+        </dl>
+      </Section>
 
       {m.lesson.map((s: any) => (
         <section key={s.heading} className="space-y-3">
           <h2 className="text-xl font-semibold text-slate-100">{s.heading}</h2>
           {s.text.map((p: string) => <p key={p}>{p}</p>)}
-          {s.code && <Code label="Python">{s.code}</Code>}
+          {s.code && <Code label={languageName(s.lang)}>{s.code}</Code>}
           {s.output && <Code label="This prints">{s.output}</Code>}
         </section>
       ))}
@@ -130,6 +120,7 @@ export const ModuleView: React.FC<Props> = ({ id, fieldName, go, onNavigate }) =
 
       <Section title="Then">
         {m.projects.map((p: any) => <p key={p.id}>Use it in a project: <LinkButton onClick={() => go({ kind: 'project', id: p.id })}>{p.title}</LinkButton></p>)}
+        <p className="text-slate-300">{m.bridge}</p>
         <p className="text-sm text-slate-400">This module is complete when: {m.completion.join('; ')}.</p>
         {m.nextModule ? <Primary onClick={() => go({ kind: 'module', id: m.nextModule.id })}>Next: {m.nextModule.title}</Primary> : <p className="text-slate-300">This is the last module that is ready so far.</p>}
       </Section>

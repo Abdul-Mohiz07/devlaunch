@@ -12,6 +12,8 @@ interface Props {
   fields: any[];
   primaryFieldId: string;
   onNavigate: (section: NavSection) => void;
+  /** Set when another page opened a lesson, project or path directly */
+  start?: View | null;
 }
 
 let opened = false; // a reminder link counts once, not every time this page is shown again
@@ -22,8 +24,8 @@ function firstView(): View {
   return page ? { kind: 'discipline', id: page.fieldId } : { kind: 'home' };
 }
 
-export const LearningCenter: React.FC<Props> = ({ fields, primaryFieldId, onNavigate }) => {
-  const [view, setView] = useState<View>(firstView);
+export const LearningCenter: React.FC<Props> = ({ fields, primaryFieldId, onNavigate, start }) => {
+  const [view, setView] = useState<View>(() => start ?? firstView());
   const go = useCallback((next: View) => {
     setView(next);
     window.scrollTo(0, 0);

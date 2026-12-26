@@ -78,8 +78,8 @@ describe('Learning Center', () => {
     assert.equal(s.body.total, 83);
     d = (await call('GET', '/api/learning/disciplines/data-science')).body;
     assert.deepEqual([d.levels[0].achieved, d.levels[1].open, d.next.id], [true, true, 'ds-1-values']);
-    assert.equal(d.status, 'in_preparation');
-    assert.deepEqual(d.missing, ['a trial by a real learner'], 'passing the automatic checks alone is not "complete"');
+    assert.equal(d.status, 'awaiting_learner_trial', 'passing the automatic checks alone is not "complete"');
+    assert.deepEqual(d.steps.filter((x: any) => x.needed && !x.done).map((x: any) => x.step), ['learner_trial']);
   });
 
   it('calculates the remaining weeks from the hours that are left', async () => {

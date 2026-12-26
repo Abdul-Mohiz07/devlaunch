@@ -1,6 +1,6 @@
-import type { CurriculumLevel } from '@devlaunch/shared';
+import type { AuthoredLevel } from './authored.js';
 
-export const orientation: CurriculumLevel = {
+export const orientation: AuthoredLevel = {
   id: 'orientation',
   goal: 'Know what data scientists really do, decide whether you want to do it, and have a computer that is ready for the first line of code.',
   modules: [

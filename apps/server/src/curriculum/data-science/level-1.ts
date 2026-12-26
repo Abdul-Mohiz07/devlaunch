@@ -1,6 +1,6 @@
-import type { CurriculumLevel } from '@devlaunch/shared';
+import type { AuthoredLevel } from './authored.js';
 
-export const beginner: CurriculumLevel = {
+export const beginner: AuthoredLevel = {
   id: 'beginner',
   goal: 'Write small Python programs on your own that read a file, calculate honest summaries and save their history with Git.',
   modules: [

@@ -12,6 +12,7 @@ import { InstallerPage } from './pages/InstallerPage';
 import { DoctorPage } from './pages/DoctorPage';
 import { KnowledgePage, ProjectsPage } from './pages/LearningPages';
 import { LearningCenter } from './pages/LearningCenter';
+import type { View as LearningView } from './pages/learning/ui';
 import { ActivityPage, AiAssistantPage, EnvironmentsPage, SettingsPage, UpdatesPage } from './pages/SystemPages';
 
 export function App() {
@@ -20,6 +21,7 @@ export function App() {
   const [profile, setProfile] = useState<{ onboardingCompleted: boolean; user: any; hardware: any } | null>(null);
   const [fieldsData, setFieldsData] = useState<{ fields: any[]; comparisons: any[] }>({ fields: [], comparisons: [] });
   const [dashboard, setDashboard] = useState<any>(null);
+  const [learningView, setLearningView] = useState<LearningView | null>(null); // where another page wants to go in the Learning Center
   const [visit, setVisit] = useState(0); // choosing the Learning Center again leads back to its first page
   const [section, setSection] = useState<NavSection>(startPage() ? 'roadmaps' : 'overview');
   const [scanning, setScanning] = useState(false);
@@ -77,7 +79,12 @@ export function App() {
     loadAll();
   }, []);
 
-  const changeSection = (next: NavSection) => {
+  const openLearning = (view: LearningView) => {
+    setLearningView(view);
+    changeSection('roadmaps', true);
+  };
+  const changeSection = (next: NavSection, keepView = false) => {
+    if (!keepView) setLearningView(null);
     setSection(next);
     setVisit((n) => n + 1);
     window.scrollTo(0, 0);
@@ -147,11 +154,13 @@ export function App() {
         projects={catalogProjects}
         resources={catalogResources}
         onNavigate={changeSection}
+        onOpenLearning={openLearning}
       />
       {section === 'overview' && (
         <DashboardPage
           data={dashboard}
           onNavigate={changeSection}
+          onOpenLearning={openLearning}
           onScanTools={handleScanTools}
           scanning={scanning}
         />
@@ -162,6 +171,7 @@ export function App() {
           comparisons={fieldsData.comparisons}
           activeFieldIds={profile.user?.activeFieldIds || []}
           onRefresh={loadAll}
+          onOpenLearning={openLearning}
         />
       )}
       {section === 'careers' && (
@@ -170,6 +180,7 @@ export function App() {
           fields={fieldsData.fields}
           onRefresh={loadAll}
           onNavigate={changeSection}
+          onOpenLearning={openLearning}
         />
       )}
       {section === 'toolkits' && (
@@ -180,18 +191,18 @@ export function App() {
         />
       )}
       {section === 'installer' && <InstallerPage />}
-      {section === 'doctor' && <DoctorPage primaryFieldId={primaryFieldId} />}
+      {section === 'doctor' && <DoctorPage primaryFieldId={primaryFieldId} onOpenLearning={openLearning} />}
       {section === 'environments' && (
         <EnvironmentsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
       )}
       {section === 'roadmaps' && (
-        <LearningCenter key={visit} fields={fieldsData.fields} primaryFieldId={primaryFieldId} onNavigate={changeSection} />
+        <LearningCenter key={visit} start={learningView} fields={fieldsData.fields} primaryFieldId={primaryFieldId} onNavigate={changeSection} />
       )}
       {section === 'projects' && (
-        <ProjectsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
+        <ProjectsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} onOpenLearning={openLearning} />
       )}
       {section === 'ai' && <AiAssistantPage />}
-      {section === 'knowledge' && <KnowledgePage />}
+      {section === 'knowledge' && <KnowledgePage onOpenLearning={openLearning} />}
       {section === 'updates' && (
         <UpdatesPage
           onQueueUpdate={async (toolId) => {

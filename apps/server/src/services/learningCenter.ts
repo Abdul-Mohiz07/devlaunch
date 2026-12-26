@@ -4,9 +4,8 @@ import fs from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
 import { APP_VERSION, LEVELS, type Curriculum, type CurriculumModule, type Question } from '@devlaunch/shared';
 import { getPrimaryUser, listAllFields } from '../db/queries.js';
-import { CURRICULA, allProjects, disciplineStatus, findModule, findProject } from '../curriculum/index.js';
+import { CURRICULA, allProjects, disciplineStatus, findModule, findProject, statusSteps } from '../curriculum/index.js';
 import { RESOURCE_MAP } from '../curriculum/resources.js';
-import { missingForCompletion } from '../curriculum/validate.js';
 import type { JourneyForReminder } from './reminderService.js';
 
 export const PASS_PERCENT = 70;
@@ -50,19 +49,28 @@ export function syncCurriculum(db: DatabaseSync): void {
       stages = excluded.stages, expected_outcome = excluded.expected_outcome, estimated_hours = excluded.estimated_hours,
       testing_checklist = excluded.testing_checklist
   `);
-  for (const { project: p, fieldId, level } of allProjects()) {
+  db.exec('BEGIN'); // about 450 projects: one transaction instead of one per row
+  try {
+    for (const { project: p, fieldId, level } of allProjects()) {
     upsert.run(
       p.id, fieldId, p.title, levels[level], p.problem, JSON.stringify(p.skills), JSON.stringify(p.toolIds), JSON.stringify(p.skills),
       p.materials, JSON.stringify(p.steps.map((s) => `${s.title}: ${s.detail}`)), p.deliverables.join('; '), p.hours,
       JSON.stringify(p.rubric.map((r) => `${r.criterion}: ${r.full}`))
     );
   }
+  db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+
+  const applied = new Set((db.prepare("SELECT version FROM schema_migrations WHERE version LIKE '1.1.0-progress-%'").all() as Array<{ version: string }>).map((r) => r.version));
 
   for (const c of CURRICULA.values()) {
     for (const m of c.levels.flatMap((l) => l.modules)) {
       if (!m.replaces?.length) continue;
       const version = `1.1.0-progress-${m.id}`;
-      if (db.prepare('SELECT 1 FROM schema_migrations WHERE version = ?').get(version)) continue;
+      if (applied.has(version)) continue;
       const old = m.replaces
         .map((id) => db.prepare('SELECT status, notes FROM roadmap_milestones WHERE id = ?').get(id) as { status: string; notes: string } | undefined)
         .filter((o) => o !== undefined);
@@ -206,12 +214,23 @@ function milestones(c: Curriculum, p: ReturnType<typeof loadProgress>, weeklyHou
   return list;
 }
 
+export interface ToolState { id: string; name: string; state: 'installed' | 'missing' | 'not_scanned' | 'web'; version: string | null }
+/** Whether the programs of a lesson are on this computer, from the last scan. Nothing is guessed. */
+export function toolStates(db: DatabaseSync, ids: string[]): ToolState[] {
+  const get = db.prepare('SELECT t.name, t.is_cloud_based AS web, s.installed, s.detected_version AS version FROM software_tools t LEFT JOIN installed_tool_status s ON s.tool_id = t.id WHERE t.id = ?');
+  return ids.map((id) => {
+    const t = get.get(id) as { name: string; web: number; installed: number | null; version: string | null } | undefined;
+    const state = t?.web ? 'web' : t?.installed === null || t?.installed === undefined ? 'not_scanned' : t.installed ? 'installed' : 'missing';
+    return { id, name: t?.name ?? id, state, version: t?.version ?? null };
+  });
+}
+
 /** The browser gets questions without answers: they are marked here. */
 export const hideAnswer = (q: Question) => ({ ...q, answer: undefined, why: undefined });
 
 export function getDiscipline(db: DatabaseSync, fieldId: string) {
   const c = CURRICULA.get(fieldId);
-  if (!c) return { fieldId, status: 'in_preparation' as const, available: false as const };
+  if (!c) return { fieldId, status: disciplineStatus(fieldId), steps: statusSteps(fieldId), available: false as const };
   const p = loadProgress(db, c);
   const all = c.levels.flatMap((l) => l.modules);
   const hours = c.levels.reduce((sum, l) => sum + l.modules.reduce((n, m) => n + m.hours, 0) + (l.projects[0]?.hours ?? 0), 0);
@@ -224,7 +243,9 @@ export function getDiscipline(db: DatabaseSync, fieldId: string) {
     fieldId,
     available: true as const,
     status: disciplineStatus(fieldId),
-    missing: missingForCompletion(c),
+    steps: statusSteps(fieldId),
+    checks: c.checks ?? null,
+    career: c.career,
     introduction: c.introduction, whoFor: c.whoFor, prerequisites: c.prerequisites, start: c.start, equipment: c.equipment,
     careers: c.careers, readiness: c.readiness, specializations: c.specializations,
     journey: getJourney(db, fieldId),
@@ -274,6 +295,7 @@ export function getModule(db: DatabaseSync, id: string) {
     fieldId,
     level: LEVELS[level],
     levelOpen: p.open[level],
+    tools: toolStates(db, m.toolIds),
     assessment: m.assessment.map(hideAnswer),
     bookmarked: isBookmarked(db, 'module')(id),
     resources: withBookmarks(db, m.resources.map((r) => ({ ...RESOURCE_MAP.get(r.id)!, use: r.use }))),
@@ -284,13 +306,18 @@ export function getModule(db: DatabaseSync, id: string) {
   };
 }
 
+function needsOf(db: DatabaseSync, fieldId: string, ids: string[]) {
+  const p = loadProgress(db, CURRICULA.get(fieldId)!);
+  return ids.map((id) => ({ id, title: findModule(id)?.module.title ?? id, completed: p.modules.get(id)?.completed ?? false }));
+}
+
 export function getProjectDetail(db: DatabaseSync, id: string) {
   const found = findProject(id);
   if (!found) return null;
   const score = db.prepare('SELECT scores, total, reflection, scored_at FROM project_scores WHERE project_id = ?').get(id) as
     | { scores: string; total: number; reflection: string; scored_at: string } | undefined;
   return {
-    ...found.project, bookmarked: isBookmarked(db, 'project')(id), fieldId: found.fieldId, level: LEVELS[found.level],
+    ...found.project, tools: toolStates(db, found.project.toolIds), needs: needsOf(db, found.fieldId, found.project.requires), bookmarked: isBookmarked(db, 'project')(id), fieldId: found.fieldId, level: LEVELS[found.level],
     score: score ? { scores: JSON.parse(score.scores), total: score.total, reflection: score.reflection, scoredAt: score.scored_at } : null,
   };
 }
@@ -311,6 +338,9 @@ export function recordActivity(db: DatabaseSync, fieldId: string, itemId: string
   if (state) saveSetting(db, 'learning_reminder_state', { ...state, unanswered: 0, snoozedUntil: undefined, baselineAt: undefined });
 }
 
+const addHistory = (db: DatabaseSync, title: string, detail: string) =>
+  db.prepare('INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(randomUUID(), 'roadmap', title, detail, 'success', now());
+
 const ensureRow = (db: DatabaseSync, id: string, fieldId: string) =>
   db.prepare('INSERT OR IGNORE INTO module_progress (module_id, field_id, updated_at) VALUES (?, ?, ?)').run(id, fieldId, now());
 
@@ -319,9 +349,7 @@ function refreshCompletion(db: DatabaseSync, m: CurriculumModule, fieldId: strin
   const { completed } = progressOf(m, row);
   if (completed && !row.completed_at) {
     db.prepare('UPDATE module_progress SET completed_at = ? WHERE module_id = ?').run(now(), m.id);
-    db.prepare('INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
-      randomUUID(), 'roadmap', `Completed module: ${m.title}`, fieldId, 'success', now()
-    );
+    addHistory(db, `Completed module: ${m.title}`, fieldId);
   }
   return completed;
 }
@@ -381,6 +409,7 @@ export function scoreProject(db: DatabaseSync, id: string, input: { scores?: unk
     ON CONFLICT(project_id) DO UPDATE SET scores = excluded.scores, total = excluded.total, reflection = excluded.reflection, scored_at = excluded.scored_at
   `).run(id, JSON.stringify(scores), total, reflection.slice(0, 4000), now());
   recordActivity(db, found.fieldId, id, 'project');
+  addHistory(db, `Scored project: ${found.project.title}`, `${total}% by your own rubric`);
   return { total };
 }
 
@@ -393,6 +422,7 @@ export function getJourney(db: DatabaseSync, fieldId: string) {
 }
 export function setJourney(db: DatabaseSync, fieldId: string, status: JourneyStatus): void {
   const at = now();
+  if (!getJourney(db, fieldId)) addHistory(db, `Started learning: ${listAllFields(db).find((f) => f.id === fieldId)?.name ?? fieldId}`, fieldId);
   // Starting or resuming gives a full interval of peace before the first reminder
   db.prepare(`
     INSERT INTO learning_journeys (field_id, status, started_at, last_activity_at) VALUES (?, ?, ?, ?)
@@ -429,8 +459,26 @@ export function journeysForReminders(db: DatabaseSync): JourneyForReminder[] {
   });
 }
 
+/** Every discipline of the app with what its learning path contains and how far the learner is */
+export function getCatalogue(db: DatabaseSync) {
+  const done = new Map(
+    (db.prepare('SELECT field_id AS id, COUNT(*) AS n FROM module_progress WHERE completed_at IS NOT NULL GROUP BY field_id').all() as Array<{ id: string; n: number }>).map((r) => [r.id, r.n])
+  );
+  return listAllFields(db).map((f) => {
+    const c = CURRICULA.get(f.id);
+    const modules = c?.levels.flatMap((l) => l.modules) ?? [];
+    const projects = c?.levels.flatMap((l) => l.projects) ?? [];
+    return {
+      id: f.id, name: f.name, category: f.category, status: disciplineStatus(f.id), levelsWritten: c?.levels.length ?? 0,
+      modules: modules.length, projects: projects.length, modulesDone: done.get(f.id) ?? 0,
+      questions: modules.reduce((n, m) => n + m.assessment.length, 0), exercises: modules.reduce((n, m) => n + m.exercises.length, 0),
+      hours: modules.reduce((n, m) => n + m.hours, 0) + projects.reduce((n, p) => n + p.hours, 0),
+      journey: getJourney(db, f.id)?.status ?? null,
+    };
+  });
+}
+
 export function getOverview(db: DatabaseSync, today = new Date()) {
-  const fields = listAllFields(db);
   const journeys = journeysForReminders(db);
   const days = Array.from({ length: 7 }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + i));
   const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -443,7 +491,8 @@ export function getOverview(db: DatabaseSync, today = new Date()) {
       week[i].activities += 1;
     }
   }
-  const details = [...CURRICULA.keys()].map((id) => getDiscipline(db, id)).filter((d) => d.available);
+  const details = journeys.map((j) => getDiscipline(db, j.fieldId)).filter((d) => d.available);
+  const completed = db.prepare('SELECT COUNT(*) AS n FROM module_progress WHERE completed_at IS NOT NULL').get() as { n: number };
   return {
     profile: getProfile(db),
     journeys: journeys.map((j) => {
@@ -451,10 +500,17 @@ export function getOverview(db: DatabaseSync, today = new Date()) {
       return { ...j, milestones: d?.milestones ?? [], modulesDone: d?.modulesDone ?? 0, modulesTotal: d?.modulesTotal ?? 0, level: d?.next?.level ?? null, weeksLeft: d?.weeksLeft ?? null };
     }),
     week,
-    modulesCompleted: details.reduce((n, d) => n + d.modulesDone, 0),
+    modulesCompleted: completed.n,
     projectsScored: (db.prepare('SELECT COUNT(*) AS n FROM project_scores WHERE total >= ?').get(PASS_PERCENT) as { n: number }).n,
-    disciplines: fields.map((f) => ({ id: f.id, name: f.name, category: f.category, status: disciplineStatus(f.id), levelsWritten: CURRICULA.get(f.id)?.levels.length ?? 0 })),
+    disciplines: getCatalogue(db),
   };
+}
+
+/** What the start page offers: the next step of the main field, also before the learner has begun */
+export function nextLearningStep(db: DatabaseSync, fieldId: string) {
+  const c = CURRICULA.get(fieldId);
+  const next = c && nextStep(c, loadProgress(db, c));
+  return next ? { ...next, fieldId, modulesDone: getCatalogue(db).find((f) => f.id === fieldId)?.modulesDone ?? 0, modulesTotal: c.levels.flatMap((l) => l.modules).length } : null;
 }
 
 /** For the AI Assistant: only what is recorded, so that it cannot praise progress that does not exist. */
@@ -466,7 +522,16 @@ export function learningSummary(db: DatabaseSync): string {
       const d = getDiscipline(db, j.fieldId);
       if (!d.available) return `Learning journey ${j.fieldName}: started; its new curriculum is still in preparation.`;
       const projects = d.levels.flatMap((l) => l.projects).filter((p) => p.score !== null).map((p) => `${p.title} (self-scored ${p.score}%)`);
-      return `Learning journey ${j.fieldName}: ${d.modulesDone} of ${d.modulesTotal} modules completed. Next: ${d.next ? `${d.next.title} (${d.next.level}, ${d.next.what})` : 'nothing left that is written'}. Skills shown in passed assessments: ${d.skills.join(', ') || 'none yet'}. Projects: ${projects.join(', ') || 'none yet'}.`;
+      const scores = d.levels.flatMap((l) => l.modules).filter((m) => m.bestScore !== null).map((m) => `${m.title} ${m.bestScore}%`);
+      const last = db.prepare("SELECT item_id FROM learning_activity WHERE field_id = ? ORDER BY created_at DESC LIMIT 1").get(j.fieldId) as { item_id: string } | undefined;
+      return [
+        `Learning journey ${j.fieldName}: ${d.modulesDone} of ${d.modulesTotal} modules completed.`,
+        d.placement ? `The placement check suggested the ${d.levels[d.placement.start].id} level; skipped modules are not assessed.` : '',
+        `Next: ${d.next ? `${d.next.title} (${d.next.level}, ${d.next.what})` : 'nothing left that is written'}.`,
+        last ? `Worked on last: ${findModule(last.item_id)?.module.title ?? findProject(last.item_id)?.project.title ?? 'unknown'}.` : '',
+        `Best assessment results: ${scores.slice(-12).join(', ') || 'none yet'}.`,
+        `Skills shown in passed assessments: ${d.skills.join(', ') || 'none yet'}. Projects: ${projects.join(', ') || 'none yet'}.`,
+      ].filter(Boolean).join(' ');
     })
     .join('\n');
 }

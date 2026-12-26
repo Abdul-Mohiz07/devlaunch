@@ -3,7 +3,7 @@ import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
 import { MilestoneList } from './DisciplineView';
 import { LessonSearch } from './LibraryViews';
-import { LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, Section, Tabs, type Go } from './ui';
+import { LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, STATUS_TEXT, Section, Tabs, type Go } from './ui';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const STATUS: Record<string, string> = { active: 'Active', paused: 'Paused', completed: 'Completed' };
@@ -146,18 +146,19 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
 
       <Section title="All 45 disciplines">
         <p className="text-slate-300">
-          The new learning paths are being written one discipline at a time. All others are marked “in preparation” and keep their shorter roadmap until then.
+          Every path has six levels from the first day to professional work. A path counts as completed only after real people have tried it and, where mistakes could hurt somebody, after a
+          qualified person has reviewed it.
         </p>
         <input
           type="search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search disciplines" placeholder="Search disciplines"
           className="w-full max-w-sm px-3 py-2 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
         />
-        <ul className="grid sm:grid-cols-2 gap-x-8 divide-y divide-slate-800/70 sm:divide-y-0">
+        <ul className="grid lg:grid-cols-2 gap-x-10 divide-y divide-slate-800/70 sm:divide-y-0">
           {matches.map((d: any) => (
             <li key={d.id} className="py-1.5 flex justify-between gap-3">
               <LinkButton onClick={() => go({ kind: 'discipline', id: d.id })}>{d.name}</LinkButton>
-              <span className={`text-sm shrink-0 ${d.levelsWritten ? 'text-amber-300' : 'text-slate-400'}`}>
-                {d.status === 'complete' ? 'Complete' : d.levelsWritten === 6 ? 'Ready to study, in trial' : d.levelsWritten ? 'First levels ready' : 'In preparation'}
+              <span className="text-sm shrink-0 text-right text-slate-400">
+                {d.modules > 0 && `${d.modulesDone ? `${d.modulesDone} of ` : ''}${d.modules} modules, `}{STATUS_TEXT[d.status].toLowerCase()}
               </span>
             </li>
           ))}

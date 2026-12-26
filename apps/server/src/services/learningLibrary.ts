@@ -115,7 +115,8 @@ export function getLibrary(db: DatabaseSync) {
       ...l.projects.filter((p) => isBookmarked(db, 'project')(p.id)).map((p) => ({ kind: 'project' as const, id: p.id, title: p.title, fieldId: c.fieldId, level: l.id })),
     ])
   );
-  return { resources: withBookmarks(db, RESOURCES).map((r) => ({ ...r, disciplines: [...(usedBy.get(r.id) ?? [])] })), saved };
+  // An entry that no written lesson uses yet stays out of the library
+  return { resources: withBookmarks(db, RESOURCES.filter((r) => usedBy.has(r.id))).map((r) => ({ ...r, disciplines: [...(usedBy.get(r.id) ?? [])] })), saved };
 }
 
 const PAGE = 50;

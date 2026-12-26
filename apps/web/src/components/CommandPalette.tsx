@@ -1,7 +1,9 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Search, Compass, Wrench, FlaskConical, BookOpen, ArrowRight, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, Compass, Wrench, FlaskConical, BookOpen, ArrowRight, GraduationCap, X } from 'lucide-react';
 import { Dialog } from './Dialog';
 import type { NavSection } from './Layout';
+import { api } from '../lib/api';
+import type { View as LearningView } from '../pages/learning/ui';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -11,6 +13,7 @@ interface CommandPaletteProps {
   projects: any[];
   resources: any[];
   onNavigate: (s: NavSection) => void;
+  onOpenLearning?: (view: LearningView) => void;
 }
 
 const SECTION_COMMANDS: { id: NavSection; label: string; group: string }[] = [
@@ -35,6 +38,7 @@ interface PaletteItem {
   label: string;
   detail: string;
   section: NavSection;
+  learning?: LearningView;
   icon: React.ReactNode;
 }
 
@@ -42,7 +46,8 @@ const LIST_ID = 'command-palette-results';
 
 export const CommandPalette: React.FC<CommandPaletteProps> = (props) => (props.open ? <PaletteDialog {...props} /> : null);
 
-const PaletteDialog: React.FC<CommandPaletteProps> = ({ onClose, fields, tools, projects, resources, onNavigate }) => {
+const PaletteDialog: React.FC<CommandPaletteProps> = ({ onClose, fields, tools, projects, resources, onNavigate, onOpenLearning }) => {
+  const [lessons, setLessons] = useState<any[]>([]);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
@@ -60,6 +65,14 @@ const PaletteDialog: React.FC<CommandPaletteProps> = ({ onClose, fields, tools, 
     if (!q) return sections;
     return [
       ...sections.slice(0, 5),
+      ...lessons.slice(0, 6).map((l) => ({
+        key: `lesson-${l.id}`,
+        label: l.title,
+        detail: l.kind === 'project' ? 'Learning project' : 'Lesson',
+        section: 'roadmaps' as const,
+        learning: { kind: l.kind, id: l.id } as LearningView,
+        icon: <GraduationCap className="w-4 h-4 text-cyan-400 shrink-0" />,
+      })),
       ...fields.filter((f) => has(f.name) || has(f.summary)).slice(0, 4).map((f) => ({
         key: `field-${f.id}`,
         label: f.name,
@@ -89,11 +102,26 @@ const PaletteDialog: React.FC<CommandPaletteProps> = ({ onClose, fields, tools, 
         icon: <BookOpen className="w-4 h-4 text-amber-400 shrink-0" />,
       })),
     ];
-  }, [query, fields, tools, projects, resources]);
+  }, [query, fields, tools, projects, resources, lessons]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 3 || !onOpenLearning) {
+      setLessons([]);
+      return;
+    }
+    let current = true;
+    const timer = setTimeout(() => api.learning.search(q).then((r) => current && setLessons(r.results), () => undefined), 200);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
 
   const choose = (item: PaletteItem | undefined) => {
     if (!item) return;
-    onNavigate(item.section);
+    if (item.learning && onOpenLearning) onOpenLearning(item.learning);
+    else onNavigate(item.section);
     onClose();
   };
 

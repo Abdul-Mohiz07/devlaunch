@@ -1,4 +1,5 @@
 import express from 'express';
+import { nextLearningStep } from './services/learningCenter.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -898,6 +899,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
           }
         : null,
       currentRoadmap,
+      learningNext: user ? nextLearningStep(db, user.primaryFieldId) : null,
       projects,
       learningIntelligence: {
         skillGap,

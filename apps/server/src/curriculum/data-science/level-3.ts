@@ -1,6 +1,6 @@
-import type { CurriculumLevel } from '@devlaunch/shared';
+import type { AuthoredLevel } from './authored.js';
 
-export const intermediate: CurriculumLevel = {
+export const intermediate: AuthoredLevel = {
   id: 'intermediate',
   goal: 'Estimate, test and predict with models, and measure honestly how good your answers are on data that you have not seen.',
   modules: [

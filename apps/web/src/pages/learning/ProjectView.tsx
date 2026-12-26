@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
-import { Bullets, LEVEL_NAMES, LinkButton, Primary, Problem, SaveButton, Secondary, Section, type Go } from './ui';
+import { Bullets, LEVEL_NAMES, LinkButton, Primary, Problem, SaveButton, Section, ToolCheck, type Go } from './ui';
 
 const MARKS = [{ value: 0, label: 'Not yet' }, { value: 50, label: 'Partly' }, { value: 100, label: 'Fully' }];
 
@@ -38,23 +38,28 @@ export const ProjectView: React.FC<{ id: string; fieldName: (id: string) => stri
         <LinkButton onClick={() => go({ kind: 'discipline', id: p.fieldId })}>← {fieldName(p.fieldId)}, {LEVEL_NAMES[p.level]} level</LinkButton>
         <h1 className="text-3xl font-semibold text-slate-100">{p.title}</h1>
         <p className="text-lg text-slate-300">{p.problem}</p>
-        <p className="text-sm text-slate-400">Project, about {p.hours} hours. You practise: {p.skills.join(', ')}. <SaveButton type="project" id={id} saved={p.bookmarked} title={p.title} /></p>
+        <p className="text-sm text-slate-400">{LEVEL_NAMES[p.level]} project, about {p.hours} hours. You practise: {p.skills.join(', ')}. <SaveButton type="project" id={id} saved={p.bookmarked} title={p.title} /></p>
         <div className="flex flex-wrap gap-3">
           <Primary onClick={() => run(async () => { await api.updateProject(id, { status: 'in_progress' }); await api.learning.setJourney(p.fieldId, 'active'); onNavigate('projects'); })}>
             Start in Project Lab
           </Primary>
-          {p.toolIds.length > 0 && <Secondary onClick={() => onNavigate('toolkits')}>Tools: {p.toolIds.join(', ')}</Secondary>}
         </div>
         <Problem text={error} />
       </header>
+      <ToolCheck tools={p.tools} other={p.otherTools} onNavigate={onNavigate} onError={setError} />
       {p.safety && <p role="note" className="p-3 rounded-lg border border-red-500/50 text-red-200"><strong>Safety: </strong>{p.safety}</p>}
       <Section title="Why it is useful"><p>{p.useCase}</p></Section>
-      <Section title="What you need"><p>{p.materials}</p></Section>
+      <Section title="What you need">
+        <p>{p.materials}</p>
+        <p className="text-slate-300">Knowledge from: {p.needs.map((n: any, i: number) => (
+          <React.Fragment key={n.id}>{i > 0 && ', '}<LinkButton onClick={() => go({ kind: 'module', id: n.id })}>{n.title}</LinkButton>{n.completed ? ' (completed)' : ''}</React.Fragment>
+        ))}.</p>
+      </Section>
       <Section title="Steps">
         <ol className="list-decimal pl-5 space-y-3">{p.steps.map((s: any) => <li key={s.title}><strong className="text-slate-100">{s.title}. </strong>{s.detail}</li>)}</ol>
       </Section>
-      <Section title="What you hand in"><Bullets items={p.deliverables} /><p className="text-slate-300">{p.documentation}</p></Section>
-      <Section title="Common mistakes"><Bullets items={p.mistakes} /></Section>
+      <Section title="What you hand in"><Bullets items={p.deliverables} /><p><strong className="text-slate-100">The result: </strong>{p.expected}</p><p className="text-slate-300">{p.documentation}</p></Section>
+      <Section title="Common mistakes and how to repair them"><Bullets items={p.mistakes} /></Section>
       <Section title="If you want more"><Bullets items={p.extensions} /></Section>
       <Section title="Show it to an employer"><p>{p.portfolio}</p><p>In an interview: {p.interview}</p></Section>
       <Section title="Score your work">

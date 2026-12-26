@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
 import { RoadmapsPage } from '../LearningPages';
-import { Bullets, COST, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, SaveButton, Secondary, Section, TYPES, type Go } from './ui';
+import { Bullets, COST, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, SaveButton, Secondary, Section, StatusSteps, TYPES, type Go } from './ui';
+
+const STAGES = { entry: 'First job', middle: 'After some experience', senior: 'After several years' };
 
 interface Props {
   id: string;
@@ -28,7 +30,7 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
       <div className="space-y-6">
         {back}
         <p className="max-w-3xl p-4 rounded-lg border border-amber-500/40 text-amber-200">
-          In preparation: the new learning path for {name} has not been written yet. Until then you can use the earlier roadmap below.
+          Not started: the new learning path for {name} has not been written yet. Until then you can use the earlier roadmap below.
         </p>
         <RoadmapsPage fields={fields} primaryFieldId={id} />
       </div>
@@ -52,12 +54,7 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
         {d.introduction.map((p: string) => (
           <p key={p} className="max-w-2xl text-slate-300 leading-relaxed">{p}</p>
         ))}
-        {d.status !== 'complete' && (
-          <p className="max-w-2xl p-3 rounded-lg border border-amber-500/40 text-sm text-amber-200">
-            {d.levels.every((l: any) => l.written) ? 'All six levels are ready to study. The path stays marked “in preparation” until it also has: ' : 'In preparation. You can study the levels that are ready. Still missing: '}
-            {d.missing.join(', ')}.
-          </p>
-        )}
+        <StatusSteps status={d.status} steps={d.steps} />
         <div className="flex flex-wrap items-center gap-4">
           {d.next ? (
             <Primary onClick={start}>{d.journey ? (d.journey.status === 'paused' ? 'Resume' : 'Continue') : 'Start learning'}: {d.next.title}</Primary>
@@ -146,15 +143,41 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
 
       {d.specializations.length > 0 && <Section title="Where to go afterwards"><Bullets items={d.specializations} /></Section>}
 
-      <Section title="Jobs this prepares you for">
-        {d.careers.map((c: any) => (
-          <div key={c.title} className="space-y-1">
-            <h3 className="font-semibold text-slate-100">{c.title}</h3>
-            <p className="text-slate-300">{c.does}</p>
-            <p className="text-sm text-slate-400">Skills: {c.skills.map((s: string) => (d.skills.includes(s) ? `${s} ✓` : s)).join(', ')}</p>
-            <p className="text-sm text-slate-400">Practise for the interview: {c.interview.join(' ')}</p>
-          </div>
+      <Section title="Working in this field">
+        <p className="max-w-2xl text-slate-300 leading-relaxed">{d.career.overview}</p>
+        <h3 className="font-semibold text-slate-100">Ways in for beginners</h3>
+        <Bullets items={d.career.entryRoutes} />
+      </Section>
+      <Section title="Roles">
+        {(['entry', 'middle', 'senior'] as const).map((stage) => (
+          <React.Fragment key={stage}>
+            {d.careers.filter((c: any) => c.stage === stage).map((c: any) => (
+              <div key={c.title} className="space-y-1">
+                <h3 className="font-semibold text-slate-100">{c.title} <span className="ml-2 text-sm font-normal text-slate-400">{STAGES[stage]}</span></h3>
+                <p className="text-slate-300">{c.does}</p>
+                <p className="text-sm text-slate-400">Skills: {c.skills.map((s: string) => (d.skills.includes(s) ? `${s} ✓` : s)).join(', ')}</p>
+                <p className="text-sm text-slate-400">Practise for the interview: {c.interview.join(' ')}</p>
+              </div>
+            ))}
+          </React.Fragment>
         ))}
+      </Section>
+      <Section title="Your portfolio">
+        <Bullets items={d.career.portfolio} />
+        {d.career.certifications.length > 0 && (
+          <>
+            <h3 className="font-semibold text-slate-100">Certifications</h3>
+            <p className="text-sm text-slate-400">Exams cost money, and none of them is needed to finish this path. Look at the present price and rules before you register.</p>
+            <ul className="space-y-1.5">
+              {d.career.certifications.map((c: any) => (
+                <li key={c.name} className="text-slate-300">
+                  {c.url ? <a href={c.url} target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-4">{c.name}</a> : <span className="text-slate-100">{c.name}</span>}
+                  <span className="text-slate-400"> by {c.issuer}. </span>{c.note}{!c.url && <span className="text-slate-400"> Not checked online by DevLaunch.</span>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </Section>
       <Section title="Job readiness checklist">
         <p className="text-slate-300">Be honest with yourself. The list covers the levels that are ready and does not promise a job.</p>
@@ -227,6 +250,7 @@ export const ResourceLibrary: React.FC<{ resources: any[]; fieldName?: (id: stri
   );
 };
 
+const CHECKED: Record<string, string> = { page: 'Page opened and compared on', source: 'Compared with the provider’s public source on', listing: 'Link found, but the page was not opened yet:' };
 export const ResourceItem: React.FC<{ r: any; onSaved?: (saved: boolean) => void }> = ({ r, onSaved }) => (
   <li className="py-3 space-y-1">
     <a href={r.url} target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-4">{r.title}</a>
@@ -236,6 +260,6 @@ export const ResourceItem: React.FC<{ r: any; onSaved?: (saved: boolean) => void
     <p className="text-sm text-slate-400">
       {TYPES[r.type]}, {r.difficulty}{r.hours ? `, about ${r.hours} hours` : ''}, {r.language}. <strong className={r.cost === 'free' ? 'font-medium text-emerald-300' : 'font-medium text-amber-300'}>{COST[r.cost]}</strong>: {r.access}.
     </p>
-    <p className="text-sm text-slate-400">Certificate: {r.certificate}. Before you start: {r.prerequisites}. Checked on {r.checkedOn}.</p>
+    <p className="text-sm text-slate-400">Certificate: {r.certificate}. Before you start: {r.prerequisites}. {CHECKED[r.checkedVia] ?? CHECKED.page} {r.checkedOn}.</p>
   </li>
 );

@@ -88,21 +88,27 @@ export function validateResource(r: CurriculumResource): string[] {
   const errors: string[] = [];
   if (!/^https:\/\/\S+$/.test(r.url)) errors.push(`${r.id}: needs an https address`);
   if (!/^\d{4}-\d\d-\d\d$/.test(r.checkedOn)) errors.push(`${r.id}: no date checked`);
+  if (!['page', 'source', 'listing'].includes(r.checkedVia ?? '')) errors.push(`${r.id}: does not say how it was checked`);
+  if (r.checkedVia === 'source' && !r.source) errors.push(`${r.id}: names no source`);
   if (!r.title || !r.provider || !r.access || !r.certificate || !r.outcome || !r.prerequisites) errors.push(`${r.id}: details are missing`);
   return errors;
 }
 
-/** What still stands between this discipline and the word "complete". */
-export function missingForCompletion(c: Curriculum): string[] {
+export const needsHumanReview = (fieldId: string) => REVIEW_REQUIRED.has(fieldId);
+
+/** What a finished text must have. People's approvals are separate: see statusSteps in index.ts. */
+export function openRequirements(c: Curriculum): string[] {
   const missing: string[] = [];
   for (const [i, id] of LEVELS.entries()) if (!c.levels[i]?.modules.length) missing.push(`${id} level`);
-  const modules = c.levels.flatMap((l) => l.modules).length;
-  const projects = c.levels.flatMap((l) => l.projects).length;
-  if (modules < 18) missing.push(`modules (${modules} so far)`);
-  if (projects < 9) missing.push(`projects (${projects} of 9)`);
-  if (c.careers.length < 2) missing.push('career roles');
+  const modules = c.levels.flatMap((l) => l.modules);
+  const projects = c.levels.flatMap((l) => l.projects);
+  if (modules.length < 18) missing.push(`modules (${modules.length} so far)`);
+  if (projects.length < 9) missing.push(`projects (${projects.length} of 9)`);
+  if (modules.some((m) => m.assessment.length < 4 || !m.exercises.length)) missing.push('an assessment and exercises in every module');
+  if (modules.some((m) => !m.terms?.length || !m.bridge)) missing.push('terms and transitions');
+  if (projects.some((p) => !p.expected || !p.requires?.length || p.rubric.length < 4)) missing.push('complete project descriptions');
+  if (c.careers.length < 5 || !c.career?.entryRoutes.length || !c.career.portfolio.length) missing.push('career guide');
   if (c.readiness.length < 6) missing.push('job readiness checklist');
-  if (!c.learnerTrial) missing.push('a trial by a real learner');
-  if (REVIEW_REQUIRED.has(c.fieldId) && !c.humanReview) missing.push('review by a qualified person');
+  if (new Set(modules.flatMap((m) => m.resources.map((r) => r.id))).size < 15) missing.push('15 resources');
   return missing;
 }

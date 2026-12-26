@@ -1,6 +1,6 @@
-import type { CurriculumLevel } from '@devlaunch/shared';
+import type { AuthoredLevel } from './authored.js';
 
-export const expert: CurriculumLevel = {
+export const expert: AuthoredLevel = {
   id: 'expert',
   goal: 'Deliver work that others can repeat, run and rely on, from the first conversation to the day when the model is switched off.',
   modules: [
