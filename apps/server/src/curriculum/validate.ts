@@ -72,6 +72,15 @@ export function validateCurriculum(c: Curriculum, resources: Map<string, Curricu
       for (const t of p.toolIds) if (!known.tools.has(t)) fail(p.id, `unknown tool "${t}"`);
     }
   }
+  // Learners must not be able to pass by picking the longest option or always the same position
+  const choices = c.levels.flatMap((l) => l.modules.flatMap((m) => m.assessment)).filter((q) => q.kind === 'choice');
+  const share = (test: (q: (typeof choices)[number]) => boolean) => choices.filter(test).length / Math.max(1, choices.length);
+  const longest = share((q) => q.options.every((o, i) => i === q.answer || o.length < q.options[q.answer].length));
+  if (choices.length >= 20 && longest > 0.45) fail('assessments', `the longest option is right in ${Math.round(longest * 100)}% of the questions`);
+  for (const position of [0, 1, 2]) {
+    const same = share((q) => q.answer === position);
+    if (choices.length >= 20 && same > 0.5) fail('assessments', `option ${position + 1} is right in ${Math.round(same * 100)}% of the questions`);
+  }
   return errors;
 }
 
@@ -93,6 +102,7 @@ export function missingForCompletion(c: Curriculum): string[] {
   if (projects < 9) missing.push(`projects (${projects} of 9)`);
   if (c.careers.length < 2) missing.push('career roles');
   if (c.readiness.length < 6) missing.push('job readiness checklist');
+  if (!c.learnerTrial) missing.push('a trial by a real learner');
   if (REVIEW_REQUIRED.has(c.fieldId) && !c.humanReview) missing.push('review by a qualified person');
   return missing;
 }

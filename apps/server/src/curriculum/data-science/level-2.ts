@@ -1,0 +1,458 @@
+import type { CurriculumLevel } from '@devlaunch/shared';
+
+export const foundation: CurriculumLevel = {
+  id: 'foundation',
+  goal: 'Take tables from files and databases, clean and combine them, draw charts that do not mislead, and say how much chance is in a result.',
+  modules: [
+    {
+      id: 'ds-2-numpy',
+      title: 'Calculate with whole columns',
+      why: 'pandas, scikit-learn and most data tools store their numbers in NumPy arrays, so their strange behaviour makes sense once you know the array.',
+      hours: 5,
+      prerequisites: ['ds-1-collections', 'ds-1-describing'],
+      objectives: ['Replace a loop over numbers with one array expression', 'Predict the shape of a result', 'Avoid the two classic traps: shared memory and exact comparison of decimals'],
+      topics: ['Arrays and element-wise operations', 'Boolean masks', 'Shape and axis', 'Broadcasting', 'Views and rounding'],
+      lesson: [
+        {
+          heading: 'One operation for all values',
+          text: [
+            'Create a virtual environment for this level and install the libraries with pip install numpy pandas matplotlib. An array looks like a list, but all of its values have the same type, and an operation applies to every value at once. No loop is needed.',
+            'A comparison gives an array of True and False, called a mask. Put the mask in square brackets, and only the values with True remain. Read the last line aloud: the mean of the meals where meals is above 80.',
+          ],
+          code: 'import numpy as np\nmeals = np.array([84, 91, 78, 102, 65])\nprint(meals * 250)\nprint(meals > 80)\nprint(meals[meals > 80].mean())', output: '[21000 22750 19500 25500 16250]\n[ True  True False  True False]\n92.33333333333333',
+        },
+        {
+          heading: 'Shape and axis',
+          text: [
+            'A table of numbers is an array with two dimensions. Its shape gives the rows first and then the columns. Here two weeks are the rows and three days are the columns.',
+            'axis names the direction that disappears. axis=0 adds down the rows and leaves one total per column. axis=1 adds across and leaves one total per row. When a result surprises you, print the shape before anything else.',
+          ],
+          code: 'import numpy as np\nweek = np.array([[84, 91, 78], [60, 72, 75]])\nprint(week.shape)\nprint(week.sum(axis=0))\nprint(week.sum(axis=1))', output: '(2, 3)\n[144 163 153]\n[253 207]',
+        },
+        {
+          heading: 'Broadcasting',
+          text: [
+            'Arrays of different shapes can work together when one of them can be stretched. NumPy compares the shapes from the right: two lengths fit if they are equal or if one of them is 1. Two prices in a column and two discounts in a row give every combination.',
+            'This saves a lot of code, and it can also hide a mistake. Subtracting an array with shape (100,) from one with shape (100, 1) gives 10,000 numbers instead of 100, without any error.',
+          ],
+          code: 'import numpy as np\nprices = np.array([[100], [200]])\ndiscount = np.array([0.9, 0.5])\nprint(prices * discount)', output: '[[ 90.  50.]\n [180. 100.]]',
+        },
+        {
+          heading: 'Two traps',
+          text: [
+            'A slice of a list is a copy. A slice of an array is a view of the same memory, so changing it changes the original too. Write a[:2].copy() when you need your own values.',
+            'Computers store decimals in binary, and 0.1 has no exact binary form. Tiny errors add up. Compare decimals with np.isclose and never with ==.',
+          ],
+          code: 'import numpy as np\na = np.array([1, 2, 3])\nb = a[:2]\nb[0] = 99\nprint(a)\nprint(np.array([0.1, 0.2, 0.3]).sum() == 0.6)\nprint(np.isclose(np.array([0.1, 0.2, 0.3]).sum(), 0.6))', output: '[99  2  3]\nFalse\nTrue',
+        },
+      ],
+      example: 'Weather services keep temperature as an array of time, height, latitude and longitude. The average over time for the whole globe is one call with axis=0.',
+      resources: [
+        { id: 'mckinney-pandas', use: 'Chapter 4, NumPy Basics. Type the examples instead of only reading them.' },
+        { id: 'openstax-data-science', use: 'Look back at its Python section if lists still feel unsure.' },
+      ],
+      exercises: [
+        { id: 'ds-2-1-e1', task: 'Convert the Celsius values 12, 25, 31 and 40 to Fahrenheit with one expression and no loop.', check: 'You get 53.6, 77, 87.8 and 104.' },
+        { id: 'ds-2-1-e2', task: 'Create an array of 7 rows and 24 columns with invented hourly visitors. Find the busiest hour of the week on average, and the busiest day.', check: 'Your hour is between 0 and 23 and your day between 0 and 6. If they are swapped, you used the wrong axis.', hint: 'argmax gives the position of the largest value.' },
+        { id: 'ds-2-1-e3', task: 'Standardize a column: subtract its mean and divide by its standard deviation.', check: 'The new mean is 0 with np.isclose, and the new standard deviation is 1.' },
+      ],
+      toolIds: ['python', 'jupyterlab', 'vscode'],
+      skills: ['NumPy', 'Array thinking'],
+      assessment: [
+        { id: 'ds-2-1-q1', kind: 'number', prompt: 'What number does this print?', code: 'import numpy as np\nx = np.array([4, 9, 2, 7])\nprint((x > 3).sum())', answer: 3, tolerance: 0, why: 'True counts as 1. Three of the four values are above 3.' },
+        { id: 'ds-2-1-q2', kind: 'choice', prompt: 'An array has 12 rows (months) and 5 columns (shops). Which call gives one total per shop?', options: ['a.sum()', 'a.sum(axis=1)', 'a.sum(axis=0)'], answer: 2, why: 'axis=0 removes the months and leaves the five shops.' },
+        { id: 'ds-2-1-q3', kind: 'choice', prompt: 'What is printed?', code: 'import numpy as np\na = np.array([5, 6, 7])\nb = a[1:]\nb[0] = 0\nprint(a[1])', options: ['6', '0', '7'], answer: 1, why: 'b is a view of a, so the change reaches the original array.' },
+        { id: 'ds-2-1-q4', kind: 'choice', prompt: 'Which two shapes can be added?', options: ['(3, 4) and (3,)', '(3, 4) and (4,)', '(3, 4) and (4, 3)'], answer: 1, why: 'Compared from the right, 4 matches 4, and the single row is repeated three times.' },
+        { id: 'ds-2-1-q5', kind: 'choice', prompt: 'A test checks total == 0.3 and fails, although the total prints as 0.3 after rounding. What is the right repair?', options: ['Compare with np.isclose', 'Delete the test', 'Convert the total to int'], answer: 0, why: 'The difference is a rounding error far behind the decimal point. isclose allows for it.' },
+      ],
+      projectIds: [],
+      completion: ['All three exercises contain no loop over single values', 'You scored at least 70% in the assessment'],
+      replaces: ['ds-m3'],
+    },
+    {
+      id: 'ds-2-pandas',
+      title: 'Work with tables in pandas',
+      why: 'Most working hours in data science are spent in front of a table, and pandas is the tool that nearly every team uses for it.',
+      hours: 6,
+      prerequisites: ['ds-2-numpy', 'ds-1-files'],
+      objectives: ['Load a table and check it before you use it', 'Select rows and columns without surprises', 'Summarize by group and explain what happens to missing values'],
+      topics: ['DataFrame and Series', 'loc and masks', 'Data types', 'Missing values', 'groupby'],
+      lesson: [
+        {
+          heading: 'A table with names',
+          text: [
+            'A DataFrame is a table whose columns have names and whose rows have labels, called the index. One column is a Series. Usually you will load it with pd.read_csv, but a small table typed by hand is best for trying things out.',
+            'loc takes rows first and columns second. The rows can be a mask, just as in NumPy. Look at the left side of the output: the labels 0, 1 and 3 stay with their rows after filtering. Labels are names, not positions.',
+          ],
+          code: 'import pandas as pd\nsales = pd.DataFrame({\n    "day": ["Mon", "Tue", "Wed", "Thu"],\n    "meals": [84, 91, 78, 102],\n    "rain": [True, False, True, False],\n})\nprint(sales.shape)\nprint(sales["meals"].mean())\nprint(sales.loc[sales["meals"] > 80, ["day", "meals"]])', output: '(4, 3)\n88.75\n   day  meals\n0  Mon     84\n1  Tue     91\n3  Thu    102',
+        },
+        {
+          heading: 'Look before you calculate',
+          text: [
+            'After loading, always run three commands: d.info() for types and missing values, d.head() for the first rows and d.describe() for the ranges. An amount column of type str means that some cell is not a number.',
+            'to_numeric with errors="coerce" turns everything it cannot read into a missing value, called NaN. That is useful and dangerous at the same time. Here it silently loses a real value, because "1,100" contains a comma. Print what was lost, then repair the cause: read_csv has the option thousands=",".',
+          ],
+          code: 'import pandas as pd\ntext = pd.Series(["1200", "950", "n/a", "1,100"])\nnumber = pd.to_numeric(text, errors="coerce")\nprint(number.tolist())\nprint(text[number.isna()].tolist())', output: '[1200.0, 950.0, nan, nan]\n[\'n/a\', \'1,100\']',
+        },
+        {
+          heading: 'Missing values are skipped',
+          text: [
+            'pandas leaves missing values out of a mean and does not tell you. The mean below comes from two values and not from three. count() returns the number of values that were used, and len() the number of rows. Report both when they differ.',
+            'fillna(0) is the most common wrong repair. Use it only when missing truly means zero.',
+          ],
+          code: 'import pandas as pd\ns = pd.Series([10.0, None, 30.0])\nprint(s.mean(), s.count(), len(s))\nprint(s.isna().sum())', output: '20.0 2 3\n1',
+        },
+        {
+          heading: 'Split, calculate, combine',
+          text: [
+            'groupby is the counting pattern from the Beginner level, for any calculation. It splits the table into groups, calculates for each one, and puts the results into a new table.',
+            'Always include the count. A mean from two orders and a mean from two thousand look the same on the screen. Rows whose group is missing disappear unless you write dropna=False.',
+          ],
+          code: 'import pandas as pd\nsales = pd.DataFrame({\n    "city": ["Lahore", "Lahore", "Multan", "Multan", "Multan"],\n    "amount": [200, 300, 50, 70, 60],\n})\nprint(sales.groupby("city")["amount"].agg(["count", "sum", "mean"]))', output: '        count  sum   mean\ncity                     \nLahore      2  500  250.0\nMultan      3  180   60.0',
+        },
+      ],
+      example: 'A clinic found that its average waiting time was too good to be true: patients who gave up and left had an empty end time, and pandas had skipped exactly those.',
+      resources: [
+        { id: 'mckinney-pandas', use: 'Chapter 5 for the basics, 6 for loading files and 10 for groupby.' },
+      ],
+      exercises: [
+        { id: 'ds-2-2-e1', task: 'Rewrite your spending report from the Beginner level with pandas.', check: 'Both programs give the same totals and the same number of skipped rows. If not, find out which one is wrong.' },
+        { id: 'ds-2-2-e2', task: 'Load a CSV file with a mistake in a number column. Print the rows that to_numeric cannot read.', check: 'You see the original text of every bad cell, not NaN.' },
+        { id: 'ds-2-2-e3', task: 'For one table, calculate the count, mean and median per group, and sort by the median.', check: 'The counts add up to the number of rows. If they do not, some groups are missing.' },
+        { id: 'ds-2-2-e4', task: 'Add a column with the share of each row in the total of its group.', check: 'The shares add up to 1 in every group.', hint: 'groupby(...).transform("sum") returns one value per row.' },
+      ],
+      toolIds: ['python', 'jupyterlab'],
+      skills: ['pandas', 'Data quality checks', 'Grouped summaries'],
+      assessment: [
+        { id: 'ds-2-2-q1', kind: 'number', prompt: 'What number does this print?', code: 'import pandas as pd\ns = pd.Series([4, None, 8, 12])\nprint(s.mean())', answer: 8, tolerance: 0, why: 'The missing value is skipped: (4 + 8 + 12) / 3 = 8.' },
+        { id: 'ds-2-2-q2', kind: 'choice', prompt: 'A price column has the type str after loading. What is the most likely reason?', options: ['The file has too many rows for number columns', 'pandas always loads text', 'At least one cell is not a plain number'], answer: 2, why: 'One "n/a" or one value with a currency sign is enough to make the whole column text.' },
+        { id: 'ds-2-2-q3', kind: 'choice', prompt: 'After filtering, d.loc[2] causes a KeyError, although three rows remain. Why?', options: ['loc looks for the label 2, and that row was filtered out', 'loc counts from 1', 'A filtered table has to be saved before it can be read'], answer: 0, why: 'loc uses labels. d.iloc[2] would give the third row by position.' },
+        { id: 'ds-2-2-q4', kind: 'choice', prompt: 'Which summary would you show to a manager?', options: ['The mean per region', 'The mean and the number of orders per region', 'The mean per region, rounded to whole rupees'], answer: 1, why: 'Without the count, nobody can see that the best region had only two orders.' },
+        { id: 'ds-2-2-q5', kind: 'number', prompt: 'A table has 1,000 rows. groupby("city").size().sum() gives 940. How many rows have no city?', answer: 60, tolerance: 0, why: 'groupby drops rows without a group value: 1,000 - 940.' },
+      ],
+      projectIds: ['ds-p2-open-data'],
+      completion: ['Your pandas report agrees with your earlier program', 'You scored at least 70% in the assessment'],
+      replaces: ['ds-m3'],
+    },
+    {
+      id: 'ds-2-cleaning',
+      title: 'Clean and combine tables',
+      why: 'Joining two tables is where money gets counted twice and customers vanish, and neither of them produces an error message.',
+      hours: 6,
+      prerequisites: ['ds-2-pandas'],
+      objectives: ['Bring spelling, dates and duplicates into order', 'Choose the right join and prove that no row was lost or doubled', 'Reshape a table so that each row is one observation'],
+      topics: ['Text and dates', 'Duplicates', 'Joins', 'Join checks', 'Tidy tables'],
+      lesson: [
+        {
+          heading: 'One spelling, real dates',
+          text: [
+            'To a computer, "Lahore " with a space at the end is a different city. Normalize text before you group or join. Dates need to_datetime, which also finds impossible ones such as 30 February. State the format when the file uses one, because 03/04 is in March for some countries and in April for others.',
+            'Look for duplicates only after this step. Before it, the first two rows below look different.',
+          ],
+          code: 'import pandas as pd\nd = pd.DataFrame({"city": ["Lahore ", "lahore", "LAHORE", "Multan"], "date": ["2026-01-05", "2026-01-05", "2026-02-30", "2026-01-07"]})\nd["city"] = d["city"].str.strip().str.title()\nd["date"] = pd.to_datetime(d["date"], errors="coerce")\nprint(d["city"].nunique(), d["date"].isna().sum())\nprint(d.duplicated().sum())', output: '2 1\n1',
+        },
+        {
+          heading: 'Joins decide who disappears',
+          text: [
+            'merge puts two tables together with the help of a shared column, the key. An inner join, which is the default, keeps only the keys that exist on both sides. A left join keeps every row of the left table and fills the gaps with missing values.',
+            'Customer D below is not in the customer table. The inner join drops the largest order of all, and the total falls from 1900 to 1000. With indicator=True, pandas tells you for each row where it was found.',
+          ],
+          code: 'import pandas as pd\norders = pd.DataFrame({"order": [1, 2, 3, 4], "customer": ["A", "B", "B", "D"], "amount": [500, 200, 300, 900]})\ncustomers = pd.DataFrame({"customer": ["A", "B", "C"], "city": ["Lahore", "Multan", "Quetta"]})\ninner = orders.merge(customers, on="customer")\nleft = orders.merge(customers, on="customer", how="left", indicator=True)\nprint(len(inner), inner["amount"].sum())\nprint(len(left), left["amount"].sum())\nprint(left["_merge"].value_counts()["left_only"])', output: '3 1000\n4 1900\n1',
+        },
+        {
+          heading: 'Joins can also multiply',
+          text: [
+            'If a key appears twice on the right side, every matching row on the left is doubled. Customer A is listed with two spellings, so the order of 500 counts twice and the total becomes 1200 instead of 700.',
+            'Say what you expect with validate. "many_to_one" means that many orders may belong to one customer, but every customer appears once. If that is not true, pandas stops. Besides this, compare the number of rows and the total before and after every join.',
+          ],
+          code: 'import pandas as pd\norders = pd.DataFrame({"customer": ["A", "B"], "amount": [500, 200]})\ncustomers = pd.DataFrame({"customer": ["A", "A", "B"], "city": ["Lahore", "lahore", "Multan"]})\nprint(orders.merge(customers, on="customer")["amount"].sum())\ntry:\n    orders.merge(customers, on="customer", validate="many_to_one")\nexcept pd.errors.MergeError as e:\n    print("Stopped:", type(e).__name__)', output: '1200\nStopped: MergeError',
+        },
+        {
+          heading: 'One row, one observation',
+          text: [
+            'People like wide tables with a column for each subject or month. Programs prefer tidy ones: each variable is a column, and each observation is a row. Then filtering, grouping and charts all work in the same way. melt turns wide into tidy, and pivot turns it back when a person has to read it.',
+          ],
+          code: 'import pandas as pd\nwide = pd.DataFrame({"student": ["Ali", "Sana"], "math": [70, 85], "physics": [60, 90]})\ntidy = wide.melt(id_vars="student", var_name="subject", value_name="score")\nprint(tidy)', output: '  student  subject  score\n0     Ali     math     70\n1    Sana     math     85\n2     Ali  physics     60\n3    Sana  physics     90',
+        },
+      ],
+      example: 'A shop once celebrated 20% growth that came from its new product table: some products were listed twice, so their sales were counted twice.',
+      resources: [
+        { id: 'mckinney-pandas', use: 'Chapter 7 for cleaning and chapter 8 for joining and reshaping.' },
+      ],
+      exercises: [
+        { id: 'ds-2-3-e1', task: 'Build an orders table and a customers table, each with one key that the other does not have. Compare inner, left and outer joins.', check: 'You predicted the number of rows of all three before running them.' },
+        { id: 'ds-2-3-e2', task: 'Write safe_merge(left, right, key) that performs a left join and stops if the number of rows changes.', check: 'It works for a clean table and stops for one with a repeated key.' },
+        { id: 'ds-2-3-e3', task: 'Take a timetable or a table of marks with one column per month or subject and make it tidy.', check: 'groupby on the new column gives the same totals as adding the old columns.' },
+      ],
+      toolIds: ['python', 'jupyterlab'],
+      skills: ['Data cleaning', 'Joins', 'Reshaping data'],
+      assessment: [
+        { id: 'ds-2-3-q1', kind: 'number', prompt: 'Orders has 3 rows for customer 7. By mistake, the customer table lists customer 7 twice. How many rows does the join give for customer 7?', answer: 6, tolerance: 0, why: 'Each of the 3 orders matches both customer rows: 3 x 2.' },
+        { id: 'ds-2-3-q2', kind: 'choice', prompt: 'You need all products, including those that were never sold. Products is the left table. Which join?', options: ['Left join', 'Inner join', 'Right join'], answer: 0, why: 'A left join keeps every product. The inner join would drop the unsold ones, and they are the point of the question.' },
+        { id: 'ds-2-3-q3', kind: 'choice', prompt: 'Which check finds rows doubled by a join?', options: ['Looking carefully at the first five rows of the result', 'Comparing the total amount before and after', 'Checking the column names'], answer: 1, why: 'Doubled rows raise the total. The first five rows usually look normal.' },
+        { id: 'ds-2-3-q4', kind: 'choice', prompt: 'When do you remove duplicate rows?', options: ['Before you unify the spelling and the dates', 'It makes no difference', 'After you unify spelling and dates'], answer: 2, why: '"Lahore" and "lahore " only become equal after cleaning.' },
+        { id: 'ds-2-3-q5', kind: 'choice', prompt: 'Which table is tidy?', options: ['One row per student, one column per month', 'One row per student and month, with a column for the mark', 'One table per student, with one row that holds the marks of all months'], answer: 1, why: 'The observation is one mark, and it belongs to a student and a month.' },
+      ],
+      projectIds: ['ds-p2-open-data'],
+      completion: ['safe_merge catches a repeated key', 'You scored at least 70% in the assessment'],
+      replaces: ['ds-m3'],
+    },
+    {
+      id: 'ds-2-charts',
+      title: 'Draw charts that tell the truth',
+      why: 'People remember the picture and not the table, so a careless chart can mislead a whole company.',
+      hours: 5,
+      prerequisites: ['ds-2-pandas'],
+      objectives: ['Choose the chart that answers the question', 'Draw and label it with Matplotlib', 'Find misleading axes, colours and averages in the charts of others'],
+      topics: ['Looking at data first', 'Choosing a chart', 'Matplotlib figures and axes', 'Honest axes', 'Colour and labels'],
+      lesson: [
+        {
+          heading: 'Draw it before you believe it',
+          text: [
+            'These are two of the four datasets that the statistician Francis Anscombe published in 1973. The means are equal, and so are the correlations with x. By the numbers, they are twins. Draw both as scatter plots, and you will see a cloud around a line and a smooth curve.',
+            'So a summary is never enough. Draw every column that matters before you calculate with it: a histogram for one number, a scatter plot for two.',
+          ],
+          code: 'import pandas as pd\nx = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]\ny1 = [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68]\ny2 = [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74]\nd = pd.DataFrame({"x": x, "y1": y1, "y2": y2})\nprint(d[["y1", "y2"]].mean().round(2).tolist())\nprint(d.corr()["x"].round(2).tolist())', output: '[7.5, 7.5]\n[1.0, 0.82, 0.82]',
+        },
+        {
+          heading: 'The question chooses the chart',
+          text: [
+            'Comparing categories: bars, sorted by size. Change over time: a line. How values are spread: a histogram, or a box plot for several groups. Relationship between two numbers: a scatter plot. Parts of a whole: usually bars again, because people judge lengths well and angles badly.',
+            'If two charts would work, take the simpler one. Three-dimensional bars make the front look larger than the back, and they add nothing.',
+          ],
+        },
+        {
+          heading: 'Figure and axes',
+          text: [
+            'In Matplotlib, the figure is the sheet of paper and the axes are the area with the drawing. Work with ax, as here, and you always know which chart you are changing. A title should state what the reader ought to see. "Meals by day" makes the reader search for the point.',
+            'In a notebook you can leave out the two lines with Agg; they let the program draw without a window. The last line shows that the axis starts at 0.',
+          ],
+          code: 'import matplotlib\nmatplotlib.use("Agg")\nimport matplotlib.pyplot as plt\n\ndays = ["Mon", "Tue", "Wed", "Thu", "Fri"]\nmeals = [84, 91, 78, 102, 65]\nfig, ax = plt.subplots(figsize=(6, 3.5))\nax.bar(days, meals, color="steelblue")\nax.set_ylabel("Meals sold")\nax.set_title("Thursday is the busiest day in the canteen")\nfig.savefig("meals.png", dpi=150, bbox_inches="tight")\nprint(ax.get_ylim()[0])', output: '0.0',
+        },
+        {
+          heading: 'How charts mislead',
+          text: [
+            'A bar shows its value by its length, so its axis must start at zero. Cut it at 60, and 65 looks like nothing next to 102. A line chart may start elsewhere, because it shows change, but say so when the change is small.',
+            'Other tricks to look for are a time range that starts at the best moment, two vertical axes that make two lines meet, and totals where a rate belongs. About one man in twelve has trouble telling red from green, so never use only colour to separate two things.',
+          ],
+        },
+      ],
+      example: 'Before the launch of the space shuttle Challenger in 1986, engineers had charts of damaged seals, but the charts left out the flights without damage. With all flights drawn against temperature, the danger of cold is easy to see.',
+      resources: [
+        { id: 'wilke-dataviz', use: 'Chapter 5 as a catalogue of charts, 17 on proportional ink and 19 on colour. The book contains no code, which keeps your attention on the design.' },
+        { id: 'mckinney-pandas', use: 'Chapter 9 for the Matplotlib commands.' },
+      ],
+      exercises: [
+        { id: 'ds-2-4-e1', task: 'Draw both datasets from the first section as scatter plots next to each other, with the same axes.', check: 'One is a cloud around a line and the other a curve.', hint: 'plt.subplots(1, 2, sharex=True, sharey=True) returns two axes.' },
+        { id: 'ds-2-4-e2', task: 'Find a misleading chart in the news or in an advertisement. Read the numbers from it and draw it honestly.', check: 'You can name the trick, and a friend draws a different conclusion from your version.' },
+        { id: 'ds-2-4-e3', task: 'Draw one chart for a report. Then remove everything that the reader does not need: grid, frame, legend for a single series.', check: 'The unit is on the axis, the title states the finding, and it still works when printed in grey.' },
+      ],
+      toolIds: ['python', 'jupyterlab'],
+      skills: ['Data visualization', 'Matplotlib', 'Critical reading of charts'],
+      assessment: [
+        { id: 'ds-2-4-q1', kind: 'choice', prompt: 'You want to show how delivery times are spread, including rare long ones. Which chart?', options: ['A pie chart', 'A histogram', 'A bar with the mean'], answer: 1, why: 'A histogram shows the whole distribution. A mean would hide the rare long deliveries.' },
+        { id: 'ds-2-4-q2', kind: 'choice', prompt: 'A bar chart compares 96 and 98, and its axis starts at 95. What does the reader see?', options: ['One bar three times as long as the other', 'Two almost equal bars', 'Two bars that both reach down to zero'], answer: 0, why: 'Above 95, the lengths are 1 and 3. The real difference is about 2%.' },
+        { id: 'ds-2-4-q3', kind: 'choice', prompt: 'City A has 900 accidents a year and city B has 300. Which number is missing before you call A more dangerous?', options: ['The share of accidents that happened on Mondays', 'The name of the mayor', 'The number of people or kilometres driven'], answer: 2, why: 'A larger city has more accidents even when each trip is safer. You need a rate.' },
+        { id: 'ds-2-4-q4', kind: 'choice', prompt: 'Two datasets have the same mean, standard deviation and correlation. What do you know about their shape?', options: ['They are the same', 'Very little, so draw them', 'Both are straight lines'], answer: 1, why: 'Anscombe showed four very different shapes with the same statistics.' },
+      ],
+      projectIds: ['ds-p2-open-data'],
+      completion: ['You have a before-and-after pair for one misleading chart', 'You scored at least 70% in the assessment'],
+      replaces: ['ds-m3'],
+    },
+    {
+      id: 'ds-2-sql',
+      title: 'Ask a database with SQL',
+      why: 'Company data lives in databases, and SQL is part of most interviews for data jobs.',
+      hours: 7,
+      prerequisites: ['ds-2-cleaning'],
+      objectives: ['Read data with SELECT, WHERE, GROUP BY and ORDER BY', 'Combine tables with JOIN and find what is missing', 'Use window functions and pass values safely'],
+      topics: ['Tables and keys', 'Filtering and grouping', 'JOIN', 'Window functions', 'Query parameters'],
+      lesson: [
+        {
+          heading: 'Say what you want, not how',
+          text: [
+            'In Python you describe the steps. In SQL you describe the result, and the database finds the way. SELECT names the columns, FROM the table and WHERE the condition. SQLite comes with Python, so you can practise without installing a server. The same queries run on PostgreSQL with small changes.',
+            'The second query joins two tables. A LEFT JOIN keeps customers without orders. COUNT(o.id) counts only real orders, whereas COUNT(*) would count Omar, who never ordered, as one. Small letters after a table name are short names for it.',
+          ],
+          code: 'import sqlite3\ndb = sqlite3.connect(":memory:")\ndb.executescript("""\nCREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT, city TEXT);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, amount INTEGER);\nINSERT INTO customers VALUES (1, \'Ali\', \'Lahore\'), (2, \'Sana\', \'Multan\'), (3, \'Omar\', \'Lahore\');\nINSERT INTO orders VALUES (1, 1, 500), (2, 1, 200), (3, 2, 300);\n""")\nfor row in db.execute("SELECT name, city FROM customers WHERE city = \'Lahore\' ORDER BY name"):\n    print(row)\nprint(db.execute("""\nSELECT c.city, COUNT(o.id), SUM(o.amount)\nFROM customers c LEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.city ORDER BY c.city""").fetchall())', output: '(\'Ali\', \'Lahore\')\n(\'Omar\', \'Lahore\')\n[(\'Lahore\', 2, 700), (\'Multan\', 1, 300)]',
+        },
+        {
+          heading: 'The order of thinking',
+          text: [
+            'You write SELECT first, but the database starts elsewhere: FROM and JOIN, then WHERE, GROUP BY, HAVING, SELECT and ORDER BY. This explains two rules that seem strange at first. WHERE filters rows before grouping, so it cannot use a total. HAVING filters groups after the totals exist.',
+            'NULL means unknown. A comparison with unknown is unknown, so WHERE city = NULL finds nothing. Write WHERE city IS NULL.',
+          ],
+        },
+        {
+          heading: 'Window functions',
+          text: [
+            'GROUP BY makes one row out of many. A window function keeps every row and adds a result calculated from its neighbours. PARTITION BY starts again for each shop, and ORDER BY makes the sum grow day by day. Rankings, running totals and comparisons with the previous row all work like this.',
+            'The last query shows the safe way to pass a value. The question mark is filled in by the database, so dangerous text stays plain text and finds nothing. If you build queries by joining strings, somebody can type a condition that reads or destroys the whole table.',
+          ],
+          code: 'import sqlite3\ndb = sqlite3.connect(":memory:")\ndb.executescript("""\nCREATE TABLE sales (day INTEGER, shop TEXT, amount INTEGER);\nINSERT INTO sales VALUES (1,\'A\',10),(2,\'A\',30),(3,\'A\',20),(1,\'B\',5),(2,\'B\',5);\n""")\nprint(db.execute("""\nSELECT shop, day, SUM(amount) OVER (PARTITION BY shop ORDER BY day)\nFROM sales ORDER BY shop, day""").fetchall())\ncity = "x\' OR \'1\'=\'1"\nprint(db.execute("SELECT COUNT(*) FROM sales WHERE shop = ?", (city,)).fetchone())', output: '[(\'A\', 1, 10), (\'A\', 2, 40), (\'A\', 3, 60), (\'B\', 1, 5), (\'B\', 2, 10)]\n(0,)',
+        },
+        {
+          heading: 'Database or pandas?',
+          text: [
+            'Let the database filter and add up, because it is close to the data and can handle more than your memory. Take the small result into pandas with pd.read_sql for charts and models. SELECT * from a table with a hundred million rows is the sign of a beginner, and it slows down the database for everybody else.',
+          ],
+        },
+      ],
+      example: 'A delivery company answers "Which drivers were late twice in a row?" with a single window function, LAG, on a table with millions of trips.',
+      resources: [
+        { id: 'postgres-tutorial', use: 'Chapters 2 and 3: the SQL language, then joins, foreign keys and window functions.' },
+      ],
+      exercises: [
+        { id: 'ds-2-5-e1', task: 'In the example database, list all customers who never ordered.', check: 'Only Omar appears.', hint: 'Use a LEFT JOIN and keep the rows where o.id IS NULL.' },
+        { id: 'ds-2-5-e2', task: 'Load a CSV file into SQLite with to_sql. Answer three questions, once with SQL and once with pandas.', check: 'All three pairs of answers agree.' },
+        { id: 'ds-2-5-e3', task: 'With a window function, show for each day the difference from the day before in the same shop.', check: 'The first day of each shop has no value, and the second shop does not continue from the first.', hint: 'LAG(amount) OVER (PARTITION BY shop ORDER BY day)' },
+        { id: 'ds-2-5-e4', task: 'Find the largest order of each customer, including its date.', check: 'Your result has one row per customer, also when two orders are equally large. Decide which one you keep.' },
+      ],
+      toolIds: ['python', 'postgresql', 'dbeaver'],
+      skills: ['SQL', 'Window functions', 'Safe queries'],
+      assessment: [
+        { id: 'ds-2-5-q1', kind: 'choice', prompt: 'You want only cities with more than 100 orders. Where does the condition go?', options: ['HAVING COUNT(*) > 100', 'WHERE COUNT(*) > 100', 'ORDER BY COUNT(*) > 100'], answer: 0, why: 'The count exists only after grouping, and HAVING comes after GROUP BY.' },
+        { id: 'ds-2-5-q2', kind: 'choice', prompt: 'WHERE phone = NULL returns no rows, although some phone numbers are missing. Why?', options: ['NULL is stored as 0, so you must search for 0', 'A comparison with NULL is never true', 'The table is locked'], answer: 1, why: 'Unknown = unknown is unknown. Use IS NULL.' },
+        { id: 'ds-2-5-q3', kind: 'number', prompt: 'A table has 500 rows and 4 regions. You select SUM(amount) OVER (PARTITION BY region) without GROUP BY. How many rows come back?', answer: 500, tolerance: 0, why: 'A window function keeps every row. Only GROUP BY would give 4.' },
+        { id: 'ds-2-5-q4', kind: 'choice', prompt: 'A web form passes a name to your query. What is safe?', options: ['Joining the strings with +', 'An f-string, with quotation marks around the name', 'A placeholder, with the name passed separately'], answer: 2, why: 'With a placeholder, the database never reads the name as part of the command.' },
+        { id: 'ds-2-5-q5', kind: 'number', prompt: 'What number does this print?', code: "import sqlite3\ndb = sqlite3.connect(':memory:')\ndb.executescript('CREATE TABLE t (x INTEGER); INSERT INTO t VALUES (1), (NULL), (3);')\nprint(db.execute('SELECT COUNT(x) FROM t').fetchone()[0])", answer: 2, tolerance: 0, why: 'COUNT(x) skips NULL. COUNT(*) would give 3.' },
+      ],
+      projectIds: ['ds-p2-shop-database'],
+      completion: ['SQL and pandas agree on three questions', 'You scored at least 70% in the assessment'],
+      replaces: ['ds-m3'],
+    },
+    {
+      id: 'ds-2-probability',
+      title: 'Chance and variation',
+      why: 'Random ups and downs look like real changes, and only somebody who knows how large they usually are can tell the two apart.',
+      hours: 6,
+      prerequisites: ['ds-2-numpy'],
+      objectives: ['Simulate a question about chance instead of guessing', 'Update a probability when new evidence arrives', 'Explain why averages of large samples vary less'],
+      topics: ['Simulation', 'Conditional probability and Bayes', 'Normal distribution', 'Standard error'],
+      lesson: [
+        {
+          heading: 'Let the computer throw the dice',
+          text: [
+            'A probability is the share of times that something happens in the long run. You can calculate it, or you can let the computer repeat the experiment and count. The start number, called a seed, makes the random numbers repeatable, so that others get the same result.',
+            'Look at the share of sixes after 10, 100 and 10,000 throws. It settles near 1/6, or 0.167. Ten throws say almost nothing. Remember this when somebody shows you a success rate from ten customers.',
+          ],
+          code: 'import numpy as np\nrng = np.random.default_rng(1)\nthrows = rng.integers(1, 7, size=100_000)\nprint(round((throws == 6).mean(), 2))\nfor n in [10, 100, 10_000]:\n    print(n, round((throws[:n] == 6).mean(), 3))', output: '0.17\n10 0.2\n100 0.16\n10000 0.166',
+        },
+        {
+          heading: 'What does a positive test mean?',
+          text: [
+            'Imagine a screening test for a rare fault in machines. 1% of the machines have the fault. The test finds 90% of them, and it gives a false alarm for 5% of the good ones. A machine tests positive. How likely is a fault?',
+            'Most people say 90%. Count instead, with 10,000 machines: 90 real alarms and 495 false ones. Only 15% of the alarms are real. The fault is rare, so even a small error rate among the many good machines produces most of the alarms. This is the rule of Bayes, without the formula.',
+          ],
+          code: 'people = 10_000\nill = people * 0.01\ntrue_alarms = ill * 0.90\nfalse_alarms = (people - ill) * 0.05\nprint(round(true_alarms), round(false_alarms))\nprint(round(true_alarms / (true_alarms + false_alarms), 3))', output: '90 495\n0.154',
+        },
+        {
+          heading: 'The bell curve and its limits',
+          text: [
+            'Many measurements that add up lots of small influences follow the normal distribution. About 68% of the values lie within one standard deviation of the mean, and about 95% within two. The simulation has a mean of 100 and a standard deviation of 15.',
+            'Do not assume it for everything. Incomes, waiting times and website visits have a long tail on one side. There, the rule of 95% fails, and extreme values are much more common than the bell curve says.',
+          ],
+          code: 'import numpy as np\nrng = np.random.default_rng(3)\ntotal = rng.normal(100, 15, 100_000)\nprint(round(((total > 85) & (total < 115)).mean(), 2))\nprint(round(((total > 70) & (total < 130)).mean(), 2))', output: '0.68\n0.96',
+        },
+        {
+          heading: 'Why averages are calmer than single values',
+          text: [
+            'Take 50 waiting times and calculate their mean. Repeat this 2,000 times. The single waiting times vary by about 10 minutes, but the means vary by only about 1.4.',
+            'The size of this variation is called the standard error. It is the standard deviation divided by the square root of the sample size. The square root is bad news for your budget: to halve the uncertainty, you need four times as much data.',
+          ],
+          code: 'import numpy as np\nrng = np.random.default_rng(2)\nwaiting = rng.exponential(10, size=100_000)\nmeans = waiting.reshape(2_000, 50).mean(axis=1)\nprint(round(waiting.std(), 1), round(means.std(), 2))\nprint(round(10 / 50 ** 0.5, 2))', output: '10.0 1.45\n1.41',
+        },
+      ],
+      example: 'The smallest schools often lead the rankings, and they are at the bottom as well. Small groups vary more, so both extremes can be chance and not quality.',
+      resources: [
+        { id: 'openintro-stats', use: 'Chapter 3 on probability and chapter 4 on distributions, with their free videos.' },
+        { id: 'causal-brave', use: 'Chapter 3, The Most Dangerous Equation, tells the story of the small schools with real data and Python.' },
+      ],
+      exercises: [
+        { id: 'ds-2-6-e1', task: 'By simulation, find the probability that at least two of 23 people share a birthday.', check: 'Your answer is close to 0.51.' },
+        { id: 'ds-2-6-e2', task: 'Repeat the machine example with a fault rate of 20% instead of 1%.', check: 'About 82% of the alarms are now real. Explain why in one sentence.' },
+        { id: 'ds-2-6-e3', task: 'Measure how the variation of a mean falls for samples of 25, 100 and 400 values, and draw it.', check: 'Each step with four times the data halves the variation.' },
+      ],
+      toolIds: ['python', 'jupyterlab'],
+      skills: ['Probability', 'Simulation', 'Thinking about uncertainty'],
+      assessment: [
+        { id: 'ds-2-6-q1', kind: 'number', prompt: 'A value has a standard deviation of 20. What is the standard error of the mean of 100 values?', answer: 2, tolerance: 0.001, why: '20 divided by the square root of 100 is 2.' },
+        { id: 'ds-2-6-q2', kind: 'number', prompt: 'In 1,000 emails, 100 are spam. A filter marks 80 of the spam emails and 90 of the good ones. What percentage of the marked emails is spam?', answer: 47.1, tolerance: 0.6, unit: '%', why: '80 of 170 marked emails are spam: 80 / 170 = 47.1%.' },
+        { id: 'ds-2-6-q3', kind: 'choice', prompt: 'A coin shows heads five times in a row. How likely is heads on the next throw?', options: ['Less than 50%', '50%', 'More than 50%'], answer: 1, why: 'The coin has no memory. The throws are independent.' },
+        { id: 'ds-2-6-q4', kind: 'choice', prompt: 'A village of 40 people has the highest cancer rate in the country. What do you check first?', options: ['Whether such a rate is normal chance for a group this small', 'Which factory or power line near the village is responsible', 'Whether the people should move away'], answer: 0, why: 'With 40 people, a single case changes the rate a lot. Among thousands of villages, some are always extreme.' },
+        { id: 'ds-2-6-q5', kind: 'choice', prompt: 'You want an estimate that is three times as precise. How much data do you need?', options: ['3 times as much', '6 times as much', '9 times as much'], answer: 2, why: 'Precision grows with the square root, and 3 squared is 9.' },
+      ],
+      projectIds: [],
+      completion: ['Your simulation of the birthday problem is close to 0.51', 'You scored at least 70% in the assessment'],
+      replaces: ['ds-m2'],
+    },
+  ],
+  projects: [
+    {
+      id: 'ds-p2-open-data',
+      title: 'A question answered with open data',
+      hours: 14,
+      problem: 'Choose two public datasets about one place or topic, combine them, and answer one question that neither of them can answer alone. Deliver a notebook that runs from top to bottom and a page that a journalist could read.',
+      useCase: 'Newspapers, city offices and aid organizations work like this: the data exists, but nobody has put it together yet.',
+      skills: ['pandas', 'Data cleaning', 'Joins', 'Data visualization'],
+      toolIds: ['python', 'jupyterlab', 'git'],
+      materials: 'Two tables from an official source, such as the World Bank data portal, the statistics office of your country or your city. Together they need at least 500 rows and one shared key, such as country and year. Read the licence, and note the download date and the address.',
+      steps: [
+        { title: 'Define the question', detail: 'Write one sentence that contains the group, the measure and the period. Write down what answer you expect, so that you notice when you only see what you hoped for.' },
+        { title: 'Inspect both sources', detail: 'Read how the data was collected. Look for definitions that changed between years.' },
+        { title: 'Clean', detail: 'Unify names, types and dates. Keep a list of every change with the number of rows it touched.' },
+        { title: 'Join and prove it', detail: 'Use validate and indicator. List all keys without a partner and explain them.' },
+        { title: 'Explore', detail: 'Draw each important column. Look for impossible values and for places where the data stops.' },
+        { title: 'Answer', detail: 'Give the result as a number with its count, and as one main chart.' },
+        { title: 'Attack your own result', detail: 'Name two other explanations. Check at least one of them with the data.' },
+        { title: 'Publish', detail: 'Restart the notebook, run everything, and put it on GitHub with the one-page summary.' },
+      ],
+      deliverables: ['A notebook that runs without errors on a new computer', 'A list of cleaning steps with row counts', 'One page with the main chart, the answer and its limits'],
+      rubric: [
+        { criterion: 'Correct joining', weight: 25, full: 'Row counts and totals are shown before and after, and lost keys are explained' },
+        { criterion: 'Cleaning', weight: 20, full: 'Every change is listed with its reason and size' },
+        { criterion: 'Charts', weight: 20, full: 'Right type, honest axis, title that states the finding' },
+        { criterion: 'Conclusion', weight: 25, full: 'Answers the question and discusses other explanations' },
+        { criterion: 'Repeatable', weight: 10, full: 'Runs from top to bottom, with sources and dates' },
+      ],
+      mistakes: ['Joining on names such as "South Korea" and "Korea, Rep." and never noticing the lost countries', 'Comparing totals of a large and a small place instead of rates', 'Ten charts without a message'],
+      extensions: ['Add a third source', 'Build the main chart in Power BI and compare the work', 'Update the data next year with one command'],
+      documentation: 'Name the source, licence, download date, meaning and unit of every column that you use.',
+      portfolio: 'Begin with the question and the chart. Put the join check in the README, because few candidates show one.',
+      interview: 'Explain which rows you lost in the join, how you found out and whether that changes the answer.',
+    },
+    {
+      id: 'ds-p2-shop-database',
+      title: 'Ten business questions for a shop database',
+      hours: 12,
+      problem: 'Design a small database for a shop, fill it with realistic invented data, and answer ten questions that a manager would ask, using SQL only.',
+      useCase: 'This is the daily work of a junior analyst, and a common take-home task in interviews.',
+      skills: ['SQL', 'Window functions', 'Data modelling'],
+      toolIds: ['postgresql', 'dbeaver', 'python', 'git'],
+      materials: 'SQLite or PostgreSQL. A Python script creates customers, products, orders and order lines: at least 200 customers and 3,000 orders over a year. Use a seed, and plant some patterns that you will look for later, such as a weak month or a product that is often bought again.',
+      steps: [
+        { title: 'Draw the tables', detail: 'Four tables with primary and foreign keys. Explain why the price at the time of the order belongs into the order line and not only into the product.' },
+        { title: 'Create and fill', detail: 'Write the CREATE TABLE statements with NOT NULL and CHECK rules. Fill the tables with a script.' },
+        { title: 'Write the questions', detail: 'Ten questions, from easy to hard. Include one about customers who stopped buying, one ranking per month and one comparison with the month before.' },
+        { title: 'Answer them', detail: 'One readable query per question, with short comments. Use WITH to give parts of a long query a name.' },
+        { title: 'Check by another way', detail: 'Verify at least three answers with pandas or by hand on a small copy.' },
+        { title: 'Find the planted patterns', detail: 'Show that your queries reveal them. If they do not, find out why.' },
+        { title: 'Make one query faster', detail: 'Look at the query plan, add an index and compare the time.' },
+        { title: 'Summarize', detail: 'Write three sentences for the manager: what happened, what you would do, and what you do not know.' },
+      ],
+      deliverables: ['The schema and the script that creates the data', 'A file with ten questions, queries and results', 'A summary for the manager'],
+      rubric: [
+        { criterion: 'Correct answers', weight: 35, full: 'All ten are right, and three are checked in another way' },
+        { criterion: 'Data model', weight: 20, full: 'Keys and rules prevent impossible data' },
+        { criterion: 'Range of SQL', weight: 20, full: 'Joins, grouping, a named part with WITH and at least two window functions' },
+        { criterion: 'Readable queries', weight: 15, full: 'Consistent layout, clear names, comments where needed' },
+        { criterion: 'Summary', weight: 10, full: 'A manager could act on it' },
+      ],
+      mistakes: ['Joining orders with order lines and then counting orders without DISTINCT', 'Forgetting customers without orders', 'Calculating past revenue with the prices of today'],
+      extensions: ['Move from SQLite to PostgreSQL and note what changed', 'Calculate which share of new customers returns in each following month', 'Add a report in Power BI'],
+      documentation: 'Include the drawing of the tables and one command that builds everything from nothing.',
+      portfolio: 'Show the hardest question with its query and result in the README.',
+      interview: 'Be ready to write one of the queries on a whiteboard, and to say what happens to customers without orders.',
+    },
+  ],
+};

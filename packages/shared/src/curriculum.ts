@@ -112,6 +112,8 @@ export interface Curriculum {
   careers: CareerRole[];
   readiness: string[];
   specializations: string[];
+  /** The first real learner who worked through the finished levels. Passing the automatic checks alone is not enough. */
+  learnerTrial?: { learner: string; date: string };
   /** Who reviewed the finished content, for disciplines where mistakes can be unsafe */
   humanReview?: { reviewer: string; date: string };
 }
