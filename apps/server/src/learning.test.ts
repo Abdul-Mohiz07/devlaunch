@@ -314,3 +314,70 @@ describe('Earlier roadmaps', () => {
     for (const m of body.roadmap.milestones) for (const id of m.recommendedResourceIds) assert.ok(shown.has(id), id);
   });
 });
+
+describe('Learning and the rest of the app', () => {
+  const db = getDb(':memory:');
+  seedDatabase(db);
+  const token = createSessionToken();
+  const server = createApp(db, { sessionToken: token }).listen(0, '127.0.0.1');
+  const call = async (method: string, url: string, body?: unknown) => {
+    const res = await fetch(`http://127.0.0.1:${(server.address() as { port: number }).port}${url}`, {
+      method, headers: { 'content-type': 'application/json', 'x-devlaunch-token': token }, body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return (await res.json()) as any;
+  };
+  before(async () => {
+    if (!server.listening) await new Promise((resolve) => server.once('listening', resolve));
+  });
+  after(() => {
+    server.closeAllConnections();
+    server.close();
+    db.close();
+  });
+
+  it('the catalogue counts what really exists, for all 45 disciplines', async () => {
+    const { disciplines } = await call('GET', '/api/learning/catalogue');
+    assert.equal(disciplines.length, 45);
+    for (const d of disciplines) {
+      const c = CURRICULA.get(d.id);
+      assert.equal(d.modules, c?.levels.flatMap((l) => l.modules).length ?? 0, d.id);
+      assert.equal(d.status === 'not_started', !c, d.id);
+      assert.notEqual(d.status, 'complete', 'nobody has reviewed or tried a path yet');
+    }
+  });
+
+  it('a lesson knows whether its programs are installed, and does not guess', async () => {
+    const state = async () => (await call('GET', '/api/learning/modules/ds-1-git')).tools.find((t: any) => t.id === 'git');
+    assert.deepEqual([(await state()).state, (await state()).version], ['not_scanned', null]);
+    db.prepare("INSERT OR REPLACE INTO installed_tool_status (tool_id, installed, detected_version, checked_at) VALUES ('git', 1, '2.47.1', '2026-12-26T10:00:00.000Z')").run();
+    assert.deepEqual([(await state()).state, (await state()).version], ['installed', '2.47.1']);
+    db.prepare("UPDATE installed_tool_status SET installed = 0, detected_version = NULL WHERE tool_id = 'git'").run();
+    assert.equal((await state()).state, 'missing');
+  });
+
+  it('the Project Lab shows the projects of the path, and the old starter project only to people who used it', async () => {
+    const list = async () => (await call('GET', '/api/projects?fieldId=data-science')).projects.map((p: any) => p.id) as string[];
+    const before = await list();
+    assert.ok(before[0].startsWith('ds-p0-'), 'easy projects first');
+    const old = (db.prepare("SELECT id FROM projects WHERE field_id = 'data-science' AND id LIKE 'proj-%-starter'").get() as { id: string } | undefined)?.id;
+    if (old) {
+      assert.ok(!before.includes(old));
+      db.prepare("UPDATE projects SET notes = 'my work' WHERE id = ?").run(old);
+      assert.ok((await list()).includes(old), 'nobody loses sight of their own work');
+    }
+  });
+
+  it('the start page, the assistant and the activity history follow the learner', async () => {
+    await call('POST', '/api/profile/onboarding', { username: 'Ayesha', primaryFieldId: 'data-science', activeFieldIds: ['data-science'], experienceLevel: 'beginner' });
+    const id = 'ds-0-what-is-data-science';
+    const m = findModule(id)!.module;
+    await call('PATCH', `/api/learning/modules/${id}`, { exercises: m.exercises.map((e) => e.id) });
+    await call('POST', `/api/learning/modules/${id}/assessment`, { answers: Object.fromEntries(m.assessment.map((q) => [q.id, q.answer])) });
+    const text = learningSummary(db);
+    for (const part of ['Data Science: 1 of 27 modules', 'What data science is 100%', 'Next: Set up your computer (orientation']) assert.ok(text.includes(part), `${part} is missing in: ${text}`);
+    const dash = await call('GET', '/api/dashboard');
+    if (dash.learningNext) assert.equal(dash.learningNext.id, 'ds-0-setup');
+    const titles = (db.prepare("SELECT title FROM activity_history WHERE type = 'roadmap'").all() as Array<{ title: string }>).map((r) => r.title);
+    assert.ok(titles.includes('Completed module: What data science is'));
+  });
+});

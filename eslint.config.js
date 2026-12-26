@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/', '**/dist/', '**/assets/', '**/dist-installer/', '**/installer-stage/', 'apps/desktop/'] },
+  { ignores: ['**/node_modules/', '**/dist/', '**/assets/', '**/dist-installer/', '**/installer-stage/', 'apps/desktop/', 'docs/curriculum/source/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
