@@ -46,7 +46,6 @@ https://cs50.harvard.edu/sql/
 https://cyberbotics.com/
 https://d2l.ai/
 https://dbeaver.com/docs/dbeaver/
-https://dbeaver.com/docs/dbeaver/User-Guide/
 https://dbeaver.io
 https://dbeaver.io/
 https://dbeaver.io/download/

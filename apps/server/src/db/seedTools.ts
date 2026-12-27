@@ -242,7 +242,7 @@ export const SEED_TOOLS: SoftwareTool[] = [
     officialWebsite: 'https://dbeaver.io',
     downloadUrl: 'https://dbeaver.io/download/',
     docsUrl: 'https://dbeaver.com/docs/dbeaver/',
-    tutorialUrl: 'https://dbeaver.com/docs/dbeaver/User-Guide/',
+    tutorialUrl: 'https://dbeaver.com/docs/dbeaver/',
     supportedOs: ['windows', 'linux', 'macos'],
     minRamGb: 4,
     recommendedRamGb: 8,
