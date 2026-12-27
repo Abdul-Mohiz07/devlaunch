@@ -1,0 +1,2520 @@
+{
+ "fieldId": "aerospace-engineering",
+ "edition": "compact",
+ "introduction": [
+  "Aerospace engineering is the design of vehicles that fly in air and in space. The same few laws of physics apply everywhere, but the numbers change a great deal with height, speed and mass.",
+  "You begin with the atmosphere and the four forces on an aircraft, and with numerical tools in Python and Octave. Then come airfoils, drag, performance and range, structures and composites, stability, and propulsion. Rockets, orbits, transfers and spacecraft follow, then flight simulation, panel and lifting-line ideas, CAD and wind tunnels, drones, reliability, certification and mission design. All work uses calculation and simulation, so no aircraft is needed."
+ ],
+ "whoFor": "Learners who want to work with aircraft, drones, rockets or satellites, students of engineering or physics, and hobbyists who want to move from kits to method.",
+ "prerequisites": "School physics and algebra. Calculus and Python are introduced as needed.",
+ "start": "Begin with \"The atmosphere and the four forces\". If you know mechanics, take the placement check and start at airfoils.",
+ "equipment": "A computer with 16 to 32 GB of memory and a graphics card is recommended for CAD and flow tools, although the lessons run on any computer. Model rockets and drones may only be flown under the rules of your country and your local club.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can describe the air, the four forces and the numerical tools you will use.",
+   "modules": [
+    {
+     "id": "aero-0-atmosphere-forces",
+     "title": "The atmosphere and the four forces",
+     "why": "Air changes with height, and an aircraft in level flight balances lift, weight, thrust and drag.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Compute temperature, pressure and density with the standard atmosphere",
+      "Balance the four forces in level flight",
+      "Explain why density matters"
+     ],
+     "topics": [
+      "Density",
+      "Lift",
+      "Drag"
+     ],
+     "terms": [
+      {
+       "term": "Density",
+       "meaning": "The mass of air per cubic metre."
+      },
+      {
+       "term": "Lift",
+       "meaning": "The force on a wing at right angles to the airflow."
+      },
+      {
+       "term": "Drag",
+       "meaning": "The force along the airflow that resists motion."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In the standard atmosphere the temperature falls by 6.5 degrees per kilometre up to 11 kilometres, and the pressure and density fall faster. At 11 kilometres the density is about 30 percent of the sea level value, so a wing makes much less lift there. In steady level flight lift equals weight and thrust equals drag. If any one is larger, the aircraft climbs, descends, speeds up or slows down."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the atmosphere and the lift needed. Change the values in the the atmosphere and the four forces sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ndef isa(h):                                   # troposphere only, h in metres up to 11 km\n    T = 288.15 - 0.0065 * h; p = 101325 * (T / 288.15) ** 5.2559; return T, p, p / (287.05 * T)\nfor h in (0, 5000, 11000): T, p, rho = isa(h); print(f\"{h:6} m  T {T - 273.15:6.1f} C  p {p / 1000:6.1f} kPa  rho {rho:.3f} kg/m3\")\nm_kg = 1000; print(\"weight to balance with lift:\", round(m_kg * 9.81), \"N\")",
+       "lang": "python",
+       "output": "     0 m  T   15.0 C  p  101.3 kPa  rho 1.225 kg/m3\n  5000 m  T  -17.5 C  p   54.0 kPa  rho 0.736 kg/m3\n 11000 m  T  -56.5 C  p   22.6 kPa  rho 0.364 kg/m3\nweight to balance with lift: 9810 N"
+      }
+     ],
+     "example": "A small aircraft that climbs well at a sea level airfield struggles at a mountain airfield, because the air is thinner.",
+     "resources": [
+      {
+       "id": "nasa-bga",
+       "use": "Read the beginner guide to aeronautics"
+      },
+      {
+       "id": "nasa-bga-tours",
+       "use": "See the guided tours"
+      },
+      {
+       "id": "openstax-physics",
+       "use": "Review forces and motion"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-0-1-e1",
+       "task": "Compute the density at 3000 m and say how much lift a wing loses compared with sea level at the same speed.",
+       "check": "You give a percentage."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Standard atmosphere",
+      "Force balance"
+     ],
+     "assessment": [
+      {
+       "id": "aero-0-1-q1",
+       "kind": "number",
+       "prompt": "A temperature of 288.15 K at sea level falls to how many K at 2000 m (6.5 K per km)?",
+       "answer": 275.15,
+       "tolerance": 0.01,
+       "why": "Subtract the lapse."
+      },
+      {
+       "id": "aero-0-1-q2",
+       "kind": "number",
+       "prompt": "A mass of 1000 kg has a weight of how many N (g 9.81)?",
+       "answer": 9810,
+       "tolerance": 0.1,
+       "why": "Mass times g. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "aero-0-1-q3",
+       "kind": "choice",
+       "prompt": "In steady level flight, lift equals what?",
+       "options": [
+        "Weight",
+        "Drag",
+        "Thrust"
+       ],
+       "answer": 0,
+       "why": "Vertical forces balance."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Numerical tools: Python and Octave.",
+     "replaces": [
+      "aerospace-engineering-m1"
+     ]
+    },
+    {
+     "id": "aero-0-numerics-python-octave",
+     "title": "Numerical tools: Python and Octave",
+     "why": "Aerospace problems rarely have a simple formula, so numerical tools are the daily work.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-0-atmosphere-forces"
+     ],
+     "objectives": [
+      "Solve equations with a root finder",
+      "Integrate a simple motion step by step",
+      "Run the same calculation in Octave"
+     ],
+     "topics": [
+      "Root finder",
+      "Euler step",
+      "Vectorised"
+     ],
+     "terms": [
+      {
+       "term": "Root finder",
+       "meaning": "A method that finds where a function equals zero."
+      },
+      {
+       "term": "Euler step",
+       "meaning": "The simplest way to integrate: new value is old value plus rate times time step."
+      },
+      {
+       "term": "Vectorised",
+       "meaning": "Written to work on whole arrays at once."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Numerical methods turn a hard equation into a small program. A root finder solves for the speed where lift equals weight, and an Euler step advances a falling body in time. Check a numerical result against a case that you can solve by hand, and reduce the step to see if the answer changes. Octave uses nearly the same array ideas as Python and is common in older aerospace code."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample solves for a stall speed by search and integrates a fall, and the Octave cell does the same sum."
+       ],
+       "code": "import math\nfrom scipy.optimize import brentq\nrho, S, CL, W = 1.225, 16.0, 1.6, 9810.0\nf = lambda V: 0.5 * rho * V * V * S * CL - W\nprint(\"stall speed by root finder:\", round(brentq(f, 5, 100), 2), \"m/s | by formula:\", round(math.sqrt(2 * W / (rho * S * CL)), 2))\nv, y, dt = 0.0, 100.0, 0.01\nwhile y > 0: v += 9.81 * dt; y -= v * dt\nprint(\"fall from 100 m, no drag: speed at the ground\", round(v, 1), \"m/s | exact\", round(math.sqrt(2 * 9.81 * 100), 1))",
+       "lang": "python",
+       "output": "stall speed by root finder: 25.01 m/s | by formula: 25.01\nfall from 100 m, no drag: speed at the ground 44.3 m/s | exact 44.3"
+      }
+     ],
+     "example": "A simulation looks fine with a large step and blows up with a small one, because the first answer was never checked against a hand case.",
+     "resources": [
+      {
+       "id": "numpy-tutorials",
+       "use": "Learn arrays"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use solvers and integrators"
+      },
+      {
+       "id": "openstax-python",
+       "use": "Practise Python"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-0-2-e1",
+       "task": "Halve the time step of the fall and report how the ground speed changes toward the exact value.",
+       "check": "You write the numbers."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "octave"
+     ],
+     "skills": [
+      "Numerical solving",
+      "Octave"
+     ],
+     "assessment": [
+      {
+       "id": "aero-0-2-q1",
+       "kind": "number",
+       "prompt": "Stall speed with W 9810 N, rho 1.225, S 16 and CLmax 1.6 is how many m/s (1 decimal)?",
+       "answer": 25,
+       "tolerance": 0.1,
+       "why": "Use the lift equation."
+      },
+      {
+       "id": "aero-0-2-q2",
+       "kind": "number",
+       "prompt": "Speed after a 100 m fall with no drag is how many m/s (1 decimal)?",
+       "answer": 44.3,
+       "tolerance": 0.1,
+       "why": "v squared is 2 g h."
+      },
+      {
+       "id": "aero-0-2-q3",
+       "kind": "choice",
+       "prompt": "Why reduce the time step?",
+       "options": [
+        "To make the code shorter in most cases",
+        "To see if the answer changes",
+        "To change units"
+       ],
+       "answer": 1,
+       "why": "A converged answer does not depend on the step."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Calculus and dynamics for flight.",
+     "replaces": [
+      "aerospace-engineering-m2"
+     ]
+    },
+    {
+     "id": "aero-0-motion-calculus-aero",
+     "title": "Calculus and dynamics for flight",
+     "why": "Rates of change and forces explain every flight, and a few formulas cover most first calculations.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-0-numerics-python-octave"
+     ],
+     "objectives": [
+      "Relate position, velocity and acceleration",
+      "Use energy for climb and glide",
+      "Apply Newton second law to a vehicle"
+     ],
+     "topics": [
+      "Derivative",
+      "Kinetic energy",
+      "Potential energy"
+     ],
+     "terms": [
+      {
+       "term": "Derivative",
+       "meaning": "The rate of change of one quantity with respect to another."
+      },
+      {
+       "term": "Kinetic energy",
+       "meaning": "The energy of motion, half mass times speed squared."
+      },
+      {
+       "term": "Potential energy",
+       "meaning": "The energy of height, mass times g times height."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Velocity is the rate of change of position and acceleration is the rate of change of velocity. A glider trades height for speed, so energy per unit mass, the sum of gh and half the speed squared, stays almost constant if drag is small. Newton second law says that the net force equals mass times acceleration, so a rocket that burns fuel gains acceleration as its mass falls. Units must be consistent: use metres, kilograms and seconds."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds the speed from energy and the acceleration of a rocket. Change the values in the calculus and dynamics for flight sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ng = 9.81; h0, v0 = 3000.0, 30.0\nfor h in (3000, 2000, 1000, 0): print(f\"glider at {h:4} m: speed {math.sqrt(v0 ** 2 + 2 * g * (h0 - h)):6.1f} m/s (no drag)\")\nthrust, m0, mdot, dt = 30000.0, 1000.0, 10.0, 1.0\nfor t in (0, 20, 40): m_t = m0 - mdot * t; print(f\"t {t:2} s: mass {m_t:6.0f} kg  acceleration {(thrust / m_t - g):5.1f} m/s2\")",
+       "lang": "python",
+       "output": "glider at 3000 m: speed   30.0 m/s (no drag)\nglider at 2000 m: speed  143.2 m/s (no drag)\nglider at 1000 m: speed  200.3 m/s (no drag)\nglider at    0 m: speed  244.5 m/s (no drag)\nt  0 s: mass   1000 kg  acceleration  20.2 m/s2\nt 20 s: mass    800 kg  acceleration  27.7 m/s2\nt 40 s: mass    600 kg  acceleration  40.2 m/s2"
+      }
+     ],
+     "example": "A student mixes feet and metres in a climb calculation, and the answer is off by a factor of three.",
+     "resources": [
+      {
+       "id": "ocw-calculus",
+       "use": "Review derivatives and integrals"
+      },
+      {
+       "id": "ocw-dynamics",
+       "use": "See dynamics of particles"
+      },
+      {
+       "id": "openstax-calculus",
+       "use": "Study calculus with exercises"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-0-3-e1",
+       "task": "Compute the climb in height that a glider gains from 10 m/s extra speed with no drag.",
+       "check": "You show the energy balance."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Dynamics",
+      "Energy methods"
+     ],
+     "assessment": [
+      {
+       "id": "aero-0-3-q1",
+       "kind": "number",
+       "prompt": "A gain of 10 m/s from 30 m/s (energy method, g 9.81) is how many m of height (1 decimal)?",
+       "answer": 35.7,
+       "tolerance": 0.1,
+       "why": "Difference of v squared over 2g."
+      },
+      {
+       "id": "aero-0-3-q2",
+       "kind": "number",
+       "prompt": "Thrust 30,000 N on 1,000 kg gives how many m/s2 before gravity?",
+       "answer": 30,
+       "tolerance": 0,
+       "why": "Force over mass."
+      },
+      {
+       "id": "aero-0-3-q3",
+       "kind": "choice",
+       "prompt": "What does Newton second law say?",
+       "options": [
+        "Net force equals mass times acceleration",
+        "Mass equals force",
+        "Force equals speed in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It links force and acceleration."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Airfoils and lift."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can predict lift and drag and the performance of an aircraft.",
+   "modules": [
+    {
+     "id": "aero-1-airfoils-lift",
+     "title": "Airfoils and lift",
+     "why": "A wing makes lift by turning the air, and the lift coefficient summarises its shape and angle.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-0-motion-calculus-aero"
+     ],
+     "objectives": [
+      "Use the lift equation",
+      "Describe the lift curve and stall",
+      "Explain the effect of aspect ratio"
+     ],
+     "topics": [
+      "Lift coefficient",
+      "Angle of attack",
+      "Stall"
+     ],
+     "terms": [
+      {
+       "term": "Lift coefficient",
+       "meaning": "A number that scales lift for a wing shape and angle."
+      },
+      {
+       "term": "Angle of attack",
+       "meaning": "The angle between the wing chord and the airflow."
+      },
+      {
+       "term": "Stall",
+       "meaning": "The loss of lift when the flow separates from the wing."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The lift is half the density times the speed squared times the wing area times the lift coefficient. For small angles the coefficient grows linearly with the angle of attack, at about 0.11 per degree for a thin airfoil, until the flow separates and the wing stalls. A wing with a high aspect ratio, which means a long thin wing, makes less induced drag for the same lift. Flaps raise the maximum lift coefficient for slow flight."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes lift against angle and finds the stall limit. Change the values in the airfoils and lift sample and run it again to see how the result moves."
+       ],
+       "code": "rho, V, S = 1.225, 50.0, 16.0\na0, alpha0, CLmax, alpha_stall = 0.1, -2.0, 1.5, 15.0\nfor al in (0, 4, 8, 12, 16):\n    CL = min(CLmax, a0 * (al - alpha0)) if al <= alpha_stall else 0.9\n    print(f\"alpha {al:2} deg  CL {CL:.2f}  lift {0.5 * rho * V * V * S * CL / 1000:5.1f} kN\", \"(stalled)\" if al > alpha_stall else \"\")",
+       "lang": "python",
+       "output": "alpha  0 deg  CL 0.20  lift   4.9 kN \nalpha  4 deg  CL 0.60  lift  14.7 kN \nalpha  8 deg  CL 1.00  lift  24.5 kN \nalpha 12 deg  CL 1.40  lift  34.3 kN \nalpha 16 deg  CL 0.90  lift  22.1 kN (stalled)"
+      }
+     ],
+     "example": "A pilot pulls up too hard in a turn, the angle of attack passes the stall angle and the wing loses lift.",
+     "resources": [
+      {
+       "id": "ocw-aerodynamics",
+       "use": "Study aerodynamics"
+      },
+      {
+       "id": "ocw-unified-fluids",
+       "use": "Review fluid mechanics"
+      },
+      {
+       "id": "aerosandbox",
+       "use": "Analyse airfoils in Python"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-1-1-e1",
+       "task": "Compute the lift of a wing of 12 square metres at 60 m/s and a lift coefficient of 0.7, and the speed to give the same lift at CL 1.4.",
+       "check": "You compare the speeds."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Lift equation",
+      "Stall"
+     ],
+     "assessment": [
+      {
+       "id": "aero-1-1-q1",
+       "kind": "number",
+       "prompt": "Lift of rho 1.225, V 50, S 16 and CL 0.5 is how many N?",
+       "answer": 12250,
+       "tolerance": 1,
+       "why": "Use the lift equation."
+      },
+      {
+       "id": "aero-1-1-q2",
+       "kind": "number",
+       "prompt": "If speed doubles, lift changes by what factor at the same CL?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Lift goes with V squared."
+      },
+      {
+       "id": "aero-1-1-q3",
+       "kind": "choice",
+       "prompt": "What do flaps raise?",
+       "options": [
+        "The weight in most cases under normal conditions",
+        "The engine power",
+        "The maximum lift coefficient"
+       ],
+       "answer": 2,
+       "why": "They allow slower flight."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Drag and the drag polar."
+    },
+    {
+     "id": "aero-1-drag-polar",
+     "title": "Drag and the drag polar",
+     "why": "Drag has a part that does not depend on lift and a part that grows with lift, and the best glide lies between them.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-1-airfoils-lift"
+     ],
+     "objectives": [
+      "Write the drag polar",
+      "Compute the best lift to drag ratio",
+      "Explain induced drag"
+     ],
+     "topics": [
+      "Parasite drag",
+      "Induced drag",
+      "Oswald factor"
+     ],
+     "terms": [
+      {
+       "term": "Parasite drag",
+       "meaning": "Drag from friction and form that exists even with no lift."
+      },
+      {
+       "term": "Induced drag",
+       "meaning": "Drag that comes from making lift."
+      },
+      {
+       "term": "Oswald factor",
+       "meaning": "A number from 0 to 1 that shows how close the wing is to the ideal."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The drag coefficient is CD0 plus K times the lift coefficient squared, where K is one over pi times the Oswald factor times the aspect ratio. The ratio of lift to drag is largest where the two drag parts are equal, and the maximum is one over twice the square root of CD0 times K. This ratio sets the glide angle and the range. Cleaner surfaces cut CD0, and longer wings cut K."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the polar and the best glide ratio. Change the values in the drag and the drag polar sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nCD0, AR, e = 0.025, 8, 0.8\nK = 1 / (math.pi * e * AR)\nCL_best = math.sqrt(CD0 / K); LD = 1 / (2 * math.sqrt(CD0 * K))\nprint(\"K:\", round(K, 4), \"| CL at best L/D:\", round(CL_best, 3), \"| max L/D:\", round(LD, 2))\nfor CL in (0.2, CL_best, 1.0): CD = CD0 + K * CL ** 2; print(f\"CL {CL:.2f}  CD {CD:.4f}  L/D {CL / CD:5.2f}\")\nprint(\"glide ratio from 3000 m:\", round(3000 * LD / 1000, 1), \"km (still air)\")",
+       "lang": "python",
+       "output": "K: 0.0497 | CL at best L/D: 0.709 | max L/D: 14.18\nCL 0.20  CD 0.0270  L/D  7.41\nCL 0.71  CD 0.0500  L/D 14.18\nCL 1.00  CD 0.0747  L/D 13.38\nglide ratio from 3000 m: 42.5 km (still air)"
+      }
+     ],
+     "example": "A glider with a rough surface loses much of its glide ratio, because CD0 rises.",
+     "resources": [
+      {
+       "id": "ocw-aerodynamics",
+       "use": "Study drag and wings"
+      },
+      {
+       "id": "openvsp",
+       "use": "Model a wing and check the drag"
+      },
+      {
+       "id": "ocw-unified",
+       "use": "See unified engineering notes"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-1-2-e1",
+       "task": "Change the aspect ratio to 12 and compute the new best ratio and the extra glide distance from 3,000 m.",
+       "check": "You give both numbers."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Drag polar",
+      "Glide ratio"
+     ],
+     "assessment": [
+      {
+       "id": "aero-1-2-q1",
+       "kind": "number",
+       "prompt": "A best L/D of 14 from 2,000 m of height glides about how many km?",
+       "answer": 28,
+       "tolerance": 0.1,
+       "why": "Ratio times height."
+      },
+      {
+       "id": "aero-1-2-q2",
+       "kind": "number",
+       "prompt": "K for AR 8 and e 0.8 is how much (4 decimals)?",
+       "answer": 0.0497,
+       "tolerance": 0.0002,
+       "why": "One over pi e AR."
+      },
+      {
+       "id": "aero-1-2-q3",
+       "kind": "choice",
+       "prompt": "At best L/D the two drag parts are what?",
+       "options": [
+        "Infinite",
+        "Equal",
+        "Zero"
+       ],
+       "answer": 1,
+       "why": "This is the minimum of the sum."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Performance: range, climb and takeoff."
+    },
+    {
+     "id": "aero-1-performance-range-climb",
+     "title": "Performance: range, climb and takeoff",
+     "why": "Performance numbers decide whether an aircraft can do its job, and each one has a simple first formula.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-1-drag-polar"
+     ],
+     "objectives": [
+      "Estimate range with the Breguet equation",
+      "Estimate the rate of climb",
+      "Estimate the takeoff run"
+     ],
+     "topics": [
+      "Range",
+      "Rate of climb",
+      "Specific fuel consumption"
+     ],
+     "terms": [
+      {
+       "term": "Range",
+       "meaning": "The distance flown on a given amount of fuel."
+      },
+      {
+       "term": "Rate of climb",
+       "meaning": "The height gained per second."
+      },
+      {
+       "term": "Specific fuel consumption",
+       "meaning": "Fuel used per unit of thrust and time."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The Breguet range equation for a jet is the speed over the fuel consumption times the lift to drag ratio times the natural logarithm of the start weight over the end weight. The rate of climb is the excess power, thrust minus drag times speed, divided by the weight. A takeoff run is roughly the speed squared over twice the average acceleration. These are first estimates and are checked by detailed methods later."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a range, a climb and a takeoff run. Change the values in the performance: range, climb and takeoff sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nV, tsfc, LD, W0_W1 = 230.0, 0.6 / 3600, 17.0, 1.25            # tsfc in 1/s (0.6 per hour)\nprint(\"Breguet range:\", round(V / tsfc * LD * math.log(W0_W1) / 1000), \"km\")\nW, T, D, Vc = 60000 * 9.81, 90000.0, 40000.0, 130.0\nprint(\"rate of climb:\", round((T - D) * Vc / W, 1), \"m/s\")\na_avg, V_lo = 2.0, 70.0; print(\"takeoff run:\", round(V_lo ** 2 / (2 * a_avg)), \"m (before obstacle clearance)\")",
+       "lang": "python",
+       "output": "Breguet range: 5235 km\nrate of climb: 11.0 m/s\ntakeoff run: 1225 m (before obstacle clearance)"
+      }
+     ],
+     "example": "An aircraft design meets the cruise range but not the takeoff run at a high altitude airfield, because the density was never checked.",
+     "resources": [
+      {
+       "id": "ocw-unified-thermo",
+       "use": "See engines and performance"
+      },
+      {
+       "id": "nasa-bga",
+       "use": "See performance basics"
+      },
+      {
+       "id": "ocw-aerodynamics",
+       "use": "See lift and drag in flight"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-1-3-e1",
+       "task": "Compute how much range you gain if the fuel consumption falls by 10 percent and what fuel fraction that is.",
+       "check": "You state the assumption."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Range",
+      "Climb"
+     ],
+     "assessment": [
+      {
+       "id": "aero-1-3-q1",
+       "kind": "number",
+       "prompt": "A 70 m/s liftoff speed and 2 m/s2 mean acceleration gives how many m of run?",
+       "answer": 1225,
+       "tolerance": 0.5,
+       "why": "Speed squared over 2a."
+      },
+      {
+       "id": "aero-1-3-q2",
+       "kind": "number",
+       "prompt": "ln(1.25) is about how much (3 decimals)?",
+       "answer": 0.223,
+       "tolerance": 0.001,
+       "why": "Natural log. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "aero-1-3-q3",
+       "kind": "choice",
+       "prompt": "A lower fuel consumption does what to range?",
+       "options": [
+        "No change",
+        "Increases it",
+        "Decreases it"
+       ],
+       "answer": 1,
+       "why": "Range is inversely proportional."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Structures, materials and composites."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can reason about structures, stability and propulsion.",
+   "modules": [
+    {
+     "id": "aero-2-structures-materials",
+     "title": "Structures, materials and composites",
+     "why": "An aerospace structure must be strong and light, and the choice of material is a trade.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-1-performance-range-climb"
+     ],
+     "objectives": [
+      "Compute stress and safety factor",
+      "Estimate bending stress of a beam",
+      "Use the rule of mixtures for a composite"
+     ],
+     "topics": [
+      "Stress",
+      "Safety factor",
+      "Composite"
+     ],
+     "terms": [
+      {
+       "term": "Stress",
+       "meaning": "Force per unit area inside a material."
+      },
+      {
+       "term": "Safety factor",
+       "meaning": "The ratio of the strength to the expected load."
+      },
+      {
+       "term": "Composite",
+       "meaning": "A material made of fibres in a matrix."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Stress is force over area, and a part fails when the stress passes the strength of the material. Aircraft use a safety factor of 1.5 on limit loads, so the structure must carry 1.5 times the highest expected load. Bending stress is the moment times the distance from the centre divided by the second moment of area. Carbon fibre composites are stiff and light along the fibres, and the rule of mixtures gives the stiffness from the share of fibre and matrix."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the stress, the safety factor and a composite stiffness. Change the values in the structures, materials and composites sample and run it again to see how the result moves."
+       ],
+       "code": "F, A, strength = 40e3, 400e-6, 450e6\nprint(\"tension stress:\", F / A / 1e6, \"MPa | safety factor:\", round(strength / (F / A), 2))\nM, c, b, h = 2000.0, 0.03, 0.04, 0.06; I = b * h ** 3 / 12\nprint(\"bending stress:\", round(M * c / I / 1e6, 1), \"MPa\")\nVf, Ef, Em = 0.6, 230.0, 3.5; print(\"composite stiffness along fibres:\", round(Vf * Ef + (1 - Vf) * Em, 1), \"GPa (rule of mixtures)\")",
+       "lang": "python",
+       "output": "tension stress: 100.0 MPa | safety factor: 4.5\nbending stress: 83.3 MPa\ncomposite stiffness along fibres: 139.4 GPa (rule of mixtures)"
+      }
+     ],
+     "example": "A bracket is made thinner to save mass, and it cracks at a hole where the stress is concentrated.",
+     "resources": [
+      {
+       "id": "engineering-statics",
+       "use": "Review forces and structures"
+      },
+      {
+       "id": "ocw-mechanics-materials",
+       "use": "Study stress and strain"
+      },
+      {
+       "id": "ocw-mechanics-materials-2",
+       "use": "See beams and failure"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-2-1-e1",
+       "task": "Compare an aluminium and a carbon fibre bar of equal strength by mass, using typical densities that you state.",
+       "check": "You note the source."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "freecad"
+     ],
+     "skills": [
+      "Stress",
+      "Composites"
+     ],
+     "assessment": [
+      {
+       "id": "aero-2-1-q1",
+       "kind": "number",
+       "prompt": "A force of 40 kN on 400 mm squared (as 400e-6 m2) gives how many MPa?",
+       "answer": 100,
+       "tolerance": 0.01,
+       "why": "Force over area."
+      },
+      {
+       "id": "aero-2-1-q2",
+       "kind": "number",
+       "prompt": "A strength of 450 MPa and a stress of 100 MPa give what safety factor?",
+       "answer": 4.5,
+       "tolerance": 0.001,
+       "why": "Strength over stress."
+      },
+      {
+       "id": "aero-2-1-q3",
+       "kind": "number",
+       "prompt": "Rule of mixtures for Vf 0.6, 230 and 3.5 GPa gives how many GPa?",
+       "answer": 139.4,
+       "tolerance": 0.1,
+       "why": "Weighted sum. Work it out step by step from the numbers given."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Stability and control."
+    },
+    {
+     "id": "aero-2-stability-control",
+     "title": "Stability and control",
+     "why": "A stable aircraft returns to its trim after a gust, and the location of the centre of gravity decides it.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-2-structures-materials"
+     ],
+     "objectives": [
+      "Explain static stability and the static margin",
+      "Describe the control surfaces",
+      "Recognise the main dynamic modes"
+     ],
+     "topics": [
+      "Static margin",
+      "Trim",
+      "Phugoid"
+     ],
+     "terms": [
+      {
+       "term": "Static margin",
+       "meaning": "The distance between the centre of gravity and the neutral point as a share of the chord."
+      },
+      {
+       "term": "Trim",
+       "meaning": "A condition in which the moments are balanced."
+      },
+      {
+       "term": "Phugoid",
+       "meaning": "A slow up and down oscillation of speed and height."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An aircraft is statically stable in pitch if a nose-up disturbance creates a nose-down moment. This is true when the centre of gravity lies ahead of the neutral point, and the distance between them as a share of the mean chord is the static margin. Too small a margin gives a twitchy aircraft, and too large makes it heavy to control. Elevator, aileron and rudder control pitch, roll and yaw. The short period is a fast pitch mode, and the phugoid is a slow one."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks the margin for several loadings. Change the values in the stability and control sample and run it again to see how the result moves."
+       ],
+       "code": "x_np, chord = 0.32, 1.0                       # neutral point at 32 percent of the chord (illustrative)\nfor name, x_cg in ((\"rear loaded\", 0.34), (\"normal\", 0.25), (\"forward loaded\", 0.15)):\n    sm = (x_np - x_cg) / chord * 100\n    print(f\"{name:15} cg {x_cg:.2f}  static margin {sm:5.1f} %  ->\", \"UNSTABLE\" if sm < 0 else \"stable, heavy controls\" if sm > 20 else \"stable\")",
+       "lang": "python",
+       "output": "rear loaded     cg 0.34  static margin  -2.0 %  -> UNSTABLE\nnormal          cg 0.25  static margin   7.0 %  -> stable\nforward loaded  cg 0.15  static margin  17.0 %  -> stable"
+      }
+     ],
+     "example": "Cargo is loaded too far back and the aircraft cannot be trimmed, because the centre of gravity moved behind the neutral point.",
+     "resources": [
+      {
+       "id": "ocw-aerospace-dynamics",
+       "use": "Study aircraft dynamics"
+      },
+      {
+       "id": "jsbsim",
+       "use": "See a flight dynamics model"
+      },
+      {
+       "id": "ocw-unified",
+       "use": "See stability in unified engineering"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-2-2-e1",
+       "task": "Compute the allowed range of centre of gravity positions for a static margin between 5 and 15 percent.",
+       "check": "You give both limits."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Static stability",
+      "Control surfaces"
+     ],
+     "assessment": [
+      {
+       "id": "aero-2-2-q1",
+       "kind": "number",
+       "prompt": "A neutral point at 32 percent and a CG at 25 percent give a margin of how many percent?",
+       "answer": 7,
+       "tolerance": 0.001,
+       "why": "Difference as percent of the chord."
+      },
+      {
+       "id": "aero-2-2-q2",
+       "kind": "choice",
+       "prompt": "A CG behind the neutral point makes the aircraft what?",
+       "options": [
+        "Faster",
+        "Statically unstable",
+        "More stable in most cases"
+       ],
+       "answer": 1,
+       "why": "The moment pushes the nose further."
+      },
+      {
+       "id": "aero-2-2-q3",
+       "kind": "choice",
+       "prompt": "What does the elevator control?",
+       "options": [
+        "Pitch",
+        "Yaw",
+        "Roll in most cases"
+       ],
+       "answer": 0,
+       "why": "It moves the nose up and down."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Propulsion: propellers, jets and rockets."
+    },
+    {
+     "id": "aero-2-propulsion-basics",
+     "title": "Propulsion: propellers, jets and rockets",
+     "why": "An engine makes thrust by pushing mass backward, and the efficiency depends on how fast that mass leaves.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-2-stability-control"
+     ],
+     "objectives": [
+      "Compute thrust from mass flow and exhaust speed",
+      "Compare propulsive efficiency",
+      "Explain specific impulse"
+     ],
+     "topics": [
+      "Thrust",
+      "Propulsive efficiency",
+      "Specific impulse"
+     ],
+     "terms": [
+      {
+       "term": "Thrust",
+       "meaning": "The forward force from an engine."
+      },
+      {
+       "term": "Propulsive efficiency",
+       "meaning": "The share of the power that makes useful thrust power."
+      },
+      {
+       "term": "Specific impulse",
+       "meaning": "Thrust per unit of weight flow of propellant, in seconds."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Thrust is the mass flow times the difference between exhaust speed and flight speed. The ideal propulsive efficiency is twice the flight speed over the sum of the flight and exhaust speeds, so it is best when the exhaust is only a little faster than the aircraft, which favours a large propeller or fan. Rockets carry their own oxidiser and use specific impulse, the thrust divided by the weight flow of propellant, as the measure of efficiency."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares exhaust speeds and computes the specific impulse. Change the values in the propulsion: propellers, jets and rockets sample and run it again to see how the result moves."
+       ],
+       "code": "V0 = 200.0\nfor name, mdot, Ve in ((\"propeller\", 200.0, 240.0), (\"turbofan\", 60.0, 380.0), (\"turbojet\", 20.0, 700.0)):\n    print(f\"{name:10} thrust {mdot * (Ve - V0) / 1000:5.1f} kN  efficiency {2 * V0 / (V0 + Ve) * 100:4.1f} %\")\nF, mdot_p, g0 = 450e3, 150.0, 9.80665\nprint(\"rocket Isp:\", round(F / (mdot_p * g0), 1), \"s\")",
+       "lang": "python",
+       "output": "propeller  thrust   8.0 kN  efficiency 90.9 %\nturbofan   thrust  10.8 kN  efficiency 69.0 %\nturbojet   thrust  10.0 kN  efficiency 44.4 %\nrocket Isp: 305.9 s"
+      }
+     ],
+     "example": "A small drone with tiny propellers wastes power, because it accelerates a small mass of air to a very high speed.",
+     "resources": [
+      {
+       "id": "ocw-unified-thermo",
+       "use": "Study thermodynamics and propulsion"
+      },
+      {
+       "id": "cantera",
+       "use": "See chemistry of combustion"
+      },
+      {
+       "id": "ocw-heat-transfer",
+       "use": "See heat transfer in engines"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-2-3-e1",
+       "task": "Compute the thrust and efficiency of a fan with a mass flow of 100 kg/s and an exhaust of 300 m/s at 200 m/s flight speed.",
+       "check": "You compare with a jet."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Thrust",
+      "Specific impulse"
+     ],
+     "assessment": [
+      {
+       "id": "aero-2-3-q1",
+       "kind": "number",
+       "prompt": "Thrust for 60 kg/s with exhaust 380 and flight 200 m/s is how many kN?",
+       "answer": 10.8,
+       "tolerance": 0.01,
+       "why": "Mass flow times the speed difference."
+      },
+      {
+       "id": "aero-2-3-q2",
+       "kind": "number",
+       "prompt": "Efficiency for V0 200 and Ve 400 is how many percent?",
+       "answer": 66.7,
+       "tolerance": 0.1,
+       "why": "Twice V0 over the sum."
+      },
+      {
+       "id": "aero-2-3-q3",
+       "kind": "choice",
+       "prompt": "What is specific impulse a measure of?",
+       "options": [
+        "Engine colour in most cases",
+        "Engine age",
+        "Propellant efficiency"
+       ],
+       "answer": 2,
+       "why": "More seconds means less propellant per thrust."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The rocket equation and staging."
+    }
+   ],
+   "projects": [
+    {
+     "id": "aero-p2-aircraft-performance-model",
+     "title": "An aircraft sizing and performance model in Python",
+     "hours": 12,
+     "problem": "Build a Python model of a small aircraft with a wing, a drag polar, an engine and a weight. Compute the stall speed, the best glide, the range, the rate of climb at several heights, the takeoff run and the static margin, then check each number against a hand calculation and write down the assumptions.",
+     "useCase": "It joins aerodynamics, performance and stability in one checked tool.",
+     "skills": [
+      "Aerodynamics",
+      "Performance",
+      "Testing"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "aero-2-propulsion-basics"
+     ],
+     "steps": [
+      {
+       "title": "Define the aircraft data",
+       "detail": "Weight, wing area, aspect ratio, engine and sources of every number."
+      },
+      {
+       "title": "Code the atmosphere and the polar",
+       "detail": "Density with height and drag with lift with tests."
+      },
+      {
+       "title": "Compute the performance",
+       "detail": "Stall, best glide, range, climb and takeoff with tests."
+      },
+      {
+       "title": "Check by hand",
+       "detail": "Three results compared with a separate hand calculation."
+      },
+      {
+       "title": "Add the stability check",
+       "detail": "Static margin for the loading cases and the limits."
+      },
+      {
+       "title": "Report the results",
+       "detail": "Tables, plots and a list of assumptions and limits of the model."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The results tables",
+      "The assumption list"
+     ],
+     "expected": "The model reproduces the hand checks within a stated tolerance and every number has a source or an assumption.",
+     "rubric": [
+      {
+       "criterion": "Physics is correct",
+       "weight": 25,
+       "full": "Hand checks pass."
+      },
+      {
+       "criterion": "Code is tested",
+       "weight": 25,
+       "full": "Unit tests."
+      },
+      {
+       "criterion": "Assumptions are explicit",
+       "weight": 25,
+       "full": "Listed."
+      },
+      {
+       "criterion": "Report is clear",
+       "weight": 25,
+       "full": "Tables and plots."
+      }
+     ],
+     "mistakes": [
+      "Mixed units",
+      "No hand check"
+     ],
+     "extensions": [
+      "Add a sensitivity study"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain which assumption affects range the most."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can calculate rocket performance, orbits and spacecraft environments.",
+   "modules": [
+    {
+     "id": "aero-3-rocket-equation-staging",
+     "title": "The rocket equation and staging",
+     "why": "The rocket equation links the change in speed to the exhaust speed and the mass ratio, and it explains why rockets have stages.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-2-propulsion-basics"
+     ],
+     "objectives": [
+      "Apply the rocket equation",
+      "Compare one stage with several stages",
+      "Estimate the payload fraction"
+     ],
+     "topics": [
+      "Delta-v",
+      "Mass ratio",
+      "Staging"
+     ],
+     "terms": [
+      {
+       "term": "Delta-v",
+       "meaning": "The change in speed that a vehicle can produce."
+      },
+      {
+       "term": "Mass ratio",
+       "meaning": "The start mass divided by the end mass."
+      },
+      {
+       "term": "Staging",
+       "meaning": "Dropping empty tanks and engines during the flight."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The change in speed equals the specific impulse times standard gravity times the natural logarithm of the mass ratio. Because the relation is logarithmic, a very high speed needs a very large mass ratio, and the structure is a large share of the vehicle. Staging drops dead mass, so each later stage accelerates less mass. Reaching low Earth orbit needs about 9 to 10 kilometres per second once gravity and drag losses are included."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares a single stage and two stages. Change the values in the the rocket equation and staging sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ng0 = 9.80665\ndef dv(isp, m0, mf): return isp * g0 * math.log(m0 / mf)\nprint(\"one stage, Isp 300 s, mass ratio 10:\", round(dv(300, 10, 1)), \"m/s\")\n# two stages: 90 percent propellant in each stage, structure 10 percent, payload 2 percent of lift-off mass\nm0 = 100.0; s1_prop, s1_struct = 70.0, 7.0; m1 = m0 - s1_prop; m1_struct_done = m1 - s1_struct\ns2_prop, s2_struct, payload = 20.0, 2.0, 1.0\nd1 = dv(300, m0, m1); d2 = dv(340, m1_struct_done, m1_struct_done - s2_prop)\nprint(\"stage 1:\", round(d1), \"m/s | stage 2:\", round(d2), \"m/s | total:\", round(d1 + d2), \"m/s | payload fraction:\", payload / m0 * 100, \"%\")",
+       "lang": "python",
+       "output": "one stage, Isp 300 s, mass ratio 10: 6774 m/s\nstage 1: 3542 m/s | stage 2: 6791 m/s | total: 10334 m/s | payload fraction: 1.0 %"
+      }
+     ],
+     "example": "A student rocket with a single stage reaches half the planned height because the structure was heavier than planned.",
+     "resources": [
+      {
+       "id": "openrocket",
+       "use": "Simulate a model rocket"
+      },
+      {
+       "id": "ocw-unified-thermo",
+       "use": "See rocket propulsion"
+      },
+      {
+       "id": "nasa-bga",
+       "use": "See rocket basics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-3-1-e1",
+       "task": "Find the mass ratio needed for 9,400 m/s with Isp 350 s and say why one stage is hard.",
+       "check": "You give the number."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Rocket equation",
+      "Staging"
+     ],
+     "assessment": [
+      {
+       "id": "aero-3-1-q1",
+       "kind": "number",
+       "prompt": "Isp 300 s and a mass ratio of 10 give how many m/s (round)?",
+       "answer": 6774,
+       "tolerance": 1,
+       "why": "Use the rocket equation."
+      },
+      {
+       "id": "aero-3-1-q2",
+       "kind": "choice",
+       "prompt": "If Isp doubles at the same ratio, delta-v does what?",
+       "options": [
+        "Doubles",
+        "Halves in most cases",
+        "Stays"
+       ],
+       "answer": 0,
+       "why": "Delta-v is proportional to Isp."
+      },
+      {
+       "id": "aero-3-1-q3",
+       "kind": "choice",
+       "prompt": "Why do rockets use stages?",
+       "options": [
+        "To save paint",
+        "To drop dead mass",
+        "To look better in most cases"
+       ],
+       "answer": 1,
+       "why": "Later stages move less mass."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Orbits and transfers."
+    },
+    {
+     "id": "aero-3-orbits-transfers",
+     "title": "Orbits and transfers",
+     "why": "An orbit is a free fall around a planet, and a transfer between orbits costs delta-v.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-3-rocket-equation-staging"
+     ],
+     "objectives": [
+      "Compute the speed and period of a circular orbit",
+      "Compute a Hohmann transfer",
+      "Explain inclination changes"
+     ],
+     "topics": [
+      "Gravitational parameter",
+      "Hohmann transfer",
+      "Apogee"
+     ],
+     "terms": [
+      {
+       "term": "Gravitational parameter",
+       "meaning": "The product of the gravitational constant and the planet mass."
+      },
+      {
+       "term": "Hohmann transfer",
+       "meaning": "An ellipse that links two circular orbits with two burns."
+      },
+      {
+       "term": "Apogee",
+       "meaning": "The highest point of an orbit."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The speed of a circular orbit is the square root of the gravitational parameter over the radius, and the period grows with the radius to the power of one and a half. A Hohmann transfer uses a burn to enter an ellipse and a second burn at the far end to circularise. From low Earth orbit to geostationary orbit it needs about 3.9 kilometres per second in total. Changing the orbital plane is expensive, so launch sites and inclinations are chosen with care."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes an orbit and a transfer. Change the values in the orbits and transfers sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nmu, Re = 3.986004418e14, 6.371e6\ndef vc(r): return math.sqrt(mu / r)\nr1 = Re + 400e3; r2 = 42164e3\nprint(\"LEO speed:\", round(vc(r1)), \"m/s | period:\", round(2 * math.pi * math.sqrt(r1 ** 3 / mu) / 60, 1), \"min\")\na = (r1 + r2) / 2\ndv1 = math.sqrt(mu * (2 / r1 - 1 / a)) - vc(r1); dv2 = vc(r2) - math.sqrt(mu * (2 / r2 - 1 / a))\nprint(\"Hohmann LEO to GEO: dv1\", round(dv1), \"dv2\", round(dv2), \"total\", round(dv1 + dv2), \"m/s | transfer time:\", round(math.pi * math.sqrt(a ** 3 / mu) / 3600, 1), \"h\")",
+       "lang": "python",
+       "output": "LEO speed: 7673 m/s | period: 92.4 min\nHohmann LEO to GEO: dv1 2399 dv2 1457 total 3857 m/s | transfer time: 5.3 h"
+      }
+     ],
+     "example": "A satellite is placed in the wrong inclination, and the fuel to correct it would be more than the whole load.",
+     "resources": [
+      {
+       "id": "skyfield",
+       "use": "Compute positions of satellites"
+      },
+      {
+       "id": "ocw-aerospace-dynamics",
+       "use": "Study orbital mechanics"
+      },
+      {
+       "id": "python-robotics",
+       "use": "See simulation code examples"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-3-2-e1",
+       "task": "Compute the speed and period of a circular orbit at 800 km and compare with 400 km.",
+       "check": "You explain the trend."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Orbits",
+      "Hohmann transfer"
+     ],
+     "assessment": [
+      {
+       "id": "aero-3-2-q1",
+       "kind": "number",
+       "prompt": "Circular speed at r 6.771e6 m with mu 3.986e14 is about how many m/s?",
+       "answer": 7673,
+       "tolerance": 5,
+       "why": "Square root of mu over r."
+      },
+      {
+       "id": "aero-3-2-q2",
+       "kind": "choice",
+       "prompt": "A higher circular orbit has what speed?",
+       "options": [
+        "The same",
+        "Lower",
+        "Higher"
+       ],
+       "answer": 1,
+       "why": "Speed falls with radius."
+      },
+      {
+       "id": "aero-3-2-q3",
+       "kind": "number",
+       "prompt": "How many burns has a Hohmann transfer?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "One to enter, one to circularise."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Spacecraft subsystems and the space environment."
+    },
+    {
+     "id": "aero-3-spacecraft-subsystems",
+     "title": "Spacecraft subsystems and the space environment",
+     "why": "A spacecraft is a set of subsystems that must survive vacuum, radiation and large temperature swings.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-3-orbits-transfers"
+     ],
+     "objectives": [
+      "List the main subsystems",
+      "Compute a power and thermal balance",
+      "Describe the main hazards of the space environment"
+     ],
+     "topics": [
+      "Subsystem",
+      "Solar constant",
+      "Radiative balance"
+     ],
+     "terms": [
+      {
+       "term": "Subsystem",
+       "meaning": "A major part of a spacecraft, such as power or communication."
+      },
+      {
+       "term": "Solar constant",
+       "meaning": "The solar power per square metre at Earth distance, about 1,361 watts."
+      },
+      {
+       "term": "Radiative balance",
+       "meaning": "The balance between absorbed and emitted heat."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A spacecraft has power, thermal control, attitude control, communication, computing and structure. A solar array with an area A and an efficiency produces about 1,361 watts per square metre times the efficiency, and it falls with the cosine of the sun angle. Without air, a body gets rid of heat only by radiation, which follows the fourth power of its temperature. Radiation, vacuum and thermal cycling damage parts, so parts are chosen and tested for them."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample sizes an array and an equilibrium temperature. Change the values in the spacecraft subsystems and the space environment sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nP_need, eff, degr, cosang = 400.0, 0.28, 0.85, 0.9\narea = P_need / (1361 * eff * degr * cosang); print(\"array area for 400 W at end of life:\", round(area, 2), \"m2\")\nsigma, alpha, eps, S = 5.670e-8, 0.3, 0.8, 1361.0\nT = (alpha * S / (4 * eps * sigma)) ** 0.25; print(\"sphere equilibrium temperature:\", round(T - 273.15, 1), \"C (no internal heat, illustrative)\")",
+       "lang": "python",
+       "output": "array area for 400 W at end of life: 1.37 m2\nsphere equilibrium temperature: -55.3 C (no internal heat, illustrative)"
+      }
+     ],
+     "example": "A small satellite overheats in sunlight, because the radiator area was sized for the shade case.",
+     "resources": [
+      {
+       "id": "ocw-heat-transfer",
+       "use": "Study radiation and heat balance"
+      },
+      {
+       "id": "fprime",
+       "use": "See flight software for small spacecraft"
+      },
+      {
+       "id": "ocw-heat-mass",
+       "use": "See advanced heat transfer"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-3-3-e1",
+       "task": "Compute the battery size to power a 400 W load for a 35 minute eclipse and state the depth of discharge.",
+       "check": "You show the energy."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Power budget",
+      "Thermal balance"
+     ],
+     "assessment": [
+      {
+       "id": "aero-3-3-q1",
+       "kind": "number",
+       "prompt": "An eclipse of 35 minutes at 400 W needs how many Wh?",
+       "answer": 233.3,
+       "tolerance": 0.1,
+       "why": "Power times time."
+      },
+      {
+       "id": "aero-3-3-q2",
+       "kind": "number",
+       "prompt": "Radiated heat varies with temperature to what power?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Stefan-Boltzmann law."
+      },
+      {
+       "id": "aero-3-3-q3",
+       "kind": "choice",
+       "prompt": "What does a spacecraft use to lose heat?",
+       "options": [
+        "Wind",
+        "Radiation",
+        "Convection"
+       ],
+       "answer": 1,
+       "why": "There is no air in space."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Flight mechanics simulation."
+    }
+   ],
+   "projects": [
+    {
+     "id": "aero-p3-mission-design-tool",
+     "title": "A mission delta-v and orbit tool",
+     "hours": 12,
+     "problem": "Write a Python tool that takes a target orbit, computes the delta-v of a launch to low Earth orbit with stated losses, a Hohmann transfer to the target, the propellant for a chosen engine, the mass of the stages and a power and eclipse budget, and checks its output against known values.",
+     "useCase": "It joins the rocket equation, orbits and spacecraft sizing.",
+     "skills": [
+      "Orbits",
+      "Rocket equation",
+      "Budgets"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "aero-3-spacecraft-subsystems"
+     ],
+     "steps": [
+      {
+       "title": "List the requirements",
+       "detail": "Orbit, payload mass, engine data and the sources of each number."
+      },
+      {
+       "title": "Code the orbit part",
+       "detail": "Circular speed, period and Hohmann transfer with tests."
+      },
+      {
+       "title": "Code the propellant part",
+       "detail": "Rocket equation with staging and structure fractions."
+      },
+      {
+       "title": "Add power and eclipse",
+       "detail": "Array area and battery energy with margins."
+      },
+      {
+       "title": "Check the results",
+       "detail": "Compare three outputs with published or hand values."
+      },
+      {
+       "title": "Write the mission summary",
+       "detail": "Budgets, margins and the risks and limits of the model."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The budget tables",
+      "The mission summary"
+     ],
+     "expected": "The tool matches the checks within tolerance and every margin and loss figure is stated.",
+     "rubric": [
+      {
+       "criterion": "Orbit maths is correct",
+       "weight": 25,
+       "full": "Checks pass."
+      },
+      {
+       "criterion": "Propellant budget",
+       "weight": 25,
+       "full": "Staging tested."
+      },
+      {
+       "criterion": "Margins are stated",
+       "weight": 25,
+       "full": "Listed."
+      },
+      {
+       "criterion": "Summary is clear",
+       "weight": 25,
+       "full": "Risks named."
+      }
+     ],
+     "mistakes": [
+      "Forgetting gravity losses",
+      "No margin"
+     ],
+     "extensions": [
+      "Add an inclination change"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain the largest margin in your budget."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can simulate flight, model flows and design with CAD and tests.",
+   "modules": [
+    {
+     "id": "aero-4-flight-simulation",
+     "title": "Flight mechanics simulation",
+     "why": "A simulation integrates the equations of motion with models of forces, and it must be checked against known cases.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-3-spacecraft-subsystems"
+     ],
+     "objectives": [
+      "Write the equations of a point-mass aircraft",
+      "Integrate them with a fixed step",
+      "Check against a known solution"
+     ],
+     "topics": [
+      "Point mass",
+      "Flight path angle",
+      "Integrator"
+     ],
+     "terms": [
+      {
+       "term": "Point mass",
+       "meaning": "A model that treats the vehicle as a single mass without rotation."
+      },
+      {
+       "term": "Flight path angle",
+       "meaning": "The angle between the velocity and the horizontal."
+      },
+      {
+       "term": "Integrator",
+       "meaning": "A method that advances the state in time."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A point-mass model has speed, flight path angle, height and distance as states. The speed changes with thrust minus drag and the component of weight along the path, and the angle changes with lift minus the component of weight across the path. Integrate with a small step and check that a case with no drag and no lift gives a parabola. Add the models of thrust and drag from earlier lessons, and keep the units consistent."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a climb and glide and checks energy. Change the values in the flight mechanics simulation sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ndef glide(h0, LD, dt=0.5, V=40.0):\n    h, x = h0, 0.0\n    while h > 0: h -= dt * V / LD; x += dt * V            # steady glide: height lost per metre flown is 1 over L/D\n    return x\nprint(\"simulated glide from 3000 m at L/D 14:\", round(glide(3000, 14) / 1000, 1), \"km | formula:\", 3000 * 14 / 1000, \"km\")\ng, v0, ang = 9.81, 100.0, math.radians(45); t = 0; x = y = 0; vx, vy = v0 * math.cos(ang), v0 * math.sin(ang)\nwhile y >= 0: vy -= g * 0.001; x += vx * 0.001; y += vy * 0.001; t += 0.001\nprint(\"no-drag range:\", round(x), \"m | exact:\", round(v0 ** 2 * math.sin(2 * ang) / g))",
+       "lang": "python",
+       "output": "simulated glide from 3000 m at L/D 14: 42.0 km | formula: 42.0 km\nno-drag range: 1019 m | exact: 1019"
+      }
+     ],
+     "example": "A simulation predicts a range that is 20 percent too long, because drag was left out of the integration.",
+     "resources": [
+      {
+       "id": "jsbsim",
+       "use": "See an open flight dynamics model"
+      },
+      {
+       "id": "ocw-aerospace-dynamics",
+       "use": "Study the equations"
+      },
+      {
+       "id": "python-robotics",
+       "use": "See simulation structure"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-4-1-e1",
+       "task": "Add drag to the projectile and report how the range changes for two drag coefficients.",
+       "check": "You show both ranges."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Equations of motion",
+      "Simulation checks"
+     ],
+     "assessment": [
+      {
+       "id": "aero-4-1-q1",
+       "kind": "number",
+       "prompt": "A no-drag shot at 100 m/s and 45 degrees has a range of how many m (round)?",
+       "answer": 1019,
+       "tolerance": 1,
+       "why": "v squared sin 2a over g."
+      },
+      {
+       "id": "aero-4-1-q2",
+       "kind": "choice",
+       "prompt": "Halving the step size should do what to a good answer?",
+       "options": [
+        "Remove it",
+        "Double it in most cases",
+        "Change it very little"
+       ],
+       "answer": 2,
+       "why": "A converged result is stable."
+      },
+      {
+       "id": "aero-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does a point-mass model leave out?",
+       "options": [
+        "Speed",
+        "Rotation of the vehicle",
+        "Gravity in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It has no attitude dynamics."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Computational aerodynamics: lifting line and panels.",
+     "replaces": [
+      "aerospace-engineering-m4"
+     ]
+    },
+    {
+     "id": "aero-4-cfd-panel-lifting-line",
+     "title": "Computational aerodynamics: lifting line and panels",
+     "why": "Simple numerical methods predict the lift and induced drag of a wing before any detailed flow solver is used.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-4-flight-simulation"
+     ],
+     "objectives": [
+      "Explain the lifting-line idea",
+      "Solve a small lifting-line problem",
+      "Know when a flow solver is needed"
+     ],
+     "topics": [
+      "Lifting line",
+      "Panel method",
+      "CFD"
+     ],
+     "terms": [
+      {
+       "term": "Lifting line",
+       "meaning": "A model that replaces the wing by a line of vortices."
+      },
+      {
+       "term": "Panel method",
+       "meaning": "A method that covers the surface with small flow elements."
+      },
+      {
+       "term": "CFD",
+       "meaning": "Computational fluid dynamics, a numerical solution of the flow equations."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Prandtl lifting-line theory writes the circulation along the span as a short sum of sine terms and solves a small set of equations for the coefficients. The result gives the lift coefficient and an efficiency factor, which is 1 for an elliptic wing and lower for others. Panel methods handle airfoils and wings in inviscid flow, and CFD solves the full equations for complex shapes, with the cost of mesh and turbulence choices. Use the simple method first and a solver when it is not enough."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample solves lifting-line theory for a rectangular wing. Change the values in the computational aerodynamics: lifting line and panels sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ndef lifting_line(AR, alpha_deg, a0=2 * np.pi, N=9):\n    n = np.arange(1, 2 * N, 2); th = np.linspace(0.05, np.pi / 2, N)\n    mu = a0 / (4 * AR) * (AR / AR)                        # c / b = 1 / AR for a rectangular wing\n    mu = a0 / (4 * AR)\n    A = np.array([[np.sin(k * t) * (k * mu + np.sin(t)) for k in n] for t in th])\n    b = mu * np.radians(alpha_deg) * np.sin(th)\n    c = np.linalg.solve(A, b); CL = c[0] * np.pi * AR\n    delta = sum(k * (ck / c[0]) ** 2 for k, ck in zip(n[1:], c[1:])); return CL, 1 / (1 + delta)\nfor AR in (4, 8, 12): CL, e = lifting_line(AR, 5.0); print(\"AR\", AR, \"CL at 5 deg:\", round(CL, 3), \"efficiency e:\", round(e, 3))",
+       "lang": "python",
+       "output": "AR 4 CL at 5 deg: 0.352 efficiency e: 0.972\nAR 8 CL at 5 deg: 0.422 efficiency e: 0.937\nAR 12 CL at 5 deg: 0.454 efficiency e: 0.906"
+      }
+     ],
+     "example": "A team skips a simple method and spends weeks on a mesh that gives a wrong answer, because the setup was never checked against a hand result.",
+     "resources": [
+      {
+       "id": "aerosandbox",
+       "use": "Use lifting-line and vortex-lattice tools"
+      },
+      {
+       "id": "su2",
+       "use": "See an open flow solver"
+      },
+      {
+       "id": "openfoam",
+       "use": "See open CFD software"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-4-2-e1",
+       "task": "Run lifting line for an elliptic taper by changing the chord with span and compare the efficiency factor.",
+       "check": "You report e for both."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Lifting line",
+      "Panel methods"
+     ],
+     "assessment": [
+      {
+       "id": "aero-4-2-q1",
+       "kind": "number",
+       "prompt": "An elliptic wing has an efficiency factor of what?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "It has the lowest induced drag."
+      },
+      {
+       "id": "aero-4-2-q2",
+       "kind": "choice",
+       "prompt": "Higher aspect ratio raises or lowers lift curve slope?",
+       "options": [
+        "No change",
+        "Raises it",
+        "Lowers it"
+       ],
+       "answer": 1,
+       "why": "Long wings are more efficient."
+      },
+      {
+       "id": "aero-4-2-q3",
+       "kind": "choice",
+       "prompt": "When is a full flow solver needed?",
+       "options": [
+        "For paper planes only",
+        "For separated or complex flows",
+        "For all simple wings in most cases"
+       ],
+       "answer": 1,
+       "why": "Simple methods fail then."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: CAD and wind tunnel testing."
+    },
+    {
+     "id": "aero-4-cad-wind-tunnel",
+     "title": "CAD and wind tunnel testing",
+     "why": "CAD turns a design into a shape that can be built and analysed, and a wind tunnel tests the shape with real air.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-4-cfd-panel-lifting-line"
+     ],
+     "objectives": [
+      "Describe a simple 3D CAD workflow",
+      "Plan a wind tunnel test",
+      "Correct and judge test data"
+     ],
+     "topics": [
+      "Parametric model",
+      "Reynolds number",
+      "Blockage"
+     ],
+     "terms": [
+      {
+       "term": "Parametric model",
+       "meaning": "A CAD model driven by named dimensions."
+      },
+      {
+       "term": "Reynolds number",
+       "meaning": "A number that compares inertia and viscous forces in a flow."
+      },
+      {
+       "term": "Blockage",
+       "meaning": "The effect of a model that fills too much of the tunnel section."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A parametric CAD model uses named dimensions such as span and chord, so a change is made once and the whole model updates. A wind tunnel test measures forces on a model at a set speed, and results must be compared at the same Reynolds number or corrected. A model that fills more than about 10 percent of the section needs a blockage correction. Repeat each run, record the temperature and pressure, and state the uncertainty of the result."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the Reynolds number and a blockage check. Change the values in the cad and wind tunnel testing sample and run it again to see how the result moves."
+       ],
+       "code": "rho, mu, V, c = 1.225, 1.81e-5, 30.0, 0.15\nprint(\"Reynolds number of a 0.15 m chord model at 30 m/s:\", round(rho * V * c / mu))\nprint(\"full scale (chord 1.5 m, 60 m/s):\", round(rho * 60 * 1.5 / mu))\narea_model, area_section = 0.04, 0.5; print(\"blockage:\", round(area_model / area_section * 100, 1), \"% ->\", \"ok\" if area_model / area_section < 0.1 else \"needs correction\")",
+       "lang": "python",
+       "output": "Reynolds number of a 0.15 m chord model at 30 m/s: 304558\nfull scale (chord 1.5 m, 60 m/s): 6091160\nblockage: 8.0 % -> ok"
+      }
+     ],
+     "example": "A tunnel test gives lift values that do not match flight, because the test Reynolds number was ten times lower and was never corrected.",
+     "resources": [
+      {
+       "id": "freecad-docs",
+       "use": "Learn parametric CAD"
+      },
+      {
+       "id": "ocw-cad",
+       "use": "See how to CAD"
+      },
+      {
+       "id": "openvsp",
+       "use": "Model aircraft shapes"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-4-3-e1",
+       "task": "Plan a three-point test of a model wing at different speeds with repeats and a table of uncertainty sources.",
+       "check": "You list the corrections."
+      }
+     ],
+     "toolIds": [
+      "freecad",
+      "python"
+     ],
+     "skills": [
+      "CAD",
+      "Wind tunnel testing"
+     ],
+     "assessment": [
+      {
+       "id": "aero-4-3-q1",
+       "kind": "number",
+       "prompt": "A Reynolds number for rho 1.225, V 30, c 0.15 and mu 1.81e-5 is about how many (round)?",
+       "answer": 304558,
+       "tolerance": 100,
+       "why": "Density times speed times length over viscosity."
+      },
+      {
+       "id": "aero-4-3-q2",
+       "kind": "number",
+       "prompt": "A model area of 0.04 and a section of 0.5 give how many percent blockage?",
+       "answer": 8,
+       "tolerance": 0.001,
+       "why": "Area ratio. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "aero-4-3-q3",
+       "kind": "choice",
+       "prompt": "Why use a parametric CAD model?",
+       "options": [
+        "A change is made once",
+        "To avoid drawings",
+        "To make files bigger in most cases"
+       ],
+       "answer": 0,
+       "why": "Named dimensions drive the shape."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Avionics, control and drones.",
+     "replaces": [
+      "aerospace-engineering-m3"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "expert",
+   "goal": "You can plan avionics, drones, reliability and a complete mission.",
+   "modules": [
+    {
+     "id": "aero-5-avionics-drones",
+     "title": "Avionics, control and drones",
+     "why": "Sensors, estimators and controllers keep a vehicle stable, and drones show the whole chain in a small package.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-4-cad-wind-tunnel"
+     ],
+     "objectives": [
+      "Describe sensors, estimator and controller of a drone",
+      "Compute hover power and endurance",
+      "Explain failsafes"
+     ],
+     "topics": [
+      "Autopilot",
+      "Failsafe",
+      "Hover power"
+     ],
+     "terms": [
+      {
+       "term": "Autopilot",
+       "meaning": "Software and hardware that fly a vehicle automatically."
+      },
+      {
+       "term": "Failsafe",
+       "meaning": "A pre-planned action when something fails."
+      },
+      {
+       "term": "Hover power",
+       "meaning": "The power needed to keep a rotor craft in the air."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A drone reads an inertial unit, a barometer and often a satellite receiver, estimates its attitude and position with a filter and runs control loops to the motors. Hover power from momentum theory is the thrust to the power one and a half divided by the square root of twice the air density times the disc area, divided by efficiency. Every flight needs failsafes for lost radio, low battery and sensor faults, and must follow the rules of the country, such as height limits and no-fly areas."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes hover power and flight time. Change the values in the avionics, control and drones sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nm, g, rho, n, d, FM = 1.5, 9.81, 1.225, 4, 0.254, 0.65         # 10 inch props, figure of merit 0.65\nT = m * g; A = n * math.pi * (d / 2) ** 2\nP_ideal = T ** 1.5 / math.sqrt(2 * rho * A); P = P_ideal / FM / 0.85\nbatt_wh = 5000e-3 * 14.8 * 0.8\nprint(\"hover power:\", round(P), \"W | usable battery:\", round(batt_wh, 1), \"Wh | hover time:\", round(batt_wh / P * 60, 1), \"min\")\nfor name, ev in ((\"lost radio\", \"return to launch\"), (\"low battery\", \"land at once\"), (\"gps lost\", \"hold altitude and land\")): print(name, \"->\", ev)",
+       "lang": "python",
+       "output": "hover power: 145 W | usable battery: 59.2 Wh | hover time: 24.5 min\nlost radio -> return to launch\nlow battery -> land at once\ngps lost -> hold altitude and land"
+      }
+     ],
+     "example": "A drone loses its radio link over a field and keeps flying away, because the failsafe was never set.",
+     "resources": [
+      {
+       "id": "px4",
+       "use": "See an open autopilot"
+      },
+      {
+       "id": "ardupilot",
+       "use": "See another open autopilot"
+      },
+      {
+       "id": "kalman-book",
+       "use": "Study estimation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-5-1-e1",
+       "task": "Compute the hover time if the mass rises to 2 kg with the same battery and state the failsafe order.",
+       "check": "You show the power."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Drones",
+      "Failsafes"
+     ],
+     "assessment": [
+      {
+       "id": "aero-5-1-q1",
+       "kind": "number",
+       "prompt": "A drone with a weight of 14.7 N has a hover thrust per motor of how many N (4 motors)?",
+       "answer": 3.68,
+       "tolerance": 0.01,
+       "why": "Weight over four."
+      },
+      {
+       "id": "aero-5-1-q2",
+       "kind": "number",
+       "prompt": "A battery of 59.2 Wh at 300 W lasts how many minutes (1 decimal)?",
+       "answer": 11.8,
+       "tolerance": 0.1,
+       "why": "Energy over power times 60."
+      },
+      {
+       "id": "aero-5-1-q3",
+       "kind": "choice",
+       "prompt": "What is a failsafe?",
+       "options": [
+        "A faster motor in most cases",
+        "A planned action on failure",
+        "A paint"
+       ],
+       "answer": 1,
+       "why": "It sets safe behaviour when something fails."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Systems engineering, reliability and certification."
+    },
+    {
+     "id": "aero-5-systems-reliability-certification",
+     "title": "Systems engineering, reliability and certification",
+     "why": "A vehicle is a system, so requirements, budgets, reliability and rules must be managed from the start.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-5-avionics-drones"
+     ],
+     "objectives": [
+      "Manage mass and margin budgets",
+      "Compute the reliability of series and parallel systems",
+      "Describe what certification asks for"
+     ],
+     "topics": [
+      "Requirement",
+      "MTBF",
+      "Redundancy"
+     ],
+     "terms": [
+      {
+       "term": "Requirement",
+       "meaning": "A clear statement of what the system must do."
+      },
+      {
+       "term": "MTBF",
+       "meaning": "Mean time between failures."
+      },
+      {
+       "term": "Redundancy",
+       "meaning": "Extra parts that keep the function after a failure."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Systems engineering writes requirements that can be tested and allocates mass, power and cost to each part with margins that shrink as the design matures. Reliability of a part with a constant failure rate falls exponentially with time. Parts in series fail if any fails, so the reliabilities multiply, while redundant parts in parallel fail only if all fail. Aircraft and spacecraft must satisfy authority rules for design, test and records. The exact rules depend on the country and the type of vehicle, so ask the authority."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample combines reliabilities and checks a mass budget. Change the values in the systems engineering, reliability and certification sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nlam, t = 1e-4, 1000.0\nR = math.exp(-lam * t); print(\"single unit R(1000 h):\", round(R, 4), \"| two in parallel:\", round(1 - (1 - R) ** 2, 4), \"| three in series:\", round(R ** 3, 4))\nbudget = {\"structure\": 310, \"propulsion\": 120, \"avionics\": 45, \"payload\": 60}; margin = 0.15\ntot = sum(budget.values()); print(\"sum:\", tot, \"kg | with 15 percent margin:\", round(tot * (1 + margin), 1), \"kg\")",
+       "lang": "python",
+       "output": "single unit R(1000 h): 0.9048 | two in parallel: 0.9909 | three in series: 0.7408\nsum: 535 kg | with 15 percent margin: 615.2 kg"
+      }
+     ],
+     "example": "A satellite design has no mass margin, and every small change forces a new launch vehicle.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write clear requirements and reports"
+      },
+      {
+       "id": "openmdao",
+       "use": "See system-level optimisation"
+      },
+      {
+       "id": "fe-mechanical-spec",
+       "use": "See the topics of the engineering exam"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-5-2-e1",
+       "task": "Write five testable requirements for a small drone, with a test method for each.",
+       "check": "Each has a number."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Systems engineering",
+      "Reliability"
+     ],
+     "assessment": [
+      {
+       "id": "aero-5-2-q1",
+       "kind": "number",
+       "prompt": "A rate of 1e-4 per hour over 1000 h gives a reliability of about how much (4 decimals)?",
+       "answer": 0.9048,
+       "tolerance": 0.0002,
+       "why": "Exponential of minus rate times time."
+      },
+      {
+       "id": "aero-5-2-q2",
+       "kind": "number",
+       "prompt": "Two parallel units each with R 0.9 give what system reliability?",
+       "answer": 0.99,
+       "tolerance": 0.0001,
+       "why": "One minus both failing."
+      },
+      {
+       "id": "aero-5-2-q3",
+       "kind": "number",
+       "prompt": "Three series units with R 0.9 each give what?",
+       "answer": 0.729,
+       "tolerance": 0.0001,
+       "why": "Multiply the reliabilities."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Putting it together: mission and career."
+    },
+    {
+     "id": "aero-5-mission-career",
+     "title": "Putting it together: mission and career",
+     "why": "A mission study joins all the parts, and a career plan shows how to build evidence of skill.",
+     "hours": 3,
+     "prerequisites": [
+      "aero-5-systems-reliability-certification"
+     ],
+     "objectives": [
+      "Plan a mission with budgets and risks",
+      "Check a study with independent estimates",
+      "Plan study and a portfolio"
+     ],
+     "topics": [
+      "Feasibility study",
+      "Sensitivity",
+      "Portfolio"
+     ],
+     "terms": [
+      {
+       "term": "Feasibility study",
+       "meaning": "An early check that a mission is possible."
+      },
+      {
+       "term": "Sensitivity",
+       "meaning": "How much a result changes when an input changes."
+      },
+      {
+       "term": "Portfolio",
+       "meaning": "A set of projects that show your skills."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A feasibility study picks a concept, sizes the main parts with simple formulas, adds margins and tests how sensitive the result is to the biggest assumptions. Check the key numbers with an independent method, such as a second formula or a trusted reference. Write the study with all assumptions visible. For your career, keep your projects public, tested and honest, and learn one simulation tool, one CAD tool and one language well."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a sensitivity study on a range estimate. Change the values in the putting it together: mission and career sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ndef rng(V=230.0, tsfc=0.6, LD=17.0, ratio=1.25): return V / (tsfc / 3600) * LD * math.log(ratio) / 1000\nbase = rng(); print(\"base range:\", round(base), \"km\")\nfor name, kw in ((\"L/D -10%\", dict(LD=15.3)), (\"TSFC +10%\", dict(tsfc=0.66)), (\"fuel fraction -10%\", dict(ratio=1.225))): print(f\"{name:20} {round(rng(**kw))} km  ({round((rng(**kw) / base - 1) * 100, 1)} %)\")",
+       "lang": "python",
+       "output": "base range: 5235 km\nL/D -10%             4711 km  (-10.0 %)\nTSFC +10%            4759 km  (-9.1 %)\nfuel fraction -10%   4761 km  (-9.1 %)"
+      }
+     ],
+     "example": "A team picks the design with the best range on paper, and the sensitivity study shows that the result depends on one assumption nobody checked.",
+     "resources": [
+      {
+       "id": "ocw-unified",
+       "use": "Continue with unified engineering"
+      },
+      {
+       "id": "ocw-feedback-control",
+       "use": "Continue with control"
+      },
+      {
+       "id": "nptel-courses",
+       "use": "Find further courses"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aero-5-3-e1",
+       "task": "Choose the three most uncertain inputs of your own design and show the effect of a 10 percent change on the main result.",
+       "check": "You rank them."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "skills": [
+      "Feasibility study",
+      "Sensitivity"
+     ],
+     "assessment": [
+      {
+       "id": "aero-5-3-q1",
+       "kind": "number",
+       "prompt": "A range that falls from 5,236 km to 4,712 km changed by how many percent (1 decimal)?",
+       "answer": -10,
+       "tolerance": 0.1,
+       "why": "Change over base."
+      },
+      {
+       "id": "aero-5-3-q2",
+       "kind": "choice",
+       "prompt": "What does sensitivity show?",
+       "options": [
+        "The colour of the design",
+        "The price of the vehicle only",
+        "Which input matters most"
+       ],
+       "answer": 2,
+       "why": "It ranks assumptions by effect."
+      },
+      {
+       "id": "aero-5-3-q3",
+       "kind": "choice",
+       "prompt": "What should a portfolio show?",
+       "options": [
+        "Only claims",
+        "Only pictures in most cases",
+        "Tests and honest limits"
+       ],
+       "answer": 2,
+       "why": "Evidence builds trust."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "aero-p5-aerospace-capstone",
+     "title": "A conceptual design study of a small aircraft or spacecraft",
+     "hours": 12,
+     "problem": "Choose a small unmanned aircraft or a small satellite. Size it with the tools from this path, simulate a mission, compute budgets with margins, estimate the reliability, run a sensitivity study and write a study report with the assumptions, checks against independent estimates and the open risks.",
+     "useCase": "It is the capstone that joins aerodynamics or orbits, budgets, simulation and honest reporting.",
+     "skills": [
+      "Integration",
+      "Analysis",
+      "Reporting"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "aero-5-mission-career"
+     ],
+     "steps": [
+      {
+       "title": "Define the mission and requirements",
+       "detail": "Numbers that can be tested with a method for each."
+      },
+      {
+       "title": "Size the concept",
+       "detail": "Use performance or orbit tools and record every assumption and source."
+      },
+      {
+       "title": "Simulate the mission",
+       "detail": "A simple flight or orbit run with tests and plots."
+      },
+      {
+       "title": "Build the budgets",
+       "detail": "Mass, power and reliability with margins and the reasons for them."
+      },
+      {
+       "title": "Run the sensitivity study",
+       "detail": "Change the main inputs and rank their effect on the result."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Results, independent checks, risks and what an expert reviewer must still check."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The budgets and plots",
+      "The report"
+     ],
+     "expected": "The design meets the requirements in simulation, numbers are checked independently and the report is honest about limits.",
+     "rubric": [
+      {
+       "criterion": "Design meets requirements",
+       "weight": 25,
+       "full": "Checked."
+      },
+      {
+       "criterion": "Budgets and margins",
+       "weight": 25,
+       "full": "Reasons given."
+      },
+      {
+       "criterion": "Independent checks",
+       "weight": 25,
+       "full": "Two methods."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Limits listed."
+      }
+     ],
+     "mistakes": [
+      "One method only",
+      "Hidden assumptions"
+     ],
+     "extensions": [
+      "Add a cost estimate"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the report.",
+     "interview": "Explain what a reviewer must check before any real build."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Aerospace engineer",
+   "stage": "entry",
+   "does": "Analyses and designs aircraft or spacecraft parts and systems. Reachable after the Advanced level.",
+   "skills": [
+    "Aerodynamics",
+    "Structures",
+    "Python",
+    "CAD"
+   ],
+   "toolIds": [
+    "python",
+    "freecad"
+   ],
+   "interview": [
+    "How do you estimate the range of an aircraft?",
+    "How do you choose a material for a wing spar?"
+   ]
+  },
+  {
+   "title": "Flight software engineer",
+   "stage": "middle",
+   "does": "Writes and tests software for vehicles, such as control and navigation. Reachable after the Expert level.",
+   "skills": [
+    "C++",
+    "Control",
+    "Simulation",
+    "Testing"
+   ],
+   "toolIds": [
+    "python",
+    "git"
+   ],
+   "interview": [
+    "How do you test flight software before a flight?",
+    "How do you handle a sensor that fails in flight?"
+   ]
+  },
+  {
+   "title": "Propulsion analyst",
+   "stage": "middle",
+   "does": "Models engines and rockets and predicts their thrust and efficiency. Reachable after the Expert level.",
+   "skills": [
+    "Thermodynamics",
+    "Rocket equation",
+    "Python",
+    "Modelling"
+   ],
+   "toolIds": [
+    "python",
+    "octave"
+   ],
+   "interview": [
+    "How does specific impulse affect a mission?",
+    "What limits the efficiency of a propeller?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Aerospace employers include airlines and manufacturers, space agencies, defence and small satellite and drone companies. They value people who can estimate by hand, check a result against physics and document it. A portfolio with a performance model, an orbit tool and a simulated flight, each with tests and stated assumptions, is strong evidence. Licences depend on your country. Content here is written by an author, and no qualified engineer has reviewed it yet. Numbers are illustrative.",
+  "entryRoutes": [
+   "Aerospace or mechanical engineering degree",
+   "Software or control background moving into flight software",
+   "University rocketry or drone teams",
+   "Technician and apprenticeship routes in maintenance and manufacturing"
+  ],
+  "portfolio": [
+   "An aircraft performance model with range, climb and drag polar",
+   "An orbit and transfer calculator with checks",
+   "A simulated flight with a controller and plots"
+  ],
+  "certifications": [
+   {
+    "name": "Fundamentals of Engineering (FE) exam",
+    "issuer": "NCEES",
+    "url": "https://ncees.org/exams/fe-exam/",
+    "note": "The first step to licensing in the USA. The page named a 110-question computer exam at 225 US dollars; check the current price."
+   },
+   {
+    "name": "Certified SOLIDWORKS Associate (CSWA)",
+    "issuer": "Dassault Systemes",
+    "note": "A CAD certificate. Named from general knowledge; check the issuer before you pay."
+   },
+   {
+    "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+    "issuer": "The engineering council of the country",
+    "note": "National engineering registration. Named from general knowledge and not checked online; ask the engineering council of your country."
+   }
+  ]
+ },
+ "readiness": [
+  "I can compute air density at a given height",
+  "I can balance lift, weight, drag and thrust in level flight",
+  "I can use a drag polar to find the best glide ratio",
+  "I can estimate range with the Breguet equation",
+  "I can apply the rocket equation and staging",
+  "I can compute a circular orbit and a Hohmann transfer",
+  "I can simulate a simple flight in Python",
+  "I can state the assumptions behind every number"
+ ],
+ "specializations": [
+  "Aerodynamics",
+  "Propulsion",
+  "Flight dynamics and control",
+  "Space systems"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 33
+ }
+}
