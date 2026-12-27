@@ -1,0 +1,2531 @@
+{
+ "fieldId": "backend-development",
+ "edition": "compact",
+ "introduction": [
+  "Backend developers build the part of an application that users never see: the servers, databases and rules that store data, check who may do what and answer requests from apps and websites. Reliability and security matter more here than looks.",
+  "You start with how a request travels to a server and finish with a service that has a database, authentication, tests, caching, a queue and monitoring. Samples run offline in Python and Node.js with an embedded database, so you need no cloud account."
+ ],
+ "whoFor": "Beginners who want to build the logic behind applications, frontend developers who want to understand servers, and students who want a practical route to a developer job.",
+ "prerequisites": "Basic Python or JavaScript helps; the first level introduces what you need. You should be comfortable with a terminal.",
+ "start": "Begin with \"What a request carries\". If you already build APIs, take the placement check.",
+ "equipment": "Any computer with 8 GB of memory. Python, Node.js, SQLite, PostgreSQL and Docker are free. Docker needs virtualization enabled.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can read an HTTP exchange, use status codes and handle data and errors in a function.",
+   "modules": [
+    {
+     "id": "be-0-http-messages",
+     "title": "What a request carries",
+     "why": "Every API call is a text message with a method, a path, headers and a body, and reading it is the base of all debugging.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Name the parts of an HTTP request and response",
+      "Parse a raw message",
+      "Explain the main headers"
+     ],
+     "topics": [
+      "Method",
+      "Header",
+      "Body"
+     ],
+     "terms": [
+      {
+       "term": "Method",
+       "meaning": "The action of a request, such as GET to read or POST to create."
+      },
+      {
+       "term": "Header",
+       "meaning": "A named piece of information that travels with a message."
+      },
+      {
+       "term": "Body",
+       "meaning": "The data part of a request or a response."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Text with structure",
+       "text": [
+        "A request starts with a line such as GET /users/7 HTTP/1.1, followed by headers like Host and Authorization, an empty line and an optional body. A response starts with a status line, for example 200 OK, then headers such as Content-Type and the body. Because it is plain text, you can read and write it by hand, which is the best way to learn it."
+       ]
+      },
+      {
+       "heading": "Parse one",
+       "text": [
+        "The sample parses a raw request into its parts."
+       ],
+       "code": "raw = \"POST /users HTTP/1.1\\r\\nHost: api.example.com\\r\\nContent-Type: application/json\\r\\n\\r\\n{\\\"name\\\": \\\"Sara\\\"}\"\nhead, body = raw.split(\"\\r\\n\\r\\n\", 1)\nlines = head.split(\"\\r\\n\")\nmethod, path, version = lines[0].split(\" \")\nheaders = dict(l.split(\": \", 1) for l in lines[1:])\nprint(method, path, headers[\"Content-Type\"], body)",
+       "lang": "python",
+       "output": "POST /users application/json {\"name\": \"Sara\"}"
+      }
+     ],
+     "example": "An app shows a vague error. Reading the raw response reveals a 415 status because the client sent the body without a JSON content type.",
+     "resources": [
+      {
+       "id": "mdn-learn",
+       "use": "Learn how the web and HTTP work"
+      },
+      {
+       "id": "missing-semester",
+       "use": "Practise tools for the command line"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-0-1-e1",
+       "task": "Write by hand a request that reads user 12 and a response with status 404 and a JSON body.",
+       "check": "Both messages follow the structure and the response has a Content-Type header."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "HTTP",
+      "Debugging requests"
+     ],
+     "assessment": [
+      {
+       "id": "be-0-1-q1",
+       "kind": "number",
+       "prompt": "A request has the request line and two headers. How many lines does the head have?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "One request line plus two header lines."
+      },
+      {
+       "id": "be-0-1-q2",
+       "kind": "choice",
+       "prompt": "Which part of a request says what to do?",
+       "options": [
+        "The method",
+        "The host name",
+        "The body"
+       ],
+       "answer": 0,
+       "why": "Methods such as GET and POST name the action."
+      },
+      {
+       "id": "be-0-1-q3",
+       "kind": "choice",
+       "prompt": "What separates the headers from the body?",
+       "options": [
+        "A semicolon",
+        "The status code",
+        "An empty line"
+       ],
+       "answer": 2,
+       "why": "A blank line ends the headers."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Status codes and URLs."
+    },
+    {
+     "id": "be-0-status-urls",
+     "title": "Status codes and URLs",
+     "why": "Status codes tell clients what happened, and wrong ones make errors hard to find and automatic retries unsafe.",
+     "hours": 3,
+     "prerequisites": [
+      "be-0-http-messages"
+     ],
+     "objectives": [
+      "Group status codes into families",
+      "Choose the right code for common cases",
+      "Parse a URL into its parts"
+     ],
+     "topics": [
+      "Status code",
+      "Query string",
+      "Idempotent"
+     ],
+     "terms": [
+      {
+       "term": "Status code",
+       "meaning": "A three-digit number that tells the result of a request."
+      },
+      {
+       "term": "Query string",
+       "meaning": "The part of a URL after the question mark with name and value pairs."
+      },
+      {
+       "term": "Idempotent",
+       "meaning": "Repeating the request gives the same result as doing it once."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Families",
+       "text": [
+        "Codes starting with 2 mean success, 3 means redirect, 4 means the client made a mistake and 5 means the server failed. Use 200 for a result, 201 for something created, 204 for success without a body, 400 for invalid input, 401 when the user is not identified, 403 when the user may not do this, 404 when the thing is missing and 500 for a fault on the server. Clients may retry 5xx errors, but not usually 4xx errors."
+       ]
+      },
+      {
+       "heading": "Parse a URL",
+       "text": [
+        "The sample splits a URL into its scheme, host, port, path and query."
+       ],
+       "code": "from urllib.parse import urlparse, parse_qs\nu = urlparse(\"https://api.example.com:8443/v1/orders?status=open&page=2\")\nprint(u.scheme, u.hostname, u.port, u.path, parse_qs(u.query))",
+       "lang": "python",
+       "output": "https api.example.com 8443 /v1/orders {'status': ['open'], 'page': ['2']}"
+      }
+     ],
+     "example": "An API returns 200 with an error message in the body. A client library thinks the call worked and the bug takes a day to find; the right code would have shown it.",
+     "resources": [
+      {
+       "id": "mdn-learn",
+       "use": "Look up status codes and URLs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-0-2-e1",
+       "task": "Write the status code you would return for five cases, such as invalid email, wrong password and database down.",
+       "check": "Each case has a code that matches its family."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Status codes",
+      "URLs"
+     ],
+     "assessment": [
+      {
+       "id": "be-0-2-q1",
+       "kind": "choice",
+       "prompt": "Which family of status codes means that the server failed?",
+       "options": [
+        "2xx",
+        "5xx",
+        "4xx"
+       ],
+       "answer": 1,
+       "why": "Codes from 500 to 599 are server errors."
+      },
+      {
+       "id": "be-0-2-q2",
+       "kind": "choice",
+       "prompt": "A user is logged in but may not delete an invoice. Which code fits?",
+       "options": [
+        "404",
+        "403",
+        "401"
+       ],
+       "answer": 1,
+       "why": "403 means that the user is known but not allowed."
+      },
+      {
+       "id": "be-0-2-q3",
+       "kind": "number",
+       "prompt": "A URL ends with ?status=open&page=2. How many query parameters are there?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Two name and value pairs."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Functions, data and errors."
+    },
+    {
+     "id": "be-0-functions-data-errors",
+     "title": "Functions, data and errors",
+     "why": "Backend code is mostly small functions that take data, check it and fail clearly, so these habits come first.",
+     "hours": 3,
+     "prerequisites": [
+      "be-0-status-urls"
+     ],
+     "objectives": [
+      "Write functions with clear inputs and outputs",
+      "Raise and handle errors",
+      "Use dictionaries and lists for records"
+     ],
+     "topics": [
+      "Exception",
+      "Record",
+      "Pure function"
+     ],
+     "terms": [
+      {
+       "term": "Exception",
+       "meaning": "An error that stops normal flow until it is handled."
+      },
+      {
+       "term": "Record",
+       "meaning": "A set of named fields that describes one thing, such as a user."
+      },
+      {
+       "term": "Pure function",
+       "meaning": "A function whose result depends only on its inputs."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Fail loudly",
+       "text": [
+        "A function that takes a record and returns a result is easy to test. When input is wrong, raise an error with a clear message and let the caller decide, instead of returning a silent wrong value. Catch only the errors that you can handle, and let the others reach a central place that logs them and returns a 500 response."
+       ]
+      },
+      {
+       "heading": "Validate",
+       "text": [
+        "The sample validates a record and reports a clear error."
+       ],
+       "code": "def create_user(record):\n    if not isinstance(record.get(\"email\"), str) or \"@\" not in record[\"email\"]:\n        raise ValueError(\"email must contain @\")\n    return {\"id\": 1, \"email\": record[\"email\"].lower()}\nfor rec in ({\"email\": \"Sara@Example.com\"}, {\"email\": \"nope\"}):\n    try: print(create_user(rec))\n    except ValueError as e: print(\"error:\", e)",
+       "lang": "python",
+       "output": "{'id': 1, 'email': 'sara@example.com'}\nerror: email must contain @"
+      }
+     ],
+     "example": "A signup function accepts an empty email and creates a broken user. Validation at the start with a clear message stops it.",
+     "resources": [
+      {
+       "id": "cs50p",
+       "use": "Practise functions and exceptions"
+      },
+      {
+       "id": "python-tutorial",
+       "use": "Read the tutorial on errors"
+      },
+      {
+       "id": "javascript-info",
+       "use": "Use it if you prefer JavaScript"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-0-3-e1",
+       "task": "Add a rule that the name must have at least two characters and test it.",
+       "check": "A one-letter name raises a clear error."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Functions",
+      "Error handling"
+     ],
+     "assessment": [
+      {
+       "id": "be-0-3-q1",
+       "kind": "number",
+       "prompt": "A function raises an error for a bad email. Which status code does the API return for this case?",
+       "answer": 400,
+       "tolerance": 0,
+       "why": "Invalid input from the client is a 400 error."
+      },
+      {
+       "id": "be-0-3-q2",
+       "kind": "choice",
+       "prompt": "Why raise an error instead of returning a wrong value?",
+       "options": [
+        "Errors are faster in most cases under normal conditions",
+        "Python requires it",
+        "A silent wrong value hides the fault"
+       ],
+       "answer": 2,
+       "why": "The caller must know that something went wrong."
+      },
+      {
+       "id": "be-0-3-q3",
+       "kind": "choice",
+       "prompt": "What is a pure function?",
+       "options": [
+        "It prints to the screen",
+        "Its result depends only on its inputs",
+        "It never has parameters in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "No hidden state means easy testing."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: REST routes and methods.",
+     "replaces": [
+      "backend-development-m1"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can design REST routes, return consistent errors and model data in SQL.",
+   "modules": [
+    {
+     "id": "be-1-rest-design",
+     "title": "REST routes and methods",
+     "why": "A clear route design lets other developers guess your API, and correct methods make caching and retries safe.",
+     "hours": 3,
+     "prerequisites": [
+      "be-0-functions-data-errors"
+     ],
+     "objectives": [
+      "Name resources with nouns",
+      "Choose the method for each action",
+      "Match a request to a route"
+     ],
+     "topics": [
+      "Resource",
+      "REST",
+      "Route"
+     ],
+     "terms": [
+      {
+       "term": "Resource",
+       "meaning": "A thing that the API exposes, such as an order."
+      },
+      {
+       "term": "REST",
+       "meaning": "A style of API built on resources, methods and status codes."
+      },
+      {
+       "term": "Route",
+       "meaning": "A pattern that maps a method and a path to code."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Nouns and verbs",
+       "text": [
+        "Use nouns for resources and let the method carry the action: GET /orders lists, GET /orders/7 reads one, POST /orders creates, PUT /orders/7 replaces, PATCH /orders/7 changes a part and DELETE /orders/7 removes. GET, PUT and DELETE are idempotent, so repeating them is safe, but POST is not. Version the API in the path or a header so that you can change it without breaking clients."
+       ]
+      },
+      {
+       "heading": "A route table",
+       "text": [
+        "The sample matches requests to routes with parameters in Node.js."
+       ],
+       "code": "const routes = [[\"GET\", /^\\/orders$/, \"list\"], [\"GET\", /^\\/orders\\/(\\d+)$/, \"read\"], [\"POST\", /^\\/orders$/, \"create\"]];\nfunction dispatch(method, path) {\n  for (const [m, re, name] of routes) { const hit = path.match(re); if (m === method && hit) return name + (hit[1] ? \" \" + hit[1] : \"\"); }\n  return \"404\";\n}\nconsole.log(dispatch(\"GET\", \"/orders\"), \"|\", dispatch(\"GET\", \"/orders/7\"), \"|\", dispatch(\"DELETE\", \"/orders/7\"));",
+       "lang": "javascript",
+       "output": "list | read 7 | 404"
+      }
+     ],
+     "example": "A team has routes like /getUser and /deleteUserNow. Moving to nouns and methods makes the API predictable for new clients.",
+     "resources": [
+      {
+       "id": "express-docs",
+       "use": "See routing in Express"
+      },
+      {
+       "id": "openapi-learn",
+       "use": "Describe an API with OpenAPI"
+      },
+      {
+       "id": "fastapi-tutorial",
+       "use": "Build routes in Python"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-1-1-e1",
+       "task": "Design the routes of a library with books and loans and name the method for returning a book.",
+       "check": "Routes use nouns and the return is a PATCH or POST on a clear resource."
+      }
+     ],
+     "toolIds": [
+      "nodejs",
+      "vscode"
+     ],
+     "skills": [
+      "REST design",
+      "Routing"
+     ],
+     "assessment": [
+      {
+       "id": "be-1-1-q1",
+       "kind": "choice",
+       "prompt": "Which method is not idempotent?",
+       "options": [
+        "PUT",
+        "POST",
+        "DELETE"
+       ],
+       "answer": 1,
+       "why": "Repeating a POST can create a second resource."
+      },
+      {
+       "id": "be-1-1-q2",
+       "kind": "choice",
+       "prompt": "Which route reads order 7?",
+       "options": [
+        "GET /orders/7",
+        "POST /orders/7",
+        "GET /getOrder?id=7"
+       ],
+       "answer": 0,
+       "why": "A noun in the path and the method GET express the action."
+      },
+      {
+       "id": "be-1-1-q3",
+       "kind": "number",
+       "prompt": "In the sample, how many of the three requests find a route?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The first two match; the DELETE has no route."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Validation and one error format.",
+     "replaces": [
+      "backend-development-m2"
+     ]
+    },
+    {
+     "id": "be-1-validation-error-format",
+     "title": "Validation and one error format",
+     "why": "Clients can only handle errors well if every endpoint reports them in the same way.",
+     "hours": 3,
+     "prerequisites": [
+      "be-1-rest-design"
+     ],
+     "objectives": [
+      "Validate every input at the border",
+      "Return errors with a code, a message and the field",
+      "Never expose internal details"
+     ],
+     "topics": [
+      "Validation",
+      "Error format",
+      "Information leak"
+     ],
+     "terms": [
+      {
+       "term": "Validation",
+       "meaning": "Checking that input has the expected shape and values."
+      },
+      {
+       "term": "Error format",
+       "meaning": "A fixed structure for every error response."
+      },
+      {
+       "term": "Information leak",
+       "meaning": "Revealing internals such as stack traces to users."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "One shape for every error",
+       "text": [
+        "Validate at the edge of the system: type, range, length and allowed values. Return a body such as an error code, a short message and the field name, in the same shape on every endpoint. The client can then show the message next to the field. Log the full technical detail on the server, but never send stack traces or database messages to the client, because they help attackers."
+       ]
+      },
+      {
+       "heading": "Collect errors",
+       "text": [
+        "The sample returns all problems at once, in one format."
+       ],
+       "code": "import json\ndef validate(body):\n    errors = []\n    if len(body.get(\"title\", \"\")) < 3: errors.append({\"field\": \"title\", \"code\": \"too_short\"})\n    if not 1 <= body.get(\"qty\", 0) <= 99: errors.append({\"field\": \"qty\", \"code\": \"out_of_range\"})\n    return {\"status\": 400, \"errors\": errors} if errors else {\"status\": 201}\nprint(json.dumps(validate({\"title\": \"ab\", \"qty\": 120})))",
+       "lang": "python",
+       "output": "{\"status\": 400, \"errors\": [{\"field\": \"title\", \"code\": \"too_short\"}, {\"field\": \"qty\", \"code\": \"out_of_range\"}]}"
+      }
+     ],
+     "example": "A signup form shows one error at a time. After the API returns all field errors together, completion rises because users fix everything in one pass.",
+     "resources": [
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read the cheat sheet on input validation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-1-2-e1",
+       "task": "Add a rule that the price must not be negative and check the output format.",
+       "check": "The new error appears in the same shape."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Validation",
+      "API errors"
+     ],
+     "assessment": [
+      {
+       "id": "be-1-2-q1",
+       "kind": "number",
+       "prompt": "A body has two invalid fields. How many entries are in the errors list in the sample?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Both rules fail, so two errors are returned."
+      },
+      {
+       "id": "be-1-2-q2",
+       "kind": "choice",
+       "prompt": "What must a client never receive in an error response?",
+       "options": [
+        "A short message",
+        "The field name",
+        "A stack trace"
+       ],
+       "answer": 2,
+       "why": "Internal detail helps attackers and confuses users."
+      },
+      {
+       "id": "be-1-2-q3",
+       "kind": "choice",
+       "prompt": "Why return all errors at once?",
+       "options": [
+        "The user can fix everything in one go",
+        "It hides the fields",
+        "It makes the response shorter in most cases"
+       ],
+       "answer": 0,
+       "why": "One round trip is enough to correct the form."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Model data in SQL."
+    },
+    {
+     "id": "be-1-sql-modeling",
+     "title": "Model data in SQL",
+     "why": "A good table design avoids duplicated data and impossible states, and joins put the pieces back together.",
+     "hours": 3,
+     "prerequisites": [
+      "be-1-validation-error-format"
+     ],
+     "objectives": [
+      "Design tables with keys",
+      "Write a join and a grouped count",
+      "Explain why data is split into tables"
+     ],
+     "topics": [
+      "Primary key",
+      "Foreign key",
+      "Join"
+     ],
+     "terms": [
+      {
+       "term": "Primary key",
+       "meaning": "A column that identifies each row."
+      },
+      {
+       "term": "Foreign key",
+       "meaning": "A column that points to the primary key of another table."
+      },
+      {
+       "term": "Join",
+       "meaning": "A query that combines rows from two tables by a matching value."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "One fact in one place",
+       "text": [
+        "Store each fact once. A customer has a row in the customers table, and an order points to it with a foreign key, so changing the customer name touches one row. A join brings them together. Constraints such as NOT NULL, UNIQUE and foreign keys let the database reject impossible data, which is safer than relying on code alone."
+       ]
+      },
+      {
+       "heading": "Run it",
+       "text": [
+        "The sample uses SQLite, which is built into Python."
+       ],
+       "code": "create table customers(id integer primary key, name text not null);\ncreate table orders(id integer primary key, customer_id integer references customers(id), total real);\ninsert into customers values (1, 'Sara'), (2, 'Ali');\ninsert into orders values (1, 1, 20), (2, 1, 30), (3, 2, 15);\nselect c.name, count(*) as orders, sum(o.total) as spent from orders o join customers c on c.id = o.customer_id group by c.name order by c.name;",
+       "lang": "sql",
+       "output": "Ali | 1 | 15.0\nSara | 2 | 50.0"
+      }
+     ],
+     "example": "A shop stored the customer address in every order. After a customer moved, old orders showed three different addresses, and a separate addresses table fixed it.",
+     "resources": [
+      {
+       "id": "postgres-tutorial",
+       "use": "Practise SQL with PostgreSQL"
+      },
+      {
+       "id": "pgexercises",
+       "use": "Solve exercises on joins"
+      },
+      {
+       "id": "cs50-sql",
+       "use": "Follow a course on SQL"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-1-3-e1",
+       "task": "Add a table of products and an order_items table and write a query for the total per order.",
+       "check": "The query joins three tables and the totals match a hand calculation."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql",
+      "dbeaver"
+     ],
+     "skills": [
+      "SQL",
+      "Data modelling"
+     ],
+     "assessment": [
+      {
+       "id": "be-1-3-q1",
+       "kind": "number",
+       "prompt": "Sara has orders of 20 and 30. How much did she spend in total?",
+       "answer": 50,
+       "tolerance": 0,
+       "why": "The sum of her two orders is 50."
+      },
+      {
+       "id": "be-1-3-q2",
+       "kind": "choice",
+       "prompt": "What does a foreign key guarantee?",
+       "options": [
+        "The row is unique",
+        "The column is indexed automatically in every database",
+        "The referenced row exists"
+       ],
+       "answer": 2,
+       "why": "The database rejects values that point nowhere."
+      },
+      {
+       "id": "be-1-3-q3",
+       "kind": "choice",
+       "prompt": "Why not store the customer name in every order row?",
+       "options": [
+        "A change would have to be made in many rows",
+        "Names are too long in most cases under normal conditions",
+        "SQL cannot store text twice"
+       ],
+       "answer": 0,
+       "why": "Duplicated facts drift apart."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Transactions and migrations.",
+     "replaces": [
+      "backend-development-m3"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "be-p1-notes-api",
+     "title": "A notes API with a database, validation and tests",
+     "hours": 12,
+     "problem": "Build a REST API for notes with users, validation, one error format, a SQL database and automatic tests, and describe it in an OpenAPI file.",
+     "useCase": "It is the standard first project of a backend developer and shows the base skills of the job.",
+     "skills": [
+      "REST",
+      "SQL",
+      "Validation",
+      "Testing"
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "materials": "Python with SQLite, or Node.js with SQLite.",
+     "requires": [
+      "be-1-sql-modeling"
+     ],
+     "steps": [
+      {
+       "title": "Design the routes",
+       "detail": "List resources, methods and status codes in a table."
+      },
+      {
+       "title": "Create the tables",
+       "detail": "Users and notes with keys and constraints."
+      },
+      {
+       "title": "Implement the endpoints",
+       "detail": "Add validation and one error format."
+      },
+      {
+       "title": "Test",
+       "detail": "Write tests for success, bad input and missing items."
+      },
+      {
+       "title": "Document",
+       "detail": "Write an OpenAPI file or a readme with examples."
+      },
+      {
+       "title": "Review",
+       "detail": "Check each endpoint against the status code table."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The tests",
+      "The API description"
+     ],
+     "expected": "The tests pass, and every error response has the same shape and the right code.",
+     "rubric": [
+      {
+       "criterion": "Routes and codes are consistent",
+       "weight": 25,
+       "full": "Nouns, correct methods and status codes."
+      },
+      {
+       "criterion": "Data model is sound",
+       "weight": 25,
+       "full": "Keys and constraints exist."
+      },
+      {
+       "criterion": "Validation and errors are uniform",
+       "weight": 25,
+       "full": "One format, no leaked internals."
+      },
+      {
+       "criterion": "Tests are meaningful",
+       "weight": 25,
+       "full": "Cover success and failure."
+      }
+     ],
+     "mistakes": [
+      "Returning 200 for errors",
+      "Building SQL from strings"
+     ],
+     "extensions": [
+      "Add pagination"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository with the tests and the API description.",
+     "interview": "Explain your route design and your error format."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can keep data consistent with transactions, query efficiently and store passwords safely.",
+   "modules": [
+    {
+     "id": "be-2-transactions-migrations",
+     "title": "Transactions and migrations",
+     "why": "Two changes that belong together must both happen or neither, and the database structure must change in a controlled way.",
+     "hours": 3,
+     "prerequisites": [
+      "be-1-sql-modeling"
+     ],
+     "objectives": [
+      "Explain atomicity with a transfer",
+      "Roll back on error",
+      "Track schema changes with versioned migrations"
+     ],
+     "topics": [
+      "Transaction",
+      "Rollback",
+      "Migration"
+     ],
+     "terms": [
+      {
+       "term": "Transaction",
+       "meaning": "A group of changes that is saved as a whole or not at all."
+      },
+      {
+       "term": "Rollback",
+       "meaning": "Undoing all changes of an unfinished transaction."
+      },
+      {
+       "term": "Migration",
+       "meaning": "A versioned script that changes the database structure."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "All or nothing",
+       "text": [
+        "A transfer subtracts money from one account and adds it to another. If the second step fails, the first must be undone, otherwise money disappears. A transaction guarantees this. Schema changes are written as numbered migration scripts that run once in order, and a table records which have been applied, so every environment ends with the same structure."
+       ]
+      },
+      {
+       "heading": "A failed transfer",
+       "text": [
+        "The sample tries a transfer that breaks a rule, and the rollback restores the balances."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\", isolation_level=None)\ndb.execute(\"create table accounts(id integer primary key, balance integer check (balance >= 0))\")\ndb.executemany(\"insert into accounts values (?, ?)\", [(1, 100), (2, 50)])\ntry:\n    db.execute(\"begin\")\n    db.execute(\"update accounts set balance = balance + 150 where id = 2\")\n    db.execute(\"update accounts set balance = balance - 150 where id = 1\")\n    db.execute(\"commit\")\nexcept sqlite3.IntegrityError as e:\n    db.execute(\"rollback\"); print(\"rolled back:\", e)\nprint(db.execute(\"select id, balance from accounts order by id\").fetchall())",
+       "lang": "python",
+       "output": "rolled back: CHECK constraint failed: balance >= 0\n[(1, 100), (2, 50)]"
+      }
+     ],
+     "example": "A shop reduces stock and creates an order in two statements. A crash between them leaves stock reduced without an order, and a transaction prevents it.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read about transactions and constraints"
+      },
+      {
+       "id": "sqlite-docs",
+       "use": "Try transactions in SQLite"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-2-1-e1",
+       "task": "Change the sample so that a transfer of 60 from account 1 to 2 is committed and check both balances.",
+       "check": "Balances are 40 and 110 and add up to 150."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Transactions",
+      "Migrations"
+     ],
+     "assessment": [
+      {
+       "id": "be-2-1-q1",
+       "kind": "number",
+       "prompt": "Accounts hold 100 and 50. A transfer of 60 is committed. What is the new balance of account 1?",
+       "answer": 40,
+       "tolerance": 0,
+       "why": "Account 1 loses 60."
+      },
+      {
+       "id": "be-2-1-q2",
+       "kind": "choice",
+       "prompt": "What does a rollback do?",
+       "options": [
+        "Undoes the changes of the transaction",
+        "Saves the changes in most cases under normal conditions",
+        "Deletes the table"
+       ],
+       "answer": 0,
+       "why": "The database returns to the state before the transaction."
+      },
+      {
+       "id": "be-2-1-q3",
+       "kind": "choice",
+       "prompt": "Why number migrations?",
+       "options": [
+        "Every environment applies the same changes in order",
+        "To hide changes",
+        "To make files shorter in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "A fixed order gives equal structures."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Indexes and slow queries."
+    },
+    {
+     "id": "be-2-indexes-queries",
+     "title": "Indexes and slow queries",
+     "why": "A query on a large table is fast only if the database can find rows without reading all of them.",
+     "hours": 3,
+     "prerequisites": [
+      "be-2-transactions-migrations"
+     ],
+     "objectives": [
+      "Explain what an index is",
+      "Read a query plan",
+      "Estimate steps with a tree index"
+     ],
+     "topics": [
+      "Index",
+      "Full scan",
+      "Query plan"
+     ],
+     "terms": [
+      {
+       "term": "Index",
+       "meaning": "A sorted structure that lets the database find rows quickly."
+      },
+      {
+       "term": "Full scan",
+       "meaning": "Reading every row of a table."
+      },
+      {
+       "term": "Query plan",
+       "meaning": "The description of how the database will run a query."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Find without reading all",
+       "text": [
+        "Without an index, a search for one customer reads all rows. With a tree index, the cost grows with the logarithm of the table size: about 20 steps for a million rows, since 2 to the power of 20 is about a million. An index speeds up reads but slows writes and uses space, so index the columns that you filter and join on, and check the plan before and after."
+       ]
+      },
+      {
+       "heading": "Plan",
+       "text": [
+        "The sample shows the plan before and after an index."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table users(id integer primary key, email text)\")\ndb.executemany(\"insert into users(email) values (?)\", [(f\"u{i}@x.test\",) for i in range(1000)])\nq = \"explain query plan select * from users where email = 'u5@x.test'\"\nprint(db.execute(q).fetchall()[0][3])\ndb.execute(\"create index idx_email on users(email)\")\nprint(db.execute(q).fetchall()[0][3])",
+       "lang": "python",
+       "output": "SCAN users\nSEARCH users USING COVERING INDEX idx_email (email=?)"
+      }
+     ],
+     "example": "A search page takes 4 seconds on a table of 3 million rows. An index on the filter column and a check of the plan bring it to 20 milliseconds.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read about indexes and EXPLAIN"
+      },
+      {
+       "id": "pgexercises",
+       "use": "Practise query writing"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-2-2-e1",
+       "task": "Add an index on a column that you filter on in your own project and compare the plans.",
+       "check": "The plan changes from a scan to a search using the index."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql",
+      "dbeaver"
+     ],
+     "skills": [
+      "Indexes",
+      "Query plans"
+     ],
+     "assessment": [
+      {
+       "id": "be-2-2-q1",
+       "kind": "number",
+       "prompt": "About how many steps does a tree index need for 1,048,576 rows (the base 2 logarithm)?",
+       "answer": 20,
+       "tolerance": 0,
+       "why": "2 to the power of 20 is 1,048,576."
+      },
+      {
+       "id": "be-2-2-q2",
+       "kind": "choice",
+       "prompt": "What is the cost of an index?",
+       "options": [
+        "Fewer columns",
+        "Slower writes and more space",
+        "Wrong results in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Each write must also update the index."
+      },
+      {
+       "id": "be-2-2-q3",
+       "kind": "choice",
+       "prompt": "What does a full scan do?",
+       "options": [
+        "Reads every row of the table",
+        "Deletes old rows",
+        "Uses the index in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It checks all rows one by one."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Store passwords and sessions safely."
+    },
+    {
+     "id": "be-2-passwords-sessions",
+     "title": "Store passwords and sessions safely",
+     "why": "A leaked database must not reveal passwords, so passwords are stored as slow salted hashes and never as text.",
+     "hours": 3,
+     "prerequisites": [
+      "be-2-indexes-queries"
+     ],
+     "objectives": [
+      "Explain why plain and fast hashes are unsafe",
+      "Hash with a salt and a slow function",
+      "Compare hashes in constant time"
+     ],
+     "topics": [
+      "Hash",
+      "Salt",
+      "Key derivation function"
+     ],
+     "terms": [
+      {
+       "term": "Hash",
+       "meaning": "A one-way function that turns data into a fixed-size value."
+      },
+      {
+       "term": "Salt",
+       "meaning": "A random value added to each password before hashing."
+      },
+      {
+       "term": "Key derivation function",
+       "meaning": "A deliberately slow hash made for passwords."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Slow and salted",
+       "text": [
+        "Store only a hash of the password. A fast hash lets an attacker try billions of guesses per second, so use a slow function made for passwords, with a unique random salt for every user so that equal passwords give different hashes. Compare hashes with a constant-time function. For sessions, give the browser a long random identifier in a cookie with the secure and HttpOnly flags and store what it means on the server."
+       ]
+      },
+      {
+       "heading": "Hash and check",
+       "text": [
+        "The sample uses the standard library."
+       ],
+       "code": "import hashlib, hmac, os\ndef make(password):\n    salt = os.urandom(16)\n    return salt, hashlib.pbkdf2_hmac(\"sha256\", password.encode(), salt, 200_000)\ndef check(password, salt, stored):\n    return hmac.compare_digest(hashlib.pbkdf2_hmac(\"sha256\", password.encode(), salt, 200_000), stored)\ns, h = make(\"correct horse\")\nprint(check(\"correct horse\", s, h), check(\"wrong\", s, h), len(h))",
+       "lang": "python",
+       "output": "True False 32"
+      }
+     ],
+     "example": "A forum leaks its database. Because it used salted slow hashes, the attackers cannot read most passwords, while a competitor with plain hashes lost them all.",
+     "resources": [
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read the cheat sheets on passwords and sessions"
+      },
+      {
+       "id": "owasp-top10",
+       "use": "See the main web risks"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-2-3-e1",
+       "task": "Create two hashes of the same password and show that they differ.",
+       "check": "The salts differ, so the hashes differ."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Password storage",
+      "Sessions"
+     ],
+     "assessment": [
+      {
+       "id": "be-2-3-q1",
+       "kind": "number",
+       "prompt": "A hash of 32 bytes is stored as hexadecimal text. How many characters does the text have?",
+       "answer": 64,
+       "tolerance": 0,
+       "why": "Each byte takes two hexadecimal characters."
+      },
+      {
+       "id": "be-2-3-q2",
+       "kind": "choice",
+       "prompt": "Why does every user get a different salt?",
+       "options": [
+        "It speeds up login",
+        "Equal passwords then give different hashes",
+        "It shortens the hash in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "A unique salt blocks precomputed tables and shows no equal passwords."
+      },
+      {
+       "id": "be-2-3-q3",
+       "kind": "choice",
+       "prompt": "Why use a slow hash for passwords?",
+       "options": [
+        "It encrypts the password",
+        "It saves memory in most cases under normal conditions",
+        "It makes guessing much more expensive"
+       ],
+       "answer": 2,
+       "why": "Attackers need time for every guess."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Tokens and authorization.",
+     "replaces": [
+      "backend-development-m4"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can control access with tokens and roles, test and log a service, and use caches and rate limits.",
+   "modules": [
+    {
+     "id": "be-3-tokens-authorization",
+     "title": "Tokens and authorization",
+     "why": "Authentication says who you are, and authorization says what you may do, and both must be checked on the server for every request.",
+     "hours": 3,
+     "prerequisites": [
+      "be-2-passwords-sessions"
+     ],
+     "objectives": [
+      "Separate authentication from authorization",
+      "Sign a token and detect tampering",
+      "Check roles and ownership on every request"
+     ],
+     "topics": [
+      "Authentication",
+      "Authorization",
+      "HMAC"
+     ],
+     "terms": [
+      {
+       "term": "Authentication",
+       "meaning": "Proving who you are."
+      },
+      {
+       "term": "Authorization",
+       "meaning": "Checking what you may do."
+      },
+      {
+       "term": "HMAC",
+       "meaning": "A code made with a secret key that proves a message was not changed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Sign and verify",
+       "text": [
+        "A signed token holds a user id and an expiry time, and a signature made with a secret key on the server. If a client changes a byte, the signature no longer matches. Check the signature, the expiry and then the permission: it is not enough that a user is logged in, the server must also check that this user owns the order or has the right role. Missing this check is the most common serious flaw in APIs."
+       ]
+      },
+      {
+       "heading": "Detect tampering",
+       "text": [
+        "The sample signs a token and rejects a changed one."
+       ],
+       "code": "import hmac, hashlib, base64\nKEY = b\"server-secret-key\"\nsign = lambda msg: base64.urlsafe_b64encode(hmac.new(KEY, msg, hashlib.sha256).digest()).decode()[:16]\ntoken = b\"user=7;role=user;exp=1900000000\"\nsig = sign(token)\ntampered = b\"user=7;role=admin;exp=1900000000\"\nprint(hmac.compare_digest(sig, sign(token)), hmac.compare_digest(sig, sign(tampered)))",
+       "lang": "python",
+       "output": "True False"
+      }
+     ],
+     "example": "An API trusts a role field that the client sends. A user changes it to admin and reads all data, which a signed token and a server-side check would have blocked.",
+     "resources": [
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read the authorization cheat sheet"
+      },
+      {
+       "id": "portswigger-paths",
+       "use": "Practise access control labs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-3-1-e1",
+       "task": "Add an expiry check to the verification and test an expired token.",
+       "check": "The expired token is rejected even with a valid signature."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Authorization",
+      "Signed tokens"
+     ],
+     "assessment": [
+      {
+       "id": "be-3-1-q1",
+       "kind": "choice",
+       "prompt": "A user is logged in and asks for the order of another user. What must the server do?",
+       "options": [
+        "Check ownership and refuse with 403 or 404",
+        "Ask the client to decide",
+        "Return the order because the user is logged in"
+       ],
+       "answer": 0,
+       "why": "Authorization must be checked for every resource."
+      },
+      {
+       "id": "be-3-1-q2",
+       "kind": "choice",
+       "prompt": "What does a signature protect?",
+       "options": [
+        "The token against changes",
+        "The network cable",
+        "The secret key from the server"
+       ],
+       "answer": 0,
+       "why": "A changed token no longer matches its signature."
+      },
+      {
+       "id": "be-3-1-q3",
+       "kind": "number",
+       "prompt": "In the sample, how many of the two checks return True?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "The original token matches and the tampered one does not."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Tests and structured logs."
+    },
+    {
+     "id": "be-3-testing-logging",
+     "title": "Tests and structured logs",
+     "why": "Tests prove that behaviour stays right, and logs tell you what happened when it does not.",
+     "hours": 3,
+     "prerequisites": [
+      "be-3-tokens-authorization"
+     ],
+     "objectives": [
+      "Write unit and API-level tests",
+      "Write one JSON log line per event",
+      "Avoid secrets and personal data in logs"
+     ],
+     "topics": [
+      "Unit test",
+      "Structured log",
+      "Correlation id"
+     ],
+     "terms": [
+      {
+       "term": "Unit test",
+       "meaning": "A test of one function."
+      },
+      {
+       "term": "Structured log",
+       "meaning": "A log line in a machine-readable format such as JSON."
+      },
+      {
+       "term": "Correlation id",
+       "meaning": "An identifier that follows one request through all logs."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "See and prove",
+       "text": [
+        "Test each function, and test the API with requests against a test database that is created fresh for each run. Write logs as JSON with a time, level, message, a request id and a few fields, so tools can search them. Never log passwords, tokens or full personal data. A request id lets you find every line that belongs to one failing request."
+       ]
+      },
+      {
+       "heading": "Test and log",
+       "text": [
+        "The sample tests a function and prints a log line."
+       ],
+       "code": "import json, unittest, time\ndef discount(total): return round(total * 0.9, 2) if total >= 100 else total\nclass T(unittest.TestCase):\n    def test_threshold(self): self.assertEqual(discount(100), 90.0); self.assertEqual(discount(99.99), 99.99)\nr = unittest.TextTestRunner(verbosity=0).run(unittest.defaultTestLoader.loadTestsFromTestCase(T))\nprint(json.dumps({\"level\": \"info\", \"msg\": \"tests\", \"ok\": r.wasSuccessful(), \"request_id\": \"r-17\"}))",
+       "lang": "python",
+       "output": "{\"level\": \"info\", \"msg\": \"tests\", \"ok\": true, \"request_id\": \"r-17\"}"
+      }
+     ],
+     "example": "A customer reports a failed payment. With a request id the developer finds the six log lines of the call and sees that a timeout caused it.",
+     "resources": [
+      {
+       "id": "pytest-docs",
+       "use": "Write tests with pytest"
+      },
+      {
+       "id": "js-testing",
+       "use": "Read best practices for tests"
+      },
+      {
+       "id": "opentelemetry",
+       "use": "See how traces and logs relate"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-3-2-e1",
+       "task": "Add a test for the value 0 and decide what the function should return.",
+       "check": "The test documents your decision and passes."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Testing",
+      "Logging"
+     ],
+     "assessment": [
+      {
+       "id": "be-3-2-q1",
+       "kind": "number",
+       "prompt": "An order of 100 receives a 10% discount. What is the total after the discount?",
+       "answer": 90,
+       "tolerance": 0,
+       "why": "10% off 100 leaves 90."
+      },
+      {
+       "id": "be-3-2-q2",
+       "kind": "choice",
+       "prompt": "What is the use of a request id in logs?",
+       "options": [
+        "It encrypts the log in most cases under normal conditions",
+        "It links all lines of one request",
+        "It speeds up the server"
+       ],
+       "answer": 1,
+       "why": "Searching for the id shows the whole story of that request."
+      },
+      {
+       "id": "be-3-2-q3",
+       "kind": "choice",
+       "prompt": "Which data must not be written to logs?",
+       "options": [
+        "Status codes in most cases",
+        "Passwords and tokens",
+        "Request ids"
+       ],
+       "answer": 1,
+       "why": "Logs are often widely readable, so secrets must stay out."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Caches and rate limits."
+    },
+    {
+     "id": "be-3-caching-rate-limits",
+     "title": "Caches and rate limits",
+     "why": "A cache saves repeated work, and a rate limit protects the service from overload and abuse.",
+     "hours": 3,
+     "prerequisites": [
+      "be-3-testing-logging"
+     ],
+     "objectives": [
+      "Compute a cache hit rate",
+      "Explain expiry and invalidation",
+      "Describe a token bucket"
+     ],
+     "topics": [
+      "Cache",
+      "Hit rate",
+      "Token bucket"
+     ],
+     "terms": [
+      {
+       "term": "Cache",
+       "meaning": "A fast store of results that were expensive to compute."
+      },
+      {
+       "term": "Hit rate",
+       "meaning": "The share of requests that the cache answers."
+      },
+      {
+       "term": "Token bucket",
+       "meaning": "A limit method where tokens refill at a steady rate and each request uses one."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Reuse and protect",
+       "text": [
+        "A cache keeps recent answers. If 80 of 100 requests are answered from the cache, the hit rate is 80%, and only 20 reach the database. The hard part is invalidation: data changes, and the cache must not show old values for too long, so set an expiry time or delete the entry when the data changes. A token bucket allows short bursts but limits the average rate. Return 429 when the limit is reached."
+       ]
+      },
+      {
+       "heading": "A small cache",
+       "text": [
+        "The sample uses a cache and counts hits."
+       ],
+       "code": "from functools import lru_cache\ncalls = {\"db\": 0}\n@lru_cache(maxsize=2)\ndef product(i):\n    calls[\"db\"] += 1\n    return {\"id\": i}\nfor i in (1, 2, 1, 1, 3, 1): product(i)\nprint(\"database calls:\", calls[\"db\"], \"of 6 requests\")",
+       "lang": "python",
+       "output": "database calls: 3 of 6 requests"
+      }
+     ],
+     "example": "A price page makes 2,000 database queries per minute. A cache with a 30-second expiry cuts them to 40 with almost no visible difference.",
+     "resources": [
+      {
+       "id": "redis-docs",
+       "use": "Study caching patterns and expiry"
+      },
+      {
+       "id": "nginx-docs",
+       "use": "See rate limiting at the proxy"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-3-3-e1",
+       "task": "Change maxsize to 1 and compute the number of database calls by hand first.",
+       "check": "Your hand count matches the output."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Caching",
+      "Rate limiting"
+     ],
+     "assessment": [
+      {
+       "id": "be-3-3-q1",
+       "kind": "number",
+       "prompt": "80 of 100 requests are answered from the cache. What is the hit rate?",
+       "answer": 0.8,
+       "tolerance": 0,
+       "why": "Hits divided by requests is 0.8."
+      },
+      {
+       "id": "be-3-3-q2",
+       "kind": "choice",
+       "prompt": "Which status code tells a client that it sent too many requests?",
+       "options": [
+        "201",
+        "404",
+        "429"
+       ],
+       "answer": 2,
+       "why": "429 means too many requests."
+      },
+      {
+       "id": "be-3-3-q3",
+       "kind": "choice",
+       "prompt": "What is the hardest part of caching?",
+       "options": [
+        "Reading values",
+        "Storing values in most cases",
+        "Invalidating old values"
+       ],
+       "answer": 2,
+       "why": "The cache must not show data that has changed."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Queues and idempotent jobs."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "advanced",
+   "goal": "You can run background work safely, avoid race conditions and package and deploy a service.",
+   "modules": [
+    {
+     "id": "be-4-queues-idempotency",
+     "title": "Queues and idempotent jobs",
+     "why": "Slow or unreliable work belongs in a queue, and because a job may run twice, it must be safe to repeat.",
+     "hours": 3,
+     "prerequisites": [
+      "be-3-caching-rate-limits"
+     ],
+     "objectives": [
+      "Explain why work goes into a queue",
+      "Explain at-least-once delivery",
+      "Make a job idempotent with a key"
+     ],
+     "topics": [
+      "Queue",
+      "At-least-once delivery",
+      "Idempotency key"
+     ],
+     "terms": [
+      {
+       "term": "Queue",
+       "meaning": "A list of jobs that workers take one by one."
+      },
+      {
+       "term": "At-least-once delivery",
+       "meaning": "A promise that a job is delivered, possibly more than once."
+      },
+      {
+       "term": "Idempotency key",
+       "meaning": "A unique id that lets the server detect a repeated request."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Safe to repeat",
+       "text": [
+        "A user pays and the server sends an email. Sending the email takes time and may fail, so the request puts a job into a queue and returns at once. Queues usually deliver at least once, so a worker may get the same job twice after a crash. If the job stores the id of what it has done, a second run does nothing. The same idea protects payment endpoints: the client sends a unique key, and the server returns the stored result for a repeated key."
+       ]
+      },
+      {
+       "heading": "Duplicates",
+       "text": [
+        "The sample processes a list of jobs that contains a duplicate."
+       ],
+       "code": "done, sent = set(), []\njobs = [(\"pay-1\", \"a@x.test\"), (\"pay-2\", \"b@x.test\"), (\"pay-1\", \"a@x.test\")]\nfor key, to in jobs:\n    if key in done: continue\n    sent.append(to); done.add(key)\nprint(len(jobs), \"jobs,\", len(sent), \"emails sent\")",
+       "lang": "python",
+       "output": "3 jobs, 2 emails sent"
+      }
+     ],
+     "example": "A network error makes a mobile app resend a payment. Because the request carries an idempotency key, the customer is charged once.",
+     "resources": [
+      {
+       "id": "rabbitmq-docs",
+       "use": "Learn about queues and acknowledgements"
+      },
+      {
+       "id": "kafka-docs",
+       "use": "Read about event logs"
+      },
+      {
+       "id": "system-design",
+       "use": "See patterns for asynchronous work"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-4-1-e1",
+       "task": "Remove the check and count how many emails are sent, then explain the damage in a real system.",
+       "check": "Three emails are sent and a customer gets a double message or charge."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "skills": [
+      "Queues",
+      "Idempotency"
+     ],
+     "assessment": [
+      {
+       "id": "be-4-1-q1",
+       "kind": "number",
+       "prompt": "Three jobs arrive and one is a duplicate with the same key. How many are processed with an idempotency check?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The duplicate is skipped."
+      },
+      {
+       "id": "be-4-1-q2",
+       "kind": "choice",
+       "prompt": "Why can a queue deliver a job twice?",
+       "options": [
+        "A worker may crash before it confirms",
+        "Queues are random in most cases under normal conditions",
+        "Jobs copy themselves"
+       ],
+       "answer": 0,
+       "why": "Unconfirmed jobs are delivered again."
+      },
+      {
+       "id": "be-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does the client send to make a payment request safe to repeat?",
+       "options": [
+        "The password again in most cases",
+        "A unique idempotency key",
+        "A bigger amount"
+       ],
+       "answer": 1,
+       "why": "The key lets the server recognise the repeat."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Race conditions and locks."
+    },
+    {
+     "id": "be-4-races-locks",
+     "title": "Race conditions and locks",
+     "why": "When two requests change the same data at the same time, results depend on timing, and the bug appears only under load.",
+     "hours": 3,
+     "prerequisites": [
+      "be-4-queues-idempotency"
+     ],
+     "objectives": [
+      "Show a lost update with an interleaving",
+      "Use a lock or an atomic update",
+      "Choose optimistic or pessimistic control"
+     ],
+     "topics": [
+      "Race condition",
+      "Lost update",
+      "Optimistic locking"
+     ],
+     "terms": [
+      {
+       "term": "Race condition",
+       "meaning": "A bug whose outcome depends on the order of concurrent actions."
+      },
+      {
+       "term": "Lost update",
+       "meaning": "A change that is overwritten by another one that read old data."
+      },
+      {
+       "term": "Optimistic locking",
+       "meaning": "Checking a version number at write time and failing if it changed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Read, change, write",
+       "text": [
+        "Two requests read a stock of 10, each subtracts 1 and writes 9. The result should be 8. This happens when the steps interleave, and testing alone rarely finds it. Fix it with an atomic update in the database (set stock = stock - 1), a lock, or a version number that makes the second write fail so it can retry."
+       ]
+      },
+      {
+       "heading": "An interleaving",
+       "text": [
+        "The sample plays out both orders by hand."
+       ],
+       "code": "stock = 10\na = stock; b = stock          # both read 10\nstock = a - 1; stock = b - 1  # both write 9\nprint(\"lost update:\", stock)\nstock = 10\nstock -= 1; stock -= 1        # atomic, one after the other\nprint(\"correct:\", stock)",
+       "lang": "python",
+       "output": "lost update: 9\ncorrect: 8"
+      }
+     ],
+     "example": "A ticket shop sells 105 seats of a hall with 100 seats on the opening minute. An atomic update with a check on the remaining count fixes the oversell.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read about concurrency and locking"
+      },
+      {
+       "id": "ocw-algorithms",
+       "use": "See the theory of concurrent algorithms"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-4-2-e1",
+       "task": "Describe how a version column prevents the lost update.",
+       "check": "The second write sees a changed version and fails or retries."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Concurrency",
+      "Locking"
+     ],
+     "assessment": [
+      {
+       "id": "be-4-2-q1",
+       "kind": "number",
+       "prompt": "Stock is 10 and two requests each subtract 1. What must the final stock be?",
+       "answer": 8,
+       "tolerance": 0,
+       "why": "Both changes must count."
+      },
+      {
+       "id": "be-4-2-q2",
+       "kind": "choice",
+       "prompt": "Which statement avoids the lost update in SQL?",
+       "options": [
+        "update items set stock = stock - 1",
+        "select the stock, then write a computed value",
+        "Restart the server"
+       ],
+       "answer": 0,
+       "why": "The database applies the change to the current value."
+      },
+      {
+       "id": "be-4-2-q3",
+       "kind": "choice",
+       "prompt": "When does optimistic locking fit?",
+       "options": [
+        "When there is no database",
+        "When every request conflicts",
+        "When conflicts are rare"
+       ],
+       "answer": 2,
+       "why": "It retries on the rare conflict instead of blocking."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Containers and configuration."
+    },
+    {
+     "id": "be-4-containers-config",
+     "title": "Containers and configuration",
+     "why": "A container packages a service with its dependencies, and configuration must come from the environment and not from the code.",
+     "hours": 3,
+     "prerequisites": [
+      "be-4-races-locks"
+     ],
+     "objectives": [
+      "Describe an image, a container and a layer",
+      "Read configuration from environment variables",
+      "Order the steps of a Dockerfile for caching"
+     ],
+     "topics": [
+      "Image",
+      "Container",
+      "Twelve-factor config"
+     ],
+     "terms": [
+      {
+       "term": "Image",
+       "meaning": "A packaged file system and start command for a service."
+      },
+      {
+       "term": "Container",
+       "meaning": "A running instance of an image."
+      },
+      {
+       "term": "Twelve-factor config",
+       "meaning": "The rule that settings live in the environment, not in the code."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Same everywhere",
+       "text": [
+        "An image contains the code, the runtime and the libraries, so the service runs the same on a laptop and on a server. Each Dockerfile step makes a layer that is cached. Copy the dependency list and install first, and the code last, so that a change in the code does not reinstall everything. Passwords and addresses come from environment variables at start time, never from files in the image. The Dockerfile below is shown and not run by the course checks."
+       ]
+      },
+      {
+       "heading": "A Dockerfile",
+       "text": [
+        "The file orders the steps for caching and reads settings from the environment."
+       ],
+       "code": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nENV PORT=8000\nCMD [\"python\", \"-m\", \"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
+       "lang": "bash"
+      }
+     ],
+     "example": "A service works on a laptop and fails on the server because of a different library version. A container with fixed versions removes the difference.",
+     "resources": [
+      {
+       "id": "docker-docs",
+       "use": "Follow the getting started guide"
+      },
+      {
+       "id": "twelve-factor",
+       "use": "Read the principle on configuration"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-4-3-e1",
+       "task": "Write a Dockerfile for a small service of your own and list the environment variables it needs.",
+       "check": "Dependencies are installed before the code is copied, and no secret is in the file."
+      }
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "vscode"
+     ],
+     "skills": [
+      "Containers",
+      "Configuration"
+     ],
+     "assessment": [
+      {
+       "id": "be-4-3-q1",
+       "kind": "number",
+       "prompt": "A Dockerfile has six instructions that create layers. If only the code changes, how many cached layers can be reused when the code copy is the fifth step?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "The four steps before the changed one are reused."
+      },
+      {
+       "id": "be-4-3-q2",
+       "kind": "choice",
+       "prompt": "Where do passwords for a service come from?",
+       "options": [
+        "Environment variables or a secret store",
+        "The image name",
+        "The source code in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Secrets must not be part of an image or a repository."
+      },
+      {
+       "id": "be-4-3-q3",
+       "kind": "choice",
+       "prompt": "What is a container?",
+       "options": [
+        "A running instance of an image",
+        "A kind of database in most cases",
+        "A programming language"
+       ],
+       "answer": 0,
+       "why": "The image is the template and the container is its running copy."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Capacity from rate and latency.",
+     "replaces": [
+      "backend-development-m5"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "be-p4-reliable-service",
+     "title": "A service with a queue, a cache, a rate limit and a load test",
+     "hours": 12,
+     "problem": "Extend a REST API with a background queue, a cache, a rate limit and structured logs, run it in a container and prove its behaviour with a load test.",
+     "useCase": "This is the kind of portfolio project that shows readiness for a mid-level backend role.",
+     "skills": [
+      "Queues",
+      "Caching",
+      "Rate limiting",
+      "Observability",
+      "Containers"
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "materials": "Python, Docker and a simple load tool or a script of your own.",
+     "requires": [
+      "be-4-containers-config"
+     ],
+     "steps": [
+      {
+       "title": "Choose a service",
+       "detail": "Pick a service with one slow action, such as sending an email."
+      },
+      {
+       "title": "Add the queue",
+       "detail": "Move the slow action to a worker with an idempotency key."
+      },
+      {
+       "title": "Add the cache and the limit",
+       "detail": "Cache one read and rate limit one write endpoint."
+      },
+      {
+       "title": "Add logs",
+       "detail": "Write structured logs with a request id and no secrets."
+      },
+      {
+       "title": "Package",
+       "detail": "Write a Dockerfile and read configuration from the environment."
+      },
+      {
+       "title": "Load test",
+       "detail": "Run a simple load test and record latency and error rate before and after."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The Dockerfile",
+      "A table of the load test",
+      "A one-page design note"
+     ],
+     "expected": "The table shows a measured improvement from the cache, the limit returns 429 under load and duplicate jobs do no harm.",
+     "rubric": [
+      {
+       "criterion": "Queue and idempotency are correct",
+       "weight": 25,
+       "full": "Duplicates cause no second effect."
+      },
+      {
+       "criterion": "Cache and limit are measured",
+       "weight": 25,
+       "full": "Hit rate and 429 behaviour shown."
+      },
+      {
+       "criterion": "Logs and config follow good practice",
+       "weight": 25,
+       "full": "Structured, no secrets, environment config."
+      },
+      {
+       "criterion": "The design note is honest",
+       "weight": 25,
+       "full": "Failure cases and limits are named."
+      }
+     ],
+     "mistakes": [
+      "Testing only with one request",
+      "Putting secrets in the image"
+     ],
+     "extensions": [
+      "Add a dead-letter queue"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository with the table and the note.",
+     "interview": "Explain what happens when a worker crashes in the middle of a job."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can estimate capacity, make a service survive failures of its parts and defend it against common attacks.",
+   "modules": [
+    {
+     "id": "be-5-capacity-littles-law",
+     "title": "Capacity from rate and latency",
+     "why": "Before a launch you can estimate how many workers or connections you need with one formula.",
+     "hours": 3,
+     "prerequisites": [
+      "be-4-containers-config"
+     ],
+     "objectives": [
+      "Apply Little's law",
+      "Estimate the number of workers for a target rate",
+      "Explain why average load is not enough"
+     ],
+     "topics": [
+      "Throughput",
+      "Concurrency",
+      "Little's law"
+     ],
+     "terms": [
+      {
+       "term": "Throughput",
+       "meaning": "The number of requests completed per second."
+      },
+      {
+       "term": "Concurrency",
+       "meaning": "The number of requests in progress at the same moment."
+      },
+      {
+       "term": "Little's law",
+       "meaning": "Concurrency equals arrival rate times the time a request spends in the system."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "One formula",
+       "text": [
+        "If 200 requests arrive per second and each takes 0.05 seconds, on average 200 x 0.05 = 10 requests are in progress at the same moment, so you need at least 10 workers or connections. Plan for peaks, not averages, and leave room, because a system running near its limit has long queues. A rule of thumb is to size so that the busiest hour uses about half of the capacity."
+       ]
+      },
+      {
+       "heading": "Compute",
+       "text": [
+        "The sample computes the workers for three rates."
+       ],
+       "code": "latency = 0.05\nfor rate in (50, 200, 800):\n    c = rate * latency\n    print(rate, \"req/s ->\", c, \"in progress, plan\", round(c * 2), \"workers at 50% load\")",
+       "lang": "python",
+       "output": "50 req/s -> 2.5 in progress, plan 5 workers at 50% load\n200 req/s -> 10.0 in progress, plan 20 workers at 50% load\n800 req/s -> 40.0 in progress, plan 80 workers at 50% load"
+      }
+     ],
+     "example": "A team expects 3,000 requests per second at launch with a 120 ms average. The calculation shows 360 requests in progress and tells them to plan for at least 720 workers.",
+     "resources": [
+      {
+       "id": "system-design",
+       "use": "Study estimation in the system design primer"
+      },
+      {
+       "id": "k6-docs",
+       "use": "Run load tests to check the numbers"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-5-1-e1",
+       "task": "Compute the workers needed for 500 requests per second at 80 ms with a target load of 50%.",
+       "check": "The result is 40 requests in progress and 80 workers."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Capacity planning",
+      "Estimation"
+     ],
+     "assessment": [
+      {
+       "id": "be-5-1-q1",
+       "kind": "number",
+       "prompt": "200 requests per second take 0.05 s each. How many requests are in progress on average?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Little's law: rate times time is 10."
+      },
+      {
+       "id": "be-5-1-q2",
+       "kind": "choice",
+       "prompt": "Why plan for peaks and not for the average?",
+       "options": [
+        "Peaks cause the long queues and failures",
+        "Averages are always wrong in most cases under normal conditions",
+        "Peaks are cheaper"
+       ],
+       "answer": 0,
+       "why": "The service must work at its busiest time."
+      },
+      {
+       "id": "be-5-1-q3",
+       "kind": "choice",
+       "prompt": "What happens to latency when a system runs near its limit?",
+       "options": [
+        "Nothing changes",
+        "Queues grow and latency rises sharply",
+        "Latency falls in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Waiting time explodes close to full load."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Retries, timeouts and failure of parts."
+    },
+    {
+     "id": "be-5-resilience-retries",
+     "title": "Retries, timeouts and failure of parts",
+     "why": "In a system of many parts something is always failing, and the design must limit how failures spread.",
+     "hours": 3,
+     "prerequisites": [
+      "be-5-capacity-littles-law"
+     ],
+     "objectives": [
+      "Set timeouts and retries with backoff and jitter",
+      "Explain a circuit breaker",
+      "Compute the availability of a chain of parts"
+     ],
+     "topics": [
+      "Timeout",
+      "Circuit breaker",
+      "Availability"
+     ],
+     "terms": [
+      {
+       "term": "Timeout",
+       "meaning": "The longest time to wait for an answer."
+      },
+      {
+       "term": "Circuit breaker",
+       "meaning": "A switch that stops calls to a failing service for a while."
+      },
+      {
+       "term": "Availability",
+       "meaning": "The share of time a service works."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Fail small",
+       "text": [
+        "Every call to another service needs a timeout, or one slow service blocks all your workers. Retry only idempotent calls, with growing waits and some random jitter so that clients do not retry in step. A circuit breaker stops calls after repeated failures and tries again later. When parts depend on each other in a chain, availabilities multiply: three parts of 99.9% give 0.999 to the power of 3, about 99.7%."
+       ]
+      },
+      {
+       "heading": "Chain",
+       "text": [
+        "The sample computes the availability of a chain and the yearly downtime."
+       ],
+       "code": "parts = 3\na = 0.999 ** parts\nprint(\"availability:\", round(a * 100, 3), \"%\")\nprint(\"downtime per year (hours):\", round((1 - a) * 365 * 24, 1))",
+       "lang": "python",
+       "output": "availability: 99.7 %\ndowntime per year (hours): 26.3"
+      }
+     ],
+     "example": "A shop page calls five services. One of them slows down and the page hangs for everybody. A timeout of 300 ms and a fallback for the slow part keep the page working.",
+     "resources": [
+      {
+       "id": "system-design",
+       "use": "Read about failure and redundancy"
+      },
+      {
+       "id": "google-sre-book",
+       "use": "See the principles of reliability"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-5-2-e1",
+       "task": "Compute the availability of five parts with 99.9% each and say what you could do to improve it.",
+       "check": "The result is about 99.5% and you name redundancy or removing a dependency."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Resilience",
+      "Availability"
+     ],
+     "assessment": [
+      {
+       "id": "be-5-2-q1",
+       "kind": "number",
+       "prompt": "Three parts in a chain each have an availability of 99.9%. What is the availability of the chain in percent (rounded to 2 decimals)?",
+       "answer": 99.7,
+       "tolerance": 0.01,
+       "why": "0.999 to the power of 3 is 0.997."
+      },
+      {
+       "id": "be-5-2-q2",
+       "kind": "choice",
+       "prompt": "Why add random jitter to retries?",
+       "options": [
+        "It removes timeouts",
+        "Clients do not all retry at the same moment",
+        "It makes retries faster in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Spread-out retries avoid a second overload."
+      },
+      {
+       "id": "be-5-2-q3",
+       "kind": "choice",
+       "prompt": "What does a circuit breaker do?",
+       "options": [
+        "Cuts power to the server in most cases under normal conditions",
+        "Stops calls to a failing service for a while",
+        "Removes the database"
+       ],
+       "answer": 1,
+       "why": "It gives the failing service time to recover."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Defend against injection and common attacks."
+    },
+    {
+     "id": "be-5-injection-owasp",
+     "title": "Defend against injection and common attacks",
+     "why": "Most successful attacks use well-known mistakes, so a short list of defences covers a lot.",
+     "hours": 3,
+     "prerequisites": [
+      "be-5-resilience-retries"
+     ],
+     "objectives": [
+      "Show SQL injection and the fix with parameters",
+      "Name the top web risks",
+      "Apply least privilege to the database user"
+     ],
+     "topics": [
+      "SQL injection",
+      "Parameterized query",
+      "Least privilege"
+     ],
+     "terms": [
+      {
+       "term": "SQL injection",
+       "meaning": "An attack that inserts SQL commands through user input."
+      },
+      {
+       "term": "Parameterized query",
+       "meaning": "A query in which values are sent separately from the SQL text."
+      },
+      {
+       "term": "Least privilege",
+       "meaning": "Giving an account only the rights it needs."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Data is not code",
+       "text": [
+        "If you build SQL by joining strings, input such as a quote followed by an always-true condition changes the meaning of the query. A parameterized query sends the SQL text and the values separately, so the values can never become commands. Also check access on each request, keep libraries up to date, hide errors and use a database account that cannot drop tables. The OWASP Top 10 lists the most common risks and is a good checklist for review."
+       ]
+      },
+      {
+       "heading": "The attack and the fix",
+       "text": [
+        "The sample shows both versions on a small table."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table users(name text, secret text)\")\ndb.executemany(\"insert into users values (?, ?)\", [(\"sara\", \"s1\"), (\"ali\", \"s2\")])\nevil = \"x' OR '1'='1\"\nunsafe = db.execute(\"select name from users where name = '\" + evil + \"'\").fetchall()\nsafe = db.execute(\"select name from users where name = ?\", (evil,)).fetchall()\nprint(\"unsafe rows:\", len(unsafe), \"safe rows:\", len(safe))",
+       "lang": "python",
+       "output": "unsafe rows: 2 safe rows: 0"
+      }
+     ],
+     "example": "A search field passes input into SQL by string joining. An attacker lists the whole user table, and parameterized queries remove the hole with a small change.",
+     "resources": [
+      {
+       "id": "owasp-top10",
+       "use": "Study the list of web risks"
+      },
+      {
+       "id": "portswigger-paths",
+       "use": "Practise injection labs legally"
+      },
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read the cheat sheet on SQL injection"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "be-5-3-e1",
+       "task": "Find a query in a project of yours that builds SQL from strings and rewrite it with parameters.",
+       "check": "The new version uses placeholders for every value."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Secure coding",
+      "SQL injection"
+     ],
+     "assessment": [
+      {
+       "id": "be-5-3-q1",
+       "kind": "number",
+       "prompt": "In the sample, how many rows does the safe query return for the evil input?",
+       "answer": 0,
+       "tolerance": 0,
+       "why": "The input is treated as a name that does not exist."
+      },
+      {
+       "id": "be-5-3-q2",
+       "kind": "choice",
+       "prompt": "Why can a quote in input break a joined SQL string?",
+       "options": [
+        "It ends the text and adds new SQL",
+        "It encrypts the query",
+        "It makes the string shorter in most cases"
+       ],
+       "answer": 0,
+       "why": "The attacker controls where the text part ends."
+      },
+      {
+       "id": "be-5-3-q3",
+       "kind": "choice",
+       "prompt": "What does least privilege mean for the database account?",
+       "options": [
+        "It is the administrator in most cases under normal conditions",
+        "It gets only the rights the service needs",
+        "It has no password"
+       ],
+       "answer": 1,
+       "why": "Limited rights limit the damage of a successful attack."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "be-p5-capacity-and-failure-study",
+     "title": "A capacity and failure study of your own service",
+     "hours": 12,
+     "problem": "Take your service from the previous project, estimate its capacity, test it under load, break a dependency on purpose and write what you learned.",
+     "useCase": "Mid-level backend roles are judged by how well a person understands load and failure.",
+     "skills": [
+      "Capacity planning",
+      "Resilience",
+      "Security review"
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "materials": "The service of the previous project and a load tool.",
+     "requires": [
+      "be-5-injection-owasp"
+     ],
+     "steps": [
+      {
+       "title": "Estimate",
+       "detail": "Compute workers from the target rate and latency, with a margin."
+      },
+      {
+       "title": "Test",
+       "detail": "Run a load test at 50%, 100% and 150% of the target and record latency and errors."
+      },
+      {
+       "title": "Break something",
+       "detail": "Stop the database or slow a dependency and record the effect."
+      },
+      {
+       "title": "Add protection",
+       "detail": "Add timeouts, retries with jitter and a fallback."
+      },
+      {
+       "title": "Review security",
+       "detail": "Check the service against the OWASP list and fix two findings."
+      },
+      {
+       "title": "Report",
+       "detail": "Write what broke, what you changed and what is still weak."
+      }
+     ],
+     "deliverables": [
+      "The test results",
+      "The changes",
+      "A report of two pages"
+     ],
+     "expected": "The report shows that the estimate was compared with a measurement and that the service stays usable when a dependency fails.",
+     "rubric": [
+      {
+       "criterion": "Estimate and measurement are compared",
+       "weight": 25,
+       "full": "Numbers and the reason for differences."
+      },
+      {
+       "criterion": "Failure is handled",
+       "weight": 30,
+       "full": "Timeouts, retries and fallback tested."
+      },
+      {
+       "criterion": "Security review is real",
+       "weight": 20,
+       "full": "Two findings found and fixed."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Weak points are named."
+      }
+     ],
+     "mistakes": [
+      "Testing only at low load",
+      "Retrying without a limit"
+     ],
+     "extensions": [
+      "Add a circuit breaker"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the report and the test scripts.",
+     "interview": "Explain how you decided how much capacity to plan and what your service does when its database is down."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Junior backend developer",
+   "stage": "entry",
+   "does": "Implements API endpoints and database queries in an existing service, with tests and code review. Reachable after the Intermediate level.",
+   "skills": [
+    "A server language",
+    "SQL",
+    "REST",
+    "Git"
+   ],
+   "toolIds": [
+    "python",
+    "postgresql"
+   ],
+   "interview": [
+    "What is the difference between PUT and PATCH?",
+    "How do you prevent SQL injection?"
+   ]
+  },
+  {
+   "title": "Backend engineer",
+   "stage": "middle",
+   "does": "Designs services with databases, authentication, caching and queues, and keeps them running. Reachable after the Advanced level.",
+   "skills": [
+    "Data modelling",
+    "Authentication",
+    "Caching",
+    "Observability"
+   ],
+   "toolIds": [
+    "postgresql",
+    "docker-desktop"
+   ],
+   "interview": [
+    "How do you make a payment endpoint idempotent?",
+    "How do you find a slow query?"
+   ]
+  },
+  {
+   "title": "Platform engineer",
+   "stage": "middle",
+   "does": "Builds the tools, pipelines and runtime on which other teams deploy services. Reachable after the Expert level.",
+   "skills": [
+    "Containers",
+    "Capacity planning",
+    "Resilience",
+    "Automation"
+   ],
+   "toolIds": [
+    "docker-desktop"
+   ],
+   "interview": [
+    "How would you roll out a risky change safely?",
+    "What does Little's law tell you about capacity?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Almost every product has a backend, and employers range from small start-ups to banks and public services. They look for people who can build correct, secure and observable services. Work samples such as a tested API with authentication and a database count for more than a certificate. One cloud certification is listed as an option for roles that use that provider.",
+  "entryRoutes": [
+   "Build two or three services with tests and publish them with their documentation",
+   "Start as a support engineer or tester and move into development in the same company",
+   "Contribute fixes to an open-source server project",
+   "Take an internship in a start-up where you own a small service"
+  ],
+  "portfolio": [
+   "A REST API with a database, authentication and tests",
+   "A service with a queue, a cache and a load test with results",
+   "A short design note that explains the choices and the failure cases"
+  ],
+  "certifications": [
+   {
+    "name": "AWS Certified Solutions Architect, Associate",
+    "issuer": "Amazon Web Services",
+    "note": "Useful when you target roles on that cloud. It covers many services beyond this path and the exam costs money; check the issuer before paying."
+   }
+  ]
+ },
+ "readiness": [
+  "I can read and write HTTP requests and responses and use status codes correctly",
+  "I can design REST routes and a consistent error format",
+  "I can model data in SQL and write joins and transactions",
+  "I can store passwords and tokens safely",
+  "I can write tests and structured logs for a service",
+  "I can explain caching, rate limits and idempotency with examples",
+  "I can estimate capacity from rate and latency"
+ ],
+ "specializations": [
+  "Distributed systems",
+  "Data engineering",
+  "Cloud and platform engineering",
+  "Security engineering"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 17,
+  "codeShown": 1,
+  "calculations": 18
+ }
+}

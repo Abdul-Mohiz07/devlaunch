@@ -1,17 +1,17 @@
 # Catalogue of the learning content
 
-Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 13 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
+Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 18 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
 
-Total: 320 modules, 132 projects, 1544 questions, 1059 exercises.
+Total: 410 modules, 145 projects, 1814 questions, 1149 exercises.
 
 | Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Edition | Status |
 |---|---|---|---|---|---|---|---|---|
 | Artificial Intelligence | 6 of 6 | 25 | 10 | 125 | 77 | 19 (3 / 15 / 1) | full | Awaiting learner trial |
-| Backend Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Backend Development | 6 of 6 | 18 | 3 | 54 | 18 | 29 (4 / 21 / 4) | compact | Awaiting learner trial |
 | Big Data | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Blockchain | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Cloud Computing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Computer Vision | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Computer Vision | 6 of 6 | 18 | 3 | 54 | 18 | 19 (3 / 16 / 0) | compact | Awaiting learner trial |
 | Cybersecurity | 6 of 6 | 25 | 11 | 125 | 75 | 20 (1 / 19 / 0) | full | Awaiting learner trial |
 | Data Analytics | 6 of 6 | 24 | 9 | 114 | 89 | 24 (9 / 13 / 2) | compact | Awaiting learner trial |
 | Data Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
@@ -21,14 +21,14 @@ Total: 320 modules, 132 projects, 1544 questions, 1059 exercises.
 | DevOps | 6 of 6 | 25 | 11 | 125 | 83 | 20 (1 / 18 / 1) | full | Awaiting learner trial |
 | Digital Forensics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Ethical Hacking | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Frontend Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Frontend Development | 6 of 6 | 18 | 3 | 54 | 18 | 22 (0 / 22 / 0) | compact | Awaiting learner trial |
 | Full Stack Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Game Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Generative AI | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Generative AI | 6 of 6 | 18 | 2 | 54 | 18 | 19 (2 / 17 / 0) | compact | Awaiting learner trial |
 | IT Support | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Machine Learning | 6 of 6 | 25 | 11 | 125 | 97 | 20 (12 / 8 / 0) | full | Awaiting learner trial |
 | Mobile Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Natural Language Processing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Natural Language Processing | 6 of 6 | 18 | 2 | 54 | 18 | 17 (3 / 14 / 0) | compact | Awaiting learner trial |
 | Networking | 6 of 6 | 25 | 11 | 125 | 85 | 20 (0 / 18 / 2) | full | Awaiting learner trial |
 | Quality Assurance and Testing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Software Engineering | 6 of 6 | 25 | 9 | 119 | 72 | 21 (2 / 18 / 1) | compact | Awaiting learner trial |
@@ -126,6 +126,132 @@ Prove with numbers that an AI system works and when it does not, run it in produ
 Roles: AI Engineer, Junior Machine Learning Engineer, Applied AI Specialist, AI Test and Evaluation Engineer, Decision Support and Optimisation Engineer, AI Solutions Architect.
 
 Resources: [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared); [AI 101](https://ocw.mit.edu/courses/res-6-013-ai-101-fall-2021/) (link found, page not opened); [The Nature of Code](https://natureofcode.com/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Think Python](https://allendowney.github.io/ThinkPython/) (public source compared); [Code for Artificial Intelligence: A Modern Approach](https://github.com/aimacode/aima-python) (public source compared); [Planning tutorial and Fast Downward](https://www.fast-downward.org/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [Deep Reinforcement Learning Course](https://huggingface.co/learn/deep-rl-course) (public source compared); [Gymnasium documentation](https://gymnasium.farama.org/) (public source compared); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) (public source compared); [AI Agents Course](https://huggingface.co/learn/agents-course) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Backend Development
+
+Backend developers build the part of an application that users never see: the servers, databases and rules that store data, check who may do what and answer requests from apps and websites. Reliability and security matter more here than looks.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can read an HTTP exchange, use status codes and handle data and errors in a function.
+
+- **What a request carries** (3 h): Method, Header, Body
+- **Status codes and URLs** (3 h): Status code, Query string, Idempotent
+- **Functions, data and errors** (3 h): Exception, Record, Pure function
+
+### Beginner
+
+You can design REST routes, return consistent errors and model data in SQL.
+
+- **REST routes and methods** (3 h): Resource, REST, Route
+- **Validation and one error format** (3 h): Validation, Error format, Information leak
+- **Model data in SQL** (3 h): Primary key, Foreign key, Join
+- Project: **A notes API with a database, validation and tests** (12 h)
+
+### Foundation
+
+You can keep data consistent with transactions, query efficiently and store passwords safely.
+
+- **Transactions and migrations** (3 h): Transaction, Rollback, Migration
+- **Indexes and slow queries** (3 h): Index, Full scan, Query plan
+- **Store passwords and sessions safely** (3 h): Hash, Salt, Key derivation function
+
+### Intermediate
+
+You can control access with tokens and roles, test and log a service, and use caches and rate limits.
+
+- **Tokens and authorization** (3 h): Authentication, Authorization, HMAC
+- **Tests and structured logs** (3 h): Unit test, Structured log, Correlation id
+- **Caches and rate limits** (3 h): Cache, Hit rate, Token bucket
+
+### Advanced
+
+You can run background work safely, avoid race conditions and package and deploy a service.
+
+- **Queues and idempotent jobs** (3 h): Queue, At-least-once delivery, Idempotency key
+- **Race conditions and locks** (3 h): Race condition, Lost update, Optimistic locking
+- **Containers and configuration** (3 h): Image, Container, Twelve-factor config
+- Project: **A service with a queue, a cache, a rate limit and a load test** (12 h)
+
+### Expert
+
+You can estimate capacity, make a service survive failures of its parts and defend it against common attacks.
+
+- **Capacity from rate and latency** (3 h): Throughput, Concurrency, Little's law
+- **Retries, timeouts and failure of parts** (3 h): Timeout, Circuit breaker, Availability
+- **Defend against injection and common attacks** (3 h): SQL injection, Parameterized query, Least privilege
+- Project: **A capacity and failure study of your own service** (12 h)
+
+Roles: Junior backend developer, Backend engineer, Platform engineer.
+
+Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [Express documentation](https://expressjs.com/) (public source compared); [OpenAPI documentation](https://learn.openapis.org/) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [SQLite documentation](https://sqlite.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Learning paths (Web Security Academy)](https://portswigger.net/web-security/learning-paths) (link found, page not opened); [pytest documentation](https://docs.pytest.org/) (public source compared); [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) (public source compared); [OpenTelemetry documentation](https://opentelemetry.io/) (public source compared); [Redis documentation](https://redis.io/docs/) (public source compared); [NGINX documentation](https://nginx.org/) (public source compared); [RabbitMQ documentation](https://www.rabbitmq.com/) (public source compared); [Apache Kafka documentation](https://kafka.apache.org/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) (link found, page not opened); [Docker documentation](https://docs.docker.com/) (public source compared); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Grafana k6 documentation](https://grafana.com/docs/k6/) (public source compared); [Site Reliability Engineering book (table of contents)](https://sre.google/sre-book/table-of-contents/) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Computer Vision
+
+Computer vision teaches programs to read images and video: to measure a part on a belt, count people at a gate, find a tumour in a scan or read a number plate. It joins classical image processing, geometry and deep learning.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can see an image as numbers, change colour and brightness with code, and prepare a small labelled data set.
+
+- **An image is a table of numbers** (3 h): Pixel, Channel, Resolution
+- **Colour, brightness and histograms** (3 h): Greyscale, Histogram, Exposure
+- **Labels, splits and box formats** (3 h): Bounding box, Annotation, Class balance
+
+### Beginner
+
+You can find edges, separate objects from the background and measure their size in real units.
+
+- **Filters and edges** (3 h): Kernel, Gradient, Blur
+- **Thresholds and morphology** (3 h): Threshold, Otsu method, Morphology
+- **Contours and real measurements** (3 h): Contour, Scale, Measurement error
+- Project: **A classical inspection pipeline** (12 h)
+
+### Foundation
+
+You can relate pixels to the real world, match features between images and explain how a convolutional network classifies.
+
+- **Geometry of a camera** (3 h): Pinhole model, Focal length, Calibration
+- **Features and matching** (3 h): Feature point, Descriptor, Outlier
+- **Classify images with a convolutional network** (3 h): Receptive field, Feature hierarchy, Validation accuracy
+
+### Intermediate
+
+You can train on small data with transfer learning, and measure detection and segmentation correctly.
+
+- **Augmentation and transfer learning** (3 h): Augmentation, Label-preserving, Fine-tuning
+- **Detection and its metrics** (3 h): IoU, Non-maximum suppression, Precision and recall
+- **Segmentation and the Dice score** (3 h): Mask, Dice score, Instance segmentation
+- Project: **Detect and segment objects with honest metrics** (12 h)
+
+### Advanced
+
+You can follow objects through video, estimate distance from two cameras and read text, and you know where transformers fit.
+
+- **Tracking objects in video** (3 h): Tracking, Association, Frame rate
+- **Depth from two cameras** (3 h): Disparity, Baseline, Depth
+- **Reading text and vision transformers** (3 h): OCR, Character error rate, Patch
+
+### Expert
+
+You can put a model on a small device, judge the quality of labels and name the privacy and bias risks of a vision system.
+
+- **Deploy on a small device** (3 h): Latency, Throughput, Warm-up
+- **Check the quality of labels** (3 h): Annotator agreement, Cohen kappa, Label noise
+- **Privacy, bias and responsible use** (3 h): False positive rate, Data minimisation, Subgroup evaluation
+- Project: **A vision application on a small device** (12 h)
+
+Roles: Computer vision engineer, Imaging software developer, Perception engineer.
+
+Resources: [NumPy Tutorials](https://numpy.org/numpy-tutorials/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [OpenCV-Python Tutorials](https://docs.opencv.org/) (public source compared); [CVAT](https://www.cvat.ai/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [CS231n: Deep Learning for Computer Vision, course notes](https://cs231n.github.io/) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [Torchvision](https://pytorch.org/vision/stable/index.html) (public source compared); [Practical Deep Learning for Coders, the book](https://course.fast.ai/) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [Ultralytics YOLO documentation](https://docs.ultralytics.com/) (public source compared); [Supervision](https://supervision.roboflow.com/) (public source compared); [Community Computer Vision Course](https://huggingface.co/learn/computer-vision-course) (public source compared); [MONAI Tutorials](https://monai.io/) (public source compared); [pydicom documentation](https://pydicom.github.io/) (public source compared); [Transformers documentation](https://huggingface.co/docs/transformers) (public source compared); [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -510,6 +636,131 @@ Resources: [Software Engineering at Google](https://abseil.io/resources/swe-book
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
+## Frontend Development
+
+Frontend developers build what people see and touch in a browser: pages, forms, dashboards and apps. The work needs more than looks. An interface must load fast, work with a keyboard and a screen reader, handle errors and stay maintainable.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can describe a page as a tree, lay boxes out with CSS and write simple JavaScript functions.
+
+- **A page is a tree of elements** (3 h): Element, Semantic HTML, Landmark
+- **The box model and layout** (3 h): Box model, Flexbox, Grid
+- **JavaScript values, functions and closures** (3 h): Function, Closure, Array method
+
+### Beginner
+
+You can react to events, run asynchronous code in the right order and model the states of a data request.
+
+- **DOM events and bubbling** (3 h): Event, Bubbling, Event delegation
+- **Promises and the event loop** (3 h): Event loop, Promise, Microtask
+- **Loading, error and empty states** (3 h): State machine, Empty state, Optimistic update
+
+### Foundation
+
+You can type your code with TypeScript and build components with state and effects in React.
+
+- **TypeScript types that catch bugs** (3 h): Type, Union type, Type narrowing
+- **React state and reducers** (3 h): State, Reducer, Derived value
+- **Effects, data and stale values** (3 h): Effect, Dependency list, Cleanup
+- Project: **An accessible form with validation and states** (12 h)
+
+### Intermediate
+
+You can build accessible, responsive interfaces and check them against measurable rules.
+
+- **Colour contrast and accessible forms** (3 h): Contrast ratio, Accessible name, WCAG
+- **Keyboard, focus and ARIA** (3 h): Focus, Tab order, ARIA
+- **Responsive layout and fluid type** (3 h): Breakpoint, Fluid type, Container query
+
+### Advanced
+
+You can structure components, test them and measure page speed.
+
+- **Component design and shared state** (3 h): Prop, Lifting state, Composition
+- **Testing the interface** (3 h): Unit test, End-to-end test, Test by role
+- **Page speed and web vitals** (3 h): LCP, CLS, INP
+- Project: **A tested, fast and accessible data dashboard** (12 h)
+
+### Expert
+
+You can build a small design system, secure the interface against injection and prepare it for other languages and failures.
+
+- **Design tokens and a component library** (3 h): Design token, CSS custom property, Variant
+- **Security in the browser** (3 h): XSS, Escaping, Content security policy
+- **Languages, plurals and error monitoring** (3 h): Internationalization, Plural category, Error monitoring
+- Project: **A small component library with tokens, tests and documentation** (12 h)
+
+Roles: Junior frontend developer, Frontend engineer, Design systems engineer.
+
+Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [Web Development for Beginners](https://github.com/microsoft/Web-Dev-For-Beginners) (public source compared); [The Odin Project curriculum](https://www.theodinproject.com/) (public source compared); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [MDN Web Docs](https://developer.mozilla.org/) (public source compared); [Full Stack Open](https://fullstackopen.com/en/) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [React documentation](https://react.dev/) (public source compared); [ESLint documentation](https://eslint.org/) (public source compared); [Web Content Accessibility Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (public source compared); [Web Accessibility Tutorials](https://www.w3.org/WAI/tutorials/) (public source compared); [The A11Y Project](https://www.a11yproject.com/) (public source compared); [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) (public source compared); [web.dev](https://web.dev/) (public source compared); [Tailwind CSS documentation](https://tailwindcss.com/docs) (public source compared); [Storybook](https://storybook.js.org/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [Vitest documentation](https://vitest.dev/) (public source compared); [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) (public source compared); [Carbon Design System](https://carbondesignsystem.com/) (public source compared); [GOV.UK Frontend and Design System](https://frontend.design-system.service.gov.uk/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Generative AI
+
+Generative AI builds products on models that write text, answer questions, call tools and make images. The skill is not only in prompting. It is in testing, retrieval, cost, safety and knowing when a model should not act alone.
+
+Study time: about 78 hours with all projects.
+
+### Orientation
+
+You can explain how a model produces text, count tokens against a budget and handle JSON in code.
+
+- **How a model picks the next token** (3 h): Logit, Softmax, Temperature
+- **Tokens and the context budget** (3 h): Token, Context window, Truncation
+- **JSON and functions in Python** (3 h): JSON, Dictionary, Function
+
+### Beginner
+
+You can call a model over HTTP, test prompts like code and demand structured output.
+
+- **Requests, errors and streaming** (3 h): Request body, Streaming, Retry with backoff
+- **Test prompts like code** (3 h): Test case, Pass rate, Regression
+- **Structured output and validation** (3 h): Schema, Validation, Retry
+
+### Foundation
+
+You can represent text as vectors, search them and split documents for retrieval.
+
+- **Embeddings and similarity** (3 h): Embedding, Cosine similarity, Nearest neighbour
+- **Vector search and its memory** (3 h): Vector index, Approximate search, Dimension
+- **Chunking and ranking quality** (3 h): Chunk, Reciprocal rank, MRR
+
+### Intermediate
+
+You can build retrieval-augmented generation, an agent with limited tools and an evaluation set.
+
+- **Retrieval-augmented generation** (3 h): Grounding, Citation, Abstain
+- **Tools and agents with limits** (3 h): Tool, Agent loop, Allow list
+- **Evaluation sets and confidence** (3 h): Evaluation set, Margin of error, Held-out set
+- Project: **A retrieval-augmented assistant with an evaluation set** (12 h)
+
+### Advanced
+
+You can estimate cost and speed, adapt a model cheaply and understand how images are generated.
+
+- **Cost and latency of a workload** (3 h): Rate, Percentile latency, Routing
+- **Fine-tuning and low-rank adapters** (3 h): Fine-tuning, LoRA, Rank
+- **How images are generated** (3 h): Diffusion model, Noise schedule, Guidance
+
+### Expert
+
+You can defend a system against injection and leaks, keep humans in control and watch quality in production.
+
+- **Injection, leaks and untrusted text** (3 h): Indirect injection, Data leak, Output sanitizing
+- **Product design with human control** (3 h): Human in the loop, Undo, Audit log
+- **Monitor quality, cost and failures** (3 h): Failure rate, Drift, Runbook
+- Project: **An agent with limited tools, approvals and a failure report** (12 h)
+
+Roles: AI application developer, Generative AI engineer, LLM operations engineer.
+
+Resources: [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) (public source compared); [Neural Networks: Zero to Hero](https://github.com/karpathy/nn-zero-to-hero) (public source compared); [Prompt Engineering Guide](https://www.promptingguide.ai/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [OpenAI Cookbook](https://cookbook.openai.com/) (public source compared); [Anthropic courses](https://github.com/anthropics/courses) (public source compared); [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp) (public source compared); [Sentence Transformers documentation](https://www.sbert.net/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Faiss](https://faiss.ai/) (public source compared); [Ragas documentation](https://docs.ragas.io/) (public source compared); [AI Agents Course](https://huggingface.co/learn/agents-course) (public source compared); [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) (public source compared); [LangGraph documentation](https://docs.langchain.com/) (public source compared); [Transformers documentation](https://huggingface.co/docs/transformers) (public source compared); [Diffusion Models Course](https://huggingface.co/learn/diffusion-course) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
 ## Machine Learning
 
 Machine learning builds programs whose rules come from examples. Such models sort payments by their risk of fraud, estimate arrival times, order search results and warn of machine failures.
@@ -585,6 +836,68 @@ You can run a model as a product: trained by an automatic pipeline, served withi
 Roles: Data labelling and quality specialist, Junior machine learning engineer, Machine learning engineer, Applied machine learning scientist, MLOps engineer, Lead machine learning engineer.
 
 Resources: [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [NumPy Tutorials](https://numpy.org/numpy-tutorials/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine learning in Python with scikit-learn](https://inria.github.io/scikit-learn-mooc/) (page opened); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [MLflow documentation](https://mlflow.org/) (public source compared); [Clustering](https://scikit-learn.org/stable/modules/clustering.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Interpretable Machine Learning, 3rd edition](https://christophm.github.io/interpretable-ml-book/) (page opened); [MLOps Zoomcamp](https://github.com/DataTalksClub/mlops-zoomcamp) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [Evidently](https://docs.evidentlyai.com/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Natural Language Processing
+
+Natural language processing lets programs work with human language: search it, sort it, extract facts from it, translate it and answer questions about it. It sits between linguistics, statistics and deep learning.
+
+Study time: about 78 hours with all projects.
+
+### Orientation
+
+You can treat text as data: characters, bytes, tokens and counts.
+
+- **Text is characters and bytes** (3 h): Code point, UTF-8, Encoding
+- **Split text into tokens with rules** (3 h): Token, Regular expression, Sentence boundary
+- **Normalize and count words** (3 h): Normalization, Type and token, Stop word
+
+### Beginner
+
+You can turn documents into numbers with bag of words and TF-IDF, classify them, and model word sequences with counts.
+
+- **Bag of words and TF-IDF** (3 h): Bag of words, TF-IDF, Inverse document frequency
+- **Classify sentiment with counting** (3 h): Naive Bayes, Smoothing, Sentiment
+- **Predict the next word with n-grams** (3 h): Bigram, Language model, Perplexity
+
+### Foundation
+
+You can represent meaning with vectors, tag words in sentences and evaluate with precision, recall and F1.
+
+- **Word vectors and cosine similarity** (3 h): Embedding, Cosine similarity, Distributional idea
+- **Find names with sequence labelling** (3 h): Named entity, BIO tags, Entity-level F1
+- **Evaluate with precision, recall and F1** (3 h): Precision, Recall, F1
+
+### Intermediate
+
+You can use transformers, embeddings and fine-tuning in a sensible way and measure what they achieve.
+
+- **Subword tokens and attention** (3 h): Subword token, Byte-pair encoding, Context length
+- **Semantic search with embeddings** (3 h): Semantic search, Recall at k, Hybrid search
+- **Fine-tune a model and know what it costs** (3 h): Fine-tuning, Low-rank adapter, Overfitting
+- Project: **Classify, score sentiment and extract entities** (12 h)
+
+### Advanced
+
+You can build question answering with sources, evaluate generated text and handle other scripts correctly.
+
+- **Answer questions from documents** (3 h): Chunk, Overlap, Hit rate
+- **Evaluate generated text** (3 h): ROUGE, BLEU, Faithfulness
+- **Work with other scripts and languages** (3 h): Normalization form, Right-to-left script, Transliteration
+
+### Expert
+
+You can judge annotation quality and bias, estimate cost and latency, and defend a language system against misuse.
+
+- **Annotation agreement and bias checks** (3 h): Cohen kappa, Swap test, Group evaluation
+- **Estimate cost and latency of a language system** (3 h): Token volume, Latency, Caching
+- **Defend against injection and leaks** (3 h): Prompt injection, Least privilege, Output filtering
+- Project: **Search and question answering with an evaluation set** (12 h)
+
+Roles: NLP engineer, Search and relevance engineer, Computational linguist.
+
+Resources: [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [Natural Language Processing with Python](https://www.nltk.org/book/) (public source compared); [Advanced NLP with spaCy](https://course.spacy.io/) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared); [Gensim documentation](https://radimrehurek.com/gensim/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Stanza](https://stanfordnlp.github.io/stanza/) (public source compared); [Build a Large Language Model (From Scratch), code](https://github.com/rasbt/LLMs-from-scratch) (public source compared); [Sentence Transformers documentation](https://www.sbert.net/) (public source compared); [Faiss](https://faiss.ai/) (public source compared); [Transformers documentation](https://huggingface.co/docs/transformers) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp) (public source compared); [Prompt Engineering Guide](https://www.promptingguide.ai/) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 

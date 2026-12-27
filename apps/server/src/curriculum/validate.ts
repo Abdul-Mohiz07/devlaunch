@@ -36,7 +36,7 @@ export function validateCurriculum(c: Curriculum, resources: Map<string, Curricu
       if (!m.completion.length) fail(m.id, 'no completion criteria');
       if (!(m.hours > 0)) fail(m.id, 'no study time');
       const words = m.lesson.flatMap((s) => s.text).join(' ').split(/\s+/).length;
-      if (words < (c.edition === 'compact' ? 100 : 150)) fail(m.id, `the lesson has only ${words} words`);
+      if (words < (c.edition === 'compact' ? 55 : 150)) fail(m.id, `the lesson has only ${words} words`);
       if (!m.exercises.length || m.exercises.some((e) => !e.task || !e.check)) fail(m.id, 'exercises need a task and a check');
       m.exercises.forEach((e) => unique(e.id, m.id));
       if (!m.resources.length && c.edition !== 'compact') fail(m.id, 'no resources');

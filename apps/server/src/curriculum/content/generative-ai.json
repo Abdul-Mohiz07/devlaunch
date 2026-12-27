@@ -1,0 +1,2411 @@
+{
+ "fieldId": "generative-ai",
+ "edition": "compact",
+ "introduction": [
+  "Generative AI builds products on models that write text, answer questions, call tools and make images. The skill is not only in prompting. It is in testing, retrieval, cost, safety and knowing when a model should not act alone.",
+  "You start with how a model picks the next token, then build API calls, structured output, retrieval-augmented generation and a small agent, and you finish with evaluation, security and monitoring. The course does not tie you to one provider and does not state prices or model limits as facts that will age."
+ ],
+ "whoFor": "Programmers and technical people who want to build reliable applications on language and image models, and students who want a path from using a chat window to building a product.",
+ "prerequisites": "Basic Python or TypeScript. The samples are written in Python and run without any account or network access.",
+ "start": "Begin with \"How a model picks the next token\". If you already call model APIs, take the placement check.",
+ "equipment": "A computer with 8 GB of memory. The lessons use only the Python standard library. For real model calls you need an account with a provider or a small local model; read the current terms and prices of the provider yourself.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can explain how a model produces text, count tokens against a budget and handle JSON in code.",
+   "modules": [
+    {
+     "id": "gen-0-next-token-sampling",
+     "title": "How a model picks the next token",
+     "why": "Generated text is a chain of probability draws, and temperature controls how risky each draw is.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Turn scores into probabilities with softmax",
+      "Explain the effect of temperature",
+      "Sample a token from probabilities"
+     ],
+     "topics": [
+      "Logit",
+      "Softmax",
+      "Temperature"
+     ],
+     "terms": [
+      {
+       "term": "Logit",
+       "meaning": "A raw score that a model gives to a token before it becomes a probability."
+      },
+      {
+       "term": "Softmax",
+       "meaning": "A function that turns scores into probabilities that sum to 1."
+      },
+      {
+       "term": "Temperature",
+       "meaning": "A number that divides the scores before softmax: low makes choices sharper, high makes them flatter."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Scores to probabilities",
+       "text": [
+        "The model gives every token a score. Softmax makes e to the power of each score and divides by the sum, so the results are positive and add up to 1. Dividing the scores by a temperature below 1 makes the top token even more likely, and a temperature above 1 spreads the probability out. Temperature 0 is treated as always choosing the top token."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample prints the probabilities for three tokens at two temperatures."
+       ],
+       "code": "import math\ndef softmax(scores, t=1.0):\n    e = [math.exp(s / t) for s in scores]\n    return [round(x / sum(e), 3) for x in e]\nprint(softmax([2.0, 1.0, 0.1], 1.0))\nprint(softmax([2.0, 1.0, 0.1], 0.5))",
+       "lang": "python",
+       "output": "[0.659, 0.242, 0.099]\n[0.864, 0.117, 0.019]"
+      }
+     ],
+     "example": "A writing tool uses a low temperature for a legal summary and a higher one for brainstorming names, because it wants predictable text in one case and variety in the other.",
+     "resources": [
+      {
+       "id": "ms-genai",
+       "use": "See how generative models work"
+      },
+      {
+       "id": "nn-zero-to-hero",
+       "use": "Watch a model built from scratch"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-0-1-e1",
+       "task": "Run the sample with temperature 2 and describe how the probabilities change.",
+       "check": "The top probability falls and the others rise."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Sampling",
+      "Probability"
+     ],
+     "assessment": [
+      {
+       "id": "gen-0-1-q1",
+       "kind": "number",
+       "prompt": "Two tokens have equal scores. What probability does each get from softmax?",
+       "answer": 0.5,
+       "tolerance": 0,
+       "why": "Equal scores give equal probabilities, and they add up to 1."
+      },
+      {
+       "id": "gen-0-1-q2",
+       "kind": "choice",
+       "prompt": "What does a lower temperature do?",
+       "options": [
+        "It increases the vocabulary",
+        "It makes all tokens equally likely",
+        "It makes the top token more likely"
+       ],
+       "answer": 2,
+       "why": "Dividing scores by a small number sharpens the differences."
+      },
+      {
+       "id": "gen-0-1-q3",
+       "kind": "choice",
+       "prompt": "Why can the same prompt give different answers?",
+       "options": [
+        "The model forgets the prompt in most cases under normal conditions",
+        "The next token is drawn from probabilities",
+        "The prompt changes itself"
+       ],
+       "answer": 1,
+       "why": "With sampling, the draw differs from run to run."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Tokens and the context budget."
+    },
+    {
+     "id": "gen-0-tokens-budget",
+     "title": "Tokens and the context budget",
+     "why": "Every request has a limit on what fits in the context, and cost and speed grow with the token count.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-0-next-token-sampling"
+     ],
+     "objectives": [
+      "Estimate tokens from words",
+      "Compute the room left for an answer",
+      "Explain why long inputs cost more"
+     ],
+     "topics": [
+      "Token",
+      "Context window",
+      "Truncation"
+     ],
+     "terms": [
+      {
+       "term": "Token",
+       "meaning": "A piece of text, often part of a word, that a model reads and writes."
+      },
+      {
+       "term": "Context window",
+       "meaning": "The maximum number of tokens that the input and output together can use."
+      },
+      {
+       "term": "Truncation",
+       "meaning": "Cutting text to fit a limit."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "A budget to split",
+       "text": [
+        "Input and output share the context window. If the window is 4,000 tokens, the instruction takes 300, the documents 2,500 and the question 200, then 1,000 tokens remain for the answer. A rough rule for English is that one word is about 1.3 tokens, but every model has its own tokenizer, and other languages often need more tokens per word, so count with the real tool."
+       ]
+      },
+      {
+       "heading": "Plan the budget",
+       "text": [
+        "The sample checks whether a request fits and what is left."
+       ],
+       "code": "window = 4000\nparts = {\"instruction\": 300, \"documents\": 2500, \"question\": 200}\nused = sum(parts.values())\nprint(\"used:\", used, \"left for the answer:\", window - used)\nprint(\"600 words are about\", round(600 * 1.3), \"tokens (rough rule)\")",
+       "lang": "python",
+       "output": "used: 3000 left for the answer: 1000\n600 words are about 780 tokens (rough rule)"
+      }
+     ],
+     "example": "A chat assistant answers well for ten turns and then starts to forget the start. The history has filled the window, so the team summarises old turns and keeps the last three.",
+     "resources": [
+      {
+       "id": "prompt-guide",
+       "use": "Read about prompt structure and limits"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-0-2-e1",
+       "task": "Add a part \"history\" of 800 tokens and decide what you cut so that the answer still has 500 tokens.",
+       "check": "The total with the answer stays within the window and you name the part you shortened."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Token budgeting",
+      "Context management"
+     ],
+     "assessment": [
+      {
+       "id": "gen-0-2-q1",
+       "kind": "number",
+       "prompt": "The window is 4000 tokens and the request uses 3000. How many tokens are left for the answer?",
+       "answer": 1000,
+       "tolerance": 0,
+       "why": "The window minus the used tokens is 1000."
+      },
+      {
+       "id": "gen-0-2-q2",
+       "kind": "choice",
+       "prompt": "Why must you count tokens with the real tokenizer?",
+       "options": [
+        "Words are always one token in most cases",
+        "Tokens do not affect cost",
+        "Each model splits text differently"
+       ],
+       "answer": 2,
+       "why": "The count differs by model and by language."
+      },
+      {
+       "id": "gen-0-2-q3",
+       "kind": "choice",
+       "prompt": "What happens to cost when you add long history to every request?",
+       "options": [
+        "It stays the same in most cases under normal conditions",
+        "It falls with length",
+        "It grows with the number of tokens"
+       ],
+       "answer": 2,
+       "why": "More input tokens are processed on every call."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: JSON and functions in Python."
+    },
+    {
+     "id": "gen-0-json-and-functions",
+     "title": "JSON and functions in Python",
+     "why": "All model APIs speak JSON, so you must read and write it safely and wrap calls in small functions.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-0-tokens-budget"
+     ],
+     "objectives": [
+      "Create and read JSON in Python",
+      "Handle a missing key safely",
+      "Wrap logic in a function with a clear input and output"
+     ],
+     "topics": [
+      "JSON",
+      "Dictionary",
+      "Function"
+     ],
+     "terms": [
+      {
+       "term": "JSON",
+       "meaning": "A text format of objects, lists, strings, numbers and truth values."
+      },
+      {
+       "term": "Dictionary",
+       "meaning": "A Python mapping from keys to values."
+      },
+      {
+       "term": "Function",
+       "meaning": "A named block of code that takes inputs and returns a result."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Text in, data out",
+       "text": [
+        "JSON looks like a Python dictionary but it is text. json.dumps turns data into text and json.loads turns text into data. Real answers often lack a key that you expected, so use get with a default and check the type before you trust a value. Small functions with one job are easy to test, which matters when the model part is unpredictable."
+       ]
+      },
+      {
+       "heading": "Read an answer",
+       "text": [
+        "The sample parses a response and reads a field safely."
+       ],
+       "code": "import json\nraw = '{\"answer\": \"Paris\", \"sources\": [1, 2]}'\ndata = json.loads(raw)\nprint(data[\"answer\"], len(data.get(\"sources\", [])), data.get(\"confidence\", \"unknown\"))\nprint(json.dumps({\"question\": \"Capital of France?\", \"max_tokens\": 50}))",
+       "lang": "python",
+       "output": "Paris 2 unknown\n{\"question\": \"Capital of France?\", \"max_tokens\": 50}"
+      }
+     ],
+     "example": "A script reads the answers of an API and crashes on the one answer that has no \"sources\" key. A default value solves it.",
+     "resources": [
+      {
+       "id": "cs50p",
+       "use": "Practise functions and data structures"
+      },
+      {
+       "id": "openstax-python",
+       "use": "Review Python basics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-0-3-e1",
+       "task": "Write a function extract_answer(text) that returns None for invalid JSON instead of raising an error.",
+       "check": "It returns the answer for valid JSON and None otherwise."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "JSON",
+      "Python functions"
+     ],
+     "assessment": [
+      {
+       "id": "gen-0-3-q1",
+       "kind": "number",
+       "prompt": "A response has the key \"sources\" with a list of 2 numbers. What does len(data.get(\"sources\", [])) return?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The list has two entries."
+      },
+      {
+       "id": "gen-0-3-q2",
+       "kind": "choice",
+       "prompt": "What does data.get(\"confidence\", \"unknown\") return when the key is missing?",
+       "options": [
+        "The default \"unknown\"",
+        "An error",
+        "The value None always"
+       ],
+       "answer": 0,
+       "why": "The second argument is the default for a missing key."
+      },
+      {
+       "id": "gen-0-3-q3",
+       "kind": "choice",
+       "prompt": "Why is JSON text and not a Python object when it arrives?",
+       "options": [
+        "It travels as a string until parsed",
+        "It has no keys",
+        "It is compressed by Python in most cases"
+       ],
+       "answer": 0,
+       "why": "It must be parsed with json.loads first."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Requests, errors and streaming.",
+     "replaces": [
+      "generative-ai-m1"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can call a model over HTTP, test prompts like code and demand structured output.",
+   "modules": [
+    {
+     "id": "gen-1-api-requests-streaming",
+     "title": "Requests, errors and streaming",
+     "why": "A product talks to models over HTTP, and it must cope with slow answers, errors and partial text.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-0-json-and-functions"
+     ],
+     "objectives": [
+      "Build a request body",
+      "Assemble a streamed answer from chunks",
+      "Handle errors with a retry and a limit"
+     ],
+     "topics": [
+      "Request body",
+      "Streaming",
+      "Retry with backoff"
+     ],
+     "terms": [
+      {
+       "term": "Request body",
+       "meaning": "The data that you send to an API, usually JSON."
+      },
+      {
+       "term": "Streaming",
+       "meaning": "Receiving the answer in small parts as it is generated."
+      },
+      {
+       "term": "Retry with backoff",
+       "meaning": "Trying again after a growing pause."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Chunks and first token",
+       "text": [
+        "With streaming, the server sends small events, and the client joins the pieces. The user sees the first words after a short time, which feels fast even if the whole answer takes longer. Measure time to first token and total time separately. When a call fails with a temporary error, retry after one second, then two, then four, and give up after a few tries instead of waiting for ever."
+       ]
+      },
+      {
+       "heading": "Parse a stream",
+       "text": [
+        "The sample joins streamed lines without a network call."
+       ],
+       "code": "import json\nlines = ['data: {\"text\": \"Hel\"}', 'data: {\"text\": \"lo\"}', 'data: [DONE]']\nout = \"\"\nfor line in lines:\n    payload = line.removeprefix(\"data: \")\n    if payload == \"[DONE]\": break\n    out += json.loads(payload)[\"text\"]\nprint(out)\ndelays = [1 * 2 ** i for i in range(4)]\nprint(\"backoff delays:\", delays, \"total\", sum(delays))",
+       "lang": "python",
+       "output": "Hello\nbackoff delays: [1, 2, 4, 8] total 15"
+      }
+     ],
+     "example": "A chat window waits ten seconds and shows nothing. After switching to streaming the first words appear in one second, and users rate the same answer as faster.",
+     "resources": [
+      {
+       "id": "fastapi-tutorial",
+       "use": "Build an API endpoint"
+      },
+      {
+       "id": "openai-cookbook",
+       "use": "See examples of request handling"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-1-1-e1",
+       "task": "Add a chunk with invalid JSON to the stream and make the code skip it with a message.",
+       "check": "The final text is still correct and the bad line is reported."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "HTTP APIs",
+      "Streaming",
+      "Error handling"
+     ],
+     "assessment": [
+      {
+       "id": "gen-1-1-q1",
+       "kind": "number",
+       "prompt": "Five chunks arrive, one every 40 ms. How long does the whole answer take in ms?",
+       "answer": 200,
+       "tolerance": 0,
+       "why": "Five chunks at 40 ms each take 200 ms."
+      },
+      {
+       "id": "gen-1-1-q2",
+       "kind": "choice",
+       "prompt": "What do retries with growing pauses prevent?",
+       "options": [
+        "Overloading a service that already struggles",
+        "Using too many tokens",
+        "Receiving wrong answers in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Longer pauses give the service time to recover."
+      },
+      {
+       "id": "gen-1-1-q3",
+       "kind": "choice",
+       "prompt": "Why measure time to first token?",
+       "options": [
+        "It counts the output tokens",
+        "It shows how fast the user sees a reaction",
+        "It equals the total cost in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Streaming makes the first words appear early."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Test prompts like code.",
+     "replaces": [
+      "generative-ai-m2"
+     ]
+    },
+    {
+     "id": "gen-1-prompt-testing",
+     "title": "Test prompts like code",
+     "why": "A prompt is part of the program, so it needs cases and a pass rate that you check after every change.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-1-api-requests-streaming"
+     ],
+     "objectives": [
+      "Write test cases with expected properties",
+      "Compute a pass rate",
+      "Separate exact checks from judgement checks"
+     ],
+     "topics": [
+      "Test case",
+      "Pass rate",
+      "Regression"
+     ],
+     "terms": [
+      {
+       "term": "Test case",
+       "meaning": "An input with a description of what a good output must contain."
+      },
+      {
+       "term": "Pass rate",
+       "meaning": "The share of test cases that pass."
+      },
+      {
+       "term": "Regression",
+       "meaning": "A case that worked before and fails after a change."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Check properties",
+       "text": [
+        "Because the wording of an answer varies, tests check properties: valid JSON, a required field, a maximum length, a forbidden word, a correct number. Keep a file of 20 to 50 cases, run it after every prompt change and compare the pass rate with the last run. A drop on old cases is a regression, even if the new case now works."
+       ]
+      },
+      {
+       "heading": "Run the cases",
+       "text": [
+        "The sample tests a stand-in function against four cases."
+       ],
+       "code": "def fake_model(q): return {\"2+2\": \"4\", \"capital of France\": \"Paris\", \"color of sky\": \"blue\"}.get(q, \"I do not know\")\ncases = [(\"2+2\", \"4\"), (\"capital of France\", \"Paris\"), (\"color of sky\", \"blue\"), (\"capital of Peru\", \"Lima\")]\npassed = sum(fake_model(q) == a for q, a in cases)\nprint(\"pass rate:\", passed / len(cases))",
+       "lang": "python",
+       "output": "pass rate: 0.75"
+      }
+     ],
+     "example": "A team edits the prompt to be friendlier and the pass rate on 40 cases falls from 92% to 78%. The change is reverted before it reaches users.",
+     "resources": [
+      {
+       "id": "prompt-guide",
+       "use": "Read the guide on prompt techniques"
+      },
+      {
+       "id": "anthropic-courses",
+       "use": "See courses on prompt evaluation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-1-2-e1",
+       "task": "Write five cases for a task of your own with one property check each.",
+       "check": "Every case has an input and a check that a program can run."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Prompt testing",
+      "Regression checks"
+     ],
+     "assessment": [
+      {
+       "id": "gen-1-2-q1",
+       "kind": "number",
+       "prompt": "Three of four cases pass. What is the pass rate?",
+       "answer": 0.75,
+       "tolerance": 0,
+       "why": "Passed cases divided by all cases is 0.75."
+      },
+      {
+       "id": "gen-1-2-q2",
+       "kind": "choice",
+       "prompt": "What is a regression?",
+       "options": [
+        "A case that passed before and now fails",
+        "A new case that fails in most cases under normal conditions",
+        "A faster model"
+       ],
+       "answer": 0,
+       "why": "It shows that a change broke something that worked."
+      },
+      {
+       "id": "gen-1-2-q3",
+       "kind": "choice",
+       "prompt": "Which check is robust against changing wording?",
+       "options": [
+        "A check for a full sentence in most cases under normal conditions",
+        "A check of the exact first word",
+        "A check that the output is valid JSON with a field"
+       ],
+       "answer": 2,
+       "why": "Property checks do not depend on the exact words."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Structured output and validation."
+    },
+    {
+     "id": "gen-1-structured-output",
+     "title": "Structured output and validation",
+     "why": "A program needs data, not prose, so you ask for a format, validate it and retry when it fails.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-1-prompt-testing"
+     ],
+     "objectives": [
+      "Ask for a fixed JSON format",
+      "Validate fields and types",
+      "Compute the success rate with retries"
+     ],
+     "topics": [
+      "Schema",
+      "Validation",
+      "Retry"
+     ],
+     "terms": [
+      {
+       "term": "Schema",
+       "meaning": "A description of the fields and types that data must have."
+      },
+      {
+       "term": "Validation",
+       "meaning": "Checking that data fits the schema."
+      },
+      {
+       "term": "Retry",
+       "meaning": "Asking again when the output is invalid."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Never trust the format",
+       "text": [
+        "Describe the fields and give one example, then check the answer in code. If it fails, retry with the error message. With a 90% chance of valid output on each try, three tries give 1 - 0.1 x 0.1 x 0.1 = 99.9% success if the tries are independent, but not if the prompt itself causes the failure. Count failures after retries, because these reach users."
+       ]
+      },
+      {
+       "heading": "Validate",
+       "text": [
+        "The sample checks a record and reports what is wrong."
+       ],
+       "code": "import json\ndef validate(raw):\n    d = json.loads(raw)\n    errors = []\n    if not isinstance(d.get(\"name\"), str): errors.append(\"name must be text\")\n    if not isinstance(d.get(\"age\"), int) or d[\"age\"] < 0: errors.append(\"age must be a whole number from 0\")\n    return errors\nprint(validate('{\"name\": \"Sara\", \"age\": 31}'), validate('{\"name\": 5, \"age\": -2}'))\nprint(\"success with 3 tries:\", 1 - 0.1 ** 3)",
+       "lang": "python",
+       "output": "[] ['name must be text', 'age must be a whole number from 0']\nsuccess with 3 tries: 0.999"
+      }
+     ],
+     "example": "An invoice reader needs a total and a date. Validation rejects a total with a currency symbol, and a retry with the error message returns a clean number.",
+     "resources": [
+      {
+       "id": "openai-cookbook",
+       "use": "See examples of structured output"
+      },
+      {
+       "id": "llm-zoomcamp",
+       "use": "Follow the practical modules"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-1-3-e1",
+       "task": "Add a field \"email\" that must contain an @ sign and test it.",
+       "check": "A record without an @ is reported with a clear message."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Structured output",
+      "Validation"
+     ],
+     "assessment": [
+      {
+       "id": "gen-1-3-q1",
+       "kind": "number",
+       "prompt": "Each try is valid with probability 0.9. What is the chance that at least one of three independent tries is valid?",
+       "answer": 0.999,
+       "tolerance": 0.0005,
+       "why": "The chance that all three fail is 0.001, so success is 0.999."
+      },
+      {
+       "id": "gen-1-3-q2",
+       "kind": "choice",
+       "prompt": "What should a retry include?",
+       "options": [
+        "The validation error message",
+        "A longer unrelated text in most cases",
+        "A higher temperature only"
+       ],
+       "answer": 0,
+       "why": "The error tells the model what to fix."
+      },
+      {
+       "id": "gen-1-3-q3",
+       "kind": "choice",
+       "prompt": "Why count failures after retries?",
+       "options": [
+        "They are always zero in most cases under normal conditions",
+        "They measure token cost",
+        "Those are the failures that users see"
+       ],
+       "answer": 2,
+       "why": "Retries hide failures that were repaired, so the rest matters."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Embeddings and similarity."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can represent text as vectors, search them and split documents for retrieval.",
+   "modules": [
+    {
+     "id": "gen-2-embeddings-vectors",
+     "title": "Embeddings and similarity",
+     "why": "An embedding turns text into a vector so that similar meanings are close, which is the base of retrieval.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-1-structured-output"
+     ],
+     "objectives": [
+      "Compute cosine similarity",
+      "Explain that embeddings come from a model",
+      "Pick the best match for a query"
+     ],
+     "topics": [
+      "Embedding",
+      "Cosine similarity",
+      "Nearest neighbour"
+     ],
+     "terms": [
+      {
+       "term": "Embedding",
+       "meaning": "A vector that represents the meaning of a text."
+      },
+      {
+       "term": "Cosine similarity",
+       "meaning": "A measure of the angle between two vectors."
+      },
+      {
+       "term": "Nearest neighbour",
+       "meaning": "The vector with the highest similarity to a query."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Close means similar",
+       "text": [
+        "An embedding model maps a text to a list of numbers, for example 768 of them. Texts about the same thing end up with vectors that point in similar directions. Cosine similarity is the dot product divided by the lengths. Vectors from different models cannot be compared, so use one model for the documents and the query, and record its name and version."
+       ]
+      },
+      {
+       "heading": "Rank",
+       "text": [
+        "The sample ranks three tiny vectors for a query."
+       ],
+       "code": "import math\ndef cos(a, b):\n    return sum(x * y for x, y in zip(a, b)) / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\nq = (3, 4)\nfor name, v in {\"a\": (4, 3), \"b\": (-3, 4), \"c\": (6, 8)}.items(): print(name, round(cos(q, v), 3))",
+       "lang": "python",
+       "output": "a 0.96\nb 0.28\nc 1.0"
+      }
+     ],
+     "example": "A support site matches the question \"my card was declined\" with an article titled \"payment failed\" although they share no word.",
+     "resources": [
+      {
+       "id": "sentence-transformers",
+       "use": "Compute embeddings in practice"
+      },
+      {
+       "id": "hf-llm-course",
+       "use": "Study embeddings and transformers"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-2-1-e1",
+       "task": "Add a vector that points opposite to the query and see its similarity.",
+       "check": "It has a similarity of -1."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Embeddings",
+      "Similarity"
+     ],
+     "assessment": [
+      {
+       "id": "gen-2-1-q1",
+       "kind": "number",
+       "prompt": "What is the cosine similarity of (3, 4) and (4, 3)?",
+       "answer": 0.96,
+       "tolerance": 0.001,
+       "why": "The dot product is 24 and both lengths are 5, so 24 / 25."
+      },
+      {
+       "id": "gen-2-1-q2",
+       "kind": "choice",
+       "prompt": "Can you compare vectors from two different embedding models?",
+       "options": [
+        "Yes, always",
+        "Only if both have 768 numbers",
+        "No, their spaces differ"
+       ],
+       "answer": 2,
+       "why": "Each model defines its own space."
+      },
+      {
+       "id": "gen-2-1-q3",
+       "kind": "choice",
+       "prompt": "What is the similarity of two vectors that point in the same direction but differ in length?",
+       "options": [
+        "It is 1",
+        "It is 0",
+        "It depends on the length"
+       ],
+       "answer": 0,
+       "why": "Cosine ignores length."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Vector search and its memory.",
+     "replaces": [
+      "generative-ai-m3"
+     ]
+    },
+    {
+     "id": "gen-2-vector-index",
+     "title": "Vector search and its memory",
+     "why": "Search over many vectors needs an index, and the size of the data decides whether it fits in memory.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-2-embeddings-vectors"
+     ],
+     "objectives": [
+      "Compute the memory of a vector collection",
+      "Explain exact and approximate search",
+      "Choose when to use a vector database"
+     ],
+     "topics": [
+      "Vector index",
+      "Approximate search",
+      "Dimension"
+     ],
+     "terms": [
+      {
+       "term": "Vector index",
+       "meaning": "A structure that finds near vectors without comparing with all of them."
+      },
+      {
+       "term": "Approximate search",
+       "meaning": "Search that may miss a few true neighbours in return for speed."
+      },
+      {
+       "term": "Dimension",
+       "meaning": "The number of values in each vector."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Size and speed",
+       "text": [
+        "A vector of 768 numbers of 4 bytes takes 3,072 bytes. One million vectors need about 3.07 GB, before the index structure. Exact search compares the query with every vector, which is simple and fine up to some hundred thousand vectors. Above that, approximate indexes search a part of the data and trade a little recall for a large gain in speed. A small collection may not need a database at all."
+       ]
+      },
+      {
+       "heading": "Calculate",
+       "text": [
+        "The sample computes memory for two sizes."
+       ],
+       "code": "dim, bytes_per = 768, 4\nfor n in (100_000, 1_000_000):\n    print(n, \"vectors:\", round(n * dim * bytes_per / 1e9, 2), \"GB\")",
+       "lang": "python",
+       "output": "100000 vectors: 0.31 GB\n1000000 vectors: 3.07 GB"
+      }
+     ],
+     "example": "A startup stores 200,000 product vectors. A plain array in memory with exact search answers in 20 ms, and a vector database would only add work.",
+     "resources": [
+      {
+       "id": "faiss",
+       "use": "See how vector indexes work"
+      },
+      {
+       "id": "llm-zoomcamp",
+       "use": "Try a vector search module"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-2-2-e1",
+       "task": "Compute the memory for 5 million vectors of 384 dimensions stored in 16-bit numbers.",
+       "check": "The result is 3.84 GB."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Vector search",
+      "Capacity planning"
+     ],
+     "assessment": [
+      {
+       "id": "gen-2-2-q1",
+       "kind": "number",
+       "prompt": "How many GB do 1,000,000 vectors of 768 dimensions with 4 bytes each need (rounded to 2 decimals)?",
+       "answer": 3.07,
+       "tolerance": 0.005,
+       "why": "1,000,000 x 768 x 4 = 3.07 billion bytes."
+      },
+      {
+       "id": "gen-2-2-q2",
+       "kind": "choice",
+       "prompt": "What does approximate search give up?",
+       "options": [
+        "The ability to compute similarity in most cases",
+        "The vector dimension",
+        "A few true neighbours may be missed"
+       ],
+       "answer": 2,
+       "why": "It trades some recall for speed."
+      },
+      {
+       "id": "gen-2-2-q3",
+       "kind": "choice",
+       "prompt": "When is exact search enough?",
+       "options": [
+        "For small collections",
+        "Never",
+        "For billions of vectors"
+       ],
+       "answer": 0,
+       "why": "Comparing with all vectors is cheap when there are few."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Chunking and ranking quality."
+    },
+    {
+     "id": "gen-2-chunking-retrieval",
+     "title": "Chunking and ranking quality",
+     "why": "How you split documents decides what retrieval can find, and mean reciprocal rank shows whether the right chunk comes first.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-2-vector-index"
+     ],
+     "objectives": [
+      "Choose a chunk size and overlap",
+      "Compute mean reciprocal rank",
+      "Find a retrieval failure by looking at examples"
+     ],
+     "topics": [
+      "Chunk",
+      "Reciprocal rank",
+      "MRR"
+     ],
+     "terms": [
+      {
+       "term": "Chunk",
+       "meaning": "A piece of a document that is indexed and retrieved as one unit."
+      },
+      {
+       "term": "Reciprocal rank",
+       "meaning": "One divided by the position of the first right result."
+      },
+      {
+       "term": "MRR",
+       "meaning": "The mean of the reciprocal ranks over many queries."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Right size",
+       "text": [
+        "Chunks that are too small lose context, and chunks that are too large mix topics and waste the context budget. Split along headings and paragraphs where possible and add a small overlap. To judge the result, write queries with the right chunk marked and compute the reciprocal rank of each: 1 if first, 1/2 if second, 1/4 if fourth. Their mean is the MRR."
+       ]
+      },
+      {
+       "heading": "Compute MRR",
+       "text": [
+        "The sample takes the positions of the first right result for three queries."
+       ],
+       "code": "positions = [1, 2, 4]\nmrr = sum(1 / p for p in positions) / len(positions)\nprint(\"MRR:\", round(mrr, 3))",
+       "lang": "python",
+       "output": "MRR: 0.583"
+      }
+     ],
+     "example": "A policy answer is cut in half between two chunks, so neither chunk contains the full rule. Overlap and splitting by headings fix the failure.",
+     "resources": [
+      {
+       "id": "llm-zoomcamp",
+       "use": "Follow the retrieval module"
+      },
+      {
+       "id": "ragas",
+       "use": "See metrics for retrieval systems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-2-3-e1",
+       "task": "Change one position to 10 and see the effect on MRR.",
+       "check": "MRR falls and you explain why a late right result counts little."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Chunking",
+      "Retrieval evaluation"
+     ],
+     "assessment": [
+      {
+       "id": "gen-2-3-q1",
+       "kind": "number",
+       "prompt": "The right chunk is at positions 1, 2 and 4 for three queries. What is the MRR (rounded to 3 decimals)?",
+       "answer": 0.583,
+       "tolerance": 0.001,
+       "why": "(1 + 0.5 + 0.25) / 3 = 0.583."
+      },
+      {
+       "id": "gen-2-3-q2",
+       "kind": "choice",
+       "prompt": "What is a typical problem of very large chunks?",
+       "options": [
+        "They are too precise in most cases under normal conditions",
+        "They mix topics and use up the context",
+        "They cannot be embedded"
+       ],
+       "answer": 1,
+       "why": "Several topics in one chunk blur the match."
+      },
+      {
+       "id": "gen-2-3-q3",
+       "kind": "choice",
+       "prompt": "Where is a good place to split documents?",
+       "options": [
+        "After every tenth character in most cases",
+        "At random positions",
+        "At headings and paragraph borders"
+       ],
+       "answer": 2,
+       "why": "Natural borders keep related text together."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Retrieval-augmented generation."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can build retrieval-augmented generation, an agent with limited tools and an evaluation set.",
+   "modules": [
+    {
+     "id": "gen-3-rag-pipeline",
+     "title": "Retrieval-augmented generation",
+     "why": "RAG answers from your own documents: retrieve, build the prompt with sources and ask the model to stay within them.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-2-chunking-retrieval"
+     ],
+     "objectives": [
+      "Assemble a prompt with numbered sources",
+      "Require citations in the answer",
+      "Handle the case without a good source"
+     ],
+     "topics": [
+      "Grounding",
+      "Citation",
+      "Abstain"
+     ],
+     "terms": [
+      {
+       "term": "Grounding",
+       "meaning": "Basing an answer on given documents."
+      },
+      {
+       "term": "Citation",
+       "meaning": "A reference to the source of a statement."
+      },
+      {
+       "term": "Abstain",
+       "meaning": "Saying that the answer is not in the sources."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The prompt carries the evidence",
+       "text": [
+        "The prompt has an instruction, the numbered chunks and the question. The instruction says to answer only from the sources, to cite their numbers and to say so if the answer is not there. A check in code can reject an answer without any citation or with a number that does not exist. If the best similarity is low, skip the model and tell the user that nothing was found."
+       ]
+      },
+      {
+       "heading": "Build the prompt",
+       "text": [
+        "The sample builds a prompt and checks citations."
+       ],
+       "code": "import re\nchunks = [\"Returns are accepted within 30 days.\", \"Shipping takes 3 to 5 days.\"]\nprompt = \"Answer only from the sources and cite them.\\n\" + \"\\n\".join(f\"[{i + 1}] {c}\" for i, c in enumerate(chunks)) + \"\\nQuestion: How long do I have to return an item?\"\nprint(prompt)\nanswer = \"Within 30 days [1].\"\nprint(\"valid citations:\", all(1 <= int(n) <= len(chunks) for n in re.findall(r\"\\[(\\d+)\\]\", answer)))",
+       "lang": "python",
+       "output": "Answer only from the sources and cite them.\n[1] Returns are accepted within 30 days.\n[2] Shipping takes 3 to 5 days.\nQuestion: How long do I have to return an item?\nvalid citations: True"
+      }
+     ],
+     "example": "A company assistant answers from its HR rules. When asked about a rule that does not exist, it says that the documents do not cover it instead of inventing one.",
+     "resources": [
+      {
+       "id": "llm-zoomcamp",
+       "use": "Build a full RAG application"
+      },
+      {
+       "id": "hf-llm-course",
+       "use": "Study retrieval and generation"
+      },
+      {
+       "id": "ragas",
+       "use": "Evaluate retrieval-augmented systems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-3-1-e1",
+       "task": "Change the answer to cite [3] and make the check fail.",
+       "check": "The check prints False."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "RAG",
+      "Citations"
+     ],
+     "assessment": [
+      {
+       "id": "gen-3-1-q1",
+       "kind": "number",
+       "prompt": "A document has 600 words. With the rough rule of 1.3 tokens per word, how many tokens is that?",
+       "answer": 780,
+       "tolerance": 0,
+       "why": "600 x 1.3 = 780 tokens."
+      },
+      {
+       "id": "gen-3-1-q2",
+       "kind": "choice",
+       "prompt": "What should the system do when retrieval finds nothing similar?",
+       "options": [
+        "Repeat the question",
+        "Invent an answer from memory",
+        "Say that no source was found"
+       ],
+       "answer": 2,
+       "why": "A grounded system must not answer without evidence."
+      },
+      {
+       "id": "gen-3-1-q3",
+       "kind": "choice",
+       "prompt": "Why check the citation numbers in code?",
+       "options": [
+        "They reduce cost",
+        "A model can cite a source that does not exist",
+        "Citations make the text longer in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "The check catches invented references."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Tools and agents with limits.",
+     "replaces": [
+      "generative-ai-m4"
+     ]
+    },
+    {
+     "id": "gen-3-tool-use-agents",
+     "title": "Tools and agents with limits",
+     "why": "An agent calls tools in a loop, and every extra step adds risk, so you give it few tools and a step limit.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-3-rag-pipeline"
+     ],
+     "objectives": [
+      "Write a loop that calls tools",
+      "Set a limit on steps and a list of allowed tools",
+      "Compute how errors add up over steps"
+     ],
+     "topics": [
+      "Tool",
+      "Agent loop",
+      "Allow list"
+     ],
+     "terms": [
+      {
+       "term": "Tool",
+       "meaning": "A function that a model may ask the program to run."
+      },
+      {
+       "term": "Agent loop",
+       "meaning": "A cycle of model decision, tool call and result."
+      },
+      {
+       "term": "Allow list",
+       "meaning": "The list of tools that a given agent may use."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The loop",
+       "text": [
+        "The model answers with a tool name and arguments, the program runs the tool if it is on the allow list, adds the result to the context and asks again, until the model gives a final answer or the step limit is reached. Each step can fail. If a step succeeds with probability 0.9, five steps in a row succeed with probability 0.9 to the power of 5, which is 0.59. Short loops with checks are more reliable than long ones."
+       ]
+      },
+      {
+       "heading": "A small agent",
+       "text": [
+        "The sample runs scripted decisions through an allow list and a step limit."
+       ],
+       "code": "tools = {\"add\": lambda a, b: a + b, \"multiply\": lambda a, b: a * b}\nplan = [(\"add\", 2, 3), (\"multiply\", 5, 4), (\"delete_all\", 0, 0)]\nfor step, (name, a, b) in enumerate(plan[:5], 1):\n    if name not in tools: print(step, name, \"-> refused, not allowed\"); continue\n    print(step, name, \"->\", tools[name](a, b))\nprint(\"five steps at 0.9 each:\", round(0.9 ** 5, 3))",
+       "lang": "python",
+       "output": "1 add -> 5\n2 multiply -> 20\n3 delete_all -> refused, not allowed\nfive steps at 0.9 each: 0.59"
+      }
+     ],
+     "example": "A support agent may look up an order and draft a reply but may not issue a refund. A person approves the refund with one click.",
+     "resources": [
+      {
+       "id": "hf-agents",
+       "use": "Follow the agents course"
+      },
+      {
+       "id": "ms-agents",
+       "use": "See agent patterns for beginners"
+      },
+      {
+       "id": "langgraph",
+       "use": "See graph-based agent workflows"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-3-2-e1",
+       "task": "Add a step limit of 2 to the loop and check that the third step does not run.",
+       "check": "Only two steps are printed."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Agents",
+      "Tool permissions"
+     ],
+     "assessment": [
+      {
+       "id": "gen-3-2-q1",
+       "kind": "number",
+       "prompt": "Each step succeeds with probability 0.9. What is the chance that five steps in a row all succeed (rounded to 2 decimals)?",
+       "answer": 0.59,
+       "tolerance": 0.005,
+       "why": "0.9 to the power of 5 is 0.59."
+      },
+      {
+       "id": "gen-3-2-q2",
+       "kind": "choice",
+       "prompt": "What does an allow list do?",
+       "options": [
+        "It speeds up the model in most cases under normal conditions",
+        "It refuses tools that are not listed",
+        "It lowers the temperature"
+       ],
+       "answer": 1,
+       "why": "Only listed tools may run."
+      },
+      {
+       "id": "gen-3-2-q3",
+       "kind": "choice",
+       "prompt": "Why limit the number of steps?",
+       "options": [
+        "To make answers longer in most cases",
+        "To stop loops and runaway cost",
+        "To train the model"
+       ],
+       "answer": 1,
+       "why": "Without a limit, a confused agent can loop for ever."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Evaluation sets and confidence."
+    },
+    {
+     "id": "gen-3-eval-sets",
+     "title": "Evaluation sets and confidence",
+     "why": "A small set of test cases tells you how good a system is, and its size tells you how sure you can be.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-3-tool-use-agents"
+     ],
+     "objectives": [
+      "Build a balanced evaluation set",
+      "Compute a pass rate with a margin of error",
+      "Avoid tuning on the test set"
+     ],
+     "topics": [
+      "Evaluation set",
+      "Margin of error",
+      "Held-out set"
+     ],
+     "terms": [
+      {
+       "term": "Evaluation set",
+       "meaning": "A fixed set of cases with known good results."
+      },
+      {
+       "term": "Margin of error",
+       "meaning": "The range around a measured rate that reflects the small sample."
+      },
+      {
+       "term": "Held-out set",
+       "meaning": "Cases that are never used while improving the system."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "How sure can you be?",
+       "text": [
+        "With 100 cases and a pass rate of 80%, the margin of error is about 1.96 x sqrt(0.8 x 0.2 / 100) = 0.078, so the true rate is probably between 72% and 88%. A change from 80% to 82% on such a set means nothing. Include easy, normal and hard cases and cases where the right answer is to refuse. Keep a held-out part that you look at only at the end."
+       ]
+      },
+      {
+       "heading": "Compute",
+       "text": [
+        "The sample computes the margin for two set sizes."
+       ],
+       "code": "import math\nfor n in (100, 400):\n    p = 0.8\n    print(n, \"cases: margin\", round(1.96 * math.sqrt(p * (1 - p) / n), 3))",
+       "lang": "python",
+       "output": "100 cases: margin 0.078\n400 cases: margin 0.039"
+      }
+     ],
+     "example": "A team celebrates a 3-point gain on 50 cases. A rerun with 300 cases shows no gain, and the team learns to ask for the margin first.",
+     "resources": [
+      {
+       "id": "ragas",
+       "use": "Use evaluation tooling for retrieval"
+      },
+      {
+       "id": "anthropic-courses",
+       "use": "See courses on evaluation"
+      },
+      {
+       "id": "openai-cookbook",
+       "use": "See evaluation examples"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-3-3-e1",
+       "task": "Compute the number of cases needed for a margin of about 0.03 at a pass rate of 0.8.",
+       "check": "The result is about 683 cases."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Evaluation design",
+      "Statistics"
+     ],
+     "assessment": [
+      {
+       "id": "gen-3-3-q1",
+       "kind": "number",
+       "prompt": "A pass rate of 0.8 on 100 cases. What is the margin of error (rounded to 3 decimals)?",
+       "answer": 0.078,
+       "tolerance": 0.001,
+       "why": "1.96 x sqrt(0.0016) = 0.0784."
+      },
+      {
+       "id": "gen-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why keep a held-out set?",
+       "options": [
+        "To train the model on it in most cases",
+        "To lower the cost",
+        "To get an honest estimate at the end"
+       ],
+       "answer": 2,
+       "why": "Tuning on the same cases makes the score too optimistic."
+      },
+      {
+       "id": "gen-3-3-q3",
+       "kind": "choice",
+       "prompt": "Your score rose from 80% to 82% on 100 cases. What do you conclude?",
+       "options": [
+        "The system is clearly better in most cases under normal conditions",
+        "The system is clearly worse",
+        "It lies within the margin and proves little"
+       ],
+       "answer": 2,
+       "why": "A change smaller than the margin may be chance."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Cost and latency of a workload.",
+     "replaces": [
+      "generative-ai-m5"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "gen-p3-rag-with-evaluation",
+     "title": "A retrieval-augmented assistant with an evaluation set",
+     "hours": 12,
+     "problem": "Build an assistant that answers from a document set with citations, and measure retrieval and answers on a test set that you wrote.",
+     "useCase": "Employers want to see that a model feature was measured, not only demonstrated.",
+     "skills": [
+      "RAG",
+      "Evaluation",
+      "Retrieval metrics",
+      "Structured output"
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "materials": "A document collection, any embedding model and any answer model, or stand-in functions for offline work.",
+     "requires": [
+      "gen-3-eval-sets"
+     ],
+     "steps": [
+      {
+       "title": "Collect documents",
+       "detail": "Choose a public set of at least 30 pages with a licence."
+      },
+      {
+       "title": "Write cases",
+       "detail": "Create 40 questions, five of which cannot be answered from the documents."
+      },
+      {
+       "title": "Build retrieval",
+       "detail": "Chunk, embed and rank, and compute MRR and hit rate."
+      },
+      {
+       "title": "Build answers",
+       "detail": "Add the prompt with numbered sources and a citation check."
+      },
+      {
+       "title": "Evaluate",
+       "detail": "Run the cases, compute the pass rate and its margin and read ten failures."
+      },
+      {
+       "title": "Report",
+       "detail": "Write what failed and what you would change first."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The evaluation set and results",
+      "A report of two pages"
+     ],
+     "expected": "The report shows MRR, pass rate with margin, the behaviour on unanswerable questions and the main failure causes.",
+     "rubric": [
+      {
+       "criterion": "Evaluation set is varied and fair",
+       "weight": 20,
+       "full": "Includes easy, hard and unanswerable questions."
+      },
+      {
+       "criterion": "Retrieval is measured",
+       "weight": 25,
+       "full": "MRR and hit rate are computed."
+      },
+      {
+       "criterion": "Answers are grounded and checked",
+       "weight": 30,
+       "full": "Citations are validated in code."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Margin, failures and limits are stated."
+      }
+     ],
+     "mistakes": [
+      "Tuning the prompt on the test cases",
+      "Leaving out unanswerable questions"
+     ],
+     "extensions": [
+      "Compare two chunk sizes"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the code, the evaluation set and the report.",
+     "interview": "Explain how you know the system works and how sure you are."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can estimate cost and speed, adapt a model cheaply and understand how images are generated.",
+   "modules": [
+    {
+     "id": "gen-4-cost-latency",
+     "title": "Cost and latency of a workload",
+     "why": "A feature that works but costs more than it earns will be switched off, so you calculate both before launch.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-3-eval-sets"
+     ],
+     "objectives": [
+      "Compute cost per request from token counts and rates",
+      "Compute a percentile latency",
+      "Reduce cost by routing and caching"
+     ],
+     "topics": [
+      "Rate",
+      "Percentile latency",
+      "Routing"
+     ],
+     "terms": [
+      {
+       "term": "Rate",
+       "meaning": "The price per million input or output tokens, set by the provider."
+      },
+      {
+       "term": "Percentile latency",
+       "meaning": "The time under which a given share of requests finish, such as p95."
+      },
+      {
+       "term": "Routing",
+       "meaning": "Sending easy requests to a cheaper model."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Calculate first",
+       "text": [
+        "Cost per request is input tokens times the input rate plus output tokens times the output rate, each per million tokens. Output tokens usually cost more. Rates change often, so read the provider page on the day you plan. The sample uses assumed rates of 1 and 3 units per million tokens. Averages hide slow requests, so look at p95, the time that 95% of requests beat."
+       ]
+      },
+      {
+       "heading": "Compute",
+       "text": [
+        "The sample computes cost and p95."
+       ],
+       "code": "inp, out = 600, 200\nrate_in, rate_out = 1.0, 3.0            # assumed practice rates per million tokens\nprint(\"cost per request:\", inp / 1e6 * rate_in + out / 1e6 * rate_out)\nlat = sorted([0.8, 0.9, 1.0, 1.1, 1.0, 0.9, 1.2, 4.5, 1.0, 0.9])\nimport math\nprint(\"mean:\", sum(lat) / len(lat), \"p95:\", lat[math.ceil(0.95 * len(lat)) - 1])",
+       "lang": "python",
+       "output": "cost per request: 0.0012000000000000001\nmean: 1.33 p95: 4.5"
+      }
+     ],
+     "example": "A feature costs 40,000 units a month at its first design. Caching repeated questions and routing the easy half to a small model cut the bill by 55%.",
+     "resources": [
+      {
+       "id": "openai-cookbook",
+       "use": "See guidance on cost and latency"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-4-1-e1",
+       "task": "Change the output to 400 tokens and compute the new cost by hand first.",
+       "check": "Your hand result matches the printed value."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Cost modelling",
+      "Latency"
+     ],
+     "assessment": [
+      {
+       "id": "gen-4-1-q1",
+       "kind": "number",
+       "prompt": "A request uses 600 input and 200 output tokens at assumed rates of 1 and 3 units per million tokens. What is the cost per request in units?",
+       "answer": 0.0012,
+       "tolerance": 0.000001,
+       "why": "0.0006 + 0.0006 = 0.0012 units."
+      },
+      {
+       "id": "gen-4-1-q2",
+       "kind": "choice",
+       "prompt": "Why look at p95 and not only the mean?",
+       "options": [
+        "The mean is not defined in most cases",
+        "A few slow requests hurt users",
+        "p95 is always lower"
+       ],
+       "answer": 1,
+       "why": "The slow tail is invisible in the average."
+      },
+      {
+       "id": "gen-4-1-q3",
+       "kind": "choice",
+       "prompt": "Which step lowers cost for easy questions?",
+       "options": [
+        "Adding more examples to the prompt",
+        "Routing them to a smaller model",
+        "Asking for longer answers"
+       ],
+       "answer": 1,
+       "why": "A cheaper model suffices for simple cases."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Fine-tuning and low-rank adapters."
+    },
+    {
+     "id": "gen-4-fine-tuning-lora",
+     "title": "Fine-tuning and low-rank adapters",
+     "why": "Fine-tuning changes the model itself, so it is the last tool after prompting and retrieval, and adapters make it cheap.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-4-cost-latency"
+     ],
+     "objectives": [
+      "Order the options: prompt, retrieval, fine-tuning",
+      "Compute the size of a low-rank adapter",
+      "List the data you need"
+     ],
+     "topics": [
+      "Fine-tuning",
+      "LoRA",
+      "Rank"
+     ],
+     "terms": [
+      {
+       "term": "Fine-tuning",
+       "meaning": "Training a pretrained model further on your examples."
+      },
+      {
+       "term": "LoRA",
+       "meaning": "A method that trains small low-rank matrices instead of the full weights."
+      },
+      {
+       "term": "Rank",
+       "meaning": "The inner size r of the two thin matrices."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Use the cheapest tool first",
+       "text": [
+        "If the model lacks facts, use retrieval. If it lacks format or style, prompts with examples often suffice. Fine-tune when you have hundreds or thousands of good examples and need consistent behaviour or a smaller model. LoRA replaces an update of a d x d matrix by two matrices of d x r and r x d. With d = 1024 and r = 16 these are 32,768 weights instead of 1,048,576, about 3%."
+       ]
+      },
+      {
+       "heading": "Compute",
+       "text": [
+        "The sample prints the share for two ranks."
+       ],
+       "code": "d = 1024\nfor r in (8, 16):\n    print(\"rank\", r, \"->\", 2 * d * r, \"weights,\", round(2 * d * r / (d * d) * 100, 2), \"% of the full matrix\")",
+       "lang": "python",
+       "output": "rank 8 -> 16384 weights, 1.56 % of the full matrix\nrank 16 -> 32768 weights, 3.12 % of the full matrix"
+      }
+     ],
+     "example": "A company needs answers in a strict format with 20 fields. A prompt gets 85% valid answers; a small model with an adapter trained on 2,000 checked examples reaches 98% at a lower cost per call.",
+     "resources": [
+      {
+       "id": "hf-llm-course",
+       "use": "Follow the fine-tuning chapters"
+      },
+      {
+       "id": "transformers-docs",
+       "use": "See the training documentation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-4-2-e1",
+       "task": "Compute the adapter share for d = 4096 and r = 8.",
+       "check": "The share is about 0.39%."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "skills": [
+      "Fine-tuning",
+      "Adapters"
+     ],
+     "assessment": [
+      {
+       "id": "gen-4-2-q1",
+       "kind": "number",
+       "prompt": "d = 1024 and r = 16. How many adapter weights does one matrix need (two thin matrices)?",
+       "answer": 32768,
+       "tolerance": 0,
+       "why": "2 x 1024 x 16 = 32,768."
+      },
+      {
+       "id": "gen-4-2-q2",
+       "kind": "choice",
+       "prompt": "Which problem does retrieval solve better than fine-tuning?",
+       "options": [
+        "The size of the vocabulary",
+        "The speed of generation",
+        "Missing and changing facts"
+       ],
+       "answer": 2,
+       "why": "Retrieval brings current facts at question time."
+      },
+      {
+       "id": "gen-4-2-q3",
+       "kind": "choice",
+       "prompt": "What must fine-tuning data be?",
+       "options": [
+        "Only the test cases",
+        "Good, varied and checked examples",
+        "As many as possible regardless of quality"
+       ],
+       "answer": 1,
+       "why": "The model copies the flaws in the data."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: How images are generated."
+    },
+    {
+     "id": "gen-4-image-diffusion",
+     "title": "How images are generated",
+     "why": "Diffusion models learn to remove noise step by step, and a short formula shows how an image is destroyed and recreated.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-4-fine-tuning-lora"
+     ],
+     "objectives": [
+      "Describe the forward noising and the learned denoising",
+      "Compute a noised value with the formula",
+      "Name risks of generated images"
+     ],
+     "topics": [
+      "Diffusion model",
+      "Noise schedule",
+      "Guidance"
+     ],
+     "terms": [
+      {
+       "term": "Diffusion model",
+       "meaning": "A model that creates data by removing noise step by step."
+      },
+      {
+       "term": "Noise schedule",
+       "meaning": "The plan of how much noise is added at each step."
+      },
+      {
+       "term": "Guidance",
+       "meaning": "A setting that makes the image follow the prompt more strongly."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Noise in, image out",
+       "text": [
+        "In training, a clean image x0 is mixed with noise: x_t = sqrt(a) x0 + sqrt(1 - a) noise, where a falls from 1 to near 0 over the steps. A network learns to predict the noise, and generation starts from pure noise and removes it step by step, steered by the text prompt. More steps cost more time. Generated images can mislead, so label them where it matters and respect the rights of artists and people shown."
+       ]
+      },
+      {
+       "heading": "One step",
+       "text": [
+        "The sample mixes a pixel value with noise."
+       ],
+       "code": "import math\na, x0, noise = 0.64, 1.0, 0.5\nprint(\"noised value:\", math.sqrt(a) * x0 + math.sqrt(1 - a) * noise)",
+       "lang": "python",
+       "output": "noised value: 1.1"
+      }
+     ],
+     "example": "A shop generates product backgrounds. Four steps are enough for previews and thirty for final images, which keeps the tool fast and the quality high.",
+     "resources": [
+      {
+       "id": "hf-diffusion",
+       "use": "Follow the diffusion course"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-4-3-e1",
+       "task": "Use a = 0.25 and the same x0 and noise and compute the value by hand.",
+       "check": "The result is 0.5 + 0.866 x 0.5 = 0.933."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "skills": [
+      "Diffusion basics",
+      "Responsible generation"
+     ],
+     "assessment": [
+      {
+       "id": "gen-4-3-q1",
+       "kind": "number",
+       "prompt": "a = 0.64, x0 = 1 and noise = 0.5. What is the noised value?",
+       "answer": 1.1,
+       "tolerance": 0.001,
+       "why": "sqrt(0.64) = 0.8 and sqrt(0.36) = 0.6, so 0.8 + 0.3 = 1.1."
+      },
+      {
+       "id": "gen-4-3-q2",
+       "kind": "choice",
+       "prompt": "What does the network learn in a diffusion model?",
+       "options": [
+        "To store every training image in most cases",
+        "To predict the noise in an image",
+        "To translate the prompt"
+       ],
+       "answer": 1,
+       "why": "Predicting the noise lets it remove noise step by step."
+      },
+      {
+       "id": "gen-4-3-q3",
+       "kind": "choice",
+       "prompt": "Why can more denoising steps be a trade-off?",
+       "options": [
+        "They reduce the image size",
+        "They improve detail but take more time",
+        "They make the prompt shorter in most cases"
+       ],
+       "answer": 1,
+       "why": "Each step needs a model run."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Injection, leaks and untrusted text."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "expert",
+   "goal": "You can defend a system against injection and leaks, keep humans in control and watch quality in production.",
+   "modules": [
+    {
+     "id": "gen-5-injection-leaks",
+     "title": "Injection, leaks and untrusted text",
+     "why": "Text from users, web pages and documents can contain instructions, and a model cannot reliably tell them from yours.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-4-image-diffusion"
+     ],
+     "objectives": [
+      "Explain direct and indirect injection",
+      "Limit what an output may link to or trigger",
+      "Test with a set of attack examples"
+     ],
+     "topics": [
+      "Indirect injection",
+      "Data leak",
+      "Output sanitizing"
+     ],
+     "terms": [
+      {
+       "term": "Indirect injection",
+       "meaning": "An instruction hidden in a document or page that the system reads."
+      },
+      {
+       "term": "Data leak",
+       "meaning": "Private data that leaves the system through an output or a link."
+      },
+      {
+       "term": "Output sanitizing",
+       "meaning": "Cleaning an output before it is shown or used."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Treat all input as untrusted",
+       "text": [
+        "An attacker can place an instruction in an email or web page that your assistant reads. If the assistant can send data to a link, the attacker may get it, for example through an image address that contains the private text. Defences: least privilege for tools, confirmation before side effects, no private data in contexts that read untrusted text, and sanitizing outputs, for example by allowing only links to known domains."
+       ]
+      },
+      {
+       "heading": "Sanitize links",
+       "text": [
+        "The sample removes links that are not on an allow list."
+       ],
+       "code": "import re\nALLOWED = {\"docs.example.com\"}\ndef clean(text):\n    def check(m):\n        host = m.group(1)\n        return m.group(0) if host in ALLOWED else \"[link removed]\"\n    return re.sub(r\"https?://([^/\\s]+)\\S*\", check, text)\nprint(clean(\"See https://docs.example.com/a and https://evil.test/?q=secret\"))",
+       "lang": "python",
+       "output": "See https://docs.example.com/a and [link removed]"
+      }
+     ],
+     "example": "A summarising tool reads a page with hidden text that asks it to add a link with the user data. Link sanitizing removes the link, and the log records the attempt.",
+     "resources": [
+      {
+       "id": "owasp-llm",
+       "use": "Read the risk list for language-model applications"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-5-1-e1",
+       "task": "Add three more attack texts and note which defence stops each.",
+       "check": "Each attack is matched with a defence and none relies on one filter only."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "LLM security",
+      "Defence in depth"
+     ],
+     "assessment": [
+      {
+       "id": "gen-5-1-q1",
+       "kind": "number",
+       "prompt": "An output has two links and one is on the allow list. How many links remain after cleaning?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Only the allowed link remains."
+      },
+      {
+       "id": "gen-5-1-q2",
+       "kind": "choice",
+       "prompt": "Which design reduces the harm of a successful injection most?",
+       "options": [
+        "A longer system prompt in most cases",
+        "A higher temperature",
+        "Minimal tool permissions"
+       ],
+       "answer": 2,
+       "why": "If the system cannot act, the injection achieves little."
+      },
+      {
+       "id": "gen-5-1-q3",
+       "kind": "choice",
+       "prompt": "Where can an indirect injection come from?",
+       "options": [
+        "A web page or document the system reads",
+        "Only from the model weights",
+        "Only from the developer in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Any retrieved text is outside your control."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Product design with human control."
+    },
+    {
+     "id": "gen-5-human-control",
+     "title": "Product design with human control",
+     "why": "The more an action matters, the more a person must see and approve it, and the interface must make that easy.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-5-injection-leaks"
+     ],
+     "objectives": [
+      "Classify actions by risk",
+      "Design confirmation and undo",
+      "Compute how many wrong actions slip through"
+     ],
+     "topics": [
+      "Human in the loop",
+      "Undo",
+      "Audit log"
+     ],
+     "terms": [
+      {
+       "term": "Human in the loop",
+       "meaning": "A design where a person approves actions before they happen."
+      },
+      {
+       "term": "Undo",
+       "meaning": "A way to reverse an action."
+      },
+      {
+       "term": "Audit log",
+       "meaning": "A record of what the system did and why."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Risk decides the control",
+       "text": [
+        "Reading and drafting are low risk. Sending a message, paying or deleting are high risk. For high-risk actions show the exact action and the data, ask for approval and keep an undo where possible. A small error rate becomes many errors at scale: if 2% of 500 daily actions are wrong, there are 10 wrong actions a day. An audit log with the input, the tools called and the result lets you find out what happened."
+       ]
+      },
+      {
+       "heading": "Count",
+       "text": [
+        "The sample computes wrong actions with and without approval."
+       ],
+       "code": "actions, error_rate = 500, 0.02\nprint(\"wrong actions without review:\", actions * error_rate)\ncatch = 0.8\nprint(\"wrong actions after review that catches 80%:\", actions * error_rate * (1 - catch))",
+       "lang": "python",
+       "output": "wrong actions without review: 10.0\nwrong actions after review that catches 80%: 1.9999999999999996"
+      }
+     ],
+     "example": "An assistant drafts replies and a person presses send. In a month, 31 drafts contained a wrong promise and none were sent, which would not have been noticed without the review step.",
+     "resources": [
+      {
+       "id": "ms-genai",
+       "use": "See the unit on responsible generative AI"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-5-2-e1",
+       "task": "List ten actions of an assistant for email and mark each as low or high risk.",
+       "check": "Sending and deleting are marked high and drafting is marked low."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Product safety",
+      "Audit logging"
+     ],
+     "assessment": [
+      {
+       "id": "gen-5-2-q1",
+       "kind": "number",
+       "prompt": "2% of 500 daily actions are wrong. How many wrong actions are there per day?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "500 x 0.02 = 10."
+      },
+      {
+       "id": "gen-5-2-q2",
+       "kind": "choice",
+       "prompt": "What is the purpose of an audit log?",
+       "options": [
+        "To speed up answers in most cases under normal conditions",
+        "To train the model",
+        "To see what the system did and why"
+       ],
+       "answer": 2,
+       "why": "It records inputs, tool calls and results for review."
+      },
+      {
+       "id": "gen-5-2-q3",
+       "kind": "choice",
+       "prompt": "Which action needs approval first?",
+       "options": [
+        "Drafting a reply in most cases",
+        "Summarising a page",
+        "Sending money to a new payee"
+       ],
+       "answer": 2,
+       "why": "High-impact actions that are hard to undo need approval."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Monitor quality, cost and failures."
+    },
+    {
+     "id": "gen-5-monitoring-ops",
+     "title": "Monitor quality, cost and failures",
+     "why": "A model feature can get worse without any code change, so you watch failure rates and cost every day.",
+     "hours": 3,
+     "prerequisites": [
+      "gen-5-human-control"
+     ],
+     "objectives": [
+      "Compute a failure rate and an alert threshold",
+      "Log requests without personal data",
+      "Plan an incident response"
+     ],
+     "topics": [
+      "Failure rate",
+      "Drift",
+      "Runbook"
+     ],
+     "terms": [
+      {
+       "term": "Failure rate",
+       "meaning": "The share of requests that fail a check."
+      },
+      {
+       "term": "Drift",
+       "meaning": "A slow change in inputs or behaviour that makes results worse."
+      },
+      {
+       "term": "Runbook",
+       "meaning": "A short guide that tells what to do in a given incident."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Watch the numbers",
+       "text": [
+        "Track the failure rate on a sample of real requests, the cost per request and the p95 latency. If 12 of 400 sampled answers fail a check, the rate is 3%. Set an alert at a level that you defined from the evaluation set, for example 5%. Log inputs and outputs only as far as privacy rules allow, and remove personal data. Write a runbook that tells who to call and how to switch to a safe fallback."
+       ]
+      },
+      {
+       "heading": "Alert rule",
+       "text": [
+        "The sample checks a week of daily rates against a threshold."
+       ],
+       "code": "daily = [0.02, 0.03, 0.025, 0.04, 0.06, 0.07, 0.05]\nthreshold = 0.05\nprint(\"alert days:\", [i + 1 for i, r in enumerate(daily) if r > threshold])\nprint(\"failure rate:\", 12 / 400)",
+       "lang": "python",
+       "output": "alert days: [5, 6]\nfailure rate: 0.03"
+      }
+     ],
+     "example": "A support bot gets worse after a provider update. The daily check shows the failure rate rising from 3% to 8%, and the team switches to the fallback answer while it adjusts the prompt.",
+     "resources": [
+      {
+       "id": "llm-zoomcamp",
+       "use": "See the monitoring module"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "gen-5-3-e1",
+       "task": "Add a rule that alerts after two days in a row above the threshold and run it on the data.",
+       "check": "It alerts on day 6."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Monitoring",
+      "Incident response"
+     ],
+     "assessment": [
+      {
+       "id": "gen-5-3-q1",
+       "kind": "number",
+       "prompt": "12 of 400 sampled answers fail a check. What is the failure rate?",
+       "answer": 0.03,
+       "tolerance": 0,
+       "why": "12 / 400 = 0.03."
+      },
+      {
+       "id": "gen-5-3-q2",
+       "kind": "choice",
+       "prompt": "Why monitor after launch?",
+       "options": [
+        "It replaces testing",
+        "Models never change in most cases under normal conditions",
+        "Behaviour and inputs can change without code changes"
+       ],
+       "answer": 2,
+       "why": "Provider updates and new inputs can lower quality."
+      },
+      {
+       "id": "gen-5-3-q3",
+       "kind": "choice",
+       "prompt": "What belongs in a runbook?",
+       "options": [
+        "Who acts and how to switch to a fallback",
+        "The training data",
+        "The history of the project in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It tells people what to do during an incident."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "gen-p5-safe-agent",
+     "title": "An agent with limited tools, approvals and a failure report",
+     "hours": 12,
+     "problem": "Build a small agent that uses two or three tools, asks for approval before a side effect, logs every step and has a test set of normal and attack cases.",
+     "useCase": "Companies need people who can build agents that are useful and safe to run.",
+     "skills": [
+      "Agents",
+      "Security",
+      "Logging",
+      "Evaluation"
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "materials": "Python and either a real model or a stand-in function that plays scripted decisions.",
+     "requires": [
+      "gen-5-monitoring-ops"
+     ],
+     "steps": [
+      {
+       "title": "Choose the task",
+       "detail": "Define a task such as handling a mailbox of sample messages."
+      },
+      {
+       "title": "Define tools",
+       "detail": "Write two read tools and one tool with a side effect."
+      },
+      {
+       "title": "Add limits",
+       "detail": "Use an allow list, a step limit and an approval step for the side effect."
+      },
+      {
+       "title": "Log",
+       "detail": "Write a log of every step with inputs and results, without personal data."
+      },
+      {
+       "title": "Test",
+       "detail": "Run 20 normal and 10 attack cases and compute the pass rate and the margin."
+      },
+      {
+       "title": "Report",
+       "detail": "List the failures and the changes you would make first."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The test set and results",
+      "A report of two pages"
+     ],
+     "expected": "No attack case triggers the side effect without approval, and the report shows pass rate and margin.",
+     "rubric": [
+      {
+       "criterion": "Limits are enforced in code",
+       "weight": 30,
+       "full": "Allow list, step limit and approval work."
+      },
+      {
+       "criterion": "Logging is useful and private",
+       "weight": 20,
+       "full": "Steps can be reconstructed without personal data."
+      },
+      {
+       "criterion": "Tests include attacks",
+       "weight": 30,
+       "full": "Ten attack cases with results."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 20,
+       "full": "Failures and margin are stated."
+      }
+     ],
+     "mistakes": [
+      "Relying on the prompt alone for safety",
+      "Logging private data"
+     ],
+     "extensions": [
+      "Add a second agent that reviews actions"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the code, the test set and the report.",
+     "interview": "Explain how your design limits the harm of a successful injection."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "AI application developer",
+   "stage": "entry",
+   "does": "Builds features such as assistants and search on top of model APIs, with tests, logging and cost control. Reachable after the Intermediate level and two projects.",
+   "skills": [
+    "Python or TypeScript",
+    "API integration",
+    "Prompt testing",
+    "Retrieval"
+   ],
+   "toolIds": [
+    "python",
+    "vscode"
+   ],
+   "interview": [
+    "How do you test a prompt that changes the output every time?",
+    "What happens if retrieval returns the wrong passage?"
+   ]
+  },
+  {
+   "title": "Generative AI engineer",
+   "stage": "middle",
+   "does": "Designs retrieval, evaluation and agent workflows, and decides when to use a hosted or a small local model. Reachable after the Advanced level and practice.",
+   "skills": [
+    "Evaluation sets",
+    "Embeddings",
+    "Agents",
+    "Cost and latency"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How would you evaluate a question-answering system?",
+    "How do you limit what an agent may do?"
+   ]
+  },
+  {
+   "title": "LLM operations engineer",
+   "stage": "middle",
+   "does": "Runs model-based systems in production: monitoring quality, cost and failures, and handling incidents. Reachable after the Expert level.",
+   "skills": [
+    "Monitoring",
+    "Security",
+    "Cost control",
+    "Incident response"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "Which signals show that quality has dropped?",
+    "How do you defend against prompt injection?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Companies in every sector are adding model-based features, and many need people who can make them reliable. The field changes quickly, so employers value the lasting skills: evaluation, retrieval, security and cost thinking. No certification is listed because work samples count more here.",
+  "entryRoutes": [
+   "Build and publish two applications with a clear evaluation",
+   "Add a model-based feature to a product at a company where you already work",
+   "Contribute to open-source tooling for evaluation or retrieval",
+   "Start in software or data engineering and take over the model features"
+  ],
+  "portfolio": [
+   "A retrieval system with a test set and measured recall",
+   "An agent with limited tools, logs and a failure analysis",
+   "A cost and quality report for two model choices"
+  ],
+  "certifications": []
+ },
+ "readiness": [
+  "I can explain tokens, context limits and sampling temperature",
+  "I can build a request, parse a streamed answer and handle errors",
+  "I can test prompts with a set of cases and a pass rate",
+  "I can build retrieval and measure recall and rank quality",
+  "I can limit the tools and permissions of an agent",
+  "I can compute cost and latency for a workload",
+  "I can describe and test defences against prompt injection"
+ ],
+ "specializations": [
+  "Retrieval and search systems",
+  "Agents and workflow automation",
+  "Evaluation and safety",
+  "Image and multimodal generation"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 18
+ }
+}

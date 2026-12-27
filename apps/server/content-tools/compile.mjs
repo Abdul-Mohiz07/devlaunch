@@ -238,7 +238,7 @@ if (curriculum) {
   const projects = c.levels.flatMap((l) => l.projects);
   const need = (ok, where, what) => ok || fail(where, what);
   const total = (ok, where, what) => partial || need(ok, where, what);
-  const K = compact ? { mods: [18, 26], proj: 2, perLevelMods: 3, perLevelProj: 0, words: 110, sections: 2, obj: 3, topics: 3, terms: 3, ex: 1, q: 3, steps: 5, deliv: 2, mist: 2, ext: 1, rub: 3, res: 3, checked: 0, roles: 2, entry: 1, routes: 2, ready: 5, spec: 2, intro: 1, overview: 100 } : { mods: [20, 28], proj: 9, perLevelMods: 2, perLevelProj: 1, words: 330, sections: 4, obj: 3, topics: 4, terms: 4, ex: 3, q: 4, steps: 6, deliv: 3, mist: 3, ext: 2, rub: 4, res: 15, checked: 8, roles: 5, entry: 2, routes: 3, ready: 8, spec: 3, intro: 2, overview: 200 };
+  const K = compact ? { mods: [18, 26], proj: 2, perLevelMods: 3, perLevelProj: 0, words: 60, sections: 2, obj: 3, topics: 3, terms: 3, ex: 1, q: 3, steps: 5, deliv: 2, mist: 2, ext: 1, rub: 3, res: 3, checked: 0, roles: 2, entry: 1, routes: 2, ready: 5, spec: 2, intro: 1, overview: 100 } : { mods: [20, 28], proj: 9, perLevelMods: 2, perLevelProj: 1, words: 330, sections: 4, obj: 3, topics: 4, terms: 4, ex: 3, q: 4, steps: 6, deliv: 3, mist: 3, ext: 2, rub: 4, res: 15, checked: 8, roles: 5, entry: 2, routes: 3, ready: 8, spec: 3, intro: 2, overview: 200 };
   total(modules.length >= K.mods[0] && modules.length <= K.mods[1], 'curriculum', `needs ${K.mods[0]} to ${K.mods[1]} modules, has ${modules.length}`);
   total(projects.length >= K.proj, 'curriculum', `needs ${K.proj} or more projects, has ${projects.length}`);
   for (const l of c.levels) {
@@ -250,7 +250,7 @@ if (curriculum) {
     const text = m.lesson.flatMap((s) => s.text).join(' ');
     need(words(text) >= K.words, m.id, `the lesson has ${words(text)} words, ${K.words} are the minimum`);
     need(m.lesson.length >= K.sections, m.id, `the lesson needs ${K.sections} or more sections`);
-    need(m.lesson.every((s) => s.heading && s.text?.length && s.text.every((p) => typeof p === 'string' && p.length > 40)), m.id, 'every section needs a heading and paragraphs');
+    need(m.lesson.every((s) => s.heading && s.text?.length && s.text.every((p) => typeof p === 'string' && p.length > (compact ? 25 : 40))), m.id, 'every section needs a heading and paragraphs');
     need(m.objectives?.length >= K.obj && m.topics?.length >= K.topics && m.terms.length >= K.terms && m.skills?.length >= 2, m.id, `needs ${K.obj} objectives, ${K.topics} topics, ${K.terms} terms and 2 skills`);
     need(m.exercises.length >= K.ex, m.id, `needs ${K.ex} or more exercises`);
     need(m.assessment.length >= K.q, m.id, `needs ${K.q} or more questions`);

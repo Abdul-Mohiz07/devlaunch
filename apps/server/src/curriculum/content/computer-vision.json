@@ -1,0 +1,2481 @@
+{
+ "fieldId": "computer-vision",
+ "edition": "compact",
+ "introduction": [
+  "Computer vision teaches programs to read images and video: to measure a part on a belt, count people at a gate, find a tumour in a scan or read a number plate. It joins classical image processing, geometry and deep learning.",
+  "You start with an image as a grid of numbers and finish with a detector, a segmentation model and a vision application running on a small device. Every lesson uses synthetic images that the code makes itself, so nothing must be downloaded to follow the first levels."
+ ],
+ "whoFor": "Programmers, engineering students and technicians who want to build systems that see, and data scientists who want to move from tables to images.",
+ "prerequisites": "Basic Python. Linear algebra is taught as needed, and you only need to be comfortable with multiplication of numbers in rows and columns.",
+ "start": "Begin with \"An image is a table of numbers\". If you already use OpenCV, take the placement check.",
+ "equipment": "A computer with 16 GB of memory is comfortable; 8 GB works for the first four levels. A graphics card helps with training in the last levels, and free notebook services can replace it. Python, OpenCV and PyTorch are free.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can see an image as numbers, change colour and brightness with code, and prepare a small labelled data set.",
+   "modules": [
+    {
+     "id": "cv-0-image-as-numbers",
+     "title": "An image is a table of numbers",
+     "why": "Every vision method starts from the fact that a picture is an array, so cropping, flipping and measuring are array operations.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Describe a grey and a colour image as arrays",
+      "Compute the memory of an image from its size",
+      "Crop and flip with array indexing"
+     ],
+     "topics": [
+      "Pixel",
+      "Channel",
+      "Resolution"
+     ],
+     "terms": [
+      {
+       "term": "Pixel",
+       "meaning": "One value, or one set of channel values, at a position in the image."
+      },
+      {
+       "term": "Channel",
+       "meaning": "One layer of colour, such as red, green or blue."
+      },
+      {
+       "term": "Resolution",
+       "meaning": "The number of pixels in width and height."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Rows, columns, channels",
+       "text": [
+        "A grey image of 480 rows and 640 columns is an array of shape (480, 640). A colour image adds a third axis for the channels, usually three. Each value is often an 8-bit integer from 0 for black to 255 for white. The memory is rows x columns x channels bytes, so a colour image of 640 x 480 takes 921,600 bytes before compression."
+       ]
+      },
+      {
+       "heading": "Cropping and flipping",
+       "text": [
+        "Image changes are slices. A crop takes a range of rows and columns, and a flip reverses an axis. The sample builds a tiny image and applies both, so that you see the numbers move."
+       ],
+       "code": "import numpy as np\nimg = np.arange(16, dtype=np.uint8).reshape(4, 4)\nprint(img[1:3, 1:3])\nprint(img[:, ::-1][0])\nprint(\"mean brightness:\", img.mean(), \"bytes:\", img.nbytes)",
+       "lang": "python",
+       "output": "[[ 5  6]\n [ 9 10]]\n[3 2 1 0]\nmean brightness: 7.5 bytes: 16"
+      }
+     ],
+     "example": "A camera on a conveyor delivers 30 images a second of 1280 x 720 pixels in colour. That is about 83 MB per second before compression, which explains why vision systems care about image size.",
+     "resources": [
+      {
+       "id": "numpy-tutorials",
+       "use": "Learn array indexing and shapes"
+      },
+      {
+       "id": "cs50p",
+       "use": "Practise basic Python"
+      },
+      {
+       "id": "openstax-python",
+       "use": "Review Python basics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-0-1-e1",
+       "task": "Create a 6 x 6 array, crop the middle 2 x 2 block and flip it up and down.",
+       "check": "You print the block before and after the flip and the rows are in opposite order."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Arrays",
+      "Image basics"
+     ],
+     "assessment": [
+      {
+       "id": "cv-0-1-q1",
+       "kind": "number",
+       "prompt": "How many bytes does a colour image of 640 x 480 pixels with 3 channels of 8 bits use?",
+       "answer": 921600,
+       "tolerance": 0,
+       "why": "Rows x columns x channels: 640 x 480 x 3 = 921,600 bytes."
+      },
+      {
+       "id": "cv-0-1-q2",
+       "kind": "choice",
+       "prompt": "What does the shape (480, 640, 3) describe?",
+       "options": [
+        "Three images of 480 pixels in a row",
+        "Height 480, width 640 and three colour channels",
+        "Width 480, height 640 and three frames in time in most cases"
+       ],
+       "answer": 1,
+       "why": "Numpy lists shape as rows, columns and then channels."
+      },
+      {
+       "id": "cv-0-1-q3",
+       "kind": "choice",
+       "prompt": "What does img[:, ::-1] do?",
+       "options": [
+        "It flips the image left to right",
+        "It converts the image to grey values",
+        "It flips the image top to bottom"
+       ],
+       "answer": 0,
+       "why": "The slice ::-1 reverses the column axis."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Colour, brightness and histograms.",
+     "replaces": [
+      "computer-vision-m1"
+     ]
+    },
+    {
+     "id": "cv-0-colour-and-histograms",
+     "title": "Colour, brightness and histograms",
+     "why": "Most early mistakes in vision come from wrong colour assumptions, so you must know how a colour pixel becomes a grey value and how a histogram shows exposure.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-0-image-as-numbers"
+     ],
+     "objectives": [
+      "Convert a colour pixel to grey with weights",
+      "Build a histogram of brightness",
+      "Explain why OpenCV stores colour in blue-green-red order"
+     ],
+     "topics": [
+      "Greyscale",
+      "Histogram",
+      "Exposure"
+     ],
+     "terms": [
+      {
+       "term": "Greyscale",
+       "meaning": "An image with one brightness value per pixel."
+      },
+      {
+       "term": "Histogram",
+       "meaning": "A count of how many pixels fall into each brightness range."
+      },
+      {
+       "term": "Exposure",
+       "meaning": "How much light the image holds, shown as too dark or too bright."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "From colour to grey",
+       "text": [
+        "Grey brightness is a weighted sum of the channels, because the eye reacts most to green: 0.299 x red + 0.587 x green + 0.114 x blue. A pure green pixel gives about 150, a pure blue one only about 29. OpenCV orders the channels blue, green, red, which surprises many beginners when they show an image with another library."
+       ]
+      },
+      {
+       "heading": "Reading a histogram",
+       "text": [
+        "A histogram counts pixels per brightness bin. A peak near 0 means a very dark image, a peak near 255 an over-exposed one. Two clear peaks, for example dark text on a light page, suggest that a threshold can separate them."
+       ],
+       "code": "import numpy as np\nr, g, b = 200, 100, 50\nprint(\"grey:\", round(0.299 * r + 0.587 * g + 0.114 * b, 1))\nimg = np.array([10, 12, 15, 200, 205, 210, 11, 13], dtype=np.uint8)\ncounts, edges = np.histogram(img, bins=[0, 64, 128, 192, 256])\nprint(counts)",
+       "lang": "python",
+       "output": "grey: 124.2\n[5 0 0 3]"
+      }
+     ],
+     "example": "A photo of a document is too dark for text reading. Its histogram has no pixel above 90, so stretching the values to the full range makes the text readable.",
+     "resources": [
+      {
+       "id": "opencv-tutorials",
+       "use": "Practise colour conversion and histograms"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-0-2-e1",
+       "task": "Make an array with one dark half and one bright half and print its histogram with four bins.",
+       "check": "The counts show two filled bins and two empty ones."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Colour spaces",
+      "Histograms"
+     ],
+     "assessment": [
+      {
+       "id": "cv-0-2-q1",
+       "kind": "number",
+       "prompt": "A pixel has red 200, green 100 and blue 50. What is its grey value (rounded to 1 decimal)?",
+       "answer": 124.2,
+       "tolerance": 0.1,
+       "why": "The weighted sum is 59.8 + 58.7 + 5.7 = 124.2."
+      },
+      {
+       "id": "cv-0-2-q2",
+       "kind": "choice",
+       "prompt": "A histogram has almost all pixels in the lowest bin. What does this show?",
+       "options": [
+        "The image has strong colours",
+        "The image is over-exposed",
+        "The image is under-exposed"
+       ],
+       "answer": 2,
+       "why": "Most pixels are near 0, so the image is very dark."
+      },
+      {
+       "id": "cv-0-2-q3",
+       "kind": "choice",
+       "prompt": "Why can colours look wrong when an OpenCV image is shown by another library?",
+       "options": [
+        "OpenCV orders channels as blue, green, red",
+        "OpenCV stores only grey images in most cases",
+        "Other libraries cannot show colour"
+       ],
+       "answer": 0,
+       "why": "The channel order differs between libraries, so red and blue swap."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Labels, splits and box formats."
+    },
+    {
+     "id": "cv-0-dataset-basics",
+     "title": "Labels, splits and box formats",
+     "why": "A model can only be as good as its labelled data, and formats for boxes differ between tools, so mistakes in conversion are common and silent.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-0-colour-and-histograms"
+     ],
+     "objectives": [
+      "Convert a normalized centre box to pixel corners",
+      "Split a data set into training, validation and test parts",
+      "Check class balance"
+     ],
+     "topics": [
+      "Bounding box",
+      "Annotation",
+      "Class balance"
+     ],
+     "terms": [
+      {
+       "term": "Bounding box",
+       "meaning": "A rectangle that marks an object, given by corners or by centre and size."
+      },
+      {
+       "term": "Annotation",
+       "meaning": "A label that a person adds to an image, such as a class or a box."
+      },
+      {
+       "term": "Class balance",
+       "meaning": "How many examples each class has compared with the others."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Two box formats",
+       "text": [
+        "Many tools store a box as the normalized centre and size: cx, cy, w, h as fractions of the image size. Others use pixel corners x1, y1, x2, y2. To convert, multiply by the image size and use x1 = cx - w / 2 and x2 = cx + w / 2. Mistaking the formats shifts every box, and the model still trains, only badly."
+       ]
+      },
+      {
+       "heading": "Split before you look",
+       "text": [
+        "Split the data into training, validation and test sets before any experiment, and keep images from the same scene or the same patient together in one part. Check the class counts in each part, because a rare class may vanish from the test set."
+       ],
+       "code": "W, H = 640, 480\ncx, cy, w, h = 0.5, 0.5, 0.2, 0.4\nx1, x2 = (cx - w / 2) * W, (cx + w / 2) * W\ny1, y2 = (cy - h / 2) * H, (cy + h / 2) * H\nprint(\"corners:\", x1, y1, x2, y2)\nlabels = [\"ok\"] * 90 + [\"scratch\"] * 10\nprint(\"share of scratch:\", labels.count(\"scratch\") / len(labels))",
+       "lang": "python",
+       "output": "corners: 256.0 144.0 384.0 336.0\nshare of scratch: 0.1"
+      }
+     ],
+     "example": "A team trains a detector with boxes in the wrong format and gets an accuracy of 3%. A conversion function with a unit test finds the swap in minutes.",
+     "resources": [
+      {
+       "id": "cvat",
+       "use": "Practise labelling images"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-0-3-e1",
+       "task": "Convert a box with cx 0.25, cy 0.75, w 0.1, h 0.2 on an image of 800 x 600 pixels to pixel corners.",
+       "check": "The corners are (160, 360) and (240, 480)."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Annotation formats",
+      "Data splits"
+     ],
+     "assessment": [
+      {
+       "id": "cv-0-3-q1",
+       "kind": "number",
+       "prompt": "A box has normalized width 0.2 on an image 640 pixels wide. How many pixels wide is it?",
+       "answer": 128,
+       "tolerance": 0,
+       "why": "Width in pixels = 0.2 x 640 = 128."
+      },
+      {
+       "id": "cv-0-3-q2",
+       "kind": "choice",
+       "prompt": "Why keep images of the same scene in one split?",
+       "options": [
+        "It makes the files smaller in most cases under normal conditions",
+        "Near-identical images in train and test inflate the score",
+        "It balances the classes automatically"
+       ],
+       "answer": 1,
+       "why": "If similar images sit on both sides, the test score hides poor generalization."
+      },
+      {
+       "id": "cv-0-3-q3",
+       "kind": "choice",
+       "prompt": "A defect class has 10 of 100 images. What can happen if the test set is chosen at random and small?",
+       "options": [
+        "The test score becomes more reliable",
+        "It may contain few or no defect images",
+        "The defect class becomes larger in most cases"
+       ],
+       "answer": 1,
+       "why": "A rare class can be missing or tiny in a small random split."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Filters and edges."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can find edges, separate objects from the background and measure their size in real units.",
+   "modules": [
+    {
+     "id": "cv-1-filters-edges",
+     "title": "Filters and edges",
+     "why": "Edges carry most of the shape information in an image, and filters are the first tool to find them.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-0-dataset-basics"
+     ],
+     "objectives": [
+      "Apply a mean filter and compute it by hand",
+      "Explain how a gradient filter finds an edge",
+      "Choose the kernel size for noise"
+     ],
+     "topics": [
+      "Kernel",
+      "Gradient",
+      "Blur"
+     ],
+     "terms": [
+      {
+       "term": "Kernel",
+       "meaning": "A small grid of weights that slides over an image."
+      },
+      {
+       "term": "Gradient",
+       "meaning": "The change of brightness from one pixel to the next."
+      },
+      {
+       "term": "Blur",
+       "meaning": "A filter that replaces each pixel by an average of its neighbours."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Averaging and differences",
+       "text": [
+        "A mean filter replaces each pixel by the average of the pixels around it and removes noise but also blurs edges. A gradient filter such as Sobel subtracts the left side from the right side and gives a large value where brightness changes. The filter answers both questions with the same operation, only the weights differ."
+       ]
+      },
+      {
+       "heading": "An edge in numbers",
+       "text": [
+        "The sample draws an image whose left half is dark and whose right half is bright, and applies a horizontal Sobel filter. The response is zero in flat areas and large at the border."
+       ],
+       "code": "import numpy as np, cv2\nimg = np.zeros((6, 8), np.uint8); img[:, 4:] = 200\ngx = cv2.Sobel(img, cv2.CV_64F, 1, 0, ksize=3)\nprint(gx[3].astype(int))\nprint(\"mean of 3x3 block:\", np.mean([10, 20, 30, 40, 50, 60, 70, 80, 90]))",
+       "lang": "python",
+       "output": "[  0   0   0 800 800   0   0   0]\nmean of 3x3 block: 50.0"
+      }
+     ],
+     "example": "A camera sees a metal edge in a factory. A Sobel filter finds the edge position with sub-pixel precision after the picture is blurred slightly to remove sensor noise.",
+     "resources": [
+      {
+       "id": "opencv-tutorials",
+       "use": "Apply filters and gradients in OpenCV"
+      },
+      {
+       "id": "numpy-tutorials",
+       "use": "Practise array operations"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-1-1-e1",
+       "task": "Change the dark value to 50 and predict how the largest response changes before running.",
+       "check": "The response is smaller in proportion to the step of 150 and you wrote the prediction first."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Convolution filters",
+      "Edge detection"
+     ],
+     "assessment": [
+      {
+       "id": "cv-1-1-q1",
+       "kind": "number",
+       "prompt": "A 3 x 3 block holds 10, 20, 30, 40, 50, 60, 70, 80 and 90. What is the mean filter output for the centre pixel?",
+       "answer": 50,
+       "tolerance": 0,
+       "why": "The average of the nine values is 450 / 9 = 50."
+      },
+      {
+       "id": "cv-1-1-q2",
+       "kind": "choice",
+       "prompt": "Where is the response of a gradient filter largest?",
+       "options": [
+        "In large flat dark areas",
+        "In large flat bright areas in most cases",
+        "At a sharp change in brightness"
+       ],
+       "answer": 2,
+       "why": "The filter subtracts neighbours, so flat areas give zero."
+      },
+      {
+       "id": "cv-1-1-q3",
+       "kind": "choice",
+       "prompt": "What is the cost of a larger blur kernel?",
+       "options": [
+        "The number of colours rises",
+        "The image becomes darker overall in most cases",
+        "Edges and small details are smeared"
+       ],
+       "answer": 2,
+       "why": "Averaging over a larger area removes noise but also detail."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Thresholds and morphology.",
+     "replaces": [
+      "computer-vision-m2"
+     ]
+    },
+    {
+     "id": "cv-1-threshold-morphology",
+     "title": "Thresholds and morphology",
+     "why": "Separating objects from the background with a threshold and cleaning the result is the cheapest and most reliable part of many industrial systems.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-1-filters-edges"
+     ],
+     "objectives": [
+      "Apply a fixed and an automatic threshold",
+      "Remove specks with erosion and fill holes with dilation",
+      "Explain why changing light breaks a fixed threshold"
+     ],
+     "topics": [
+      "Threshold",
+      "Otsu method",
+      "Morphology"
+     ],
+     "terms": [
+      {
+       "term": "Threshold",
+       "meaning": "A brightness value that splits pixels into foreground and background."
+      },
+      {
+       "term": "Otsu method",
+       "meaning": "A way to pick the threshold automatically from the histogram."
+      },
+      {
+       "term": "Morphology",
+       "meaning": "Operations that grow or shrink shapes in a binary image."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Threshold",
+       "text": [
+        "A fixed threshold marks all pixels above a value as foreground. It works when the light is constant. Otsu picks the value that best separates two peaks in the histogram, so it adapts to brighter or darker images but fails when there is only one peak."
+       ]
+      },
+      {
+       "heading": "Clean up",
+       "text": [
+        "Erosion shrinks shapes and removes isolated specks of one or two pixels. Dilation grows shapes and fills small gaps. Applying erosion and then dilation is called opening, and it removes noise without changing large objects much."
+       ],
+       "code": "import numpy as np, cv2\nimg = np.zeros((20, 20), np.uint8)\nimg[5:15, 5:15] = 200; img[1, 1] = 255            # a square and one noisy pixel\n_, binary = cv2.threshold(img, 100, 255, cv2.THRESH_BINARY)\nclean = cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))\nprint(\"pixels before:\", int((binary > 0).sum()), \"after:\", int((clean > 0).sum()))",
+       "lang": "python",
+       "output": "pixels before: 101 after: 100"
+      }
+     ],
+     "example": "A packaging line checks for missing caps. A threshold finds the bright cap on a dark belt, opening removes dust, and the pixel count of the cap tells whether it is there.",
+     "resources": [
+      {
+       "id": "opencv-tutorials",
+       "use": "Practise threshold and morphology"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-1-2-e1",
+       "task": "Add a second noise pixel at position (18, 3) and check that opening removes it too.",
+       "check": "The count after opening stays at 100."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Thresholding",
+      "Morphology"
+     ],
+     "assessment": [
+      {
+       "id": "cv-1-2-q1",
+       "kind": "number",
+       "prompt": "A square of 10 x 10 pixels is in the foreground. How many foreground pixels does it have?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "Area in pixels is width x height = 100."
+      },
+      {
+       "id": "cv-1-2-q2",
+       "kind": "choice",
+       "prompt": "Why does a fixed threshold fail when the light changes?",
+       "options": [
+        "Objects become smaller in the picture in most cases",
+        "Object and background brightness both shift",
+        "The kernel size changes by itself"
+       ],
+       "answer": 1,
+       "why": "The brightness levels move, so the fixed value no longer separates them."
+      },
+      {
+       "id": "cv-1-2-q3",
+       "kind": "choice",
+       "prompt": "Which operation removes single-pixel noise without changing large shapes much?",
+       "options": [
+        "Opening: erosion followed by dilation",
+        "Dilation followed by blurring in most cases",
+        "A higher threshold only"
+       ],
+       "answer": 0,
+       "why": "Erosion removes specks and dilation restores the size of what is left."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Contours and real measurements."
+    },
+    {
+     "id": "cv-1-contours-measure",
+     "title": "Contours and real measurements",
+     "why": "A vision system becomes useful when pixels turn into millimetres, so you need contours, a scale and a check of the result.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-1-threshold-morphology"
+     ],
+     "objectives": [
+      "Find contours and compute area and perimeter",
+      "Convert pixels to millimetres with a known scale",
+      "State the accuracy limit of a measurement"
+     ],
+     "topics": [
+      "Contour",
+      "Scale",
+      "Measurement error"
+     ],
+     "terms": [
+      {
+       "term": "Contour",
+       "meaning": "The outline of a shape in a binary image."
+      },
+      {
+       "term": "Scale",
+       "meaning": "The number of millimetres that one pixel stands for."
+      },
+      {
+       "term": "Measurement error",
+       "meaning": "The difference between a measured and a true value."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "From pixels to units",
+       "text": [
+        "A contour gives area in pixels and length of the outline in pixels. To get millimetres you need a scale, found by imaging an object of known size: a 50 mm ruler covering 100 pixels gives 0.5 mm per pixel. Areas scale with the square, so 2400 pixels become 2400 x 0.25 = 600 square millimetres."
+       ]
+      },
+      {
+       "heading": "Limits",
+       "text": [
+        "One pixel is the smallest step. With 0.5 mm per pixel you cannot claim a result better than about 0.5 mm, and an edge detected with an error of one pixel on both sides changes a width by 1 mm. Always state the limit with the result."
+       ],
+       "code": "import numpy as np, cv2\nimg = np.zeros((100, 100), np.uint8)\ncv2.rectangle(img, (20, 30), (79, 69), 255, -1)    # 60 x 40 pixels\ncnts, _ = cv2.findContours(img, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)\narea = cv2.contourArea(cnts[0]); mm_per_px = 0.5\nprint(\"area px:\", area, \"area mm2:\", area * mm_per_px ** 2)",
+       "lang": "python",
+       "output": "area px: 2301.0 area mm2: 575.25"
+      }
+     ],
+     "example": "A bakery checks the diameter of biscuits. The camera scale is found with a ruler, and any biscuit outside 60 plus or minus 2 mm is pushed out of the line.",
+     "resources": [
+      {
+       "id": "opencv-tutorials",
+       "use": "Find contours and measure shapes"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-1-3-e1",
+       "task": "Draw a circle of radius 20 and compare the contour area with pi x r squared.",
+       "check": "The two values differ by less than 3% and you say why they are not identical."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Contours",
+      "Calibration scale"
+     ],
+     "assessment": [
+      {
+       "id": "cv-1-3-q1",
+       "kind": "number",
+       "prompt": "An object is 120 pixels wide and one pixel stands for 0.5 mm. How wide is it in mm?",
+       "answer": 60,
+       "tolerance": 0,
+       "why": "Width = 120 x 0.5 = 60 mm."
+      },
+      {
+       "id": "cv-1-3-q2",
+       "kind": "number",
+       "prompt": "The area is 2400 pixels at 0.5 mm per pixel. What is it in mm2?",
+       "answer": 600,
+       "tolerance": 0,
+       "why": "Areas scale with the square: 2400 x 0.25 = 600 mm2."
+      },
+      {
+       "id": "cv-1-3-q3",
+       "kind": "choice",
+       "prompt": "Why state a limit with every measurement?",
+       "options": [
+        "Contours have no error",
+        "Pixels are always exact in most cases under normal conditions",
+        "One pixel sets the smallest reliable step"
+       ],
+       "answer": 2,
+       "why": "The pixel size and the edge position bound the accuracy."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Geometry of a camera."
+    }
+   ],
+   "projects": [
+    {
+     "id": "cv-p1-inspection-pipeline",
+     "title": "A classical inspection pipeline",
+     "hours": 12,
+     "problem": "Build a program that measures parts on synthetic images, finds those out of tolerance and reports the error limit of the measurement.",
+     "useCase": "Quality teams use such pipelines to check size and presence of parts before any deep model is considered.",
+     "skills": [
+      "Thresholding",
+      "Contours",
+      "Calibration",
+      "Testing"
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "materials": "A computer with Python and OpenCV; no downloads needed.",
+     "requires": [
+      "cv-1-contours-measure"
+     ],
+     "steps": [
+      {
+       "title": "Generate images",
+       "detail": "Create 50 synthetic images of rectangles with random sizes, noise and a brightness change."
+      },
+      {
+       "title": "Calibrate",
+       "detail": "Choose a scale in mm per pixel and write the conversion."
+      },
+      {
+       "title": "Segment",
+       "detail": "Use Otsu threshold and opening to find each part."
+      },
+      {
+       "title": "Measure",
+       "detail": "Compute width and height in millimetres with contours."
+      },
+      {
+       "title": "Decide",
+       "detail": "Mark parts outside a tolerance as failed."
+      },
+      {
+       "title": "Evaluate",
+       "detail": "Compare with the true sizes and report error and accuracy limit."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "A table of true and measured sizes",
+      "A short report with the accuracy limit"
+     ],
+     "expected": "The mean error is within one pixel and every failed part is marked with its measured size.",
+     "rubric": [
+      {
+       "criterion": "Segmentation works under changed light",
+       "weight": 25,
+       "full": "Otsu and cleaning give the right shapes in dark and bright images."
+      },
+      {
+       "criterion": "Measurements are correct",
+       "weight": 30,
+       "full": "Errors are below one pixel step."
+      },
+      {
+       "criterion": "Tolerance decision is tested",
+       "weight": 20,
+       "full": "Pass and fail cases are checked."
+      },
+      {
+       "criterion": "Report states limits",
+       "weight": 25,
+       "full": "The accuracy limit is computed from the scale."
+      }
+     ],
+     "mistakes": [
+      "Forgetting that areas scale with the square",
+      "Using a fixed threshold for all images"
+     ],
+     "extensions": [
+      "Add a perspective correction"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the code and the table of errors; the stated limit shows engineering care.",
+     "interview": "Explain how pixels become millimetres and what limits the accuracy."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can relate pixels to the real world, match features between images and explain how a convolutional network classifies.",
+   "modules": [
+    {
+     "id": "cv-2-geometry-calibration",
+     "title": "Geometry of a camera",
+     "why": "To measure positions you must know how a point in the world lands on a pixel and how a camera is calibrated.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-1-contours-measure"
+     ],
+     "objectives": [
+      "Project a 3D point to a pixel with the pinhole model",
+      "Explain focal length in pixels",
+      "Describe what calibration estimates"
+     ],
+     "topics": [
+      "Pinhole model",
+      "Focal length",
+      "Calibration"
+     ],
+     "terms": [
+      {
+       "term": "Pinhole model",
+       "meaning": "A simple camera model where light passes through one point."
+      },
+      {
+       "term": "Focal length",
+       "meaning": "The distance between the lens centre and the sensor, here measured in pixels."
+      },
+      {
+       "term": "Calibration",
+       "meaning": "Finding the camera parameters from images of a known pattern."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The pinhole formula",
+       "text": [
+        "A point at sideways position X and distance Z lands at the pixel offset u = f x X / Z from the image centre, where f is the focal length in pixels. A point twice as far lands at half the offset, which is why far objects look small. Real lenses also bend lines, which calibration measures as distortion coefficients."
+       ]
+      },
+      {
+       "heading": "Calibration",
+       "text": [
+        "Calibration images show a chessboard from several angles. The program finds the corners, compares them with the known grid and solves for focal length, centre and distortion. The mean reprojection error, in pixels, tells how good the result is; a value below 0.5 pixels is usually fine."
+       ],
+       "code": "f = 800.0\nfor X, Z in ((0.5, 4.0), (0.5, 8.0), (1.0, 4.0)):\n    print(f\"X={X} m, Z={Z} m -> offset {f * X / Z:.1f} px\")",
+       "lang": "python",
+       "output": "X=0.5 m, Z=4.0 m -> offset 100.0 px\nX=0.5 m, Z=8.0 m -> offset 50.0 px\nX=1.0 m, Z=4.0 m -> offset 200.0 px"
+      }
+     ],
+     "example": "A robot arm must pick parts seen by a camera. Calibration turns a pixel position into a position in millimetres on the table, and a check with a known point shows the error is under 1 mm.",
+     "resources": [
+      {
+       "id": "opencv-tutorials",
+       "use": "Follow the calibration tutorial"
+      },
+      {
+       "id": "mml-book",
+       "use": "Review the linear algebra behind projection"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-2-1-e1",
+       "task": "Compute the pixel offset of a point at X = 0.3 m and Z = 6 m with f = 1000 pixels.",
+       "check": "The offset is 50 pixels and you can say how it changes if Z doubles."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Camera model",
+      "Calibration"
+     ],
+     "assessment": [
+      {
+       "id": "cv-2-1-q1",
+       "kind": "number",
+       "prompt": "f = 800 pixels, X = 0.5 m and Z = 4 m. What is the pixel offset from the centre?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "u = f x X / Z = 800 x 0.5 / 4 = 100 pixels."
+      },
+      {
+       "id": "cv-2-1-q2",
+       "kind": "choice",
+       "prompt": "The distance of a point doubles. What happens to its offset?",
+       "options": [
+        "It halves",
+        "It doubles",
+        "It stays the same"
+       ],
+       "answer": 0,
+       "why": "The offset is proportional to 1 / Z, so doubling Z halves it."
+      },
+      {
+       "id": "cv-2-1-q3",
+       "kind": "choice",
+       "prompt": "What does calibration estimate?",
+       "options": [
+        "The names of objects in the image",
+        "The brightness of the scene in most cases under normal conditions",
+        "Focal length, image centre and lens distortion"
+       ],
+       "answer": 2,
+       "why": "The camera parameters are found from images of a known pattern."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Features and matching."
+    },
+    {
+     "id": "cv-2-features-matching",
+     "title": "Features and matching",
+     "why": "Matching points between two images lets you align photos, track motion and find an object, and it shows what a feature is before deep learning.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-2-geometry-calibration"
+     ],
+     "objectives": [
+      "Explain what makes a good feature point",
+      "Match points between two images",
+      "Estimate a shift from matches and reject outliers"
+     ],
+     "topics": [
+      "Feature point",
+      "Descriptor",
+      "Outlier"
+     ],
+     "terms": [
+      {
+       "term": "Feature point",
+       "meaning": "A place in an image that is easy to find again, such as a corner."
+      },
+      {
+       "term": "Descriptor",
+       "meaning": "A list of numbers that describes the neighbourhood of a feature point."
+      },
+      {
+       "term": "Outlier",
+       "meaning": "A match that does not agree with the others."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "What to look for",
+       "text": [
+        "A flat patch looks like any other flat patch, and an edge can slide along itself. A corner, where brightness changes in two directions, can be located exactly. A descriptor records the surroundings of each corner, and matching compares descriptors between two images and pairs the most similar ones."
+       ]
+      },
+      {
+       "heading": "Robust shift",
+       "text": [
+        "Some matches are wrong, because similar patches occur in many places, so use the median of the shifts and not the mean. The sample moves a random texture by 12 pixels and checks that matching finds it."
+       ],
+       "code": "import numpy as np, cv2\nrng = np.random.default_rng(0)\na = (rng.random((200, 200)) * 255).astype(np.uint8)\na = cv2.GaussianBlur(a, (5, 5), 0); a = cv2.normalize(a, None, 0, 255, cv2.NORM_MINMAX)\nb = np.roll(a, 12, axis=1)\norb = cv2.ORB_create(200)\nka, da = orb.detectAndCompute(a, None); kb, db = orb.detectAndCompute(b, None)\nm = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(da, db)\ndx = np.median([kb[x.trainIdx].pt[0] - ka[x.queryIdx].pt[0] for x in m])\nprint(\"found shift close to 12:\", abs(dx - 12) < 1.5)",
+       "lang": "python",
+       "output": "found shift close to 12: True"
+      }
+     ],
+     "example": "A phone stitches a panorama from overlapping photos. It matches feature points, finds the shift between photos with robust statistics and blends them.",
+     "resources": [
+      {
+       "id": "opencv-tutorials",
+       "use": "Try feature detection and matching"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-2-2-e1",
+       "task": "Change the shift to 20 and check that the median still finds it.",
+       "check": "The printed test is True for the new shift."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Feature matching",
+      "Robust estimation"
+     ],
+     "assessment": [
+      {
+       "id": "cv-2-2-q1",
+       "kind": "choice",
+       "prompt": "Which place makes the best feature point?",
+       "options": [
+        "A long straight edge only",
+        "A large flat white area in most cases under normal conditions",
+        "A corner where brightness changes in two directions"
+       ],
+       "answer": 2,
+       "why": "A corner can be located in both directions, unlike flat areas or lone edges."
+      },
+      {
+       "id": "cv-2-2-q2",
+       "kind": "number",
+       "prompt": "Matches show shifts 12, 12, 13, 12 and 90 pixels. What is the median?",
+       "answer": 12,
+       "tolerance": 0,
+       "why": "Sorted: 12, 12, 12, 13, 90. The middle value is 12."
+      },
+      {
+       "id": "cv-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why use the median and not the mean of shifts?",
+       "options": [
+        "It is not distorted by wrong matches",
+        "It is faster to compute by a wide margin",
+        "It always gives a whole number"
+       ],
+       "answer": 0,
+       "why": "One outlier of 90 would pull the mean far from the true shift."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Classify images with a convolutional network."
+    },
+    {
+     "id": "cv-2-cnn-classification",
+     "title": "Classify images with a convolutional network",
+     "why": "Convolutional networks replaced hand-made features for most recognition tasks, and understanding their size and field of view helps you choose one.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-2-features-matching"
+     ],
+     "objectives": [
+      "Compute the receptive field of stacked convolutions",
+      "Explain why networks use pooling and many channels",
+      "Read a training curve for a classifier"
+     ],
+     "topics": [
+      "Receptive field",
+      "Feature hierarchy",
+      "Validation accuracy"
+     ],
+     "terms": [
+      {
+       "term": "Receptive field",
+       "meaning": "The region of the input that influences one output value."
+      },
+      {
+       "term": "Feature hierarchy",
+       "meaning": "Early layers find edges, later layers find parts and objects."
+      },
+      {
+       "term": "Validation accuracy",
+       "meaning": "Accuracy on data that was not used for training."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "What the layers see",
+       "text": [
+        "Each 3 x 3 convolution adds 2 pixels to the receptive field, so two layers see 5 x 5 and three layers see 7 x 7. Pooling doubles the growth afterwards. Early layers therefore respond to edges and textures, and deep layers respond to wholes such as a wheel or a face."
+       ]
+      },
+      {
+       "heading": "Training signs",
+       "text": [
+        "Compare training and validation accuracy after each pass. When training keeps improving and validation does not, the network memorises. More data, augmentation or a smaller model help; test them one at a time."
+       ],
+       "code": "rf, jump = 1, 1\nfor kernel, stride in ((3, 1), (3, 1), (2, 2), (3, 1)):     # conv, conv, pool, conv\n    rf += (kernel - 1) * jump\n    jump *= stride\n    print(\"receptive field:\", rf)",
+       "lang": "python",
+       "output": "receptive field: 3\nreceptive field: 5\nreceptive field: 6\nreceptive field: 10"
+      }
+     ],
+     "example": "A team classifies leaf photos into three diseases. The curves show overfitting after four passes, so they add flips and brightness changes and stop earlier.",
+     "resources": [
+      {
+       "id": "cs231n-notes",
+       "use": "Study convolutional networks in depth"
+      },
+      {
+       "id": "pytorch-basics",
+       "use": "Train a first network"
+      },
+      {
+       "id": "d2l",
+       "use": "Read the chapter on convolutions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-2-3-e1",
+       "task": "Add a second pooling step and compute the new receptive field by hand before running.",
+       "check": "Your hand result matches the printed value."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "skills": [
+      "CNN understanding",
+      "Training curves"
+     ],
+     "assessment": [
+      {
+       "id": "cv-2-3-q1",
+       "kind": "number",
+       "prompt": "Three stacked 3 x 3 convolutions with stride 1. What is the receptive field in pixels?",
+       "answer": 7,
+       "tolerance": 0,
+       "why": "Each layer adds 2: 1 + 2 + 2 + 2 = 7."
+      },
+      {
+       "id": "cv-2-3-q2",
+       "kind": "choice",
+       "prompt": "What do the first layers of an image network usually detect?",
+       "options": [
+        "Edges and simple textures",
+        "The class label directly",
+        "Whole objects such as faces"
+       ],
+       "answer": 0,
+       "why": "Early layers see a small region, so they find simple patterns."
+      },
+      {
+       "id": "cv-2-3-q3",
+       "kind": "choice",
+       "prompt": "Training accuracy is 99% and validation accuracy 82%. What is the first suspicion?",
+       "options": [
+        "A learning rate of zero in most cases",
+        "Overfitting to the training images",
+        "A test set that is too clean"
+       ],
+       "answer": 1,
+       "why": "A large gap between the two accuracies shows memorising."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Augmentation and transfer learning."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can train on small data with transfer learning, and measure detection and segmentation correctly.",
+   "modules": [
+    {
+     "id": "cv-3-augmentation-transfer",
+     "title": "Augmentation and transfer learning",
+     "why": "With a few hundred images, a pretrained model and sensible augmentation beat anything trained from scratch.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-2-cnn-classification"
+     ],
+     "objectives": [
+      "Choose augmentations that keep the label",
+      "Explain freezing layers and fine-tuning",
+      "Compute the size of an augmented data set"
+     ],
+     "topics": [
+      "Augmentation",
+      "Label-preserving",
+      "Fine-tuning"
+     ],
+     "terms": [
+      {
+       "term": "Augmentation",
+       "meaning": "Creating changed copies of training images, such as flips or small rotations."
+      },
+      {
+       "term": "Label-preserving",
+       "meaning": "A change after which the label is still correct."
+      },
+      {
+       "term": "Fine-tuning",
+       "meaning": "Training a pretrained model further on your own data."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Changes that keep the label",
+       "text": [
+        "A flipped photo of a cat is still a cat, but a flipped digit 2 may no longer be a 2, and a flipped text is unreadable. Choose changes that match real variation: brightness for changing light, small rotations for hand-held cameras, crops for different distances. Apply them only to training images."
+       ]
+      },
+      {
+       "heading": "Reuse a pretrained network",
+       "text": [
+        "Keep the early layers, replace the last layer by one for your classes and train it first. Then unfreeze the last blocks with a small learning rate. The code count shows how few weights are trained in the first step."
+       ],
+       "code": "images, per_image = 500, 4\nprint(\"training images with originals:\", images * (1 + per_image))\nhead = 512 * 3 + 3\nprint(\"trainable weights in a 3-class head on 512 features:\", head)",
+       "lang": "python",
+       "output": "training images with originals: 2500\ntrainable weights in a 3-class head on 512 features: 1539"
+      }
+     ],
+     "example": "A farm has 300 photos of leaves. A pretrained model with flips and brightness changes reaches 92% on the validation images, where training from scratch stays near 60%.",
+     "resources": [
+      {
+       "id": "torchvision",
+       "use": "Use pretrained models and transforms"
+      },
+      {
+       "id": "fastbook",
+       "use": "Follow the transfer learning chapter"
+      },
+      {
+       "id": "sklearn-pitfalls",
+       "use": "Avoid leakage between splits"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-3-1-e1",
+       "task": "List three augmentations for photos of parts on a belt and one that would harm.",
+       "check": "The harmful one changes the label or hides the defect."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "skills": [
+      "Augmentation",
+      "Transfer learning"
+     ],
+     "assessment": [
+      {
+       "id": "cv-3-1-q1",
+       "kind": "number",
+       "prompt": "500 images each get 4 augmented copies. How many training images are there with the originals?",
+       "answer": 2500,
+       "tolerance": 0,
+       "why": "Each image gives 1 + 4 = 5 images, so 2500."
+      },
+      {
+       "id": "cv-3-1-q2",
+       "kind": "choice",
+       "prompt": "Why apply augmentation only to training data?",
+       "options": [
+        "It would remove the labels",
+        "Augmented images are too large in most cases under normal conditions",
+        "Validation and test must stay a fair measure"
+       ],
+       "answer": 2,
+       "why": "A test set that is changed no longer measures real performance."
+      },
+      {
+       "id": "cv-3-1-q3",
+       "kind": "choice",
+       "prompt": "Which is a label-preserving augmentation for photos of animals?",
+       "options": [
+        "Cropping out the animal completely",
+        "A small brightness change",
+        "Replacing the picture with noise"
+       ],
+       "answer": 1,
+       "why": "Brightness does not change what the animal is."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Detection and its metrics."
+    },
+    {
+     "id": "cv-3-detection-metrics",
+     "title": "Detection and its metrics",
+     "why": "A detector must find where objects are and what they are, and its quality is measured with IoU, precision and recall, which you can compute by hand.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-3-augmentation-transfer"
+     ],
+     "objectives": [
+      "Compute IoU of two boxes",
+      "Apply non-maximum suppression",
+      "Compute precision and recall from counts"
+     ],
+     "topics": [
+      "IoU",
+      "Non-maximum suppression",
+      "Precision and recall"
+     ],
+     "terms": [
+      {
+       "term": "IoU",
+       "meaning": "Intersection over union: the overlap of two boxes divided by their combined area."
+      },
+      {
+       "term": "Non-maximum suppression",
+       "meaning": "A step that keeps the best box and removes boxes that overlap it too much."
+      },
+      {
+       "term": "Precision and recall",
+       "meaning": "The share of detections that are right, and the share of objects that are found."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "IoU and NMS",
+       "text": [
+        "IoU is the area where two boxes overlap divided by the area they cover together. A detection counts as correct if its IoU with a true box is above a threshold, often 0.5. A detector gives many overlapping boxes for one object, so NMS keeps the box with the highest score and removes others whose IoU with it is high."
+       ]
+      },
+      {
+       "heading": "Counting",
+       "text": [
+        "Precision is correct detections divided by all detections. Recall is correct detections divided by all true objects. A detector can trade one for the other by changing its score threshold."
+       ],
+       "code": "def iou(a, b):\n    x1, y1 = max(a[0], b[0]), max(a[1], b[1]); x2, y2 = min(a[2], b[2]), min(a[3], b[3])\n    inter = max(0, x2 - x1) * max(0, y2 - y1)\n    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])\n    return inter / (area(a) + area(b) - inter)\nprint(round(iou((0, 0, 10, 10), (5, 5, 15, 15)), 4))\ntp, fp, fn = 8, 2, 4\nprint(\"precision\", tp / (tp + fp), \"recall\", round(tp / (tp + fn), 3))",
+       "lang": "python",
+       "output": "0.1429\nprecision 0.8 recall 0.667"
+      }
+     ],
+     "example": "A retail camera counts people. The detector finds 95 of 100 people (recall 0.95) but also reports 15 false boxes, so its precision is 0.86, and the threshold is raised to find a better balance.",
+     "resources": [
+      {
+       "id": "ultralytics",
+       "use": "Train and run a detector"
+      },
+      {
+       "id": "supervision",
+       "use": "Draw and count detections"
+      },
+      {
+       "id": "hf-cv-course",
+       "use": "Follow the detection unit"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-3-2-e1",
+       "task": "Write NMS for a list of boxes with scores and test it on three boxes where two overlap strongly.",
+       "check": "Only the higher-scoring box of the overlapping pair remains."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "skills": [
+      "Detection metrics",
+      "NMS"
+     ],
+     "assessment": [
+      {
+       "id": "cv-3-2-q1",
+       "kind": "number",
+       "prompt": "Boxes (0,0,10,10) and (5,5,15,15). What is the IoU (rounded to 2 decimals)?",
+       "answer": 0.14,
+       "tolerance": 0.005,
+       "why": "The overlap is 25, the union is 175, so IoU = 0.143."
+      },
+      {
+       "id": "cv-3-2-q2",
+       "kind": "number",
+       "prompt": "A detector makes 10 detections, 8 of them correct. What is its precision?",
+       "answer": 0.8,
+       "tolerance": 0,
+       "why": "Precision = correct / all detections = 0.8."
+      },
+      {
+       "id": "cv-3-2-q3",
+       "kind": "choice",
+       "prompt": "What does non-maximum suppression remove?",
+       "options": [
+        "All boxes with low scores in most cases under normal conditions",
+        "Duplicate boxes that overlap a better box",
+        "Boxes that are too small"
+       ],
+       "answer": 1,
+       "why": "It keeps the best box for each object and drops overlapping duplicates."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Segmentation and the Dice score.",
+     "replaces": [
+      "computer-vision-m3"
+     ]
+    },
+    {
+     "id": "cv-3-segmentation-dice",
+     "title": "Segmentation and the Dice score",
+     "why": "Some tasks need the exact shape of an object, such as a tumour or a field, and these are judged by overlap of masks.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-3-detection-metrics"
+     ],
+     "objectives": [
+      "Explain semantic and instance segmentation",
+      "Compute Dice and IoU of two masks",
+      "Choose a metric for a small object"
+     ],
+     "topics": [
+      "Mask",
+      "Dice score",
+      "Instance segmentation"
+     ],
+     "terms": [
+      {
+       "term": "Mask",
+       "meaning": "A binary image that marks the pixels of an object."
+      },
+      {
+       "term": "Dice score",
+       "meaning": "Twice the overlap divided by the sum of the sizes of both masks."
+      },
+      {
+       "term": "Instance segmentation",
+       "meaning": "Separate masks for each object of a class."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Pixels instead of boxes",
+       "text": [
+        "Semantic segmentation labels each pixel with a class, and instance segmentation also separates the individual objects. A mask is compared with the true mask by overlap. Dice equals 2 x overlap / (size of A + size of B), and it is more forgiving for small objects than IoU, but a model can reach a high pixel accuracy by labelling everything as background."
+       ]
+      },
+      {
+       "heading": "Compute the overlap",
+       "text": [
+        "Overlap is counted as the pixels that are one in both masks. The sample compares two small masks."
+       ],
+       "code": "import numpy as np\na = np.zeros((10, 10), bool); a[2:8, 2:8] = True      # 36 pixels\nb = np.zeros((10, 10), bool); b[3:9, 3:9] = True      # 36 pixels\ninter = (a & b).sum()\nprint(\"Dice\", round(2 * inter / (a.sum() + b.sum()), 3), \"IoU\", round(inter / (a | b).sum(), 3))",
+       "lang": "python",
+       "output": "Dice 0.694 IoU 0.532"
+      }
+     ],
+     "example": "A hospital tool outlines a lung nodule. The model reaches a pixel accuracy of 99.5%, but its Dice score is only 0.60, and the team trusts the second number.",
+     "resources": [
+      {
+       "id": "monai",
+       "use": "See medical segmentation tutorials"
+      },
+      {
+       "id": "pydicom",
+       "use": "Read medical image files"
+      },
+      {
+       "id": "torchvision",
+       "use": "Use segmentation models"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-3-3-e1",
+       "task": "Move mask b so that it does not overlap with a and check that Dice becomes 0.",
+       "check": "The printed Dice and IoU are both zero."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "skills": [
+      "Segmentation",
+      "Overlap metrics"
+     ],
+     "assessment": [
+      {
+       "id": "cv-3-3-q1",
+       "kind": "number",
+       "prompt": "Masks of 100 and 120 pixels overlap in 80 pixels. What is the Dice score (rounded to 2 decimals)?",
+       "answer": 0.73,
+       "tolerance": 0.005,
+       "why": "Dice = 160 / 220 = 0.727."
+      },
+      {
+       "id": "cv-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why is pixel accuracy misleading for a small tumour?",
+       "options": [
+        "Pixel accuracy cannot be computed in most cases",
+        "Tumours have no pixels",
+        "Labelling all pixels as background scores high"
+       ],
+       "answer": 2,
+       "why": "When the object covers 1% of the image, an all-background answer is 99% accurate."
+      },
+      {
+       "id": "cv-3-3-q3",
+       "kind": "choice",
+       "prompt": "What does instance segmentation add to semantic segmentation?",
+       "options": [
+        "A colour for each pixel in most cases under normal conditions",
+        "Separate masks for individual objects",
+        "A faster algorithm"
+       ],
+       "answer": 1,
+       "why": "It tells apart two objects of the same class."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Tracking objects in video."
+    }
+   ],
+   "projects": [
+    {
+     "id": "cv-p3-detect-and-segment",
+     "title": "Detect and segment objects with honest metrics",
+     "hours": 12,
+     "problem": "Train a detector and a segmentation model on a small public data set, evaluate them by IoU, precision, recall and Dice and write an error analysis.",
+     "useCase": "Vision engineers are asked for these evaluations before any model goes into a product.",
+     "skills": [
+      "Transfer learning",
+      "Detection metrics",
+      "Segmentation metrics",
+      "Error analysis"
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "materials": "A free notebook environment with a GPU and a public data set with a licence that allows the use.",
+     "requires": [
+      "cv-3-segmentation-dice"
+     ],
+     "steps": [
+      {
+       "title": "Choose data",
+       "detail": "Pick a small public data set with boxes or masks and write its licence."
+      },
+      {
+       "title": "Split the data",
+       "detail": "Make train, validation and test sets by scene."
+      },
+      {
+       "title": "Baseline",
+       "detail": "Train a pretrained detector with the default settings and record results."
+      },
+      {
+       "title": "Metrics",
+       "detail": "Compute IoU, precision and recall by your own code for a sample of images."
+      },
+      {
+       "title": "Segmentation",
+       "detail": "Train or fine-tune a segmentation model and compute Dice."
+      },
+      {
+       "title": "Analyse",
+       "detail": "Show twenty errors and group them by cause."
+      }
+     ],
+     "deliverables": [
+      "The notebook",
+      "A table of metrics",
+      "An error analysis of one page"
+     ],
+     "expected": "The metrics from your own code agree with the library, and the error analysis names the three most common causes.",
+     "rubric": [
+      {
+       "criterion": "Splits are clean",
+       "weight": 20,
+       "full": "No scene is shared between parts."
+      },
+      {
+       "criterion": "Metrics are correct",
+       "weight": 30,
+       "full": "Own code matches the library."
+      },
+      {
+       "criterion": "Models beat a baseline",
+       "weight": 20,
+       "full": "Both numbers are shown."
+      },
+      {
+       "criterion": "Error analysis is specific",
+       "weight": 30,
+       "full": "Errors are grouped with examples."
+      }
+     ],
+     "mistakes": [
+      "Tuning on the test set",
+      "Reporting only the best class"
+     ],
+     "extensions": [
+      "Compare two model sizes"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the notebook and the error analysis.",
+     "interview": "Explain IoU, NMS and the difference between precision and recall."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can follow objects through video, estimate distance from two cameras and read text, and you know where transformers fit.",
+   "modules": [
+    {
+     "id": "cv-4-tracking-video",
+     "title": "Tracking objects in video",
+     "why": "Video adds time: a tracker links detections of the same object from frame to frame, and speed follows from the motion.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-3-segmentation-dice"
+     ],
+     "objectives": [
+      "Match detections between frames by IoU",
+      "Compute speed from motion in pixels and the frame rate",
+      "Explain identity switches"
+     ],
+     "topics": [
+      "Tracking",
+      "Association",
+      "Frame rate"
+     ],
+     "terms": [
+      {
+       "term": "Tracking",
+       "meaning": "Keeping the same identity for an object over many frames."
+      },
+      {
+       "term": "Association",
+       "meaning": "The step that links detections in one frame to tracks from the last frame."
+      },
+      {
+       "term": "Frame rate",
+       "meaning": "The number of frames per second."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Link, do not detect again",
+       "text": [
+        "A simple tracker keeps the boxes of the last frame and links each new detection to the track with the highest IoU, if it is above a threshold. Unmatched detections start new tracks, and tracks without a match for several frames end. Two objects that cross can swap identities, which is a typical error."
+       ]
+      },
+      {
+       "heading": "Speed",
+       "text": [
+        "If an object moves 15 pixels per frame at 30 frames per second, it moves 450 pixels per second. With a known scale you convert this to metres per second. The sample links two boxes between frames."
+       ],
+       "code": "def iou(a, b):\n    x1, y1, x2, y2 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])\n    i = max(0, x2 - x1) * max(0, y2 - y1)\n    return i / ((a[2]-a[0])*(a[3]-a[1]) + (b[2]-b[0])*(b[3]-b[1]) - i)\ntracks = {1: (10, 10, 50, 50), 2: (100, 100, 140, 140)}\ndetections = [(14, 12, 54, 52), (103, 98, 143, 138)]\nfor d in detections:\n    best = max(tracks, key=lambda t: iou(tracks[t], d))\n    print(\"detection\", d, \"-> track\", best, round(iou(tracks[best], d), 2))",
+       "lang": "python",
+       "output": "detection (14, 12, 54, 52) -> track 1 0.75\ndetection (103, 98, 143, 138) -> track 2 0.78"
+      }
+     ],
+     "example": "A traffic camera counts cars. The tracker gives each car an identity, and a car is counted once when it crosses a line, not in every frame.",
+     "resources": [
+      {
+       "id": "supervision",
+       "use": "Track and count objects in video"
+      },
+      {
+       "id": "ultralytics",
+       "use": "Use built-in tracking"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-4-1-e1",
+       "task": "Add a third detection far from both tracks and make the code start a new track for it.",
+       "check": "The new detection gets a new identity and the others keep theirs."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Tracking",
+      "Video"
+     ],
+     "assessment": [
+      {
+       "id": "cv-4-1-q1",
+       "kind": "number",
+       "prompt": "An object moves 15 pixels per frame at 30 frames per second. How many pixels per second is that?",
+       "answer": 450,
+       "tolerance": 0,
+       "why": "Speed = 15 x 30 = 450 pixels per second."
+      },
+      {
+       "id": "cv-4-1-q2",
+       "kind": "choice",
+       "prompt": "What can happen when two tracked objects cross?",
+       "options": [
+        "Their identities may be swapped",
+        "The frame rate doubles",
+        "Both tracks are deleted by design"
+       ],
+       "answer": 0,
+       "why": "The association may link a detection to the wrong track."
+      },
+      {
+       "id": "cv-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does a tracker do with a detection that matches no track?",
+       "options": [
+        "It changes the frame rate",
+        "It starts a new track",
+        "It deletes all other tracks"
+       ],
+       "answer": 1,
+       "why": "An unmatched detection may be a new object."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Depth from two cameras."
+    },
+    {
+     "id": "cv-4-depth-stereo",
+     "title": "Depth from two cameras",
+     "why": "Two cameras at a known distance give depth from the shift of an object between the images, which is a base of 3D vision.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-4-tracking-video"
+     ],
+     "objectives": [
+      "Compute depth from disparity",
+      "Explain why depth error grows with distance",
+      "List situations where stereo fails"
+     ],
+     "topics": [
+      "Disparity",
+      "Baseline",
+      "Depth"
+     ],
+     "terms": [
+      {
+       "term": "Disparity",
+       "meaning": "The shift in pixels of an object between the left and the right image."
+      },
+      {
+       "term": "Baseline",
+       "meaning": "The distance between the two cameras."
+      },
+      {
+       "term": "Depth",
+       "meaning": "The distance from the camera to the object."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Z = f x B / d",
+       "text": [
+        "With focal length f in pixels, baseline B in metres and disparity d in pixels, the depth is Z = f x B / d. A near object has a large disparity and a far one a small disparity. A mistake of one pixel matters little for near objects and a lot for far ones, so stereo is accurate close by."
+       ]
+      },
+      {
+       "heading": "Failure cases",
+       "text": [
+        "Stereo needs texture. A white wall, glass or a repeating pattern gives wrong or missing matches. At night or in strong sun, cameras need more care. The sample shows how a one-pixel error changes the depth."
+       ],
+       "code": "f, B = 700.0, 0.12\nfor d in (14, 13, 15):\n    print(\"disparity\", d, \"-> depth\", round(f * B / d, 2), \"m\")",
+       "lang": "python",
+       "output": "disparity 14 -> depth 6.0 m\ndisparity 13 -> depth 6.46 m\ndisparity 15 -> depth 5.6 m"
+      }
+     ],
+     "example": "A warehouse robot uses a stereo camera with a 12 cm baseline. It sees pallets at 2 to 6 metres, and the depth error at 6 metres is about 0.4 metres per pixel of error.",
+     "resources": [
+      {
+       "id": "opencv-tutorials",
+       "use": "Try the stereo depth tutorial"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-4-2-e1",
+       "task": "Compute the depth range for a disparity of 3 plus or minus 1 pixel.",
+       "check": "The depth varies by a factor of two or more, and you explain why far points are unreliable."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Stereo vision",
+      "3D geometry"
+     ],
+     "assessment": [
+      {
+       "id": "cv-4-2-q1",
+       "kind": "number",
+       "prompt": "f = 700 pixels, B = 0.12 m and d = 14 pixels. What is the depth in metres?",
+       "answer": 6,
+       "tolerance": 0,
+       "why": "Z = 700 x 0.12 / 14 = 6 m."
+      },
+      {
+       "id": "cv-4-2-q2",
+       "kind": "choice",
+       "prompt": "Why is stereo depth less accurate far away?",
+       "options": [
+        "A small disparity error becomes a large depth error",
+        "Cameras cannot see far in most cases under normal conditions",
+        "The baseline shrinks with distance"
+       ],
+       "answer": 0,
+       "why": "Depth is inversely proportional to disparity, so small errors grow."
+      },
+      {
+       "id": "cv-4-2-q3",
+       "kind": "choice",
+       "prompt": "Where does stereo matching often fail?",
+       "options": [
+        "On a street with many signs",
+        "On a brick wall with a clear pattern",
+        "On a white wall without texture"
+       ],
+       "answer": 2,
+       "why": "Without texture there is nothing to match between the images."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Reading text and vision transformers."
+    },
+    {
+     "id": "cv-4-ocr-transformers",
+     "title": "Reading text and vision transformers",
+     "why": "Text in images and modern transformer models change how many systems are built, but both are judged with simple error counts.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-4-depth-stereo"
+     ],
+     "objectives": [
+      "Describe the steps of an OCR pipeline",
+      "Compute a character error rate",
+      "Explain how a vision transformer cuts an image into patches"
+     ],
+     "topics": [
+      "OCR",
+      "Character error rate",
+      "Patch"
+     ],
+     "terms": [
+      {
+       "term": "OCR",
+       "meaning": "Optical character recognition: reading text from an image."
+      },
+      {
+       "term": "Character error rate",
+       "meaning": "The number of edits needed to correct the text, divided by its length."
+      },
+      {
+       "term": "Patch",
+       "meaning": "A small square piece of the image that a transformer treats like a word."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "OCR in steps",
+       "text": [
+        "An OCR system finds the text regions, straightens and cleans them, reads the characters and then corrects the result with a dictionary or context. Quality is measured by the character error rate: the edits (insertions, deletions, substitutions) divided by the number of characters in the true text."
+       ]
+      },
+      {
+       "heading": "Patches",
+       "text": [
+        "A vision transformer cuts a 224 x 224 image into patches of 16 x 16 pixels. That gives 14 x 14 = 196 patches, each treated like a token. Attention then compares all patches, which gives context but costs memory."
+       ],
+       "code": "def edits(a, b):\n    prev = list(range(len(b) + 1))\n    for i, ca in enumerate(a, 1):\n        cur = [i]\n        for j, cb in enumerate(b, 1):\n            cur.append(min(prev[j] + 1, cur[-1] + 1, prev[j - 1] + (ca != cb)))\n        prev = cur\n    return prev[-1]\ntruth, read = \"INVOICE 2041\", \"INV0ICE 2O41\"\nprint(\"errors:\", edits(truth, read), \"CER:\", round(edits(truth, read) / len(truth), 3))\nprint(\"patches:\", (224 // 16) ** 2)",
+       "lang": "python",
+       "output": "errors: 2 CER: 0.167\npatches: 196"
+      }
+     ],
+     "example": "A company reads delivery notes. Straightening the page before OCR reduces the character error rate from 8% to 3%, a bigger gain than a larger model.",
+     "resources": [
+      {
+       "id": "transformers-docs",
+       "use": "Use pretrained vision and text models"
+      },
+      {
+       "id": "hf-cv-course",
+       "use": "See the transformer units"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-4-3-e1",
+       "task": "Change the read text to have one more error and recompute the character error rate.",
+       "check": "The rate rises by one divided by the text length."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "skills": [
+      "OCR",
+      "Transformers for images"
+     ],
+     "assessment": [
+      {
+       "id": "cv-4-3-q1",
+       "kind": "number",
+       "prompt": "A text of 10 characters needs 2 edits to be corrected. What is the character error rate?",
+       "answer": 0.2,
+       "tolerance": 0,
+       "why": "CER = edits / length = 0.2."
+      },
+      {
+       "id": "cv-4-3-q2",
+       "kind": "number",
+       "prompt": "How many 16 x 16 patches does a 224 x 224 image give?",
+       "answer": 196,
+       "tolerance": 0,
+       "why": "14 x 14 = 196 patches."
+      },
+      {
+       "id": "cv-4-3-q3",
+       "kind": "choice",
+       "prompt": "Why can OCR be worse on photos than on scans?",
+       "options": [
+        "Scans contain more colours",
+        "Perspective, blur and light change the characters",
+        "Photos have no text in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Text in photos is skewed, blurred and unevenly lit."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Deploy on a small device."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "expert",
+   "goal": "You can put a model on a small device, judge the quality of labels and name the privacy and bias risks of a vision system.",
+   "modules": [
+    {
+     "id": "cv-5-edge-deployment",
+     "title": "Deploy on a small device",
+     "why": "A model that is accurate but too slow or too large is useless, so latency, size and accuracy must be measured together.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-4-ocr-transformers"
+     ],
+     "objectives": [
+      "Convert latency to frames per second",
+      "Estimate model size after 8-bit quantization",
+      "Measure speed fairly with warm-up"
+     ],
+     "topics": [
+      "Latency",
+      "Throughput",
+      "Warm-up"
+     ],
+     "terms": [
+      {
+       "term": "Latency",
+       "meaning": "The time one image needs from input to result."
+      },
+      {
+       "term": "Throughput",
+       "meaning": "The number of images processed per second."
+      },
+      {
+       "term": "Warm-up",
+       "meaning": "Early runs that are slower and are left out of the measurement."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Budget first",
+       "text": [
+        "Decide the budget before choosing the model: a conveyor camera at 25 frames per second allows 40 ms per image for the whole pipeline, including capture and drawing. FPS is 1000 divided by the latency in milliseconds. Model size in bytes is the number of parameters times the bytes per weight, which is 1 for 8-bit."
+       ]
+      },
+      {
+       "heading": "Measure fairly",
+       "text": [
+        "The first runs are slower because of caches and loading, so skip a few and take the median of many. Measure on the target device, not on your laptop, with the same input size and settings as in production."
+       ],
+       "code": "import time, numpy as np\nx = np.random.default_rng(0).random((256, 256))\ndef work(): return (x @ x).sum()\nfor _ in range(3): work()                       # warm-up\ntimes = []\nfor _ in range(20):\n    t = time.perf_counter(); work(); times.append((time.perf_counter() - t) * 1000)\nprint(\"median ms:\", round(float(np.median(times)), 2), \"-> FPS\", round(1000 / float(np.median(times))))\nprint(\"5 million weights at 8 bits:\", 5_000_000 / 1e6, \"MB\")",
+       "lang": "python",
+       "output": "median ms: 0.69 -> FPS 1445\n5 million weights at 8 bits: 5.0 MB"
+      }
+     ],
+     "example": "A drone must find a person within 100 ms. The team replaces a large detector by a small one with 8-bit weights and keeps recall above 0.9 at 30 frames per second.",
+     "resources": [
+      {
+       "id": "ultralytics",
+       "use": "See export and optimization options"
+      },
+      {
+       "id": "pytorch-basics",
+       "use": "Save and load models"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-5-1-e1",
+       "task": "Change the matrix size and watch how latency and FPS change.",
+       "check": "You can describe the change and keep the warm-up and the median."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "google-colab"
+     ],
+     "skills": [
+      "Latency measurement",
+      "Model compression"
+     ],
+     "assessment": [
+      {
+       "id": "cv-5-1-q1",
+       "kind": "number",
+       "prompt": "A model needs 40 ms per image. How many frames per second can it process?",
+       "answer": 25,
+       "tolerance": 0,
+       "why": "FPS = 1000 / latency in ms = 25."
+      },
+      {
+       "id": "cv-5-1-q2",
+       "kind": "number",
+       "prompt": "A model has 5 million weights stored in 8 bits. How many MB is that?",
+       "answer": 5,
+       "tolerance": 0,
+       "why": "One byte each: 5 million bytes = 5 MB."
+      },
+      {
+       "id": "cv-5-1-q3",
+       "kind": "choice",
+       "prompt": "Why skip the first runs when timing a model?",
+       "options": [
+        "They contain no data",
+        "They are slower because of loading and caches",
+        "They give the best result in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Warm-up effects would distort the average speed."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Check the quality of labels.",
+     "replaces": [
+      "computer-vision-m4"
+     ]
+    },
+    {
+     "id": "cv-5-label-quality",
+     "title": "Check the quality of labels",
+     "why": "Wrong or inconsistent labels put a ceiling on every model, and agreement between annotators is a number you can measure.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-5-edge-deployment"
+     ],
+     "objectives": [
+      "Compute agreement between two annotators",
+      "Compute Cohen's kappa",
+      "Plan a review of unclear cases"
+     ],
+     "topics": [
+      "Annotator agreement",
+      "Cohen kappa",
+      "Label noise"
+     ],
+     "terms": [
+      {
+       "term": "Annotator agreement",
+       "meaning": "How often two people give the same label to the same image."
+      },
+      {
+       "term": "Cohen kappa",
+       "meaning": "Agreement corrected for the agreement expected by chance."
+      },
+      {
+       "term": "Label noise",
+       "meaning": "Labels that are wrong or inconsistent."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Agreement beats trust",
+       "text": [
+        "Let two people label the same sample of 100 images and compare. Raw agreement can look high just by chance, so kappa subtracts the chance agreement: kappa = (observed - chance) / (1 - chance). Values above 0.8 are strong, and below 0.6 the label rules need clearer examples."
+       ]
+      },
+      {
+       "heading": "Fix the rules, not only the labels",
+       "text": [
+        "Disagreements point to unclear rules. Write the rule with examples of borderline cases, relabel the unclear group and measure again. Models trained on noisy labels learn the noise, and a model score above the annotator agreement is not trustworthy."
+       ],
+       "code": "observed, chance = 0.85, 0.5\nprint(\"kappa:\", round((observed - chance) / (1 - chance), 2))",
+       "lang": "python",
+       "output": "kappa: 0.7"
+      }
+     ],
+     "example": "A project labels cracks in concrete. Two engineers agree on only 70% of images, so they write down what counts as a crack, and agreement rises before any model is trained.",
+     "resources": [
+      {
+       "id": "cvat",
+       "use": "Review and export annotations"
+      },
+      {
+       "id": "sklearn-pitfalls",
+       "use": "Avoid evaluation errors"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-5-2-e1",
+       "task": "Compute kappa for observed agreement 0.9 and chance agreement 0.6.",
+       "check": "The result is 0.75 and you call it good but not strong."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Label quality",
+      "Annotation rules"
+     ],
+     "assessment": [
+      {
+       "id": "cv-5-2-q1",
+       "kind": "number",
+       "prompt": "Observed agreement is 0.85 and chance agreement 0.5. What is kappa?",
+       "answer": 0.7,
+       "tolerance": 0.01,
+       "why": "Kappa = 0.35 / 0.5 = 0.7."
+      },
+      {
+       "id": "cv-5-2-q2",
+       "kind": "choice",
+       "prompt": "Why not use raw agreement alone?",
+       "options": [
+        "Chance alone can produce high agreement",
+        "It is too hard to compute in most cases under normal conditions",
+        "It ignores the images"
+       ],
+       "answer": 0,
+       "why": "With few classes, random labelling still agrees often."
+      },
+      {
+       "id": "cv-5-2-q3",
+       "kind": "choice",
+       "prompt": "Two annotators often disagree on one class. What is the best next step?",
+       "options": [
+        "Train a bigger model on it",
+        "Clarify the rule with examples and relabel",
+        "Delete the class from the data in most cases"
+       ],
+       "answer": 1,
+       "why": "Disagreement usually means the rule is unclear."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Privacy, bias and responsible use."
+    },
+    {
+     "id": "cv-5-privacy-bias",
+     "title": "Privacy, bias and responsible use",
+     "why": "Cameras record people, and error rates that look small become many false alarms at scale, so risks must be counted before deployment.",
+     "hours": 3,
+     "prerequisites": [
+      "cv-5-label-quality"
+     ],
+     "objectives": [
+      "Compute the number of false alarms at scale",
+      "List privacy measures for camera systems",
+      "Evaluate a model separately for groups"
+     ],
+     "topics": [
+      "False positive rate",
+      "Data minimisation",
+      "Subgroup evaluation"
+     ],
+     "terms": [
+      {
+       "term": "False positive rate",
+       "meaning": "The share of negative cases that are wrongly flagged."
+      },
+      {
+       "term": "Data minimisation",
+       "meaning": "Collecting and keeping only what is needed."
+      },
+      {
+       "term": "Subgroup evaluation",
+       "meaning": "Measuring accuracy separately for different groups of cases."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "Small rates, large numbers",
+       "text": [
+        "A face system with a false positive rate of 0.1% sounds accurate, but among 100,000 people a day it flags 100 of them wrongly. Each of those people is affected. Report the rate with the number of people and decide what happens after an alarm, such as human review."
+       ]
+      },
+      {
+       "heading": "Measures",
+       "text": [
+        "Collect only what the task needs, blur or remove faces when identity is not required, store data for a short time and tell people that cameras are used, as laws and local rules ask. Test accuracy by group, such as light conditions or skin tone, and publish the results with the limits."
+       ],
+       "code": "rate, people = 0.001, 100_000\nprint(\"wrong alarms per day:\", rate * people)\ngroups = {\"day\": (980, 1000), \"night\": (840, 1000)}\nfor g, (ok, n) in groups.items(): print(g, ok / n)",
+       "lang": "python",
+       "output": "wrong alarms per day: 100.0\nday 0.98\nnight 0.84"
+      }
+     ],
+     "example": "A city tests a camera for crowd counting. The team stores only counts, blurs faces at once and publishes the accuracy for day and night, which wins the trust of residents.",
+     "resources": [
+      {
+       "id": "ms-ai",
+       "use": "See the units on responsible AI"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cv-5-3-e1",
+       "task": "Write a one-page privacy note for a camera that counts people in a shop.",
+       "check": "The note says what is stored, for how long, and that no identity is needed."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Responsible AI",
+      "Privacy"
+     ],
+     "assessment": [
+      {
+       "id": "cv-5-3-q1",
+       "kind": "number",
+       "prompt": "A false positive rate of 0.1% is applied to 100,000 people a day. How many wrong alarms occur?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "0.001 x 100,000 = 100 people are flagged wrongly."
+      },
+      {
+       "id": "cv-5-3-q2",
+       "kind": "choice",
+       "prompt": "What does data minimisation mean for a people-counting camera?",
+       "options": [
+        "Share images with other firms",
+        "Store all images for ten years in most cases",
+        "Store counts, not recognisable images"
+       ],
+       "answer": 2,
+       "why": "Counts answer the question without keeping identities."
+      },
+      {
+       "id": "cv-5-3-q3",
+       "kind": "choice",
+       "prompt": "Why evaluate accuracy by group?",
+       "options": [
+        "Groups make the average higher in most cases",
+        "It is needed for training",
+        "An average can hide a group with high error"
+       ],
+       "answer": 2,
+       "why": "A model may work well in daylight and poorly at night or for some people."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "cv-p5-vision-app-edge",
+     "title": "A vision application on a small device",
+     "hours": 12,
+     "problem": "Build a complete application that reads a camera or a video file, detects objects, tracks or counts them, shows the result and runs within a stated speed budget on a small device or a limited laptop setting.",
+     "useCase": "Companies need vision models that run in a product, so deployment skills are tested in interviews.",
+     "skills": [
+      "Detection",
+      "Tracking",
+      "Edge deployment",
+      "Measurement"
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "materials": "A video file or webcam, and a small machine or a laptop with limited threads.",
+     "requires": [
+      "cv-5-privacy-bias"
+     ],
+     "steps": [
+      {
+       "title": "Define the task",
+       "detail": "Write the task, the speed budget and the accuracy goal."
+      },
+      {
+       "title": "Choose the model",
+       "detail": "Pick a small pretrained detector and justify it."
+      },
+      {
+       "title": "Build the pipeline",
+       "detail": "Read frames, detect, track and draw results."
+      },
+      {
+       "title": "Measure speed",
+       "detail": "Record median latency and FPS after warm-up."
+      },
+      {
+       "title": "Compress",
+       "detail": "Reduce size or input resolution and measure what you lose."
+      },
+      {
+       "title": "Document",
+       "detail": "Write a model card with data, accuracy by condition and limits."
+      }
+     ],
+     "deliverables": [
+      "The application code",
+      "A table of speed and accuracy",
+      "A model card and a privacy note"
+     ],
+     "expected": "The application meets the stated budget, and the table shows what each change cost in accuracy.",
+     "rubric": [
+      {
+       "criterion": "The pipeline works end to end",
+       "weight": 25,
+       "full": "Frames in, results out, without errors."
+      },
+      {
+       "criterion": "Speed is measured correctly",
+       "weight": 25,
+       "full": "Warm-up, median and the target device are used."
+      },
+      {
+       "criterion": "Trade-offs are measured",
+       "weight": 25,
+       "full": "Size, speed and accuracy are in one table."
+      },
+      {
+       "criterion": "Documentation is honest",
+       "weight": 25,
+       "full": "Model card and privacy note state limits."
+      }
+     ],
+     "mistakes": [
+      "Measuring on a different device than the target",
+      "Leaving out the privacy note"
+     ],
+     "extensions": [
+      "Add a second camera"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the code, the table and a short video with a note on privacy.",
+     "interview": "Explain how you chose the model and what you gave up for speed."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Computer vision engineer",
+   "stage": "entry",
+   "does": "Builds and tests image processing and detection pipelines for products such as inspection, retail or mapping. Reachable after the Advanced level and a project portfolio.",
+   "skills": [
+    "OpenCV",
+    "Python",
+    "CNN training",
+    "Evaluation metrics"
+   ],
+   "toolIds": [
+    "python",
+    "jupyterlab"
+   ],
+   "interview": [
+    "Explain IoU and how non-maximum suppression uses it.",
+    "How would you find out why a detector misses small objects?"
+   ]
+  },
+  {
+   "title": "Imaging software developer",
+   "stage": "entry",
+   "does": "Writes software that reads, corrects and measures images from cameras and scanners, often in industry or medicine. Reachable after the Intermediate level.",
+   "skills": [
+    "Image processing",
+    "Calibration",
+    "Testing",
+    "Python or C++"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you turn pixels into millimetres?",
+    "What can go wrong with a fixed threshold in changing light?"
+   ]
+  },
+  {
+   "title": "Perception engineer",
+   "stage": "middle",
+   "does": "Combines cameras and other sensors so that robots and vehicles understand their surroundings. Reachable with the Expert level and practice.",
+   "skills": [
+    "Tracking",
+    "Depth and geometry",
+    "Edge deployment",
+    "Sensor data"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How does stereo vision give distance and where does it fail?",
+    "How do you decide between a heavy model and a fast one?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Employers in manufacturing, medicine, agriculture, retail and mobility hire for vision. No certification is listed for this field, because work samples count more here: a pipeline with measured results, a detector with an honest error analysis and a deployed demo. Many roles also need domain knowledge, such as medical imaging rules or factory safety.",
+  "entryRoutes": [
+   "Build three projects with measured results and publish them",
+   "Join a quality or inspection team in a factory and automate a check with a camera",
+   "Contribute examples or fixes to an open-source vision library",
+   "Work as a data engineer or annotator and move toward model work"
+  ],
+  "portfolio": [
+   "A classical inspection pipeline with measurement in millimetres",
+   "A detector or segmentation model with error analysis",
+   "A deployed application with measured speed on a small device"
+  ],
+  "certifications": []
+ },
+ "readiness": [
+  "I can read, change and save an image as an array",
+  "I can threshold, filter and measure objects in an image",
+  "I can compute IoU, precision, recall and Dice by hand",
+  "I can train and evaluate a small classifier without leaking test data",
+  "I can explain how a pixel position relates to a position in the world",
+  "I can measure the speed of a model on a given device",
+  "I can state privacy and bias risks of a vision system"
+ ],
+ "specializations": [
+  "Industrial inspection",
+  "Medical imaging",
+  "Autonomous systems and robotics",
+  "Generative image models"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 22
+ }
+}
