@@ -1,0 +1,2691 @@
+{
+ "fieldId": "data-engineering",
+ "edition": "compact",
+ "introduction": [
+  "Data engineers build the systems that move data from where it is created to where people can use it: reports, models and products. The work is about reliability: pipelines that run every day, produce the same answer when repeated and tell you when something is wrong.",
+  "You learn Python and SQL for pipelines, file formats, modelling with star schemas, extraction with retries, idempotent and incremental loads, transformations with tests, orchestration, data quality, containers, warehouses and lakes, streaming and change data capture, schema evolution, lineage, privacy and cost. Samples use SQLite and plain Python so that they run on a laptop."
+ ],
+ "whoFor": "Learners who want to become data engineers or analytics engineers, analysts who want to build reliable data flows, and developers who maintain data systems.",
+ "prerequisites": "Basic Python and SQL help. Level one reviews both for pipeline work.",
+ "start": "Begin with \"What data engineering is\". If you already write SQL and Python, take the placement check.",
+ "equipment": "A computer with 16 to 32 GB of memory is comfortable; 8 GB works for the samples. Python, PostgreSQL and Docker are free. Use test data and never practise deletions on production systems.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can say what data engineering is and move simple files into tables.",
+   "modules": [
+    {
+     "id": "de-0-what-de-is",
+     "title": "What data engineering is",
+     "why": "Pipelines are the plumbing of a data team, and good plumbing is invisible until it fails.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Describe sources, pipelines and consumers",
+      "Compare ETL and ELT",
+      "State what makes a pipeline reliable"
+     ],
+     "topics": [
+      "Pipeline",
+      "ETL",
+      "ELT"
+     ],
+     "terms": [
+      {
+       "term": "Pipeline",
+       "meaning": "A series of steps that moves and prepares data."
+      },
+      {
+       "term": "ETL",
+       "meaning": "Extract, transform, then load."
+      },
+      {
+       "term": "ELT",
+       "meaning": "Extract, load, then transform inside the warehouse."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Data starts in sources such as applications, files and sensors, passes through a pipeline and arrives in a store where analysts and models use it. With ELT you load raw data first and transform it inside the warehouse, which keeps the raw copy and uses the power of the warehouse. A reliable pipeline can be repeated, tells you when it fails and can be explained by its documentation."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a tiny pipeline of three steps and counts rows at each step. Change the values in the what data engineering is sample and run it again to see how the result moves."
+       ],
+       "code": "raw = [{\"id\": 1, \"amount\": \"10.5\"}, {\"id\": 2, \"amount\": \"oops\"}, {\"id\": 3, \"amount\": \"7\"}]\ndef transform(r):\n    try: return {\"id\": r[\"id\"], \"amount\": float(r[\"amount\"])}\n    except ValueError: return None\nclean = [x for x in map(transform, raw) if x]\nprint(\"in:\", len(raw), \"out:\", len(clean), \"rejected:\", len(raw) - len(clean), \"sum:\", sum(x[\"amount\"] for x in clean))",
+       "lang": "python",
+       "output": "in: 3 out: 2 rejected: 1 sum: 17.5"
+      }
+     ],
+     "example": "A nightly job silently loses 8 percent of rows after a format change, and row counts at each step would have shown it.",
+     "resources": [
+      {
+       "id": "de-zoomcamp",
+       "use": "Read the course outline"
+      },
+      {
+       "id": "turing-way",
+       "use": "Read about reproducible work"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-0-1-e1",
+       "task": "Draw a pipeline for a data source that you know with extraction, storage and a report.",
+       "check": "You mark where it could fail."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Data pipelines",
+      "ETL and ELT"
+     ],
+     "assessment": [
+      {
+       "id": "de-0-1-q1",
+       "kind": "number",
+       "prompt": "A step receives 1,000 rows and rejects 30. How many rows continue?",
+       "answer": 970,
+       "tolerance": 0,
+       "why": "Subtract the rejected rows."
+      },
+      {
+       "id": "de-0-1-q2",
+       "kind": "choice",
+       "prompt": "What does ELT do first?",
+       "options": [
+        "Loads raw data",
+        "Deletes the source",
+        "Builds charts"
+       ],
+       "answer": 0,
+       "why": "Raw data is kept before transforming."
+      },
+      {
+       "id": "de-0-1-q3",
+       "kind": "choice",
+       "prompt": "Why count rows at each step?",
+       "options": [
+        "To see where data is lost",
+        "To make it faster in most cases",
+        "To save disk"
+       ],
+       "answer": 0,
+       "why": "Counts expose silent loss."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Files and formats: CSV, JSON and columnar."
+    },
+    {
+     "id": "de-0-files-formats",
+     "title": "Files and formats: CSV, JSON and columnar",
+     "why": "The format decides size, speed and how safely types are kept.",
+     "hours": 3,
+     "prerequisites": [
+      "de-0-what-de-is"
+     ],
+     "objectives": [
+      "Read CSV and JSON safely",
+      "Explain row and column formats",
+      "Handle encoding and dates"
+     ],
+     "topics": [
+      "CSV",
+      "Columnar format",
+      "Encoding"
+     ],
+     "terms": [
+      {
+       "term": "CSV",
+       "meaning": "Plain text with values separated by commas."
+      },
+      {
+       "term": "Columnar format",
+       "meaning": "A file layout that stores each column together."
+      },
+      {
+       "term": "Encoding",
+       "meaning": "The way text is turned into bytes."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "CSV is simple but has no types, so numbers and dates must be parsed and checked. JSON keeps nesting but repeats names in every record. Columnar formats such as Parquet store each column together, compress well and let a query read only the columns it needs, which makes them the usual choice for analysis. Always set the encoding and the date format explicitly, because defaults differ between systems."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares the size of a row layout and a column layout of repeated values. Change the values in the files and formats: csv, json and columnar sample and run it again to see how the result moves."
+       ],
+       "code": "import json, csv, io\nrows = [{\"city\": \"Lahore\", \"temp\": 31.5, \"day\": \"2026-12-01\"}] * 1000\nas_json = len(json.dumps(rows))\nbuf = io.StringIO(); w = csv.DictWriter(buf, fieldnames=[\"city\", \"temp\", \"day\"]); w.writeheader(); w.writerows(rows)\ncols = {k: [r[k] for r in rows] for k in rows[0]}\nprint(\"json bytes:\", as_json, \"csv bytes:\", len(buf.getvalue()), \"| distinct per column:\", {k: len(set(v)) for k, v in cols.items()})",
+       "lang": "python",
+       "output": "json bytes: 55000 csv bytes: 24015 | distinct per column: {'city': 1, 'temp': 1, 'day': 1}"
+      }
+     ],
+     "example": "A date such as 03/04/2026 loads as March in one system and April in another, and an explicit format fixes it.",
+     "resources": [
+      {
+       "id": "arrow-docs",
+       "use": "Read about columnar memory"
+      },
+      {
+       "id": "python-tutorial",
+       "use": "Use the csv and json modules"
+      },
+      {
+       "id": "duckdb-docs",
+       "use": "See how DuckDB reads files"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-0-2-e1",
+       "task": "Load a CSV with a date column and a missing value and list what you had to decide.",
+       "check": "You state your date format and how you treat blanks."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "File formats",
+      "Parsing"
+     ],
+     "assessment": [
+      {
+       "id": "de-0-2-q1",
+       "kind": "number",
+       "prompt": "A column has 1,000 values but only 4 distinct ones. How many distinct values can a dictionary hold?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Dictionary encoding stores each distinct value once."
+      },
+      {
+       "id": "de-0-2-q2",
+       "kind": "choice",
+       "prompt": "Why do columnar formats read faster for analysis?",
+       "options": [
+        "They are smaller than zero",
+        "They read only needed columns",
+        "They are text in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Queries touch few columns."
+      },
+      {
+       "id": "de-0-2-q3",
+       "kind": "choice",
+       "prompt": "Why set the encoding explicitly?",
+       "options": [
+        "It is optional in most cases under normal conditions",
+        "Defaults differ between systems",
+        "It speeds disks"
+       ],
+       "answer": 1,
+       "why": "Wrong guesses garble text."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Python and SQL together."
+    },
+    {
+     "id": "de-0-python-sql-pipelines",
+     "title": "Python and SQL together",
+     "why": "Most pipelines are Python for control and SQL for the heavy lifting.",
+     "hours": 3,
+     "prerequisites": [
+      "de-0-files-formats"
+     ],
+     "objectives": [
+      "Run parameterised SQL from Python",
+      "Load rows in a transaction",
+      "Check counts after a load"
+     ],
+     "topics": [
+      "Parameter",
+      "Transaction",
+      "Bulk insert"
+     ],
+     "terms": [
+      {
+       "term": "Parameter",
+       "meaning": "A value passed separately from the SQL text."
+      },
+      {
+       "term": "Transaction",
+       "meaning": "A group of operations that succeed or fail together."
+      },
+      {
+       "term": "Bulk insert",
+       "meaning": "Inserting many rows in one call."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Python reads files, calls APIs and controls the order of steps, while SQL filters, joins and aggregates close to the data. Pass values as parameters, never by joining text, and wrap a load in a transaction so that a failure leaves the table as it was. After the load, compare the number of rows with the source and fail loudly if they differ."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample loads rows in a transaction and verifies the count. Change the values in the python and sql together sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE sales(id INTEGER PRIMARY KEY, amount REAL NOT NULL)\")\nsrc = [(1, 10.0), (2, 20.0), (3, 5.5)]\nwith db:\n    db.executemany(\"INSERT INTO sales VALUES (?, ?)\", src)\nn = db.execute(\"SELECT count(*), sum(amount) FROM sales\").fetchone()\nassert n[0] == len(src), \"row count mismatch\"\nprint(n)",
+       "lang": "python",
+       "output": "(3, 35.5)"
+      }
+     ],
+     "example": "A load crashes at row 5,000 of 10,000 and leaves half the data, and a transaction would have kept the table clean.",
+     "resources": [
+      {
+       "id": "cs50p",
+       "use": "Review Python basics"
+      },
+      {
+       "id": "postgres-tutorial",
+       "use": "Review SQL basics"
+      },
+      {
+       "id": "pgexercises",
+       "use": "Practise SQL"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-0-3-e1",
+       "task": "Write a load that fails on one bad row and leaves the table empty.",
+       "check": "You prove it with a count."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "SQL from Python",
+      "Transactions"
+     ],
+     "assessment": [
+      {
+       "id": "de-0-3-q1",
+       "kind": "number",
+       "prompt": "Three rows of 10, 20 and 5.5 sum to which total?",
+       "answer": 35.5,
+       "tolerance": 0,
+       "why": "Add the amounts."
+      },
+      {
+       "id": "de-0-3-q2",
+       "kind": "choice",
+       "prompt": "Why use a transaction for a load?",
+       "options": [
+        "A failure leaves no half-loaded data",
+        "It encrypts",
+        "It is shorter in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "All or nothing. Compare it with the other options."
+      },
+      {
+       "id": "de-0-3-q3",
+       "kind": "choice",
+       "prompt": "Why pass values as parameters?",
+       "options": [
+        "It slows queries",
+        "It prevents injection and quoting errors",
+        "It is longer in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Values stay separate from the SQL."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Star schemas and grain.",
+     "replaces": [
+      "data-engineering-m1"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can model data in a star schema and extract data from APIs reliably.",
+   "modules": [
+    {
+     "id": "de-1-star-schema",
+     "title": "Star schemas and grain",
+     "why": "A warehouse is organised so that questions about facts by dimensions are easy and fast.",
+     "hours": 3,
+     "prerequisites": [
+      "de-0-python-sql-pipelines"
+     ],
+     "objectives": [
+      "Define fact and dimension tables",
+      "State the grain of a fact table",
+      "Write a query across a star schema"
+     ],
+     "topics": [
+      "Fact table",
+      "Dimension",
+      "Grain"
+     ],
+     "terms": [
+      {
+       "term": "Fact table",
+       "meaning": "A table of events or measurements."
+      },
+      {
+       "term": "Dimension",
+       "meaning": "A table that describes the things around facts."
+      },
+      {
+       "term": "Grain",
+       "meaning": "What one row of the fact table represents."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A fact table holds measurements such as order lines, and dimension tables hold descriptions such as product, customer and date. State the grain first, for example one row per order line, because every column must fit it and mixing grains breaks sums. Queries then join the fact to the dimensions and group by their attributes, and a date dimension makes calendars easy."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a tiny star schema and answers a question. Change the values in the star schemas and grain sample and run it again to see how the result moves."
+       ],
+       "code": "CREATE TABLE dim_product(product_id INTEGER PRIMARY KEY, name TEXT, category TEXT);\nCREATE TABLE fact_sales(order_id INTEGER, product_id INTEGER, qty INTEGER, revenue REAL);\nINSERT INTO dim_product VALUES (1,'pen','office'),(2,'desk','furniture'),(3,'lamp','furniture');\nINSERT INTO fact_sales VALUES (10,1,5,10),(10,2,1,120),(11,3,2,40),(12,1,3,6);\nSELECT p.category, sum(f.revenue) AS revenue, sum(f.qty) AS units\nFROM fact_sales f JOIN dim_product p USING(product_id) GROUP BY p.category ORDER BY revenue DESC;",
+       "lang": "sql",
+       "output": "furniture | 160.0 | 3\noffice | 16.0 | 8"
+      }
+     ],
+     "example": "Sales are summed from a table with mixed grain, and totals are wrong by the number of lines per order.",
+     "resources": [
+      {
+       "id": "postgres-tutorial",
+       "use": "Review joins and aggregates"
+      },
+      {
+       "id": "cs50-sql",
+       "use": "Study database design"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-1-1-e1",
+       "task": "Design a star schema for a library and state the grain in one line.",
+       "check": "Every column fits the grain."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "dbeaver"
+     ],
+     "skills": [
+      "Dimensional modelling",
+      "Warehouse design"
+     ],
+     "assessment": [
+      {
+       "id": "de-1-1-q1",
+       "kind": "number",
+       "prompt": "Revenue rows of 10, 120, 40 and 6 give which total?",
+       "answer": 176,
+       "tolerance": 0,
+       "why": "Add the four rows."
+      },
+      {
+       "id": "de-1-1-q2",
+       "kind": "choice",
+       "prompt": "What does the grain describe?",
+       "options": [
+        "What one fact row represents",
+        "The disk size in most cases under normal conditions",
+        "The server name"
+       ],
+       "answer": 0,
+       "why": "It fixes the meaning of every row."
+      },
+      {
+       "id": "de-1-1-q3",
+       "kind": "choice",
+       "prompt": "What goes in a dimension table?",
+       "options": [
+        "Raw logs in most cases under normal conditions",
+        "Passwords",
+        "Descriptions such as product or customer"
+       ],
+       "answer": 2,
+       "why": "They describe the context of facts."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Slowly changing dimensions.",
+     "replaces": [
+      "data-engineering-m2"
+     ]
+    },
+    {
+     "id": "de-1-scd-dimensions",
+     "title": "Slowly changing dimensions",
+     "why": "Customers move and products change, and reports must show history as it was.",
+     "hours": 3,
+     "prerequisites": [
+      "de-1-star-schema"
+     ],
+     "objectives": [
+      "Compare type 1 and type 2 changes",
+      "Add valid-from and valid-to columns",
+      "Query the version valid at a date"
+     ],
+     "topics": [
+      "SCD type 1",
+      "SCD type 2",
+      "Surrogate key"
+     ],
+     "terms": [
+      {
+       "term": "SCD type 1",
+       "meaning": "Overwrite the old value."
+      },
+      {
+       "term": "SCD type 2",
+       "meaning": "Add a new row and keep the old one with dates."
+      },
+      {
+       "term": "Surrogate key",
+       "meaning": "A generated key that identifies a version of a row."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "If a customer moves from one city to another, type 1 overwrites the city and old reports change, while type 2 closes the old row with an end date and adds a new row. Each version gets its own surrogate key, and facts refer to the key that was valid when they happened. To find the current row, filter on the open end date."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample applies a type 2 change. Change the values in the slowly changing dimensions sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"CREATE TABLE dim_cust(sk INTEGER PRIMARY KEY, cust_id INT, city TEXT, valid_from TEXT, valid_to TEXT); INSERT INTO dim_cust(cust_id, city, valid_from, valid_to) VALUES (7, 'Lahore', '2025-01-01', '9999-12-31');\")\ndef change(cust, city, day):\n    with db:\n        db.execute(\"UPDATE dim_cust SET valid_to = ? WHERE cust_id = ? AND valid_to = '9999-12-31'\", (day, cust))\n        db.execute(\"INSERT INTO dim_cust(cust_id, city, valid_from, valid_to) VALUES (?, ?, ?, '9999-12-31')\", (cust, city, day))\nchange(7, \"Karachi\", \"2026-06-01\")\nprint(db.execute(\"SELECT city FROM dim_cust WHERE cust_id = 7 AND '2026-01-15' BETWEEN valid_from AND valid_to AND valid_to > '2026-01-15'\").fetchall(), db.execute(\"SELECT count(*) FROM dim_cust\").fetchone())",
+       "lang": "python",
+       "output": "[('Lahore',)] (2,)"
+      }
+     ],
+     "example": "A report of sales by region changes after a salesperson is reassigned, because the old region was overwritten.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read about date ranges"
+      },
+      {
+       "id": "dbt-docs",
+       "use": "See snapshots in the docs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-1-2-e1",
+       "task": "Describe which attributes of your own data need history and which can be overwritten.",
+       "check": "You choose type 1 or 2 for each."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "History in dimensions",
+      "SQL updates"
+     ],
+     "assessment": [
+      {
+       "id": "de-1-2-q1",
+       "kind": "number",
+       "prompt": "A customer changes city twice. How many rows exist for the customer with type 2?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "The original plus two changes."
+      },
+      {
+       "id": "de-1-2-q2",
+       "kind": "choice",
+       "prompt": "What does type 1 do?",
+       "options": [
+        "Keeps history in most cases",
+        "Overwrites the old value",
+        "Deletes the customer"
+       ],
+       "answer": 1,
+       "why": "Old reports then change."
+      },
+      {
+       "id": "de-1-2-q3",
+       "kind": "choice",
+       "prompt": "Why use a surrogate key?",
+       "options": [
+        "It is secret",
+        "It is shorter in most cases under normal conditions",
+        "Each version needs its own identity"
+       ],
+       "answer": 2,
+       "why": "Facts must point to a version."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Extraction from APIs with pagination and retries."
+    },
+    {
+     "id": "de-1-extraction-retries",
+     "title": "Extraction from APIs with pagination and retries",
+     "why": "APIs fail, slow down and return data in pages, so extraction must be patient and careful.",
+     "hours": 3,
+     "prerequisites": [
+      "de-1-scd-dimensions"
+     ],
+     "objectives": [
+      "Page through results",
+      "Retry with backoff",
+      "Respect rate limits"
+     ],
+     "topics": [
+      "Pagination",
+      "Backoff",
+      "Rate limit"
+     ],
+     "terms": [
+      {
+       "term": "Pagination",
+       "meaning": "Returning results in pages."
+      },
+      {
+       "term": "Backoff",
+       "meaning": "Waiting longer after each failed try."
+      },
+      {
+       "term": "Rate limit",
+       "meaning": "A limit on the number of requests."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Request one page at a time and follow the cursor until it is empty, and save the cursor so that a restart continues instead of beginning again. When a call fails with a temporary error, wait and retry with a growing delay, and add some random jitter so that many jobs do not retry together. Respect the limits and the terms of the provider, and keep the secret key outside the code."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample pages through a fake API that fails twice. Change the values in the extraction from apis with pagination and retries sample and run it again to see how the result moves."
+       ],
+       "code": "import random\nrandom.seed(1)\ndata = list(range(1, 26)); calls = {\"n\": 0}\ndef api(cursor, size=10):\n    calls[\"n\"] += 1\n    if calls[\"n\"] in (2, 3): raise TimeoutError(\"temporary\")\n    return data[cursor:cursor + size], (cursor + size if cursor + size < len(data) else None)\ndef fetch():\n    out, cur, waits = [], 0, []\n    while cur is not None:\n        for attempt in range(5):\n            try: page, cur_next = api(cur); break\n            except TimeoutError: waits.append(2 ** attempt)\n        out += page; cur = cur_next\n    return out, waits\nrows, waits = fetch(); print(len(rows), \"rows | waits:\", waits)",
+       "lang": "python",
+       "output": "25 rows | waits: [1, 2]"
+      }
+     ],
+     "example": "An extractor restarts from page one after every crash and takes six hours instead of one, and a saved cursor would have fixed it.",
+     "resources": [
+      {
+       "id": "fastapi-tutorial",
+       "use": "See how APIs are built"
+      },
+      {
+       "id": "python-tutorial",
+       "use": "Read about exceptions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-1-3-e1",
+       "task": "Write the steps of an extractor that survives a crash in the middle of a run.",
+       "check": "It stores the cursor after each page."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "API extraction",
+      "Resilience"
+     ],
+     "assessment": [
+      {
+       "id": "de-1-3-q1",
+       "kind": "number",
+       "prompt": "25 rows in pages of 10 need how many pages?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Ten, ten and five."
+      },
+      {
+       "id": "de-1-3-q2",
+       "kind": "choice",
+       "prompt": "Why add jitter to retries?",
+       "options": [
+        "Jobs do not retry at the same moment",
+        "It hides errors",
+        "It is faster in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It spreads the load."
+      },
+      {
+       "id": "de-1-3-q3",
+       "kind": "choice",
+       "prompt": "Where should the API key live?",
+       "options": [
+        "Outside the code",
+        "In the repository",
+        "In a comment"
+       ],
+       "answer": 0,
+       "why": "Secrets must not be committed."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Idempotent loads."
+    }
+   ],
+   "projects": [
+    {
+     "id": "de-p1-first-warehouse",
+     "title": "A small warehouse: files in, star schema out",
+     "hours": 12,
+     "problem": "Load CSV and JSON files into raw tables, build a star schema with a type 2 dimension and answer five business questions with SQL and tests on counts.",
+     "useCase": "It shows the whole path from source to a model that people can query.",
+     "skills": [
+      "Python and SQL",
+      "Modelling",
+      "Testing"
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "materials": "Python, SQLite or PostgreSQL.",
+     "requires": [
+      "de-1-extraction-retries"
+     ],
+     "steps": [
+      {
+       "title": "Pick the sources",
+       "detail": "Choose two public files and describe each field."
+      },
+      {
+       "title": "Load the raw tables",
+       "detail": "Use a transaction and check counts."
+      },
+      {
+       "title": "State the grain",
+       "detail": "Write it down and design the dimensions."
+      },
+      {
+       "title": "Build the star schema",
+       "detail": "Fact table, three dimensions and one type 2 dimension."
+      },
+      {
+       "title": "Answer five questions",
+       "detail": "Write queries and compare totals with the raw data."
+      },
+      {
+       "title": "Write the notes",
+       "detail": "How to rerun everything and what the tests check."
+      }
+     ],
+     "deliverables": [
+      "The scripts",
+      "The queries",
+      "The notes"
+     ],
+     "expected": "Totals in the star schema match the raw data and the pipeline can be rerun from scratch.",
+     "rubric": [
+      {
+       "criterion": "Raw load is safe",
+       "weight": 25,
+       "full": "Transaction and counts."
+      },
+      {
+       "criterion": "Model fits the grain",
+       "weight": 25,
+       "full": "No mixed grain."
+      },
+      {
+       "criterion": "History is handled",
+       "weight": 25,
+       "full": "Type 2 works."
+      },
+      {
+       "criterion": "Tests and notes",
+       "weight": 25,
+       "full": "Reproducible."
+      }
+     ],
+     "mistakes": [
+      "Mixing grains in one fact table",
+      "Overwriting history by mistake"
+     ],
+     "extensions": [
+      "Add a date dimension"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository with sample data.",
+     "interview": "Explain your grain and one decision you regret."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can load data safely and repeatedly, and transform it with tests.",
+   "modules": [
+    {
+     "id": "de-2-idempotent-loads",
+     "title": "Idempotent loads",
+     "why": "A job that can be run twice without harm is far easier to operate.",
+     "hours": 3,
+     "prerequisites": [
+      "de-1-extraction-retries"
+     ],
+     "objectives": [
+      "Explain idempotency",
+      "Use upsert and delete-and-reload",
+      "Prove that two runs give the same result"
+     ],
+     "topics": [
+      "Idempotent",
+      "Upsert",
+      "Natural key"
+     ],
+     "terms": [
+      {
+       "term": "Idempotent",
+       "meaning": "Running again gives the same result as running once."
+      },
+      {
+       "term": "Upsert",
+       "meaning": "Update the row if it exists, otherwise insert it."
+      },
+      {
+       "term": "Natural key",
+       "meaning": "A key that comes from the data itself."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Retries and reruns are normal in pipelines, so a load must not create duplicates when it runs twice. Use a key and an upsert, or delete the partition of the day and load it again inside one transaction. Prove it by running the job twice and comparing the row counts and a checksum."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample loads the same batch twice and keeps one copy of each row. Change the values in the idempotent loads sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); db.execute(\"CREATE TABLE t(id INTEGER PRIMARY KEY, v REAL)\")\nbatch = [(1, 1.5), (2, 2.5), (3, 4.0)]\ndef load():\n    with db: db.executemany(\"INSERT INTO t VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET v = excluded.v\", batch)\nload(); load()\nprint(db.execute(\"SELECT count(*), sum(v) FROM t\").fetchone())",
+       "lang": "python",
+       "output": "(3, 8.0)"
+      }
+     ],
+     "example": "A retry after a timeout doubles yesterday revenue because the load used plain inserts.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read about INSERT ON CONFLICT"
+      },
+      {
+       "id": "airflow-docs",
+       "use": "Read about retries and idempotence"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-2-1-e1",
+       "task": "Run your own loader twice and show that counts and sums do not change.",
+       "check": "You record both runs."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Idempotent design",
+      "Upserts"
+     ],
+     "assessment": [
+      {
+       "id": "de-2-1-q1",
+       "kind": "number",
+       "prompt": "A batch of 3 rows is loaded twice with an upsert. How many rows are in the table?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "The second run updates the same keys."
+      },
+      {
+       "id": "de-2-1-q2",
+       "kind": "choice",
+       "prompt": "What breaks idempotency?",
+       "options": [
+        "Transactions",
+        "Upserts in most cases under normal conditions",
+        "Plain inserts without a key"
+       ],
+       "answer": 2,
+       "why": "Duplicates appear on rerun."
+      },
+      {
+       "id": "de-2-1-q3",
+       "kind": "choice",
+       "prompt": "How do you prove it?",
+       "options": [
+        "Read the code once in most cases",
+        "Run twice and compare",
+        "Hope"
+       ],
+       "answer": 1,
+       "why": "Compare counts and a checksum."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Incremental loads and watermarks."
+    },
+    {
+     "id": "de-2-incremental-loads",
+     "title": "Incremental loads and watermarks",
+     "why": "Loading everything every night does not scale, so pipelines load only what changed.",
+     "hours": 3,
+     "prerequisites": [
+      "de-2-idempotent-loads"
+     ],
+     "objectives": [
+      "Use a high-watermark column",
+      "Handle late data with an overlap",
+      "Compare full and incremental cost"
+     ],
+     "topics": [
+      "Watermark",
+      "Late data",
+      "Overlap"
+     ],
+     "terms": [
+      {
+       "term": "Watermark",
+       "meaning": "The largest timestamp that has been loaded."
+      },
+      {
+       "term": "Late data",
+       "meaning": "Records that arrive after their time."
+      },
+      {
+       "term": "Overlap",
+       "meaning": "Reading a bit before the watermark to catch late rows."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Store the highest updated-at time that you loaded and ask the source only for rows after it. Because some rows arrive late, read from a little before the watermark and let the upsert remove the duplicates. An incremental job moves a small share of the data, so its cost depends on change volume and not on table size. Occasionally run a full comparison to catch rows that were missed."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample moves only new rows and counts the work. Change the values in the incremental loads and watermarks sample and run it again to see how the result moves."
+       ],
+       "code": "src = [(i, f\"2026-12-{(i % 27) + 1:02d}\") for i in range(1, 2001)]\nwatermark = \"2026-12-24\"; overlap_days = 1\ncut = f\"2026-12-{int(watermark[-2:]) - overlap_days:02d}\"\nmoved = [r for r in src if r[1] >= cut]\nprint(\"full load rows:\", len(src), \"| incremental rows:\", len(moved), \"| share:\", round(len(moved) / len(src) * 100, 1), \"%\")",
+       "lang": "python",
+       "output": "full load rows: 2000 | incremental rows: 370 | share: 18.5 %"
+      }
+     ],
+     "example": "A nightly full load takes nine hours and grows each month, and an incremental load finishes in ten minutes.",
+     "resources": [
+      {
+       "id": "de-zoomcamp",
+       "use": "Study the batch processing modules"
+      },
+      {
+       "id": "airflow-docs",
+       "use": "See backfills and schedules"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-2-2-e1",
+       "task": "Choose a watermark column for a table of your own and say what could go wrong with it.",
+       "check": "You name one case of late or deleted rows."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Incremental loading",
+      "Late data"
+     ],
+     "assessment": [
+      {
+       "id": "de-2-2-q1",
+       "kind": "number",
+       "prompt": "A table has 2,000 rows and 5 percent change daily. How many rows is the daily incremental load?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "Five percent of the rows."
+      },
+      {
+       "id": "de-2-2-q2",
+       "kind": "choice",
+       "prompt": "Why read before the watermark?",
+       "options": [
+        "Late rows are caught",
+        "It deletes data",
+        "It is shorter in most cases"
+       ],
+       "answer": 0,
+       "why": "Overlap with upsert is safe."
+      },
+      {
+       "id": "de-2-2-q3",
+       "kind": "choice",
+       "prompt": "What can a watermark not detect?",
+       "options": [
+        "Deleted rows",
+        "New rows",
+        "Updated rows"
+       ],
+       "answer": 0,
+       "why": "Deletes leave nothing to read."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Transformations and tests in SQL."
+    },
+    {
+     "id": "de-2-transformations-tests",
+     "title": "Transformations and tests in SQL",
+     "why": "Models built in layers with tests catch bad data before anyone sees it.",
+     "hours": 3,
+     "prerequisites": [
+      "de-2-incremental-loads"
+     ],
+     "objectives": [
+      "Layer raw, staging and mart models",
+      "Write tests for keys and values",
+      "Document models"
+     ],
+     "topics": [
+      "Staging model",
+      "Mart",
+      "Test"
+     ],
+     "terms": [
+      {
+       "term": "Staging model",
+       "meaning": "A cleaned copy of a raw table."
+      },
+      {
+       "term": "Mart",
+       "meaning": "A model built for one business area."
+      },
+      {
+       "term": "Test",
+       "meaning": "A check that a rule about the data holds."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Keep the raw data as it arrived, clean and rename it in staging models and build marts for business questions on top. Tools such as dbt run these models in order and test them: a column should be unique, never empty, in a list of values or refer to another table. A failing test stops the run, so bad data does not reach the reports."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs three tests on a table and fails on bad rows. Change the values in the transformations and tests in sql sample and run it again to see how the result moves."
+       ],
+       "code": "rows = [{\"id\": 1, \"status\": \"paid\", \"amt\": 10}, {\"id\": 2, \"status\": \"paid\", \"amt\": -5}, {\"id\": 2, \"status\": \"lost\", \"amt\": 3}, {\"id\": 4, \"status\": None, \"amt\": 8}]\ntests = {\"unique id\": len({r[\"id\"] for r in rows}) == len(rows), \"no null status\": all(r[\"status\"] for r in rows), \"amount >= 0\": all(r[\"amt\"] >= 0 for r in rows)}\nprint(tests, \"-> STOP\" if not all(tests.values()) else \"-> go\")",
+       "lang": "python",
+       "output": "{'unique id': False, 'no null status': False, 'amount >= 0': False} -> STOP"
+      }
+     ],
+     "example": "A duplicate customer id doubles revenue in the dashboard, and a unique test would have stopped the run.",
+     "resources": [
+      {
+       "id": "dbt-docs",
+       "use": "Read the guide on models and tests"
+      },
+      {
+       "id": "gx-docs",
+       "use": "See expectation style checks"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-2-3-e1",
+       "task": "Write five tests for a table of your own and run them on data that you broke on purpose.",
+       "check": "Each broken rule is detected."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "skills": [
+      "SQL modelling",
+      "Data tests"
+     ],
+     "assessment": [
+      {
+       "id": "de-2-3-q1",
+       "kind": "number",
+       "prompt": "Four rows have the ids 1, 2, 2 and 4. How many duplicate rows exist?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Four rows but three distinct ids."
+      },
+      {
+       "id": "de-2-3-q2",
+       "kind": "choice",
+       "prompt": "What happens when a test fails?",
+       "options": [
+        "The run stops",
+        "The data is deleted",
+        "The test is ignored"
+       ],
+       "answer": 0,
+       "why": "Bad data must not move on."
+      },
+      {
+       "id": "de-2-3-q3",
+       "kind": "choice",
+       "prompt": "What is a staging model?",
+       "options": [
+        "A backup",
+        "A chart in most cases under normal conditions",
+        "A cleaned copy of raw data"
+       ],
+       "answer": 2,
+       "why": "It standardises names and types."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Orchestration and dependency graphs.",
+     "replaces": [
+      "data-engineering-m3"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "de-p2-incremental-pipeline",
+     "title": "An incremental pipeline with tests and a rerun proof",
+     "hours": 12,
+     "problem": "Build a pipeline that extracts from a paged source, loads incrementally with a watermark, transforms with tests and proves idempotency.",
+     "useCase": "It shows the habits that employers value most: repeatable and tested loads.",
+     "skills": [
+      "Incremental loads",
+      "Idempotency",
+      "Testing"
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "materials": "Python and PostgreSQL.",
+     "requires": [
+      "de-2-transformations-tests"
+     ],
+     "steps": [
+      {
+       "title": "Create the source",
+       "detail": "A small paged API or files that gain new rows each day."
+      },
+      {
+       "title": "Extract with retries",
+       "detail": "Save a cursor and simulate two failures."
+      },
+      {
+       "title": "Load incrementally",
+       "detail": "Use a watermark with an overlap and an upsert."
+      },
+      {
+       "title": "Transform and test",
+       "detail": "Staging model, a mart and five tests."
+      },
+      {
+       "title": "Prove idempotency",
+       "detail": "Run twice, compare counts and a checksum."
+      },
+      {
+       "title": "Write the runbook",
+       "detail": "What to do when a run fails halfway."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The test results",
+      "The runbook"
+     ],
+     "expected": "Two runs give the same data and a broken row makes a test fail.",
+     "rubric": [
+      {
+       "criterion": "Extraction is resilient",
+       "weight": 25,
+       "full": "Retries and cursor."
+      },
+      {
+       "criterion": "Load is idempotent",
+       "weight": 30,
+       "full": "Proof."
+      },
+      {
+       "criterion": "Tests are meaningful",
+       "weight": 25,
+       "full": "Catch real faults."
+      },
+      {
+       "criterion": "Runbook is usable",
+       "weight": 20,
+       "full": "Clear steps."
+      }
+     ],
+     "mistakes": [
+      "Plain inserts without a key",
+      "Tests that never fail"
+     ],
+     "extensions": [
+      "Add late data on purpose"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository with sample data.",
+     "interview": "Explain how you handle deleted rows."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can orchestrate jobs, keep data quality high and run pipelines in containers.",
+   "modules": [
+    {
+     "id": "de-3-orchestration-dag",
+     "title": "Orchestration and dependency graphs",
+     "why": "Jobs depend on each other, and a scheduler runs them in the right order and retries failures.",
+     "hours": 3,
+     "prerequisites": [
+      "de-2-transformations-tests"
+     ],
+     "objectives": [
+      "Describe a DAG",
+      "Write a small dependency runner",
+      "Explain retries, backfills and schedules"
+     ],
+     "topics": [
+      "DAG",
+      "Backfill",
+      "Scheduler"
+     ],
+     "terms": [
+      {
+       "term": "DAG",
+       "meaning": "A directed acyclic graph of tasks and their dependencies."
+      },
+      {
+       "term": "Backfill",
+       "meaning": "Running a job for past dates."
+      },
+      {
+       "term": "Scheduler",
+       "meaning": "A program that starts jobs on time or on events."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A DAG says that task C needs A and B. The orchestrator runs ready tasks, retries failures and records their state, and a cycle is an error because nothing could start. Schedules refer to the data interval that a run covers, not to the time when it runs, which makes backfills simple. Tools such as Airflow provide this, but the idea fits in a few lines."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample orders tasks with a topological sort and detects a cycle. Change the values in the orchestration and dependency graphs sample and run it again to see how the result moves."
+       ],
+       "code": "deps = {\"extract\": [], \"clean\": [\"extract\"], \"model\": [\"clean\"], \"report\": [\"model\", \"quality\"], \"quality\": [\"clean\"]}\ndef order(deps):\n    done, out = set(), []\n    while len(done) < len(deps):\n        ready = [t for t in deps if t not in done and all(d in done for d in deps[t])]\n        if not ready: raise ValueError(\"cycle\")\n        for t in sorted(ready): done.add(t); out.append(t)\n    return out\nprint(order(deps))\ntry: order({\"a\": [\"b\"], \"b\": [\"a\"]})\nexcept ValueError as e: print(\"error:\", e)",
+       "lang": "python",
+       "output": "['extract', 'clean', 'model', 'quality', 'report']\nerror: cycle"
+      }
+     ],
+     "example": "A report runs before its data is loaded because two jobs were scheduled by the clock, and dependencies would have ordered them.",
+     "resources": [
+      {
+       "id": "airflow-docs",
+       "use": "Read the core concepts"
+      },
+      {
+       "id": "de-zoomcamp",
+       "use": "Follow the orchestration module"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-3-1-e1",
+       "task": "Draw the DAG of a pipeline of yours and mark which tasks can run in parallel.",
+       "check": "At least two tasks run in parallel."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "skills": [
+      "Orchestration",
+      "DAG design"
+     ],
+     "assessment": [
+      {
+       "id": "de-3-1-q1",
+       "kind": "number",
+       "prompt": "A DAG has 5 tasks and 2 can run in parallel at one step. What is the smallest number of steps?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Extract, clean, then two together, then report: four steps."
+      },
+      {
+       "id": "de-3-1-q2",
+       "kind": "choice",
+       "prompt": "What is a backfill?",
+       "options": [
+        "Running a job for past dates",
+        "A copy of code",
+        "A faster disk in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It fills in older data intervals."
+      },
+      {
+       "id": "de-3-1-q3",
+       "kind": "choice",
+       "prompt": "Why is a cycle an error?",
+       "options": [
+        "No task could start",
+        "It uses memory",
+        "It is slow in most cases"
+       ],
+       "answer": 0,
+       "why": "Each task waits for another."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Data quality checks and monitoring.",
+     "replaces": [
+      "data-engineering-m4"
+     ]
+    },
+    {
+     "id": "de-3-data-quality",
+     "title": "Data quality checks and monitoring",
+     "why": "Data that is late, missing or wrong is worse than no data, because people trust it.",
+     "hours": 3,
+     "prerequisites": [
+      "de-3-orchestration-dag"
+     ],
+     "objectives": [
+      "Measure freshness, volume and validity",
+      "Set thresholds and alerts",
+      "Quarantine bad rows"
+     ],
+     "topics": [
+      "Freshness",
+      "Volume check",
+      "Quarantine"
+     ],
+     "terms": [
+      {
+       "term": "Freshness",
+       "meaning": "How recently the data was updated."
+      },
+      {
+       "term": "Volume check",
+       "meaning": "A check of the number of rows against what is normal."
+      },
+      {
+       "term": "Quarantine",
+       "meaning": "A separate place for rows that failed checks."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Check that data arrived on time, that the row count is close to what is normal, that values are valid and that totals match the source. Instead of dropping bad rows silently, write them to a quarantine table with the reason, so that someone can fix the cause. Alert when a check fails, and keep the thresholds in code so that changes are reviewed."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks volume against a normal range. Change the values in the data quality checks and monitoring sample and run it again to see how the result moves."
+       ],
+       "code": "history = [10100, 9900, 10250, 10050, 9950, 10200, 10000]\nmean = sum(history) / len(history); sd = (sum((x - mean) ** 2 for x in history) / (len(history) - 1)) ** 0.5\ntoday = 6100\nprint(\"mean:\", round(mean), \"sd:\", round(sd), \"z:\", round((today - mean) / sd, 1), \"->\", \"ALERT\" if abs(today - mean) > 3 * sd else \"ok\")",
+       "lang": "python",
+       "output": "mean: 10064 sd: 128 z: -30.9 -> ALERT"
+      }
+     ],
+     "example": "A source silently sends half the usual rows for three days and nobody notices until a monthly report is wrong, and a volume check would have caught it on day one.",
+     "resources": [
+      {
+       "id": "gx-docs",
+       "use": "Read how expectations are written"
+      },
+      {
+       "id": "grafana-docs",
+       "use": "See dashboards for checks"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-3-2-e1",
+       "task": "Write four checks for a table of yours and the threshold for each.",
+       "check": "One check is about freshness."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Data quality",
+      "Monitoring"
+     ],
+     "assessment": [
+      {
+       "id": "de-3-2-q1",
+       "kind": "number",
+       "prompt": "The normal volume is 10,000 rows and today there are 6,100. How many rows are missing?",
+       "answer": 3900,
+       "tolerance": 0,
+       "why": "Normal minus actual."
+      },
+      {
+       "id": "de-3-2-q2",
+       "kind": "choice",
+       "prompt": "What should you do with rows that fail validation?",
+       "options": [
+        "Quarantine them with the reason",
+        "Fix them at random",
+        "Drop them silently in most cases"
+       ],
+       "answer": 0,
+       "why": "Someone must find the cause."
+      },
+      {
+       "id": "de-3-2-q3",
+       "kind": "choice",
+       "prompt": "What does freshness measure?",
+       "options": [
+        "How recently data was updated",
+        "Disk age in most cases under normal conditions",
+        "Row width"
+       ],
+       "answer": 0,
+       "why": "Late data misleads users."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Containers and reproducible environments."
+    },
+    {
+     "id": "de-3-docker-environments",
+     "title": "Containers and reproducible environments",
+     "why": "A pipeline that runs only on one laptop is a risk, so the environment is described and packaged.",
+     "hours": 3,
+     "prerequisites": [
+      "de-3-data-quality"
+     ],
+     "objectives": [
+      "Write a Dockerfile for a job",
+      "Pin dependencies",
+      "Pass configuration safely"
+     ],
+     "topics": [
+      "Image",
+      "Pinned version",
+      "Environment variable"
+     ],
+     "terms": [
+      {
+       "term": "Image",
+       "meaning": "A packaged environment for running a program."
+      },
+      {
+       "term": "Pinned version",
+       "meaning": "A dependency fixed to an exact version."
+      },
+      {
+       "term": "Environment variable",
+       "meaning": "A setting that is passed to a program from outside."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A container image bundles the code, the runtime and the libraries, so the job behaves the same on every machine. Pin the versions of dependencies and the base image, keep secrets out of the image and pass them as environment variables or from a secret store. A small image builds and starts faster and has fewer parts to attack. The example is shown and not run."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The Dockerfile packages a small job. Change the values in the containers and reproducible environments sample and run it again to see how the result moves."
+       ],
+       "code": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY job.py .\nENV TZ=UTC\nUSER nobody\nCMD [\"python\", \"job.py\"]",
+       "lang": "dockerfile"
+      }
+     ],
+     "example": "A job fails in production because a library updated overnight, and pinned versions would have kept the old behaviour.",
+     "resources": [
+      {
+       "id": "docker-docs",
+       "use": "Read the best practices"
+      },
+      {
+       "id": "pro-git",
+       "use": "Review version control"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-3-3-e1",
+       "task": "Write a requirements file with pinned versions and explain why each pin helps.",
+       "check": "A rebuild gives the same environment."
+      }
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "python"
+     ],
+     "skills": [
+      "Containers",
+      "Reproducibility"
+     ],
+     "assessment": [
+      {
+       "id": "de-3-3-q1",
+       "kind": "number",
+       "prompt": "An image has 5 layers of 120 MB each. What is the total size in MB?",
+       "answer": 600,
+       "tolerance": 0,
+       "why": "Layers add up. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "de-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why pin versions?",
+       "options": [
+        "Builds are repeatable",
+        "It makes them shorter",
+        "It hides errors"
+       ],
+       "answer": 0,
+       "why": "Updates cannot change behaviour silently."
+      },
+      {
+       "id": "de-3-3-q3",
+       "kind": "choice",
+       "prompt": "Where do secrets belong?",
+       "options": [
+        "Outside the image",
+        "In the repository",
+        "In the Dockerfile"
+       ],
+       "answer": 0,
+       "why": "Images can be shared and read."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Warehouses, lakes and partitions."
+    }
+   ],
+   "projects": [
+    {
+     "id": "de-p3-orchestrated-quality-pipeline",
+     "title": "An orchestrated pipeline with quality checks in a container",
+     "hours": 12,
+     "problem": "Package a pipeline in a container, run it with a small dependency runner or Airflow, add quality checks with a quarantine table and alerts, and run a backfill.",
+     "useCase": "It shows mid-level engineering: orchestration, quality and reproducibility.",
+     "skills": [
+      "Orchestration",
+      "Data quality",
+      "Containers"
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "python"
+     ],
+     "materials": "Docker and Python.",
+     "requires": [
+      "de-3-docker-environments"
+     ],
+     "steps": [
+      {
+       "title": "Describe the DAG",
+       "detail": "Tasks, dependencies and the data interval of a run."
+      },
+      {
+       "title": "Package the job",
+       "detail": "A Dockerfile with pinned dependencies."
+      },
+      {
+       "title": "Write the runner",
+       "detail": "A scheduler or Airflow DAG with retries."
+      },
+      {
+       "title": "Add quality checks",
+       "detail": "Freshness, volume and validity with a quarantine table."
+      },
+      {
+       "title": "Run a backfill",
+       "detail": "Process a week of past dates and compare counts."
+      },
+      {
+       "title": "Simulate failures",
+       "detail": "Break a source and show the alert and the quarantine."
+      }
+     ],
+     "deliverables": [
+      "The container files",
+      "The DAG",
+      "The quality report"
+     ],
+     "expected": "A broken source produces an alert and a quarantine, and the backfill gives the same results as daily runs.",
+     "rubric": [
+      {
+       "criterion": "DAG and retries are correct",
+       "weight": 25,
+       "full": "Order and retry."
+      },
+      {
+       "criterion": "Quality checks catch faults",
+       "weight": 30,
+       "full": "Alert shown."
+      },
+      {
+       "criterion": "Environment is reproducible",
+       "weight": 20,
+       "full": "Pinned and packaged."
+      },
+      {
+       "criterion": "Backfill is verified",
+       "weight": 25,
+       "full": "Counts match."
+      }
+     ],
+     "mistakes": [
+      "Running jobs by clock time only",
+      "Dropping bad rows silently"
+     ],
+     "extensions": [
+      "Add a data freshness dashboard"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and report.",
+     "interview": "Explain how a late run is handled."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can design stores for large data, handle streams and change schemas safely.",
+   "modules": [
+    {
+     "id": "de-4-warehouse-lake-partitions",
+     "title": "Warehouses, lakes and partitions",
+     "why": "Where and how you store data decides cost and speed, and partitions keep queries from reading everything.",
+     "hours": 3,
+     "prerequisites": [
+      "de-3-docker-environments"
+     ],
+     "objectives": [
+      "Compare a warehouse and a lake",
+      "Partition data by date",
+      "Estimate scanned data and cost"
+     ],
+     "topics": [
+      "Data lake",
+      "Partition",
+      "Table format"
+     ],
+     "terms": [
+      {
+       "term": "Data lake",
+       "meaning": "Cheap storage of files in many formats."
+      },
+      {
+       "term": "Partition",
+       "meaning": "A part of a table kept apart, often by date."
+      },
+      {
+       "term": "Table format",
+       "meaning": "A layer such as Iceberg or Delta that adds tables to files."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A warehouse offers fast SQL on managed tables, and a lake stores raw files cheaply and flexibly. Table formats add transactions and schema changes to files in a lake. Partitioning by date means that a query for one day reads one part instead of the whole table, which cuts time and, in many services, the bill that is based on data scanned. Too many tiny files hurt, so compact them."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares data scanned with and without partitions. Change the values in the warehouses, lakes and partitions sample and run it again to see how the result moves."
+       ],
+       "code": "days, gb_per_day, price_per_tb = 365, 8, 5.0\nfull = days * gb_per_day / 1000\none_week = 7 * gb_per_day / 1000\nprint(\"scan whole year:\", full, \"TB cost\", round(full * price_per_tb, 2), \"| scan one week with partitions:\", one_week, \"TB cost\", round(one_week * price_per_tb, 3))",
+       "lang": "python",
+       "output": "scan whole year: 2.92 TB cost 14.6 | scan one week with partitions: 0.056 TB cost 0.28"
+      }
+     ],
+     "example": "A dashboard scans three years of data to show last week, and date partitions cut the cost by 99 percent.",
+     "resources": [
+      {
+       "id": "iceberg-docs",
+       "use": "Read the table format overview"
+      },
+      {
+       "id": "delta-docs",
+       "use": "See the transaction log idea"
+      },
+      {
+       "id": "trino-docs",
+       "use": "Study query engines on lakes"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-4-1-e1",
+       "task": "Choose a partition column for a table of yours and say what query it speeds up and what it makes slower.",
+       "check": "You name a bad choice."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Lakes and warehouses",
+      "Partitioning"
+     ],
+     "assessment": [
+      {
+       "id": "de-4-1-q1",
+       "kind": "number",
+       "prompt": "A year of 8 GB per day is how many GB?",
+       "answer": 2920,
+       "tolerance": 0,
+       "why": "Days times size."
+      },
+      {
+       "id": "de-4-1-q2",
+       "kind": "choice",
+       "prompt": "What does partitioning by date help?",
+       "options": [
+        "Disks become faster",
+        "Writes become impossible in most cases",
+        "Queries for a period read less"
+       ],
+       "answer": 2,
+       "why": "Only the needed parts are scanned."
+      },
+      {
+       "id": "de-4-1-q3",
+       "kind": "choice",
+       "prompt": "Why compact small files?",
+       "options": [
+        "They are illegal in most cases",
+        "Many tiny files slow queries",
+        "They use colour"
+       ],
+       "answer": 1,
+       "why": "Overhead per file adds up."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Distributed processing basics.",
+     "replaces": [
+      "data-engineering-m5"
+     ]
+    },
+    {
+     "id": "de-4-distributed-processing",
+     "title": "Distributed processing basics",
+     "why": "When data does not fit on one machine, work is split into tasks, and moving data between machines is the main cost.",
+     "hours": 3,
+     "prerequisites": [
+      "de-4-warehouse-lake-partitions"
+     ],
+     "objectives": [
+      "Describe map and reduce steps",
+      "Explain a shuffle",
+      "Decide when one machine is enough"
+     ],
+     "topics": [
+      "Partition of data",
+      "Shuffle",
+      "Skew"
+     ],
+     "terms": [
+      {
+       "term": "Partition of data",
+       "meaning": "A chunk of data processed by one task."
+      },
+      {
+       "term": "Shuffle",
+       "meaning": "Moving data between machines to group it."
+      },
+      {
+       "term": "Skew",
+       "meaning": "Uneven chunks that leave some tasks much slower."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Engines such as Spark split a dataset into chunks, apply the same function to each chunk in parallel and combine the results. A grouping needs a shuffle, which sends rows with the same key to the same machine over the network and is usually the slowest step. Skew, where one key holds most rows, leaves one task running long. If the data fits in memory of one machine, a single process is simpler and often faster."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a word count with chunks and a combine step, and checks for skew. Change the values in the distributed processing basics sample and run it again to see how the result moves."
+       ],
+       "code": "from collections import Counter\ntext = (\"data pipeline data lake data \" * 4 + \"stream \" * 2).split()\nchunks = [text[i::3] for i in range(3)]\npartial = [Counter(c) for c in chunks]\ntotal = sum(partial, Counter())\nprint(total.most_common(3), \"| chunk sizes:\", [len(c) for c in chunks], \"| max/avg:\", round(max(map(len, chunks)) / (len(text) / 3), 2))",
+       "lang": "python",
+       "output": "[('data', 12), ('lake', 4), ('pipeline', 4)] | chunk sizes: [8, 7, 7] | max/avg: 1.09"
+      }
+     ],
+     "example": "A grouping by country is slow because one country holds 60 percent of rows, and salting the key spreads the work.",
+     "resources": [
+      {
+       "id": "spark-docs",
+       "use": "Read the quick start"
+      },
+      {
+       "id": "beam-docs",
+       "use": "See the unified model for batch and streams"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-4-2-e1",
+       "task": "Describe a job of yours as map, shuffle and reduce and say where the data crosses the network.",
+       "check": "You identify the key that may be skewed."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Distributed processing",
+      "Performance thinking"
+     ],
+     "assessment": [
+      {
+       "id": "de-4-2-q1",
+       "kind": "number",
+       "prompt": "A dataset of 600 GB is split into 200 chunks. How many GB is one chunk on average?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Divide evenly. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "de-4-2-q2",
+       "kind": "choice",
+       "prompt": "Which step is usually the most expensive?",
+       "options": [
+        "The comment",
+        "The print",
+        "The shuffle"
+       ],
+       "answer": 2,
+       "why": "It moves data over the network."
+      },
+      {
+       "id": "de-4-2-q3",
+       "kind": "choice",
+       "prompt": "When is one machine enough?",
+       "options": [
+        "When the data fits in memory",
+        "Never in most cases under normal conditions",
+        "Always"
+       ],
+       "answer": 0,
+       "why": "Distribution adds complexity."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Streaming and change data capture."
+    },
+    {
+     "id": "de-4-streaming-cdc",
+     "title": "Streaming and change data capture",
+     "why": "Some data must arrive within seconds, and database changes can be copied without heavy queries.",
+     "hours": 3,
+     "prerequisites": [
+      "de-4-distributed-processing"
+     ],
+     "objectives": [
+      "Describe a log-based message system",
+      "Explain delivery guarantees",
+      "Describe change data capture"
+     ],
+     "topics": [
+      "Topic",
+      "Offset",
+      "CDC"
+     ],
+     "terms": [
+      {
+       "term": "Topic",
+       "meaning": "A named stream of messages."
+      },
+      {
+       "term": "Offset",
+       "meaning": "The position of a consumer in the stream."
+      },
+      {
+       "term": "CDC",
+       "meaning": "Change data capture, copying each change of a database as an event."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A streaming platform such as Kafka keeps messages in an ordered log, and each consumer remembers its offset so that it can continue after a crash. Delivery is usually at least once, so consumers must be idempotent. Change data capture reads the database log and publishes every insert, update and delete, which gives a low-load copy and also captures deletes that a watermark cannot see."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample replays events and shows that a duplicate does not change the result. Change the values in the streaming and change data capture sample and run it again to see how the result moves."
+       ],
+       "code": "events = [(\"o1\", \"created\", 10), (\"o1\", \"paid\", 10), (\"o2\", \"created\", 7), (\"o1\", \"paid\", 10), (\"o2\", \"deleted\", 0)]\nstate, seen = {}, set()\nfor i, (k, kind, v) in enumerate(events):\n    key = (k, kind)\n    if key in seen and kind != \"deleted\": continue          # duplicate delivery\n    seen.add(key)\n    if kind == \"deleted\": state.pop(k, None)\n    else: state[k] = (kind, v)\nprint(state, \"| events:\", len(events), \"applied:\", len(seen))",
+       "lang": "python",
+       "output": "{'o1': ('paid', 10)} | events: 5 applied: 4"
+      }
+     ],
+     "example": "A warehouse keeps rows of deleted customers because the watermark load never saw the deletes, and CDC fixes it.",
+     "resources": [
+      {
+       "id": "kafka-docs",
+       "use": "Read the introduction"
+      },
+      {
+       "id": "beam-docs",
+       "use": "See windowing ideas"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-4-3-e1",
+       "task": "Describe the events that a CDC feed of an orders table would send for one order from creation to deletion.",
+       "check": "You include the delete."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "skills": [
+      "Streaming",
+      "Change data capture"
+     ],
+     "assessment": [
+      {
+       "id": "de-4-3-q1",
+       "kind": "number",
+       "prompt": "Five events arrive and one is a duplicate. How many distinct events are applied?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Subtract the duplicate."
+      },
+      {
+       "id": "de-4-3-q2",
+       "kind": "choice",
+       "prompt": "What does an offset record?",
+       "options": [
+        "The disk name in most cases",
+        "The user",
+        "The position in the stream"
+       ],
+       "answer": 2,
+       "why": "It lets a consumer resume."
+      },
+      {
+       "id": "de-4-3-q3",
+       "kind": "choice",
+       "prompt": "What can CDC see that a watermark cannot?",
+       "options": [
+        "Deletes",
+        "New rows",
+        "Updated rows"
+       ],
+       "answer": 0,
+       "why": "The log contains deletions."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Schema evolution and data contracts."
+    }
+   ],
+   "projects": [
+    {
+     "id": "de-p4-lake-and-stream",
+     "title": "A partitioned lake with a streaming ingest and a cost estimate",
+     "hours": 12,
+     "problem": "Store events as partitioned files, ingest a simulated stream with idempotent consumers, apply CDC style deletes and estimate cost for one year.",
+     "useCase": "It shows architect-level thinking about scale and cost.",
+     "skills": [
+      "Lakes",
+      "Streaming",
+      "Cost"
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "materials": "Python and Docker.",
+     "requires": [
+      "de-4-streaming-cdc"
+     ],
+     "steps": [
+      {
+       "title": "Generate events",
+       "detail": "A producer that writes orders, changes and deletes."
+      },
+      {
+       "title": "Consume idempotently",
+       "detail": "Record offsets and ignore duplicates."
+      },
+      {
+       "title": "Store partitioned files",
+       "detail": "Write by date and compact small files."
+      },
+      {
+       "title": "Query the lake",
+       "detail": "Answer three questions and record the data scanned."
+      },
+      {
+       "title": "Apply deletes",
+       "detail": "Remove a customer and prove the data is gone."
+      },
+      {
+       "title": "Estimate cost",
+       "detail": "Storage, scan and compute for one year."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The query log",
+      "The cost sheet"
+     ],
+     "expected": "Duplicates do not change totals, deletes are applied and the cost is estimated from stated assumptions.",
+     "rubric": [
+      {
+       "criterion": "Consumers are idempotent",
+       "weight": 25,
+       "full": "Duplicates tested."
+      },
+      {
+       "criterion": "Partitioning pays off",
+       "weight": 25,
+       "full": "Scan measured."
+      },
+      {
+       "criterion": "Deletes work",
+       "weight": 25,
+       "full": "Verified."
+      },
+      {
+       "criterion": "Cost estimate is open",
+       "weight": 25,
+       "full": "Assumptions listed."
+      }
+     ],
+     "mistakes": [
+      "Ignoring deletes",
+      "Producing thousands of tiny files"
+     ],
+     "extensions": [
+      "Add schema evolution"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and sheet.",
+     "interview": "Explain why you did not use a larger system."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can govern, monitor and design data platforms with privacy and cost in mind.",
+   "modules": [
+    {
+     "id": "de-5-schema-evolution-contracts",
+     "title": "Schema evolution and data contracts",
+     "why": "Sources change without warning, so contracts and compatible changes keep pipelines from breaking.",
+     "hours": 3,
+     "prerequisites": [
+      "de-4-streaming-cdc"
+     ],
+     "objectives": [
+      "Tell compatible from breaking changes",
+      "Write a data contract",
+      "Detect schema drift"
+     ],
+     "topics": [
+      "Schema drift",
+      "Data contract",
+      "Backward compatible"
+     ],
+     "terms": [
+      {
+       "term": "Schema drift",
+       "meaning": "A source changes its structure without notice."
+      },
+      {
+       "term": "Data contract",
+       "meaning": "An agreement on the structure and meaning of data."
+      },
+      {
+       "term": "Backward compatible",
+       "meaning": "Old readers still work after the change."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Adding an optional column is usually compatible, while removing a column, renaming it or changing its type breaks readers. A data contract states the fields, types, meaning, freshness and owner, and the producer checks it before it publishes a change. Pipelines should compare the incoming schema with the expected one and stop or quarantine when they differ, instead of loading garbage."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares an incoming schema with the contract. Change the values in the schema evolution and data contracts sample and run it again to see how the result moves."
+       ],
+       "code": "contract = {\"id\": \"int\", \"email\": \"str\", \"amount\": \"float\"}\nincoming = {\"id\": \"int\", \"email\": \"str\", \"amount\": \"str\", \"coupon\": \"str\"}\nmissing = [k for k in contract if k not in incoming]\nchanged = [k for k in contract if k in incoming and contract[k] != incoming[k]]\nadded = [k for k in incoming if k not in contract]\nprint(\"breaking:\", missing + changed, \"| compatible additions:\", added)",
+       "lang": "python",
+       "output": "breaking: ['amount'] | compatible additions: ['coupon']"
+      }
+     ],
+     "example": "A source renames a column on Friday, the pipeline loads nulls all weekend and Monday reports are blank, and a contract check would have stopped it.",
+     "resources": [
+      {
+       "id": "iceberg-docs",
+       "use": "Read about schema evolution"
+      },
+      {
+       "id": "gx-docs",
+       "use": "See schema expectations"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-5-1-e1",
+       "task": "Write a contract for a table of yours with owner, fields, freshness and what counts as breaking.",
+       "check": "It has at least five fields."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Schema management",
+      "Data contracts"
+     ],
+     "assessment": [
+      {
+       "id": "de-5-1-q1",
+       "kind": "number",
+       "prompt": "A contract has 3 fields. One is missing and one has another type. How many are intact?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Three minus two."
+      },
+      {
+       "id": "de-5-1-q2",
+       "kind": "choice",
+       "prompt": "Which change is usually compatible?",
+       "options": [
+        "Removing a column in most cases",
+        "Adding an optional column",
+        "Renaming a column"
+       ],
+       "answer": 1,
+       "why": "Old readers ignore new fields."
+      },
+      {
+       "id": "de-5-1-q3",
+       "kind": "choice",
+       "prompt": "What should a pipeline do on unexpected schema?",
+       "options": [
+        "Stop or quarantine",
+        "Load anyway in most cases",
+        "Delete the source"
+       ],
+       "answer": 0,
+       "why": "Garbage in must not spread."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Lineage, privacy and deletion."
+    },
+    {
+     "id": "de-5-lineage-privacy-deletion",
+     "title": "Lineage, privacy and deletion",
+     "why": "You must know where data came from and goes, and be able to delete it when the law or a person requires.",
+     "hours": 3,
+     "prerequisites": [
+      "de-5-schema-evolution-contracts"
+     ],
+     "objectives": [
+      "Trace lineage of a column",
+      "Minimise and mask personal data",
+      "Plan deletion across copies"
+     ],
+     "topics": [
+      "Lineage",
+      "Pseudonymisation",
+      "Right to erasure"
+     ],
+     "terms": [
+      {
+       "term": "Lineage",
+       "meaning": "The path of data from its sources to its uses."
+      },
+      {
+       "term": "Pseudonymisation",
+       "meaning": "Replacing identifiers with codes."
+      },
+      {
+       "term": "Right to erasure",
+       "meaning": "A person asking for their data to be deleted."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Lineage tells you which reports break if a source changes and where a personal value was copied. Collect only the personal data that you need, mask or hash identifiers in analytics tables and restrict access by role. A deletion request must reach every copy: the source, the warehouse, the lake files, the backups according to their retention and the derived tables. Check the legal rules that apply to your organisation; this lesson is not legal advice."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds all places that hold a user id from a lineage map. Change the values in the lineage, privacy and deletion sample and run it again to see how the result moves."
+       ],
+       "code": "lineage = {\"app.users\": [\"raw.users\"], \"raw.users\": [\"stg.users\"], \"stg.users\": [\"mart.customers\", \"mart.marketing\"], \"mart.customers\": [\"bi.dashboard\"]}\ndef downstream(n, seen=None):\n    seen = seen or set()\n    for d in lineage.get(n, []):\n        if d not in seen: seen.add(d); downstream(d, seen)\n    return seen\nd = downstream(\"app.users\"); print(sorted(d), len(d), \"places to clean on a deletion request\")",
+       "lang": "python",
+       "output": "['bi.dashboard', 'mart.customers', 'mart.marketing', 'raw.users', 'stg.users'] 5 places to clean on a deletion request"
+      }
+     ],
+     "example": "A deletion request is handled in the source database, but the customer name remains in three marts and a data lake, and lineage would have listed them.",
+     "resources": [
+      {
+       "id": "turing-way",
+       "use": "Read about responsible data practice"
+      },
+      {
+       "id": "dbt-docs",
+       "use": "See lineage graphs in the docs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-5-2-e1",
+       "task": "Draw the lineage of one personal field in a system that you know and list every copy.",
+       "check": "You mark which copy is hardest to delete."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Lineage",
+      "Privacy"
+     ],
+     "assessment": [
+      {
+       "id": "de-5-2-q1",
+       "kind": "number",
+       "prompt": "A field is copied into 6 tables and 1 file store. How many places need cleaning?",
+       "answer": 7,
+       "tolerance": 0,
+       "why": "Add the copies. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "de-5-2-q2",
+       "kind": "choice",
+       "prompt": "What does pseudonymisation do?",
+       "options": [
+        "Encrypts the network",
+        "Replaces identifiers with codes",
+        "Deletes everything in most cases"
+       ],
+       "answer": 1,
+       "why": "It reduces exposure of identities."
+      },
+      {
+       "id": "de-5-2-q3",
+       "kind": "choice",
+       "prompt": "Why track lineage?",
+       "options": [
+        "To skip tests",
+        "To make files smaller in most cases under normal conditions",
+        "To know the effect of changes and copies"
+       ],
+       "answer": 2,
+       "why": "It shows what depends on what."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Monitoring, cost and platform design."
+    },
+    {
+     "id": "de-5-monitoring-cost-platform",
+     "title": "Monitoring, cost and platform design",
+     "why": "A platform is judged by how reliably it runs and what it costs, and both can be measured.",
+     "hours": 3,
+     "prerequisites": [
+      "de-5-lineage-privacy-deletion"
+     ],
+     "objectives": [
+      "Define service levels for data",
+      "Track cost per pipeline",
+      "Review a platform design"
+     ],
+     "topics": [
+      "Data SLO",
+      "Unit cost",
+      "Design review"
+     ],
+     "terms": [
+      {
+       "term": "Data SLO",
+       "meaning": "A target for freshness or success of a dataset."
+      },
+      {
+       "term": "Unit cost",
+       "meaning": "The cost of processing one unit, such as a gigabyte."
+      },
+      {
+       "term": "Design review",
+       "meaning": "A structured examination of a design before building it."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Set targets for data, for example the daily table is ready by 07:00 on 99 percent of days, and measure them. Track cost per pipeline and per gigabyte, so that growth is visible and a wasteful job stands out. In a design review, ask what fails, how it is noticed, who is called, how it is repaired and what it costs at ten times the volume, and write the answers down."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a data SLO and the unit cost of three pipelines. Change the values in the monitoring, cost and platform design sample and run it again to see how the result moves."
+       ],
+       "code": "runs = [1] * 28 + [0, 0]                      # 1 = ready on time\nslo = sum(runs) / len(runs)\npipes = {\"orders\": (310.0, 1240), \"clicks\": (940.0, 3100), \"ads\": (85.0, 40)}   # monthly cost, GB processed\nprint(\"on-time share:\", round(slo * 100, 1), \"%\", \"| cost per GB:\", {k: round(c / g, 3) for k, (c, g) in pipes.items()})",
+       "lang": "python",
+       "output": "on-time share: 93.3 % | cost per GB: {'orders': 0.25, 'clicks': 0.303, 'ads': 2.125}"
+      }
+     ],
+     "example": "A team learns that one forgotten job costs more than all others together, and a unit cost report finds it.",
+     "resources": [
+      {
+       "id": "grafana-docs",
+       "use": "Build dashboards for pipelines"
+      },
+      {
+       "id": "airflow-docs",
+       "use": "See alerting and SLAs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "de-5-3-e1",
+       "task": "Write a design review of a pipeline of yours in five questions and answer them.",
+       "check": "One answer says what happens at ten times the volume."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Reliability",
+      "Cost management"
+     ],
+     "assessment": [
+      {
+       "id": "de-5-3-q1",
+       "kind": "number",
+       "prompt": "28 of 30 days are on time. What share is that in percent (1 decimal)?",
+       "answer": 93.3,
+       "tolerance": 0.1,
+       "why": "On time over total."
+      },
+      {
+       "id": "de-5-3-q2",
+       "kind": "choice",
+       "prompt": "What is a unit cost?",
+       "options": [
+        "A colour",
+        "The cost of one unit of work",
+        "A server size in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It shows efficiency."
+      },
+      {
+       "id": "de-5-3-q3",
+       "kind": "choice",
+       "prompt": "What does a design review ask?",
+       "options": [
+        "Which colour to use in most cases under normal conditions",
+        "What fails and how it is repaired",
+        "Who is popular"
+       ],
+       "answer": 1,
+       "why": "It looks for weak points early."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "de-p5-data-platform-capstone",
+     "title": "A governed data platform design with a working core",
+     "hours": 12,
+     "problem": "Deliver a small platform with a contract, tested pipelines, lineage, a deletion workflow, monitoring and a cost estimate, and write a design review.",
+     "useCase": "It is the capstone for senior data engineering roles.",
+     "skills": [
+      "Governance",
+      "Reliability",
+      "Architecture"
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "materials": "Python and PostgreSQL.",
+     "requires": [
+      "de-5-monitoring-cost-platform"
+     ],
+     "steps": [
+      {
+       "title": "Write the contract",
+       "detail": "Fields, types, freshness, owner and breaking changes."
+      },
+      {
+       "title": "Build the core pipeline",
+       "detail": "Extract, load, transform and test one dataset."
+      },
+      {
+       "title": "Map the lineage",
+       "detail": "A graph of sources, models and consumers."
+      },
+      {
+       "title": "Implement deletion",
+       "detail": "A workflow that removes a person from every copy and proves it."
+      },
+      {
+       "title": "Add monitoring and cost",
+       "detail": "A data SLO and a unit cost report."
+      },
+      {
+       "title": "Write the design review",
+       "detail": "Five questions and honest answers, including limits."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The lineage map",
+      "The review document"
+     ],
+     "expected": "Deletion is verified, the SLO is measured and the review names real limits.",
+     "rubric": [
+      {
+       "criterion": "Contract is clear",
+       "weight": 20,
+       "full": "Breaking changes defined."
+      },
+      {
+       "criterion": "Pipeline is tested",
+       "weight": 25,
+       "full": "Tests and idempotency."
+      },
+      {
+       "criterion": "Deletion is proven",
+       "weight": 30,
+       "full": "No copy left."
+      },
+      {
+       "criterion": "Review is honest",
+       "weight": 25,
+       "full": "Limits named."
+      }
+     ],
+     "mistakes": [
+      "Forgetting derived copies",
+      "Treating privacy as an afterthought"
+     ],
+     "extensions": [
+      "Add column-level lineage"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the design without personal data.",
+     "interview": "Explain what you would change at ten times the volume."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Data engineer",
+   "stage": "entry",
+   "does": "Builds and maintains pipelines and warehouses and fixes failed loads. Reachable after the Intermediate level.",
+   "skills": [
+    "Python",
+    "SQL",
+    "Orchestration",
+    "Data modelling"
+   ],
+   "toolIds": [
+    "python",
+    "postgresql"
+   ],
+   "interview": [
+    "How do you make a load safe to repeat?",
+    "How do you detect bad data?"
+   ]
+  },
+  {
+   "title": "Analytics engineer",
+   "stage": "entry",
+   "does": "Turns raw tables into tested, documented models for analysts. Reachable after the Intermediate level.",
+   "skills": [
+    "SQL",
+    "Modelling",
+    "Testing",
+    "Documentation"
+   ],
+   "toolIds": [
+    "postgresql",
+    "dbeaver"
+   ],
+   "interview": [
+    "Design a star schema for orders."
+   ]
+  },
+  {
+   "title": "ETL developer",
+   "stage": "entry",
+   "does": "Writes and schedules extraction and loading jobs. Reachable after the Foundation level.",
+   "skills": [
+    "SQL",
+    "Scripting",
+    "Scheduling"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you load only new rows?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Companies with data need people who make it trustworthy and available, so data engineering is a common route into data teams. Employers value pipelines that are tested, repeatable and monitored more than a long list of tools. Cloud certifications exist and cost money, so check each issuer.",
+  "entryRoutes": [
+   "Build and publish an end-to-end pipeline project with tests",
+   "Move from analyst or developer roles into pipeline work",
+   "Contribute to open-source data tools or documentation",
+   "Complete a public course project and write about the design"
+  ],
+  "portfolio": [
+   "A pipeline with extraction, incremental load, tests and a schedule",
+   "A star schema with a slowly changing dimension and queries",
+   "A data quality report with alerts and a runbook"
+  ],
+  "certifications": [
+   {
+    "name": "Microsoft certifications (Browse Credentials)",
+    "issuer": "Microsoft",
+    "url": "https://learn.microsoft.com/en-us/credentials/browse/?credential_types=certification",
+    "note": "Useful if the employer uses Microsoft data services. The exams cost money; check the issuer."
+   },
+   {
+    "name": "AWS Certified Solutions Architect, Associate",
+    "issuer": "Amazon Web Services",
+    "note": "Named from general knowledge and not checked online. Look at the issuer site before you pay."
+   }
+  ]
+ },
+ "readiness": [
+  "I can load files and APIs into tables safely",
+  "I can design a star schema and explain its grain",
+  "I can write an idempotent incremental load",
+  "I can add tests that stop bad data",
+  "I can describe a DAG and retries",
+  "I can explain partitions, files and when to use a lake",
+  "I can describe change data capture and its limits",
+  "I can handle schema changes and deletion requests"
+ ],
+ "specializations": [
+  "Streaming platforms",
+  "Analytics engineering",
+  "Data platform and cost",
+  "Data governance and privacy"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 17,
+  "codeShown": 1,
+  "calculations": 18
+ }
+}
