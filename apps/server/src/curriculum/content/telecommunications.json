@@ -1,0 +1,2497 @@
+{
+ "fieldId": "telecommunications",
+ "edition": "compact",
+ "introduction": [
+  "Telecommunications engineering is about moving information over distance: through copper, glass fibre, radio waves and IP networks. Every system has the same questions: how much signal arrives, how much noise comes with it, how many bits can be sent per second, and how many users the network can serve at once.",
+  "You start with signals, decibels and bandwidth, then learn noise and the Shannon limit, modulation and sampling, error correction and multiplexing, antennas and link budgets, optical fibre, IP networks and packet analysis, VoIP, cellular networks from 2G to 5G, Wi-Fi, satellites, traffic engineering with Erlang, software-defined radio and the rules of spectrum and safety. Samples run in Python, and you receive or simulate; transmit only where you are licensed."
+ ],
+ "whoFor": "Learners who want to work in telecom operators, network equipment, radio and wireless products, and students of electrical engineering.",
+ "prerequisites": "School algebra and trigonometry. Some programming is helpful, and Python is taught as you go.",
+ "start": "Begin with \"Signals, frequency and bandwidth\". If you already know signals, take the placement check and start at modulation.",
+ "equipment": "A computer with 8 to 16 GB of memory and Python. A low-cost receive-only radio dongle is optional. Do not transmit radio signals unless you hold a licence for that band.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can describe signals, decibels and noise in numbers.",
+   "modules": [
+    {
+     "id": "tel-0-signals-bandwidth",
+     "title": "Signals, frequency and bandwidth",
+     "why": "Every communication system carries signals, and the frequencies they use decide how much information fits.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Describe a sine wave by frequency, amplitude and phase",
+      "Compute a spectrum with the Fourier transform",
+      "Relate bandwidth to data rate"
+     ],
+     "topics": [
+      "Frequency",
+      "Bandwidth",
+      "Spectrum"
+     ],
+     "terms": [
+      {
+       "term": "Frequency",
+       "meaning": "The number of cycles per second, in hertz."
+      },
+      {
+       "term": "Bandwidth",
+       "meaning": "The width of the range of frequencies that a signal uses."
+      },
+      {
+       "term": "Spectrum",
+       "meaning": "The amount of a signal at each frequency."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A signal can be seen as a sum of sine waves, and the Fourier transform shows which frequencies it contains. A pure tone has one peak, and a square wave has odd harmonics that fall off slowly. A channel passes only a range of frequencies, and a rule of thumb says that a faster signal needs more bandwidth, so telephone speech is limited to about 3.4 kilohertz. The sample finds the frequencies in a mixed signal."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the spectrum of a mixture of two tones with noise. Change the values in the signals, frequency and bandwidth sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfs, T = 8000, 1.0\nt = np.arange(0, T, 1 / fs)\nx = np.sin(2 * np.pi * 440 * t) + 0.5 * np.sin(2 * np.pi * 1200 * t) + 0.2 * np.random.default_rng(1).normal(size=t.size)\nX = np.abs(np.fft.rfft(x)) / t.size * 2; f = np.fft.rfftfreq(t.size, 1 / fs)\npeaks = [(round(float(f[i])), round(float(X[i]), 2)) for i in np.argsort(X)[-2:][::-1]]\nprint(\"strongest frequencies (Hz, amplitude):\", peaks)",
+       "lang": "python",
+       "output": "strongest frequencies (Hz, amplitude): [(440, 1.0), (1200, 0.5)]"
+      }
+     ],
+     "example": "A recording sounds muffled on a phone line, because the channel keeps only frequencies below about 3.4 kHz.",
+     "resources": [
+      {
+       "id": "think-dsp",
+       "use": "Learn spectra with Python"
+      },
+      {
+       "id": "ocw-signals",
+       "use": "See the signals lectures"
+      },
+      {
+       "id": "ocw-signals-video",
+       "use": "Watch the lectures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-0-1-e1",
+       "task": "Create a signal with three tones and find them in the spectrum.",
+       "check": "You list the frequencies and the amplitudes."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Spectrum",
+      "Bandwidth"
+     ],
+     "assessment": [
+      {
+       "id": "tel-0-1-q1",
+       "kind": "number",
+       "prompt": "A signal repeats 440 times per second. What is its frequency in Hz?",
+       "answer": 440,
+       "tolerance": 0,
+       "why": "Cycles per second."
+      },
+      {
+       "id": "tel-0-1-q2",
+       "kind": "number",
+       "prompt": "A voice channel passes 300 to 3,400 Hz. What is its bandwidth in Hz?",
+       "answer": 3100,
+       "tolerance": 0,
+       "why": "High minus low. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "tel-0-1-q3",
+       "kind": "choice",
+       "prompt": "What does the Fourier transform show?",
+       "options": [
+        "The frequencies in a signal",
+        "The distance",
+        "The price in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It splits a signal into sine waves."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Decibels, noise and signal-to-noise ratio.",
+     "replaces": [
+      "telecommunications-m1"
+     ]
+    },
+    {
+     "id": "tel-0-decibels-noise",
+     "title": "Decibels, noise and signal-to-noise ratio",
+     "why": "Telecom engineers use decibels because gains and losses add, and noise sets the limit of every link.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-0-signals-bandwidth"
+     ],
+     "objectives": [
+      "Convert between ratios and decibels",
+      "Compute thermal noise power",
+      "Compute signal-to-noise ratio"
+     ],
+     "topics": [
+      "Decibel",
+      "dBm",
+      "SNR"
+     ],
+     "terms": [
+      {
+       "term": "Decibel",
+       "meaning": "A logarithmic unit for ratios of power."
+      },
+      {
+       "term": "dBm",
+       "meaning": "Decibels relative to one milliwatt."
+      },
+      {
+       "term": "SNR",
+       "meaning": "Signal-to-noise ratio, the signal power over the noise power."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A ratio of power P1 to P2 in decibels is ten times the logarithm of the ratio, so a doubling is 3 dB and a factor of ten is 10 dB. Gains and losses in a chain are simply added. Thermal noise power is Boltzmann constant times temperature times bandwidth, which at room temperature is minus 174 dBm per hertz, so a 1 MHz bandwidth has about minus 114 dBm of noise. The signal must be well above this noise to be received."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample converts units and computes noise and SNR for a receiver. Change the values in the decibels, noise and signal-to-noise ratio sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ndb = lambda r: 10 * math.log10(r); frm = lambda d: 10 ** (d / 10)\nprint(\"x2:\", round(db(2), 2), \"dB | x10:\", db(10), \"dB | 30 dBm =\", frm(30 - 30), \"W\")\nk, T = 1.380649e-23, 290\nfor bw in (1e3, 1e6, 20e6):\n    n_dbm = 10 * math.log10(k * T * bw / 1e-3); print(f\"bandwidth {bw:>10.0f} Hz: thermal noise {n_dbm:6.1f} dBm\")\nrx_dbm = -85; noise_dbm = 10 * math.log10(k * T * 20e6 / 1e-3) + 6      # 6 dB noise figure\nprint(\"SNR at -85 dBm on 20 MHz with 6 dB noise figure:\", round(rx_dbm - noise_dbm, 1), \"dB\")",
+       "lang": "python",
+       "output": "x2: 3.01 dB | x10: 10.0 dB | 30 dBm = 1.0 W\nbandwidth       1000 Hz: thermal noise -144.0 dBm\nbandwidth    1000000 Hz: thermal noise -114.0 dBm\nbandwidth   20000000 Hz: thermal noise -101.0 dBm\nSNR at -85 dBm on 20 MHz with 6 dB noise figure: 10.0 dB"
+      }
+     ],
+     "example": "A link works at 1 MHz and fails at 20 MHz, because the noise power grew by 13 dB with the bandwidth.",
+     "resources": [
+      {
+       "id": "aac-textbook",
+       "use": "Review basics of signals and units"
+      },
+      {
+       "id": "ocw-digital-communications",
+       "use": "See the noise and capacity chapters"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-0-2-e1",
+       "task": "Compute the noise floor and the SNR for a 5 MHz receiver with a 5 dB noise figure and a received power of minus 90 dBm.",
+       "check": "You state if the link can work."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Decibels",
+      "Noise"
+     ],
+     "assessment": [
+      {
+       "id": "tel-0-2-q1",
+       "kind": "number",
+       "prompt": "A gain of 100 times in power is how many dB?",
+       "answer": 20,
+       "tolerance": 0,
+       "why": "Ten times the logarithm of 100."
+      },
+      {
+       "id": "tel-0-2-q2",
+       "kind": "number",
+       "prompt": "Doubling power is about how many dB (1 decimal)?",
+       "answer": 3,
+       "tolerance": 0.1,
+       "why": "Ten times log of two."
+      },
+      {
+       "id": "tel-0-2-q3",
+       "kind": "choice",
+       "prompt": "Why use decibels?",
+       "options": [
+        "They are legal",
+        "Gains and losses add",
+        "They are shorter words"
+       ],
+       "answer": 1,
+       "why": "Logs turn products into sums."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The Shannon limit."
+    },
+    {
+     "id": "tel-0-shannon-capacity",
+     "title": "The Shannon limit",
+     "why": "The capacity formula shows the best possible rate of a channel and what you can trade to reach it.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-0-decibels-noise"
+     ],
+     "objectives": [
+      "Compute the Shannon capacity",
+      "Explain the trade between bandwidth and power",
+      "Compare real rates with the limit"
+     ],
+     "topics": [
+      "Capacity",
+      "Spectral efficiency",
+      "Eb/N0"
+     ],
+     "terms": [
+      {
+       "term": "Capacity",
+       "meaning": "The highest rate at which information can be sent with arbitrarily few errors."
+      },
+      {
+       "term": "Spectral efficiency",
+       "meaning": "Bits per second per hertz of bandwidth."
+      },
+      {
+       "term": "Eb/N0",
+       "meaning": "Energy per bit over noise power density."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The capacity of a channel is its bandwidth times the logarithm to base two of one plus the signal-to-noise ratio. Doubling the bandwidth doubles the capacity at fixed SNR, while doubling the signal power adds only about one bit per second per hertz at high SNR. A voice line with 3 kHz and 30 dB SNR has a capacity of about 30 kilobits per second, which explains the speed limit of analog modems."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes capacities and shows the diminishing return of power. Change the values in the the shannon limit sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nC = lambda bw, snr_db: bw * math.log2(1 + 10 ** (snr_db / 10))\nprint(\"voice line 3.1 kHz, 30 dB:\", round(C(3100, 30) / 1000, 1), \"kbit/s\")\nprint(\"Wi-Fi 20 MHz, 25 dB:\", round(C(20e6, 25) / 1e6, 1), \"Mbit/s\")\nfor snr in (0, 10, 20, 30): print(f\"SNR {snr:2} dB -> {math.log2(1 + 10 ** (snr / 10)):.2f} bit/s/Hz\")",
+       "lang": "python",
+       "output": "voice line 3.1 kHz, 30 dB: 30.9 kbit/s\nWi-Fi 20 MHz, 25 dB: 166.2 Mbit/s\nSNR  0 dB -> 1.00 bit/s/Hz\nSNR 10 dB -> 3.46 bit/s/Hz\nSNR 20 dB -> 6.66 bit/s/Hz\nSNR 30 dB -> 9.97 bit/s/Hz"
+      }
+     ],
+     "example": "A designer doubles the transmit power to double the speed and gets only a small gain, because capacity grows with the logarithm of power.",
+     "resources": [
+      {
+       "id": "ocw-digital-communications",
+       "use": "Study the capacity theorem"
+      },
+      {
+       "id": "ocw-wireless",
+       "use": "See capacity in wireless channels"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-0-3-e1",
+       "task": "Compute the capacity for a 10 MHz channel at 15 dB and say how much power you would add to double it at a fixed bandwidth.",
+       "check": "You show the formula steps."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Channel capacity",
+      "Trade-offs"
+     ],
+     "assessment": [
+      {
+       "id": "tel-0-3-q1",
+       "kind": "number",
+       "prompt": "A channel has SNR 1023. What is log2 of one plus SNR?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Log2 of 1024. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "tel-0-3-q2",
+       "kind": "number",
+       "prompt": "3.1 kHz at SNR 1000 gives about how many kbit/s (round)?",
+       "answer": 31,
+       "tolerance": 1,
+       "why": "Bandwidth times bits per hertz."
+      },
+      {
+       "id": "tel-0-3-q3",
+       "kind": "choice",
+       "prompt": "What gives the larger gain at high SNR?",
+       "options": [
+        "More bandwidth",
+        "A longer cable",
+        "A little more power"
+       ],
+       "answer": 0,
+       "why": "Capacity is linear in bandwidth."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Modulation and bit error rate."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can modulate, sample and protect data against errors.",
+   "modules": [
+    {
+     "id": "tel-1-modulation-ber",
+     "title": "Modulation and bit error rate",
+     "why": "Modulation puts bits onto a carrier, and the error rate shows how well it survives noise.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-0-shannon-capacity"
+     ],
+     "objectives": [
+      "Explain amplitude, frequency and phase modulation",
+      "Simulate BPSK and QPSK",
+      "Measure the bit error rate"
+     ],
+     "topics": [
+      "Carrier",
+      "Symbol",
+      "BER"
+     ],
+     "terms": [
+      {
+       "term": "Carrier",
+       "meaning": "A wave that is changed to carry information."
+      },
+      {
+       "term": "Symbol",
+       "meaning": "A unit of the signal that carries one or more bits."
+      },
+      {
+       "term": "BER",
+       "meaning": "Bit error rate, the share of bits received wrongly."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "AM varies the amplitude, FM the frequency, and digital systems change the phase or the amplitude of the carrier. BPSK sends one bit per symbol with two phases, and QPSK sends two bits with four phases, which doubles the rate at a small noise penalty. QAM with 16 or 64 points sends even more bits per symbol and needs higher SNR. A simulation adds Gaussian noise and counts how many bits are wrong."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates BPSK and QPSK over noise and compares with theory. Change the values in the modulation and bit error rate sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np, math\nrng = np.random.default_rng(7)\ndef q(x): return 0.5 * math.erfc(x / math.sqrt(2))\nn = 400_000\nfor snr_db in (0, 4, 8):\n    ebn0 = 10 ** (snr_db / 10)\n    bits = rng.integers(0, 2, n); s = 2 * bits - 1.0\n    rx = s + rng.normal(scale=math.sqrt(1 / (2 * ebn0)), size=n)\n    ber = np.mean((rx > 0) != bits)\n    print(f\"Eb/N0 {snr_db} dB: simulated BER {ber:.4f} | theory {q(math.sqrt(2 * ebn0)):.4f}\")",
+       "lang": "python",
+       "output": "Eb/N0 0 dB: simulated BER 0.0787 | theory 0.0786\nEb/N0 4 dB: simulated BER 0.0126 | theory 0.0125\nEb/N0 8 dB: simulated BER 0.0002 | theory 0.0002"
+      }
+     ],
+     "example": "A Wi-Fi link falls back to a slower rate when the signal weakens, because the access point switches to a lower-order modulation.",
+     "resources": [
+      {
+       "id": "pysdr",
+       "use": "Follow the modulation chapters"
+      },
+      {
+       "id": "gnuradio",
+       "use": "Build flowgraphs"
+      },
+      {
+       "id": "ocw-digital-communications",
+       "use": "See the theory of detection"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-1-1-e1",
+       "task": "Simulate QPSK with Gray mapping and compare the BER with BPSK at the same Eb/N0.",
+       "check": "You explain why they match."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Modulation",
+      "Simulation"
+     ],
+     "assessment": [
+      {
+       "id": "tel-1-1-q1",
+       "kind": "number",
+       "prompt": "BPSK carries how many bits per symbol?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Two phases. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "tel-1-1-q2",
+       "kind": "number",
+       "prompt": "16-QAM carries how many bits per symbol?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Log2 of 16. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "tel-1-1-q3",
+       "kind": "choice",
+       "prompt": "What does a higher order modulation need?",
+       "options": [
+        "A shorter cable",
+        "A higher SNR",
+        "A lower frequency"
+       ],
+       "answer": 1,
+       "why": "The points are closer together."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sampling and quantisation.",
+     "replaces": [
+      "telecommunications-m2"
+     ]
+    },
+    {
+     "id": "tel-1-sampling-quantisation",
+     "title": "Sampling and quantisation",
+     "why": "Analog signals become digital through sampling and quantisation, and the rules of Nyquist prevent aliasing.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-1-modulation-ber"
+     ],
+     "objectives": [
+      "State the sampling theorem",
+      "Show aliasing",
+      "Compute quantisation noise"
+     ],
+     "topics": [
+      "Sampling rate",
+      "Aliasing",
+      "Quantisation"
+     ],
+     "terms": [
+      {
+       "term": "Sampling rate",
+       "meaning": "The number of samples per second."
+      },
+      {
+       "term": "Aliasing",
+       "meaning": "A false low frequency that appears when sampling too slowly."
+      },
+      {
+       "term": "Quantisation",
+       "meaning": "Rounding a sample to one of a limited number of levels."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "To keep a signal without loss, sample at more than twice its highest frequency. Sampling a 3 kHz tone at 4 kHz makes it look like a 1 kHz tone, which is aliasing, so a filter must remove high frequencies before the converter. Each extra bit of quantisation improves the signal to quantisation noise ratio by about 6 dB, which gives about 98 dB for 16 bits."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows aliasing and the effect of bit depth. Change the values in the sampling and quantisation sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfs = 4000; t = np.arange(0, 1, 1 / fs); x = np.sin(2 * np.pi * 3000 * t)\nX = np.abs(np.fft.rfft(x)); f = np.fft.rfftfreq(t.size, 1 / fs)\nprint(\"3000 Hz sampled at 4000 Hz appears at\", f[np.argmax(X)], \"Hz\")\nfs = 48000; t = np.arange(0, 1, 1 / fs); sig = np.sin(2 * np.pi * 1000 * t)\nfor bits in (4, 8, 12, 16):\n    L = 2 ** bits; xq = np.round((sig + 1) / 2 * (L - 1)) / (L - 1) * 2 - 1\n    print(bits, \"bits: SQNR\", round(10 * np.log10(np.mean(sig ** 2) / np.mean((sig - xq) ** 2)), 1), \"dB | rule 6.02n+1.76 =\", round(6.02 * bits + 1.76, 1))",
+       "lang": "python",
+       "output": "3000 Hz sampled at 4000 Hz appears at 1000.0 Hz\n4 bits: SQNR 24.3 dB | rule 6.02n+1.76 = 25.8\n8 bits: SQNR 49.8 dB | rule 6.02n+1.76 = 49.9\n12 bits: SQNR 74.2 dB | rule 6.02n+1.76 = 74.0\n16 bits: SQNR 97.3 dB | rule 6.02n+1.76 = 98.1"
+      }
+     ],
+     "example": "A recording has a strange low whistle after sampling, because a high tone was not filtered and aliased into the audible range.",
+     "resources": [
+      {
+       "id": "think-dsp",
+       "use": "See sampling and aliasing examples"
+      },
+      {
+       "id": "ocw-signals",
+       "use": "Study the sampling theorem"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-1-2-e1",
+       "task": "Choose the sampling rate and bit depth for telephone quality speech and justify them with numbers.",
+       "check": "You compute the bit rate."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Sampling",
+      "Quantisation"
+     ],
+     "assessment": [
+      {
+       "id": "tel-1-2-q1",
+       "kind": "number",
+       "prompt": "A 3 kHz tone sampled at 4 kHz appears at what frequency in Hz?",
+       "answer": 1000,
+       "tolerance": 0,
+       "why": "The alias folds around half the rate."
+      },
+      {
+       "id": "tel-1-2-q2",
+       "kind": "number",
+       "prompt": "16 bits give about how many dB of SQNR (round)?",
+       "answer": 98,
+       "tolerance": 1,
+       "why": "Six dB per bit plus 1.76."
+      },
+      {
+       "id": "tel-1-2-q3",
+       "kind": "number",
+       "prompt": "What bit rate does 8,000 samples per second at 8 bits give in kbit/s?",
+       "answer": 64,
+       "tolerance": 0,
+       "why": "Rate times bits."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Error detection and correction."
+    },
+    {
+     "id": "tel-1-error-correction-hamming",
+     "title": "Error detection and correction",
+     "why": "Noise causes errors, and codes add redundancy so that the receiver can detect and fix them.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-1-sampling-quantisation"
+     ],
+     "objectives": [
+      "Compute parity and checksums",
+      "Encode and decode a Hamming code",
+      "Explain the cost of redundancy"
+     ],
+     "topics": [
+      "Parity bit",
+      "Hamming code",
+      "Code rate"
+     ],
+     "terms": [
+      {
+       "term": "Parity bit",
+       "meaning": "An extra bit that makes the number of ones even or odd."
+      },
+      {
+       "term": "Hamming code",
+       "meaning": "A code that can correct any single bit error."
+      },
+      {
+       "term": "Code rate",
+       "meaning": "The ratio of data bits to total bits."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A parity bit detects one error but cannot say where it is. A Hamming (7,4) code adds three check bits to four data bits and locates and fixes any single error, with a code rate of 4 over 7. More redundancy corrects more errors and lowers the useful rate. Real systems use stronger codes, but the principle is the same: trade rate for reliability."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample encodes four bits, flips one and recovers the data. Change the values in the error detection and correction sample and run it again to see how the result moves."
+       ],
+       "code": "import itertools\nG = [[1,1,0,1],[1,0,1,1],[1,0,0,0],[0,1,1,1],[0,1,0,0],[0,0,1,0],[0,0,0,1]]    # rows: p1 p2 d1 p3 d2 d3 d4\ndef encode(d): return [sum(g * x for g, x in zip(row, d)) % 2 for row in G]\ndef decode(r):\n    s = [(r[0] ^ r[2] ^ r[4] ^ r[6]), (r[1] ^ r[2] ^ r[5] ^ r[6]), (r[3] ^ r[4] ^ r[5] ^ r[6])]\n    pos = s[0] + 2 * s[1] + 4 * s[2]\n    if pos: r = r[:]; r[pos - 1] ^= 1\n    return [r[2], r[4], r[5], r[6]], pos\nok = 0\nfor d in itertools.product([0, 1], repeat=4):\n    c = encode(list(d))\n    for i in range(7):\n        bad = c[:]; bad[i] ^= 1; out, pos = decode(bad); ok += out == list(d) and pos == i + 1\nprint(\"single errors corrected:\", ok, \"of\", 16 * 7, \"| code rate:\", round(4 / 7, 3))",
+       "lang": "python",
+       "output": "single errors corrected: 112 of 112 | code rate: 0.571"
+      }
+     ],
+     "example": "A data link with a bit error rate of 1 in 1,000 delivers clean data after adding a code, at the cost of 43 percent of the capacity.",
+     "resources": [
+      {
+       "id": "ocw-digital-communications",
+       "use": "See coding theory chapters"
+      },
+      {
+       "id": "pysdr",
+       "use": "See coding in SDR practice"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-1-3-e1",
+       "task": "Encode the message 1011, flip bit 5 and decode it by hand and with the code.",
+       "check": "You show the syndrome."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Error correction",
+      "Coding"
+     ],
+     "assessment": [
+      {
+       "id": "tel-1-3-q1",
+       "kind": "number",
+       "prompt": "A (7,4) code has a rate of what (2 decimals)?",
+       "answer": 0.57,
+       "tolerance": 0.01,
+       "why": "Data bits over total bits."
+      },
+      {
+       "id": "tel-1-3-q2",
+       "kind": "number",
+       "prompt": "How many errors can Hamming (7,4) correct?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Any single bit error."
+      },
+      {
+       "id": "tel-1-3-q3",
+       "kind": "choice",
+       "prompt": "What does parity alone give?",
+       "options": [
+        "Encryption",
+        "Correction in most cases under normal conditions",
+        "Detection of an odd number of errors"
+       ],
+       "answer": 2,
+       "why": "It cannot find the position."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Antennas and propagation."
+    }
+   ],
+   "projects": [
+    {
+     "id": "tel-p1-link-simulator",
+     "title": "A digital link simulator with modulation, noise and error correction",
+     "hours": 12,
+     "problem": "Build a Python simulator that sends bits through a noisy channel using BPSK and QPSK, with and without a Hamming code, and plot or tabulate the bit error rate against Eb/N0 compared with theory.",
+     "useCase": "It proves that you can simulate and measure a communication link.",
+     "skills": [
+      "Modulation",
+      "Coding",
+      "Measurement"
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "materials": "Python.",
+     "requires": [
+      "tel-1-error-correction-hamming"
+     ],
+     "steps": [
+      {
+       "title": "Define the system",
+       "detail": "Bit rate, modulation options and the channel model."
+      },
+      {
+       "title": "Write the transmitter and channel",
+       "detail": "Mapping, noise addition and a reproducible seed."
+      },
+      {
+       "title": "Write the receiver",
+       "detail": "Detection, decoding and error counting."
+      },
+      {
+       "title": "Run the experiments",
+       "detail": "Vary Eb/N0 from 0 to 10 dB with enough bits per point."
+      },
+      {
+       "title": "Compare with theory",
+       "detail": "Plot or list simulated and theoretical BER."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Coding gain, rate loss and the limits of your model."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The results table",
+      "The report"
+     ],
+     "expected": "Simulated BER matches theory within statistical error and the coding gain is explained.",
+     "rubric": [
+      {
+       "criterion": "Simulation is correct",
+       "weight": 30,
+       "full": "Matches theory."
+      },
+      {
+       "criterion": "Experiments are sufficient",
+       "weight": 25,
+       "full": "Enough bits per point."
+      },
+      {
+       "criterion": "Coding is evaluated fairly",
+       "weight": 25,
+       "full": "Rate loss counted."
+      },
+      {
+       "criterion": "Report is clear",
+       "weight": 20,
+       "full": "Limits named."
+      }
+     ],
+     "mistakes": [
+      "Too few bits per point",
+      "Comparing different Eb/N0 definitions"
+     ],
+     "extensions": [
+      "Add a fading channel"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the code and the results.",
+     "interview": "Explain what coding gain means."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can plan radio links with antennas and propagation.",
+   "modules": [
+    {
+     "id": "tel-2-antennas-propagation",
+     "title": "Antennas and propagation",
+     "why": "The signal that arrives depends on the antennas and on how waves travel and fade.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-1-error-correction-hamming"
+     ],
+     "objectives": [
+      "Compute free-space path loss",
+      "Explain antenna gain",
+      "Describe fading and shadowing"
+     ],
+     "topics": [
+      "Path loss",
+      "Antenna gain",
+      "Fading"
+     ],
+     "terms": [
+      {
+       "term": "Path loss",
+       "meaning": "The loss of power over the distance between antennas."
+      },
+      {
+       "term": "Antenna gain",
+       "meaning": "How much an antenna concentrates power in one direction."
+      },
+      {
+       "term": "Fading",
+       "meaning": "Variation of signal strength caused by multiple paths and obstacles."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In free space, the loss grows with the square of the distance and the square of the frequency, which gives 32.4 dB plus 20 times log of the distance in kilometres plus 20 times log of the frequency in megahertz. In towns, the loss grows faster, with a path loss exponent of 3 to 4. Reflected waves add and cancel, so the signal at a point changes with position, which is fading, and buildings cause shadowing."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes path loss for several distances and frequencies. Change the values in the antennas and propagation sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nfspl = lambda d_km, f_mhz: 32.45 + 20 * math.log10(d_km) + 20 * math.log10(f_mhz)\nfor f in (900, 2400, 5800): print(f, \"MHz:\", [round(fspl(d, f), 1) for d in (0.1, 1, 10)], \"dB at 0.1, 1, 10 km\")\nprint(\"doubling distance adds\", round(fspl(2, 900) - fspl(1, 900), 1), \"dB in free space,\", round(10 * 3.5 * math.log10(2), 1), \"dB with exponent 3.5\")",
+       "lang": "python",
+       "output": "900 MHz: [71.5, 91.5, 111.5] dB at 0.1, 1, 10 km\n2400 MHz: [80.1, 100.1, 120.1] dB at 0.1, 1, 10 km\n5800 MHz: [87.7, 107.7, 127.7] dB at 0.1, 1, 10 km\ndoubling distance adds 6.0 dB in free space, 10.5 dB with exponent 3.5"
+      }
+     ],
+     "example": "A link planned with free-space numbers fails in a town, because the real path loss exponent was 3.5 and not 2.",
+     "resources": [
+      {
+       "id": "ocw-wireless-intro",
+       "use": "See the introduction to wireless"
+      },
+      {
+       "id": "ocw-wireless",
+       "use": "See propagation and fading"
+      },
+      {
+       "id": "sionna",
+       "use": "Look at a simulation library for channels"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-2-1-e1",
+       "task": "Compute the path loss for a 2.4 GHz link of 500 m in free space and with an exponent of 3.",
+       "check": "You compare the two."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Propagation",
+      "Antennas"
+     ],
+     "assessment": [
+      {
+       "id": "tel-2-1-q1",
+       "kind": "number",
+       "prompt": "Free-space loss at 1 km and 900 MHz is about how many dB (round)?",
+       "answer": 91,
+       "tolerance": 1,
+       "why": "Use the formula."
+      },
+      {
+       "id": "tel-2-1-q2",
+       "kind": "number",
+       "prompt": "Doubling distance in free space adds about how many dB (1 decimal)?",
+       "answer": 6,
+       "tolerance": 0.1,
+       "why": "Twenty times log of two."
+      },
+      {
+       "id": "tel-2-1-q3",
+       "kind": "choice",
+       "prompt": "What does shadowing mean?",
+       "options": [
+        "A dark screen in most cases under normal conditions",
+        "Slow variation caused by obstacles",
+        "Faster speed"
+       ],
+       "answer": 1,
+       "why": "Buildings block the signal."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Link budgets.",
+     "replaces": [
+      "telecommunications-m4"
+     ]
+    },
+    {
+     "id": "tel-2-link-budget",
+     "title": "Link budgets",
+     "why": "A link budget adds all gains and losses to show if the received power is high enough.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-2-antennas-propagation"
+     ],
+     "objectives": [
+      "Build a link budget in dB",
+      "Compute the margin",
+      "Choose the parameter to change"
+     ],
+     "topics": [
+      "EIRP",
+      "Sensitivity",
+      "Fade margin"
+     ],
+     "terms": [
+      {
+       "term": "EIRP",
+       "meaning": "Effective isotropic radiated power: transmit power plus antenna gain minus cable loss."
+      },
+      {
+       "term": "Sensitivity",
+       "meaning": "The lowest received power at which a receiver works."
+      },
+      {
+       "term": "Fade margin",
+       "meaning": "Extra power reserved for fading."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start with the transmit power, add the transmit antenna gain, subtract the path loss and other losses, add the receive antenna gain and compare the result with the receiver sensitivity. The difference is the margin. A margin of 10 to 20 dB is common for fading. If the margin is too small, you can raise the antenna gain, lower the frequency, shorten the distance or accept a lower data rate."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the margin of a 5 km 5.8 GHz link. Change the values in the link budgets sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nfspl = lambda d_km, f_mhz: 32.45 + 20 * math.log10(d_km) + 20 * math.log10(f_mhz)\ntx_dbm, g_tx, g_rx, cable = 20, 23, 23, 2\nloss = fspl(5, 5800); rx = tx_dbm + g_tx - cable - loss + g_rx - cable\nsens = -90\nprint(\"path loss:\", round(loss, 1), \"dB | received:\", round(rx, 1), \"dBm | margin over\", sens, \"dBm:\", round(rx - sens, 1), \"dB\")\nfor d in (5, 10, 20, 40): print(d, \"km margin:\", round(tx_dbm + 2 * g_tx - 2 * cable - fspl(d, 5800) - sens, 1), \"dB\")",
+       "lang": "python",
+       "output": "path loss: 121.7 dB | received: -59.7 dBm | margin over -90 dBm: 30.3 dB\n5 km margin: 30.3 dB\n10 km margin: 24.3 dB\n20 km margin: 18.3 dB\n40 km margin: 12.2 dB"
+      }
+     ],
+     "example": "A rural link is planned with no fade margin and drops every rainy day, and a larger dish adds 6 dB and fixes it.",
+     "resources": [
+      {
+       "id": "ocw-wireless",
+       "use": "See link analysis"
+      },
+      {
+       "id": "ocw-digital-communications",
+       "use": "See the receiver requirements"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-2-2-e1",
+       "task": "Design a link of 8 km at 2.4 GHz with a margin of at least 15 dB and choose the antennas.",
+       "check": "You show the table of gains and losses."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Link budget",
+      "Margins"
+     ],
+     "assessment": [
+      {
+       "id": "tel-2-2-q1",
+       "kind": "number",
+       "prompt": "Transmit 20 dBm, gains 23 plus 23, losses 2 plus 2 and path loss 121.7 dB give how many dBm received?",
+       "answer": -59.7,
+       "tolerance": 0.1,
+       "why": "Add gains and subtract losses."
+      },
+      {
+       "id": "tel-2-2-q2",
+       "kind": "number",
+       "prompt": "Received minus 59.7 dBm with a sensitivity of minus 90 dBm gives what margin in dB?",
+       "answer": 30.3,
+       "tolerance": 0.1,
+       "why": "Difference between the two levels."
+      },
+      {
+       "id": "tel-2-2-q3",
+       "kind": "choice",
+       "prompt": "What gives more margin for the same distance?",
+       "options": [
+        "Higher antenna gain",
+        "A thinner cable",
+        "A taller tower name"
+       ],
+       "answer": 0,
+       "why": "Gain adds in dB at both ends."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Optical fibre and the loss budget."
+    },
+    {
+     "id": "tel-2-optical-fibre",
+     "title": "Optical fibre and the loss budget",
+     "why": "Fibre carries enormous capacity with low loss, and the loss budget decides how far a link reaches.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-2-link-budget"
+     ],
+     "objectives": [
+      "Describe single-mode and multi-mode fibre",
+      "Compute a loss budget",
+      "Explain wavelength division multiplexing"
+     ],
+     "topics": [
+      "Attenuation",
+      "Splice",
+      "WDM"
+     ],
+     "terms": [
+      {
+       "term": "Attenuation",
+       "meaning": "Loss of optical power per kilometre."
+      },
+      {
+       "term": "Splice",
+       "meaning": "A permanent joint of two fibres."
+      },
+      {
+       "term": "WDM",
+       "meaning": "Wavelength division multiplexing, many wavelengths on one fibre."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Single-mode fibre has low loss, about 0.35 decibels per kilometre at 1310 nanometres and 0.2 at 1550 nanometres, and carries signals over tens of kilometres. The budget sums the fibre loss, the splices at about 0.1 dB each and the connectors at about 0.5 dB each, and compares it with the power budget of the transmitter and the receiver. WDM sends many wavelengths on the same fibre and multiplies its capacity. Never look into a fibre end: the light is invisible and can damage the eye."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a loss budget for a 40 km link. Change the values in the optical fibre and the loss budget sample and run it again to see how the result moves."
+       ],
+       "code": "tx_dbm, rx_sens = 0, -28\nlength_km, att = 40, 0.25\nsplices, conns = 12, 4\nloss = length_km * att + splices * 0.1 + conns * 0.5\nmargin = tx_dbm - loss - rx_sens\nprint(\"total loss:\", round(loss, 1), \"dB | margin:\", round(margin, 1), \"dB\", \"(add 3 dB for ageing and repairs)\" if margin > 3 else \"(too small)\")\nprint(\"channels x rate:\", 40, \"x 100 Gbit/s =\", 40 * 100 / 1000, \"Tbit/s on one fibre pair\")",
+       "lang": "python",
+       "output": "total loss: 13.2 dB | margin: 14.8 dB (add 3 dB for ageing and repairs)\nchannels x rate: 40 x 100 Gbit/s = 4.0 Tbit/s on one fibre pair"
+      }
+     ],
+     "example": "A new link works in the lab and fails on site, because a damaged connector added 3 dB, which is more than the margin.",
+     "resources": [
+      {
+       "id": "ocw-digital-communications",
+       "use": "See capacity ideas applied to fibre"
+      },
+      {
+       "id": "netacad-networking-basics",
+       "use": "Review physical media"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-2-3-e1",
+       "task": "Compute the maximum length of a link with a budget of 25 dB and say how many splices you assume.",
+       "check": "You keep a margin of 3 dB."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Optical budgets",
+      "Fibre basics"
+     ],
+     "assessment": [
+      {
+       "id": "tel-2-3-q1",
+       "kind": "number",
+       "prompt": "40 km at 0.25 dB/km plus 12 splices at 0.1 dB and 4 connectors at 0.5 dB total how many dB?",
+       "answer": 13.2,
+       "tolerance": 0.01,
+       "why": "Add the three parts."
+      },
+      {
+       "id": "tel-2-3-q2",
+       "kind": "choice",
+       "prompt": "Why add margin to a fibre budget?",
+       "options": [
+        "The fibre grows in most cases",
+        "Light is slower",
+        "Ageing and repairs add loss"
+       ],
+       "answer": 2,
+       "why": "Future splices cost loss."
+      },
+      {
+       "id": "tel-2-3-q3",
+       "kind": "choice",
+       "prompt": "What is a safety rule for fibre?",
+       "options": [
+        "Touch the glass",
+        "Bend it sharply in most cases",
+        "Never look into a fibre end"
+       ],
+       "answer": 2,
+       "why": "Invisible light can harm the eye."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: IP networks and packet analysis."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can analyse IP traffic, voice and mobile networks.",
+   "modules": [
+    {
+     "id": "tel-3-ip-packets-wireshark",
+     "title": "IP networks and packet analysis",
+     "why": "Most traffic now travels as IP packets, and a capture shows what really happens on the wire.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-2-optical-fibre"
+     ],
+     "objectives": [
+      "Describe layers and headers",
+      "Read a capture for delay and loss",
+      "Measure throughput"
+     ],
+     "topics": [
+      "Packet",
+      "Latency",
+      "Throughput"
+     ],
+     "terms": [
+      {
+       "term": "Packet",
+       "meaning": "A unit of data with a header and a payload."
+      },
+      {
+       "term": "Latency",
+       "meaning": "The time that a packet takes to travel."
+      },
+      {
+       "term": "Throughput",
+       "meaning": "The rate of useful data delivered."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Data travels in packets with headers for addressing and control. A capture on your own network shows each packet, and you can measure round-trip time, retransmissions and the share of overhead. TCP throughput is limited by the window and the round-trip time: a window of 64 kilobytes at 100 milliseconds allows about 5 megabits per second. Capture only on networks that you own or may inspect."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the TCP window limit and the efficiency of headers. Change the values in the ip networks and packet analysis sample and run it again to see how the result moves."
+       ],
+       "code": "win_bytes, rtt_s = 65535, 0.100\nprint(\"max TCP throughput with 64 KB window and 100 ms RTT:\", round(win_bytes * 8 / rtt_s / 1e6, 2), \"Mbit/s\")\nfor payload in (64, 512, 1460): print(payload, \"bytes payload: efficiency\", round(payload / (payload + 20 + 20 + 14) * 100, 1), \"% (Ethernet+IP+TCP headers)\")\nbdp = 100e6 * rtt_s / 8; print(\"window needed for 100 Mbit/s at 100 ms:\", round(bdp / 1024), \"KB\")",
+       "lang": "python",
+       "output": "max TCP throughput with 64 KB window and 100 ms RTT: 5.24 Mbit/s\n64 bytes payload: efficiency 54.2 % (Ethernet+IP+TCP headers)\n512 bytes payload: efficiency 90.5 % (Ethernet+IP+TCP headers)\n1460 bytes payload: efficiency 96.4 % (Ethernet+IP+TCP headers)\nwindow needed for 100 Mbit/s at 100 ms: 1221 KB"
+      }
+     ],
+     "example": "A file transfer is slow on a satellite link, because the window is small compared with the long round-trip time.",
+     "resources": [
+      {
+       "id": "wireshark-docs",
+       "use": "Learn the capture and filters"
+      },
+      {
+       "id": "iperf",
+       "use": "Measure throughput"
+      },
+      {
+       "id": "cnp3",
+       "use": "Study protocols in depth"
+      },
+      {
+       "id": "mininet",
+       "use": "Build test networks in software"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-3-1-e1",
+       "task": "Analyse a capture of your own browsing and report the round-trip time, one retransmission if present and the largest transfer.",
+       "check": "You describe what you found."
+      }
+     ],
+     "toolIds": [
+      "wireshark",
+      "python"
+     ],
+     "skills": [
+      "Packet analysis",
+      "Throughput"
+     ],
+     "assessment": [
+      {
+       "id": "tel-3-1-q1",
+       "kind": "number",
+       "prompt": "A 65,535-byte window and 100 ms RTT allow how many Mbit/s (2 decimals)?",
+       "answer": 5.24,
+       "tolerance": 0.01,
+       "why": "Window over round-trip time."
+      },
+      {
+       "id": "tel-3-1-q2",
+       "kind": "number",
+       "prompt": "A 1,460-byte payload with 54 bytes of headers has what efficiency in percent (round)?",
+       "answer": 96,
+       "tolerance": 1,
+       "why": "Payload over total."
+      },
+      {
+       "id": "tel-3-1-q3",
+       "kind": "choice",
+       "prompt": "What is latency?",
+       "options": [
+        "The price",
+        "The time a packet takes to travel",
+        "The size of a packet in most cases"
+       ],
+       "answer": 1,
+       "why": "It is a delay. Compare it with the other options."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Voice over IP and call quality.",
+     "replaces": [
+      "telecommunications-m3"
+     ]
+    },
+    {
+     "id": "tel-3-voip-sip",
+     "title": "Voice over IP and call quality",
+     "why": "Voice needs steady delivery, and a few numbers decide if a call sounds good.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-3-ip-packets-wireshark"
+     ],
+     "objectives": [
+      "Compute VoIP bandwidth",
+      "Explain jitter and loss",
+      "Describe SIP signalling"
+     ],
+     "topics": [
+      "Codec",
+      "Jitter",
+      "SIP"
+     ],
+     "terms": [
+      {
+       "term": "Codec",
+       "meaning": "A method that compresses and decompresses audio."
+      },
+      {
+       "term": "Jitter",
+       "meaning": "Variation in the delay of packets."
+      },
+      {
+       "term": "SIP",
+       "meaning": "Session Initiation Protocol, used to set up calls."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A voice codec at 64 kilobits per second sends 160 bytes every 20 milliseconds, and with headers each packet is 214 bytes, which gives about 85.6 kilobits per second on the line. Delay above about 150 milliseconds, jitter and loss above one percent reduce quality. A jitter buffer smooths delay variation at the cost of extra delay. SIP sets up and ends calls, and the audio travels separately."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the bandwidth and the mouth-to-ear delay. Change the values in the voice over ip and call quality sample and run it again to see how the result moves."
+       ],
+       "code": "codec_kbps, ptime_ms = 64, 20\npayload = codec_kbps * 1000 / 8 * ptime_ms / 1000\npkt = payload + 12 + 8 + 20 + 14\nrate = pkt * 8 * (1000 / ptime_ms) / 1000\nprint(\"payload\", payload, \"bytes | packet\", pkt, \"bytes | line rate\", round(rate, 1), \"kbit/s\")\ndelay = 20 + 20 + 40 + 40 + 20       # packetising, encoding, network, jitter buffer, decoding (ms)\nprint(\"mouth-to-ear delay:\", delay, \"ms ->\", \"good\" if delay < 150 else \"poor\")\nprint(\"calls on a 10 Mbit/s link at 70 percent load:\", int(10_000 * 0.7 / rate))",
+       "lang": "python",
+       "output": "payload 160.0 bytes | packet 214.0 bytes | line rate 85.6 kbit/s\nmouth-to-ear delay: 140 ms -> good\ncalls on a 10 Mbit/s link at 70 percent load: 81"
+      }
+     ],
+     "example": "Calls sound choppy at certain times, and a capture shows bursts of jitter when a backup runs on the same link.",
+     "resources": [
+      {
+       "id": "asterisk-docs",
+       "use": "Set up a test PBX in a lab"
+      },
+      {
+       "id": "kamailio",
+       "use": "See a SIP server"
+      },
+      {
+       "id": "wireshark-docs",
+       "use": "Use the telephony analysis tools"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-3-2-e1",
+       "task": "Compute the number of calls on a 2 Mbit/s uplink for a codec at 8 kbit/s with 20 ms packets.",
+       "check": "You include header overhead."
+      }
+     ],
+     "toolIds": [
+      "wireshark",
+      "python"
+     ],
+     "skills": [
+      "VoIP",
+      "Call quality"
+     ],
+     "assessment": [
+      {
+       "id": "tel-3-2-q1",
+       "kind": "number",
+       "prompt": "64 kbit/s for 20 ms makes how many bytes of payload?",
+       "answer": 160,
+       "tolerance": 0,
+       "why": "Rate over eight times time."
+      },
+      {
+       "id": "tel-3-2-q2",
+       "kind": "choice",
+       "prompt": "What is jitter?",
+       "options": [
+        "Variation in packet delay",
+        "Cable length",
+        "Packet size in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Delay changes between packets."
+      },
+      {
+       "id": "tel-3-2-q3",
+       "kind": "choice",
+       "prompt": "What does SIP do?",
+       "options": [
+        "Compresses audio in most cases",
+        "Cools servers",
+        "Sets up and ends calls"
+       ],
+       "answer": 2,
+       "why": "It handles signalling."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Cellular networks from 2G to 5G."
+    },
+    {
+     "id": "tel-3-cellular-5g",
+     "title": "Cellular networks from 2G to 5G",
+     "why": "Mobile networks reuse frequencies in cells and hand calls over as users move, and each generation improved the radio and the core.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-3-voip-sip"
+     ],
+     "objectives": [
+      "Explain cells and frequency reuse",
+      "Compare generations",
+      "Describe the parts of a mobile core network"
+     ],
+     "topics": [
+      "Cell",
+      "Handover",
+      "Core network"
+     ],
+     "terms": [
+      {
+       "term": "Cell",
+       "meaning": "The area served by one base station."
+      },
+      {
+       "term": "Handover",
+       "meaning": "Moving a call from one cell to another without breaking it."
+      },
+      {
+       "term": "Core network",
+       "meaning": "The part of the network that manages users, sessions and routing."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Reusing the same frequency in distant cells multiplies capacity, and a reuse factor of 7 means each cell gets one seventh of the channels. Handover keeps calls alive while users move. 2G brought digital voice, 3G data, 4G all-IP networks and 5G adds higher speed, lower delay and many devices, with a core split into network functions. Open-source cores let you test this in a lab with simulated users."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes capacity from reuse and sector counts. Change the values in the cellular networks from 2g to 5g sample and run it again to see how the result moves."
+       ],
+       "code": "channels, reuse, sectors = 420, 7, 3\nper_cell = channels // reuse\nprint(\"channels per cell with reuse 7:\", per_cell, \"| per sector:\", per_cell // sectors)\ncell_radius_km = 2; area = 2.598 * cell_radius_km ** 2\nusers_per_km2 = 5000\nprint(\"cell area:\", round(area, 1), \"km2 -> users in the cell:\", round(area * users_per_km2), \"| per channel:\", round(area * users_per_km2 / per_cell, 1))\nfor g, rate, lat in ((\"2G\", \"0.1 Mbit/s\", \"500 ms\"), (\"3G\", \"2-40 Mbit/s\", \"100 ms\"), (\"4G\", \"10-150 Mbit/s\", \"30 ms\"), (\"5G\", \"50-1000 Mbit/s\", \"1-20 ms\")): print(g, rate, lat)",
+       "lang": "python",
+       "output": "channels per cell with reuse 7: 60 | per sector: 20\ncell area: 10.4 km2 -> users in the cell: 51960 | per channel: 866.0\n2G 0.1 Mbit/s 500 ms\n3G 2-40 Mbit/s 100 ms\n4G 10-150 Mbit/s 30 ms\n5G 50-1000 Mbit/s 1-20 ms"
+      }
+     ],
+     "example": "A crowded stadium has full signal and no data, because too many users share too few channels in one cell.",
+     "resources": [
+      {
+       "id": "open5gs",
+       "use": "Run a core network in a lab with simulated users"
+      },
+      {
+       "id": "ocw-wireless",
+       "use": "See cellular system design"
+      },
+      {
+       "id": "ns3",
+       "use": "Simulate networks"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-3-3-e1",
+       "task": "Draw a cell plan for a small town with reuse factor 3 and explain the interference trade-off.",
+       "check": "You compute channels per cell."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Cellular design",
+      "Network generations"
+     ],
+     "assessment": [
+      {
+       "id": "tel-3-3-q1",
+       "kind": "number",
+       "prompt": "420 channels with a reuse factor of 7 give how many channels per cell?",
+       "answer": 60,
+       "tolerance": 0,
+       "why": "Divide the channels."
+      },
+      {
+       "id": "tel-3-3-q2",
+       "kind": "choice",
+       "prompt": "Which generation introduced all-IP networks?",
+       "options": [
+        "2G",
+        "4G",
+        "3G"
+       ],
+       "answer": 1,
+       "why": "LTE is all-IP. Compare it with the other options."
+      },
+      {
+       "id": "tel-3-3-q3",
+       "kind": "choice",
+       "prompt": "What does handover do?",
+       "options": [
+        "Raises the price in most cases under normal conditions",
+        "Keeps a call alive while moving between cells",
+        "Cools the tower"
+       ],
+       "answer": 1,
+       "why": "It switches the serving cell."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Traffic engineering with Erlang B."
+    }
+   ],
+   "projects": [
+    {
+     "id": "tel-p3-network-analysis-report",
+     "title": "A network and link analysis report with measurements",
+     "hours": 12,
+     "problem": "Analyse a network of your own: capture traffic, measure round-trip time and throughput, compute the TCP limit, and design a wireless link budget for an extension, with a report that explains every number.",
+     "useCase": "It shows that you can combine measurement and planning.",
+     "skills": [
+      "Analysis",
+      "Planning",
+      "Reporting"
+     ],
+     "toolIds": [
+      "wireshark",
+      "python"
+     ],
+     "materials": "Wireshark and Python.",
+     "requires": [
+      "tel-3-cellular-5g"
+     ],
+     "steps": [
+      {
+       "title": "Plan the measurements",
+       "detail": "Which paths and times and how to repeat them."
+      },
+      {
+       "title": "Capture and measure",
+       "detail": "Round-trip time, throughput and retransmissions on your own network."
+      },
+      {
+       "title": "Compute the limits",
+       "detail": "TCP window limit and header efficiency for the observed paths."
+      },
+      {
+       "title": "Design the extension",
+       "detail": "A link budget with antennas, losses and a margin."
+      },
+      {
+       "title": "Check the design",
+       "detail": "Compare with measured signal levels if available or with a simulation."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Findings, the design and the risks, with all assumptions."
+      }
+     ],
+     "deliverables": [
+      "The measurement data",
+      "The link budget",
+      "The report"
+     ],
+     "expected": "Every number in the report can be traced to a measurement or a stated assumption.",
+     "rubric": [
+      {
+       "criterion": "Measurements are reproducible",
+       "weight": 25,
+       "full": "Method stated."
+      },
+      {
+       "criterion": "Computations are correct",
+       "weight": 30,
+       "full": "Units checked."
+      },
+      {
+       "criterion": "Design has a margin",
+       "weight": 20,
+       "full": "Margin justified."
+      },
+      {
+       "criterion": "Report is clear",
+       "weight": 25,
+       "full": "Assumptions listed."
+      }
+     ],
+     "mistakes": [
+      "Capturing on networks you do not own",
+      "Single measurement only"
+     ],
+     "extensions": [
+      "Compare two frequency bands"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the report without private data.",
+     "interview": "Explain how you measured the round-trip time."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can plan capacity, satellites and software radios and respect the rules.",
+   "modules": [
+    {
+     "id": "tel-4-traffic-erlang",
+     "title": "Traffic engineering with Erlang B",
+     "why": "A network cannot serve everyone at once, so engineers size it from the traffic and an accepted blocking rate.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-3-cellular-5g"
+     ],
+     "objectives": [
+      "Compute traffic in erlangs",
+      "Use the Erlang B formula",
+      "Size a trunk group"
+     ],
+     "topics": [
+      "Erlang",
+      "Blocking probability",
+      "Busy hour"
+     ],
+     "terms": [
+      {
+       "term": "Erlang",
+       "meaning": "A unit of traffic: one channel busy for the whole hour."
+      },
+      {
+       "term": "Blocking probability",
+       "meaning": "The chance that a call finds all channels busy."
+      },
+      {
+       "term": "Busy hour",
+       "meaning": "The hour with the highest traffic."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Traffic in erlangs is the number of calls per hour times the average duration in hours: 300 calls of 3 minutes make 15 erlangs. The Erlang B formula gives the share of calls that are blocked for a given number of channels, and with 15 erlangs and 22 channels the blocking is about 1 percent. The same method sizes call centres and radio channels, and the busy hour decides the design."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes Erlang B and the number of channels for 1 percent blocking. Change the values in the traffic engineering with erlang b sample and run it again to see how the result moves."
+       ],
+       "code": "def erlang_b(a, n):\n    b = 1.0\n    for k in range(1, n + 1): b = a * b / (k + a * b)\n    return b\na = 300 * 3 / 60\nprint(\"traffic:\", a, \"erlang\")\nfor n in (15, 18, 20, 22, 25): print(n, \"channels: blocking\", round(erlang_b(a, n) * 100, 2), \"%\")\nn = next(n for n in range(1, 200) if erlang_b(a, n) <= 0.01); print(\"channels for 1 percent blocking:\", n)",
+       "lang": "python",
+       "output": "traffic: 15.0 erlang\n15 channels: blocking 18.03 %\n18 channels: blocking 8.62 %\n20 channels: blocking 4.56 %\n22 channels: blocking 2.11 %\n25 channels: blocking 0.5 %\nchannels for 1 percent blocking: 24"
+      }
+     ],
+     "example": "A call centre is sized for the daily average and fails on Monday mornings, because the busy hour carries three times the traffic.",
+     "resources": [
+      {
+       "id": "ocw-digital-communications",
+       "use": "See the queueing and traffic parts"
+      },
+      {
+       "id": "ns3",
+       "use": "Simulate traffic on networks"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-4-1-e1",
+       "task": "Size a trunk group for 40 erlangs at 2 percent blocking and say how it changes at 1 percent.",
+       "check": "You give both channel counts."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Erlang B",
+      "Capacity planning"
+     ],
+     "assessment": [
+      {
+       "id": "tel-4-1-q1",
+       "kind": "number",
+       "prompt": "600 calls per hour of 2 minutes make how many erlangs?",
+       "answer": 20,
+       "tolerance": 0,
+       "why": "Calls times hours."
+      },
+      {
+       "id": "tel-4-1-q2",
+       "kind": "choice",
+       "prompt": "What does blocking probability mean?",
+       "options": [
+        "The chance that all channels are busy",
+        "The cable length in most cases under normal conditions",
+        "The price"
+       ],
+       "answer": 0,
+       "why": "A call is refused."
+      },
+      {
+       "id": "tel-4-1-q3",
+       "kind": "choice",
+       "prompt": "Which hour sizes a network?",
+       "options": [
+        "The quietest hour",
+        "The busy hour",
+        "The average hour"
+       ],
+       "answer": 1,
+       "why": "Peak load decides."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Satellite links and software-defined radio."
+    },
+    {
+     "id": "tel-4-satellite-sdr",
+     "title": "Satellite links and software-defined radio",
+     "why": "Satellites have very long links with large delays, and software-defined radio lets you receive and study them.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-4-traffic-erlang"
+     ],
+     "objectives": [
+      "Compute satellite path loss and delay",
+      "Explain a software-defined receiver",
+      "Work within the rules"
+     ],
+     "topics": [
+      "Geostationary orbit",
+      "Round-trip delay",
+      "SDR"
+     ],
+     "terms": [
+      {
+       "term": "Geostationary orbit",
+       "meaning": "An orbit at 35,786 km where a satellite stays above one point."
+      },
+      {
+       "term": "Round-trip delay",
+       "meaning": "The time for a signal to go there and back."
+      },
+      {
+       "term": "SDR",
+       "meaning": "A radio whose processing is done by software."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A geostationary satellite is 35,786 kilometres away, so a signal needs about 120 milliseconds one way and about 480 milliseconds for a request and reply through the satellite. The path loss at 12 GHz is about 205 dB, which needs large dishes and low-noise receivers. A software-defined radio samples a wide band and lets you demodulate in Python, and it is a good tool for learning. Receive only, and transmit only if you hold a licence."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes delay and path loss for a geostationary link. Change the values in the satellite links and software-defined radio sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nc = 299792.458\nd = 35786\nprint(\"one-way delay:\", round(d / c * 1000), \"ms | request and reply via satellite:\", round(4 * d / c * 1000), \"ms\")\nfspl = lambda d_km, f_mhz: 32.45 + 20 * math.log10(d_km) + 20 * math.log10(f_mhz)\nfor f in (4000, 12000, 20000): print(f / 1000, \"GHz path loss:\", round(fspl(d, f), 1), \"dB\")\nleo = 550; print(\"LEO at\", leo, \"km one-way delay:\", round(leo / c * 1000, 1), \"ms\")",
+       "lang": "python",
+       "output": "one-way delay: 119 ms | request and reply via satellite: 477 ms\n4.0 GHz path loss: 195.6 dB\n12.0 GHz path loss: 205.1 dB\n20.0 GHz path loss: 209.5 dB\nLEO at 550 km one-way delay: 1.8 ms"
+      }
+     ],
+     "example": "A video call over a geostationary link feels awkward, because each reply needs about half a second.",
+     "resources": [
+      {
+       "id": "pysdr",
+       "use": "Follow the receive exercises"
+      },
+      {
+       "id": "gnuradio",
+       "use": "Build receivers in a flowgraph"
+      },
+      {
+       "id": "ocw-wireless",
+       "use": "See link design for systems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-4-2-e1",
+       "task": "Compare the round-trip delay and path loss for a geostationary and a low-orbit link and say which suits video calls.",
+       "check": "You use the numbers."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Satellite links",
+      "SDR"
+     ],
+     "assessment": [
+      {
+       "id": "tel-4-2-q1",
+       "kind": "number",
+       "prompt": "35,786 km at the speed of light takes how many ms (round)?",
+       "answer": 119,
+       "tolerance": 1,
+       "why": "Distance over speed."
+      },
+      {
+       "id": "tel-4-2-q2",
+       "kind": "number",
+       "prompt": "How many ms is a request and reply through a geostationary satellite (round)?",
+       "answer": 478,
+       "tolerance": 2,
+       "why": "Four legs of the path."
+      },
+      {
+       "id": "tel-4-2-q3",
+       "kind": "choice",
+       "prompt": "What may you do with a receive-only SDR?",
+       "options": [
+        "Receive and analyse signals",
+        "Jam others",
+        "Transmit on any band in most cases"
+       ],
+       "answer": 0,
+       "why": "Transmitting needs a licence."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Wi-Fi, OFDM and MIMO."
+    },
+    {
+     "id": "tel-4-wifi-ofdm-mimo",
+     "title": "Wi-Fi, OFDM and MIMO",
+     "why": "Modern wireless systems split the band into many slow carriers and use several antennas, and the numbers show why this works.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-4-satellite-sdr"
+     ],
+     "objectives": [
+      "Explain OFDM and the cyclic prefix",
+      "Compute rates from subcarriers and modulation",
+      "Explain what MIMO adds"
+     ],
+     "topics": [
+      "OFDM",
+      "Cyclic prefix",
+      "MIMO"
+     ],
+     "terms": [
+      {
+       "term": "OFDM",
+       "meaning": "Orthogonal frequency division multiplexing, sending data on many narrow subcarriers."
+      },
+      {
+       "term": "Cyclic prefix",
+       "meaning": "A copy of the end of a symbol placed before it to absorb delay spread."
+      },
+      {
+       "term": "MIMO",
+       "meaning": "Using several transmit and receive antennas."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "OFDM divides a wide channel into many narrow subcarriers, so each symbol is long and a multipath echo does not blur it, and a cyclic prefix absorbs the echoes. The rate is the number of data subcarriers times bits per symbol times the code rate, over the symbol time. With 234 data subcarriers, 6 bits per symbol, a code rate of 3 over 4 and 4 microseconds per symbol, the rate is 263 megabits per second. MIMO with two spatial streams doubles this when the channel is rich enough."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes OFDM rates and shows the IFFT in action. Change the values in the wi-fi, ofdm and mimo sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nn_sc, bits, rate_code, t_sym = 234, 6, 3 / 4, 4e-6\nprint(\"OFDM rate:\", round(n_sc * bits * rate_code / t_sym / 1e6), \"Mbit/s per stream | two streams:\", round(2 * n_sc * bits * rate_code / t_sym / 1e6), \"Mbit/s\")\nrng = np.random.default_rng(2)\nsym = rng.choice([-1, 1], 64) + 1j * rng.choice([-1, 1], 64)\ntx = np.fft.ifft(sym); tx_cp = np.concatenate([tx[-16:], tx])\nrx = np.convolve(tx_cp, [1, 0.5, 0.2])[:tx_cp.size][16:]              # multipath channel\neq = np.fft.fft(rx) / np.fft.fft([1, 0.5, 0.2], 64)\nprint(\"symbols recovered with a cyclic prefix:\", int(np.sum(np.sign(eq.real) == sym.real) + np.sum(np.sign(eq.imag) == sym.imag)), \"of 128 components\")",
+       "lang": "python",
+       "output": "OFDM rate: 263 Mbit/s per stream | two streams: 526 Mbit/s\nsymbols recovered with a cyclic prefix: 128 of 128 components"
+      }
+     ],
+     "example": "A Wi-Fi link in a metal warehouse works well with several antennas, because reflections help to separate the spatial streams.",
+     "resources": [
+      {
+       "id": "pysdr",
+       "use": "See OFDM examples"
+      },
+      {
+       "id": "ocw-wireless",
+       "use": "Study multipath and diversity"
+      },
+      {
+       "id": "gnuradio",
+       "use": "Build an OFDM chain"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-4-3-e1",
+       "task": "Compute the rate for 52 subcarriers, 4 bits, rate 1/2 and 4 microseconds and compare it with the example above.",
+       "check": "You explain the difference."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "OFDM",
+      "MIMO"
+     ],
+     "assessment": [
+      {
+       "id": "tel-4-3-q1",
+       "kind": "number",
+       "prompt": "234 subcarriers, 6 bits, rate 0.75 and 4 us per symbol give how many Mbit/s (round)?",
+       "answer": 263,
+       "tolerance": 1,
+       "why": "Bits per symbol over symbol time."
+      },
+      {
+       "id": "tel-4-3-q2",
+       "kind": "choice",
+       "prompt": "What does the cyclic prefix absorb?",
+       "options": [
+        "Heat",
+        "Multipath echoes",
+        "Noise from space"
+       ],
+       "answer": 1,
+       "why": "It protects against delay spread."
+      },
+      {
+       "id": "tel-4-3-q3",
+       "kind": "choice",
+       "prompt": "What does MIMO add?",
+       "options": [
+        "A longer cable in most cases under normal conditions",
+        "Parallel streams or better reliability",
+        "A lower frequency"
+       ],
+       "answer": 1,
+       "why": "Several antennas use the channel better."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Spectrum rules, safety and your next step."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "expert",
+   "goal": "You can run networks reliably, securely and with quality in mind.",
+   "modules": [
+    {
+     "id": "tel-5-regulation-safety-career",
+     "title": "Spectrum rules, safety and your next step",
+     "why": "Radio spectrum is shared by law, and high-power transmitters can harm people, so professionals follow the rules.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-4-wifi-ofdm-mimo"
+     ],
+     "objectives": [
+      "Explain licensing of spectrum",
+      "List basic safety rules for RF and optics",
+      "Plan a portfolio and further study"
+     ],
+     "topics": [
+      "Licence",
+      "Exposure limit",
+      "ISM band"
+     ],
+     "terms": [
+      {
+       "term": "Licence",
+       "meaning": "Legal permission to use a frequency band or to operate a station."
+      },
+      {
+       "term": "Exposure limit",
+       "meaning": "The maximum level of radio energy that people may be exposed to."
+      },
+      {
+       "term": "ISM band",
+       "meaning": "A band that may be used without a licence under power limits."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Governments allocate bands to services, and transmitting without permission can cause harmful interference with emergency radio and carry penalties. Licence-exempt bands, such as the one at 2.4 GHz, have power limits and share the band with others. High-power antennas need safe distances, and the work at heights, with lasers and with mains voltage needs training. Check the rules of your country, and practise with receive-only tools and simulations."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a safe distance for an antenna from a power density limit. Change the values in the spectrum rules, safety and your next step sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nlimit_w_m2 = 10.0                          # an example limit for a general public band; check the rules of your country\nfor eirp_w in (1, 100, 1000): print(eirp_w, \"W EIRP: distance for\", limit_w_m2, \"W/m2 =\", round(math.sqrt(eirp_w / (4 * math.pi * limit_w_m2)), 2), \"m\")",
+       "lang": "python",
+       "output": "1 W EIRP: distance for 10.0 W/m2 = 0.09 m\n100 W EIRP: distance for 10.0 W/m2 = 0.89 m\n1000 W EIRP: distance for 10.0 W/m2 = 2.82 m"
+      }
+     ],
+     "example": "A hobbyist transmits on an aviation band by mistake and is traced by the regulator, which is avoidable with a check of the band plan.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise technical reports for your portfolio"
+      },
+      {
+       "id": "fe-electrical-spec",
+       "use": "See topics of a licensing exam"
+      },
+      {
+       "id": "nptel-courses",
+       "use": "Find further telecom courses"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-5-1-e1",
+       "task": "Write a plan for the next six months with one project, one course and one safety check.",
+       "check": "The plan names the proof for each."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Regulation",
+      "RF safety"
+     ],
+     "assessment": [
+      {
+       "id": "tel-5-1-q1",
+       "kind": "number",
+       "prompt": "A 100 W EIRP and a limit of 10 W/m2 give a distance of about how many m (2 decimals)?",
+       "answer": 0.89,
+       "tolerance": 0.01,
+       "why": "Square root of power over area."
+      },
+      {
+       "id": "tel-5-1-q2",
+       "kind": "choice",
+       "prompt": "Why does spectrum need rules?",
+       "options": [
+        "Radio is slow in most cases under normal conditions",
+        "Antennas are heavy",
+        "Users interfere with each other"
+       ],
+       "answer": 2,
+       "why": "Shared channels need order."
+      },
+      {
+       "id": "tel-5-1-q3",
+       "kind": "choice",
+       "prompt": "What is a safe way to learn radio?",
+       "options": [
+        "Transmit on any band in most cases under normal conditions",
+        "Use high power",
+        "Receive-only tools and simulations"
+       ],
+       "answer": 2,
+       "why": "This avoids interference."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Security of communication systems."
+    },
+    {
+     "id": "tel-5-telecom-security",
+     "title": "Security of communication systems",
+     "why": "Networks carry private data and critical services, so security is part of the design, not an add-on.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-5-regulation-safety-career"
+     ],
+     "objectives": [
+      "Describe threats to links and signalling",
+      "Apply encryption and authentication",
+      "Plan monitoring and response"
+     ],
+     "topics": [
+      "Encryption",
+      "Authentication",
+      "Signalling attack"
+     ],
+     "terms": [
+      {
+       "term": "Encryption",
+       "meaning": "Scrambling data so that only the holder of a key can read it."
+      },
+      {
+       "term": "Authentication",
+       "meaning": "Proving who a user or device is."
+      },
+      {
+       "term": "Signalling attack",
+       "meaning": "Abuse of control messages rather than of user data."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Radio links can be overheard, so data needs encryption, and users and devices need authentication so that rogue stations cannot join. Control messages, such as the setup of calls, can be abused to track users or to cause fraud, so networks filter signalling from outside. Monitor for unusual patterns, keep software updated and plan how to respond. Test only your own lab and never probe public networks."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares the time to try all keys of different lengths, to show why length matters. Change the values in the security of communication systems sample and run it again to see how the result moves."
+       ],
+       "code": "rate = 1e12                                        # an attacker with a very large number of guesses per second\nfor bits in (40, 56, 80, 128): years = 2 ** bits / rate / 3.15e7; print(f\"{bits}-bit key: about {years:.3g} years to try every key\")",
+       "lang": "python",
+       "output": "40-bit key: about 3.49e-08 years to try every key\n56-bit key: about 0.00229 years to try every key\n80-bit key: about 3.84e+04 years to try every key\n128-bit key: about 1.08e+19 years to try every key"
+      }
+     ],
+     "example": "A rural network uses an open wireless link without encryption and customers data is read by anyone in range.",
+     "resources": [
+      {
+       "id": "wireshark-docs",
+       "use": "Inspect your own lab traffic"
+      },
+      {
+       "id": "frr",
+       "use": "See routing security options"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-5-2-e1",
+       "task": "Write a short threat list for a small rural network with three threats, one control for each and the evidence you would watch.",
+       "check": "You separate user data from signalling."
+      }
+     ],
+     "toolIds": [
+      "wireshark",
+      "python"
+     ],
+     "skills": [
+      "Network security",
+      "Threat lists"
+     ],
+     "assessment": [
+      {
+       "id": "tel-5-2-q1",
+       "kind": "number",
+       "prompt": "A 128-bit key has how many times more keys than a 120-bit key?",
+       "answer": 256,
+       "tolerance": 0,
+       "why": "Eight extra bits."
+      },
+      {
+       "id": "tel-5-2-q2",
+       "kind": "choice",
+       "prompt": "Why authenticate devices?",
+       "options": [
+        "To raise the speed in most cases",
+        "To keep rogue stations out",
+        "To lower the price"
+       ],
+       "answer": 1,
+       "why": "Only valid devices may join."
+      },
+      {
+       "id": "tel-5-2-q3",
+       "kind": "choice",
+       "prompt": "Where may you test attacks?",
+       "options": [
+        "On public networks",
+        "In your own lab",
+        "On a neighbour network"
+       ],
+       "answer": 1,
+       "why": "Testing others is illegal."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Network planning, quality and operations."
+    },
+    {
+     "id": "tel-5-network-planning-quality",
+     "title": "Network planning, quality and operations",
+     "why": "A good network is planned for growth and measured against targets, and operations keep it that way.",
+     "hours": 3,
+     "prerequisites": [
+      "tel-5-telecom-security"
+     ],
+     "objectives": [
+      "Set service targets",
+      "Compute availability from component failures",
+      "Plan monitoring and capacity growth"
+     ],
+     "topics": [
+      "Availability",
+      "SLA",
+      "Redundancy"
+     ],
+     "terms": [
+      {
+       "term": "Availability",
+       "meaning": "The share of time that a service works."
+      },
+      {
+       "term": "SLA",
+       "meaning": "Service level agreement, a promise about quality and availability."
+      },
+      {
+       "term": "Redundancy",
+       "meaning": "Duplicate parts so that one failure does not stop the service."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An availability of 99.9 percent allows about 8.8 hours of failure per year, and 99.99 percent allows under an hour. Two links in parallel, each 99 percent available, give 99.99 percent if failures are independent, but shared power or a shared duct breaks this assumption. Measure throughput, delay and loss all the time, and plan capacity so that peak use stays below about 70 percent of the link."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes downtime and availability of series and parallel systems. Change the values in the network planning, quality and operations sample and run it again to see how the result moves."
+       ],
+       "code": "year_h = 8760\nfor a in (0.99, 0.999, 0.9999): print(f\"{a * 100:.2f} % -> downtime {year_h * (1 - a):.1f} h per year\")\na = 0.99; print(\"two parallel 99 % links:\", 1 - (1 - a) ** 2, \"| two in series:\", a * a)\ngrowth, util = 0.3, 0.45\nyrs = 0\nwhile util < 0.7: util *= 1 + growth; yrs += 1\nprint(\"years until 70 percent load at 30 percent growth from 45 percent:\", yrs)",
+       "lang": "python",
+       "output": "99.00 % -> downtime 87.6 h per year\n99.90 % -> downtime 8.8 h per year\n99.99 % -> downtime 0.9 h per year\ntwo parallel 99 % links: 0.9999 | two in series: 0.9801\nyears until 70 percent load at 30 percent growth from 45 percent: 2"
+      }
+     ],
+     "example": "Two redundant links share the same trench, and a single digger cuts both, which makes the redundancy worthless.",
+     "resources": [
+      {
+       "id": "ns3",
+       "use": "Model networks and failures"
+      },
+      {
+       "id": "iperf",
+       "use": "Measure link quality over time"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "tel-5-3-e1",
+       "task": "Compute the yearly downtime for your own design with two parallel links and the shared failure cause.",
+       "check": "You explain what is not independent."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Availability",
+      "Capacity growth"
+     ],
+     "assessment": [
+      {
+       "id": "tel-5-3-q1",
+       "kind": "number",
+       "prompt": "99.9 percent availability allows how many hours of downtime per year (1 decimal)?",
+       "answer": 8.8,
+       "tolerance": 0.1,
+       "why": "One in a thousand of the year."
+      },
+      {
+       "id": "tel-5-3-q2",
+       "kind": "number",
+       "prompt": "Two parallel 99 percent links give what availability in percent?",
+       "answer": 99.99,
+       "tolerance": 0.001,
+       "why": "One minus both failing."
+      },
+      {
+       "id": "tel-5-3-q3",
+       "kind": "choice",
+       "prompt": "Why does a shared duct matter?",
+       "options": [
+        "One cut breaks both links",
+        "It adds speed in most cases",
+        "It lowers loss"
+       ],
+       "answer": 0,
+       "why": "The failures are not independent."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "tel-p5-telecom-capstone",
+     "title": "A complete communication system design with simulation and planning",
+     "hours": 12,
+     "problem": "Design a rural broadband solution: link budgets for a radio backhaul, a capacity plan with Erlang B or data traffic for 500 households, a simulated modulation and coding choice and a safety and regulation note.",
+     "useCase": "It is the capstone that joins physical links, capacity and rules.",
+     "skills": [
+      "Systems design",
+      "Planning",
+      "Simulation"
+     ],
+     "toolIds": [
+      "python",
+      "wireshark"
+     ],
+     "materials": "Python.",
+     "requires": [
+      "tel-5-network-planning-quality"
+     ],
+     "steps": [
+      {
+       "title": "Define the requirements",
+       "detail": "Households, services, coverage and budget."
+      },
+      {
+       "title": "Plan the radio backhaul",
+       "detail": "Link budget with margin for rain and fading."
+      },
+      {
+       "title": "Plan the capacity",
+       "detail": "Busy hour traffic and the number of channels or the data rate."
+      },
+      {
+       "title": "Choose modulation and coding",
+       "detail": "Simulate bit error for your options."
+      },
+      {
+       "title": "Plan safety and rules",
+       "detail": "Licence status, exposure distances and work safety."
+      },
+      {
+       "title": "Write the proposal",
+       "detail": "Design, numbers, risks and the cost estimate."
+      }
+     ],
+     "deliverables": [
+      "The design package",
+      "The simulations",
+      "The proposal"
+     ],
+     "expected": "The numbers support the design with margins and the proposal states what could go wrong.",
+     "rubric": [
+      {
+       "criterion": "Link budget is sound",
+       "weight": 25,
+       "full": "Margin included."
+      },
+      {
+       "criterion": "Capacity is planned",
+       "weight": 25,
+       "full": "Busy hour."
+      },
+      {
+       "criterion": "Simulations support choices",
+       "weight": 25,
+       "full": "BER curves."
+      },
+      {
+       "criterion": "Proposal covers rules and risks",
+       "weight": 25,
+       "full": "Licence and safety."
+      }
+     ],
+     "mistakes": [
+      "Ignoring the busy hour",
+      "No fade margin"
+     ],
+     "extensions": [
+      "Add a backup link"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the design without private data.",
+     "interview": "Explain what happens in the busy hour."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Telecommunications engineer",
+   "stage": "entry",
+   "does": "Plans, tests and maintains communication links and networks. Reachable after the Advanced level.",
+   "skills": [
+    "Link budgets",
+    "Modulation",
+    "IP networking",
+    "Documentation"
+   ],
+   "toolIds": [
+    "python",
+    "wireshark"
+   ],
+   "interview": [
+    "How do you compute a link budget?",
+    "What limits the capacity of a channel?"
+   ]
+  },
+  {
+   "title": "RF engineer",
+   "stage": "middle",
+   "does": "Designs and optimises radio links, antennas and coverage. Reachable after the Expert level.",
+   "skills": [
+    "Propagation",
+    "Antennas",
+    "Measurement",
+    "Interference analysis"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you find the cause of interference in a cell?",
+    "What is a path loss exponent?"
+   ]
+  },
+  {
+   "title": "Network architect",
+   "stage": "senior",
+   "does": "Designs the structure of large networks and chooses technologies. Reachable after years of experience beyond the Expert level.",
+   "skills": [
+    "Traffic planning",
+    "Routing",
+    "Reliability",
+    "Cost modelling"
+   ],
+   "toolIds": [
+    "python",
+    "wireshark"
+   ],
+   "interview": [
+    "How do you size a trunk group for a given blocking probability?",
+    "How would you design for failure of a link?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Telecommunications work spans operators, equipment makers, satellite companies, broadcasters and consulting. Employers value people who can calculate a link, read a packet capture and explain a trade-off with numbers. Vendor certificates such as CCNA and Network+ show networking knowledge, and an engineering registration depends on the country. Content here is written by an author, and no qualified engineer has reviewed it yet.",
+  "entryRoutes": [
+   "Publish a simulation project: modulation, errors and a link budget",
+   "Start in network operations or field work and move toward planning",
+   "Work with open-source tools such as GNU Radio, ns-3 or Open5GS",
+   "Study engineering at a university and use this path for practice"
+  ],
+  "portfolio": [
+   "A modulation and error simulation with bit error curves",
+   "A link budget for a wireless link with assumptions",
+   "A packet capture analysis report of a network problem"
+  ],
+  "certifications": [
+   {
+    "name": "Cisco Certified Network Associate (CCNA)",
+    "issuer": "Cisco",
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html",
+    "note": "Shows associate-level networking knowledge; the exam costs money and the price was not seen."
+   },
+   {
+    "name": "CompTIA Network+",
+    "issuer": "CompTIA",
+    "note": "Shows foundational networking skills. Named from general knowledge and not checked online; look at the issuer site before you pay."
+   },
+   {
+    "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+    "issuer": "The engineering council of the country",
+    "note": "National engineering registration. Named from general knowledge and not checked online; ask the engineering council of your country."
+   }
+  ]
+ },
+ "readiness": [
+  "I can convert between decibels and ratios",
+  "I can compute the Shannon capacity of a channel",
+  "I can simulate a modulation and measure the bit error rate",
+  "I can build and decode a Hamming code",
+  "I can compute a free-space link budget and a margin",
+  "I can compute a fibre loss budget",
+  "I can read a packet capture and find a fault",
+  "I can size a trunk group with Erlang B"
+ ],
+ "specializations": [
+  "RF and antennas",
+  "Optical networks",
+  "Mobile core networks",
+  "Satellite communications"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 30
+ }
+}
