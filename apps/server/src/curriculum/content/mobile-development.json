@@ -1,0 +1,2594 @@
+{
+ "fieldId": "mobile-development",
+ "edition": "compact",
+ "introduction": [
+  "Mobile developers build apps for phones and tablets, where the screen is small, the battery is limited, the network comes and goes and the operating system can stop your app at any time. These limits shape every design choice.",
+  "You learn the ideas that hold on every platform first: life cycle, state, navigation, storage, networking, permissions and release. Kotlin with Jetpack Compose is the main example, with Flutter, React Native and Swift compared. Most logic samples run in Python or JavaScript, because the phone languages cannot run in the course checks."
+ ],
+ "whoFor": "Beginners who want to build phone apps, web developers who want to move to mobile, and students who want a portfolio of real apps.",
+ "prerequisites": "Basic programming helps. Level one introduces the ideas you need.",
+ "start": "Begin with \"Why mobile is different\". If you have shipped an app, take the placement check.",
+ "equipment": "A computer with 16 GB of memory for the Android emulator, or a real Android phone. Android Studio is free. Building for iPhone needs a Mac, which this path does not require.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can explain how a mobile app differs from a web page and write small logic in a mobile language.",
+   "modules": [
+    {
+     "id": "mob-0-why-mobile-differs",
+     "title": "Why mobile is different",
+     "why": "Phones are killed, rotated, offline and low on battery, and an app that ignores this loses users.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Name five limits of a phone",
+      "Explain why an app can be stopped at any time",
+      "Choose between native and cross-platform"
+     ],
+     "topics": [
+      "Life cycle",
+      "Native app",
+      "Cross-platform"
+     ],
+     "terms": [
+      {
+       "term": "Life cycle",
+       "meaning": "The states an app or screen passes through, such as started, paused and stopped."
+      },
+      {
+       "term": "Native app",
+       "meaning": "An app written with the tools of one platform."
+      },
+      {
+       "term": "Cross-platform",
+       "meaning": "One code base that runs on several platforms."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A phone has a small screen, touch input, a battery, a changing network and little memory. The system can pause or kill your app at any time to save resources, so state must be saved early. Native apps give full access to the platform, and cross-platform tools such as Flutter and React Native share code and trade some platform detail."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample models the app being stopped and restarted and shows what survives. Change the values in the why mobile is different sample and run it again to see how the result moves."
+       ],
+       "code": "state = {\"draft\": \"\", \"saved\": \"\"}\ndef type_text(t): state[\"draft\"] += t\ndef stop_app(save): \n    if save: state[\"saved\"] = state[\"draft\"]\n    state[\"draft\"] = \"\"\ndef start_app(): state[\"draft\"] = state[\"saved\"]\ntype_text(\"Hello\"); stop_app(save=False); start_app(); print(\"without saving:\", repr(state[\"draft\"]))\ntype_text(\"Hello\"); stop_app(save=True); start_app(); print(\"with saving:\", repr(state[\"draft\"]))",
+       "lang": "python",
+       "output": "without saving: ''\nwith saving: 'Hello'"
+      }
+     ],
+     "example": "A user writes a long note, takes a phone call and returns to an empty field. Saving the draft when the screen pauses prevents the loss.",
+     "resources": [
+      {
+       "id": "android-basics-compose",
+       "use": "Follow the first lessons of the course"
+      },
+      {
+       "id": "flutter-docs",
+       "use": "See the introduction to Flutter"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-0-1-e1",
+       "task": "List what an app should save when it is paused and what it can recompute.",
+       "check": "Your list separates user input from derived data."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Mobile constraints",
+      "Platform choice"
+     ],
+     "assessment": [
+      {
+       "id": "mob-0-1-q1",
+       "kind": "choice",
+       "prompt": "Why must state be saved early?",
+       "options": [
+        "Users forget text",
+        "The system can kill the app at any time",
+        "Phones have no memory in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "The app gets no warning before it is stopped."
+      },
+      {
+       "id": "mob-0-1-q2",
+       "kind": "choice",
+       "prompt": "Which is a cross-platform tool?",
+       "options": [
+        "A battery",
+        "Flutter",
+        "A SIM card"
+       ],
+       "answer": 1,
+       "why": "Flutter builds several platforms from one code base."
+      },
+      {
+       "id": "mob-0-1-q3",
+       "kind": "number",
+       "prompt": "In the sample, how many characters survive without saving \"Hello\"?",
+       "answer": 0,
+       "tolerance": 0,
+       "why": "Without a save the draft is lost."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Language basics for mobile."
+    },
+    {
+     "id": "mob-0-mobile-lang-basics",
+     "title": "Language basics for mobile",
+     "why": "Whatever the platform, you write functions, collections and null-safe code, and these habits transfer between Kotlin, Dart, Swift and TypeScript.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-0-why-mobile-differs"
+     ],
+     "objectives": [
+      "Write functions and collections",
+      "Handle a missing value safely",
+      "Read a short typed function"
+     ],
+     "topics": [
+      "Null safety",
+      "Collection",
+      "Lambda"
+     ],
+     "terms": [
+      {
+       "term": "Null safety",
+       "meaning": "A language feature that makes missing values explicit."
+      },
+      {
+       "term": "Collection",
+       "meaning": "A list, set or map of values."
+      },
+      {
+       "term": "Lambda",
+       "meaning": "A small function written inline."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Modern mobile languages make a missing value part of the type, so the compiler forces you to handle it. The same ideas appear everywhere: a list of items, a function that maps one value to another and a safe default when something is missing. The first sample is Kotlin and is shown only; the second is the same logic in runnable code."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample filters and maps a list and uses a default for a missing name. Change the values in the language basics for mobile sample and run it again to see how the result moves."
+       ],
+       "code": "const users = [{ name: \"Sara\", age: 31 }, { name: null, age: 17 }, { name: \"Ali\", age: 24 }];\nconst adults = users.filter((u) => u.age >= 18).map((u) => (u.name ?? \"Guest\").toUpperCase());\nconsole.log(adults);",
+       "lang": "javascript",
+       "output": "[ 'SARA', 'ALI' ]"
+      }
+     ],
+     "example": "An app crashes when a user has no nickname. A default value handled by the type system removes the crash.",
+     "resources": [
+      {
+       "id": "kotlin-docs",
+       "use": "Read the basics of Kotlin"
+      },
+      {
+       "id": "javascript-info",
+       "use": "Practise with JavaScript"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-0-2-e1",
+       "task": "Write the same logic in your chosen language and handle the missing name.",
+       "check": "The result matches the sample."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Language basics",
+      "Null safety"
+     ],
+     "assessment": [
+      {
+       "id": "mob-0-2-q1",
+       "kind": "choice",
+       "prompt": "Which values are in the output of the sample?",
+       "options": [
+        "Only GUEST",
+        "SARA and ALI",
+        "SARA, GUEST and ALI"
+       ],
+       "answer": 1,
+       "why": "The user with age 17 is filtered out."
+      },
+      {
+       "id": "mob-0-2-q2",
+       "kind": "choice",
+       "prompt": "What does null safety force you to do?",
+       "options": [
+        "Handle a missing value",
+        "Skip tests in most cases",
+        "Use fewer lists"
+       ],
+       "answer": 0,
+       "why": "The type shows that a value may be missing."
+      },
+      {
+       "id": "mob-0-2-q3",
+       "kind": "number",
+       "prompt": "How many users are adults in the sample?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Sara is 31 and Ali is 24."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Layout and touch targets.",
+     "replaces": [
+      "mobile-development-m1"
+     ]
+    },
+    {
+     "id": "mob-0-layout-touch",
+     "title": "Layout and touch targets",
+     "why": "Screens come in many sizes, and a button that is too small or too close to another causes errors for everyone.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-0-mobile-lang-basics"
+     ],
+     "objectives": [
+      "Use a layout that adapts to the screen",
+      "Apply the minimum touch target size",
+      "Describe density-independent units"
+     ],
+     "topics": [
+      "Density-independent pixel",
+      "Touch target",
+      "Constraint"
+     ],
+     "terms": [
+      {
+       "term": "Density-independent pixel",
+       "meaning": "A unit that has the same physical size on screens of different sharpness."
+      },
+      {
+       "term": "Touch target",
+       "meaning": "The area that reacts to a tap."
+      },
+      {
+       "term": "Constraint",
+       "meaning": "A rule that tells a layout how big a part may be."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Use density-independent pixels, so a button has the same size on a sharp and a coarse screen. Android guidance sets a minimum touch target of 48 by 48 of these units, and the space between targets should be about 8. Lay screens out with flexible rows and columns and test on a small and a large device."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks the targets of a toolbar. Change the values in the layout and touch targets sample and run it again to see how the result moves."
+       ],
+       "code": "targets = {\"back\": 48, \"share\": 32, \"menu\": 48}\nbad = [k for k, v in targets.items() if v < 48]\nprint(\"too small:\", bad)\ndp = 48; density = 2.75\nprint(\"pixels on this screen:\", dp * density)",
+       "lang": "python",
+       "output": "too small: ['share']\npixels on this screen: 132.0"
+      }
+     ],
+     "example": "A cancel button of 28 dp sits next to Pay. Users hit Pay by mistake until the targets get 48 dp and some space.",
+     "resources": [
+      {
+       "id": "compose-samples",
+       "use": "Study layouts in the samples"
+      },
+      {
+       "id": "laws-of-ux",
+       "use": "Read about touch and Fitts law"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-0-3-e1",
+       "task": "Measure the targets on a screen of your own phone with a ruler in millimetres and compare with 48 dp.",
+       "check": "Your measurement is close to 9 mm."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Layout",
+      "Touch targets"
+     ],
+     "assessment": [
+      {
+       "id": "mob-0-3-q1",
+       "kind": "number",
+       "prompt": "A 48 dp target on a screen with density 2.75 has how many pixels?",
+       "answer": 132,
+       "tolerance": 0,
+       "why": "48 times 2.75. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "mob-0-3-q2",
+       "kind": "choice",
+       "prompt": "Why use density-independent units?",
+       "options": [
+        "Code gets shorter in most cases under normal conditions",
+        "Memory is saved",
+        "Buttons keep their physical size"
+       ],
+       "answer": 2,
+       "why": "The unit scales with the density of the screen."
+      },
+      {
+       "id": "mob-0-3-q3",
+       "kind": "choice",
+       "prompt": "Which target in the sample is too small?",
+       "options": [
+        "share",
+        "back in most cases",
+        "menu"
+       ],
+       "answer": 0,
+       "why": "Only the share button is 32."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: State drives the screen."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can build screens with state, lists and navigation.",
+   "modules": [
+    {
+     "id": "mob-1-state-ui",
+     "title": "State drives the screen",
+     "why": "The screen is a picture of the state, and changing the state is the only way to change the screen.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-0-layout-touch"
+     ],
+     "objectives": [
+      "Describe a screen as a function of state",
+      "Hold state in one place",
+      "Handle events as state changes"
+     ],
+     "topics": [
+      "State",
+      "Event",
+      "Unidirectional flow"
+     ],
+     "terms": [
+      {
+       "term": "State",
+       "meaning": "The data that decides what the screen shows."
+      },
+      {
+       "term": "Event",
+       "meaning": "An action such as a tap that asks for a change."
+      },
+      {
+       "term": "Unidirectional flow",
+       "meaning": "State flows down to the screen and events flow up."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In Compose, Flutter and React Native you describe what the screen looks like for a given state, and the framework redraws when the state changes. Events go up to a function that makes a new state. This one-way flow makes bugs easy to find, because every screen has a known state behind it."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample is a reducer for a counter screen. Change the values in the state drives the screen sample and run it again to see how the result moves."
+       ],
+       "code": "const reduce = (s, e) => e === \"inc\" ? { ...s, n: s.n + 1 } : e === \"reset\" ? { n: 0 } : s;\nlet s = { n: 0 };\nfor (const e of [\"inc\", \"inc\", \"reset\", \"inc\"]) { s = reduce(s, e); console.log(e, \"->\", s.n); }",
+       "lang": "javascript",
+       "output": "inc -> 1\ninc -> 2\nreset -> 0\ninc -> 1"
+      }
+     ],
+     "example": "A cart badge shows 3 while the cart shows 2 because two copies of the count drifted apart. A single state removes the mismatch.",
+     "resources": [
+      {
+       "id": "compose-samples",
+       "use": "Read how samples keep state"
+      },
+      {
+       "id": "react-native-docs",
+       "use": "See state in React Native"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-1-1-e1",
+       "task": "Add a \"dec\" event that never goes below zero.",
+       "check": "The state never shows a negative number."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "State management",
+      "Unidirectional flow"
+     ],
+     "assessment": [
+      {
+       "id": "mob-1-1-q1",
+       "kind": "number",
+       "prompt": "After the events in the sample, what is the final value?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Reset sets 0 and one more inc gives 1."
+      },
+      {
+       "id": "mob-1-1-q2",
+       "kind": "choice",
+       "prompt": "Where do events go in one-way flow?",
+       "options": [
+        "Up to the code that changes state",
+        "To the database only",
+        "Directly to the screen in most cases"
+       ],
+       "answer": 0,
+       "why": "State flows down and events flow up."
+      },
+      {
+       "id": "mob-1-1-q3",
+       "kind": "choice",
+       "prompt": "Why keep state in one place?",
+       "options": [
+        "Screens look better in most cases",
+        "Bugs are easier to trace",
+        "Apps start faster"
+       ],
+       "answer": 1,
+       "why": "One source avoids conflicting copies."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Lists and navigation."
+    },
+    {
+     "id": "mob-1-lists-navigation",
+     "title": "Lists and navigation",
+     "why": "Most apps are lists that open details, and the back stack decides what back does.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-1-state-ui"
+     ],
+     "objectives": [
+      "Render long lists lazily",
+      "Model navigation as a stack",
+      "Pass an id and not a whole object"
+     ],
+     "topics": [
+      "Lazy list",
+      "Back stack",
+      "Route"
+     ],
+     "terms": [
+      {
+       "term": "Lazy list",
+       "meaning": "A list that creates only the rows that are visible."
+      },
+      {
+       "term": "Back stack",
+       "meaning": "The list of screens the user can go back through."
+      },
+      {
+       "term": "Route",
+       "meaning": "The name and arguments of a screen."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A lazy list creates rows only when they scroll into view, so ten thousand items cost the same memory as ten. Navigation keeps a stack: opening a detail pushes a screen, back pops it. Pass an id to the next screen and load the data there, because a copy of the object can become stale."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample models a back stack. Change the values in the lists and navigation sample and run it again to see how the result moves."
+       ],
+       "code": "stack = [\"home\"]\ndef go(r): stack.append(r)\ndef back(): \n    if len(stack) > 1: stack.pop()\ngo(\"list\"); go(\"detail/7\"); back(); go(\"settings\")\nprint(stack, \"depth:\", len(stack))",
+       "lang": "python",
+       "output": "['home', 'list', 'settings'] depth: 3"
+      }
+     ],
+     "example": "A feed of 5,000 items freezes the app because all rows are created at once. A lazy list fixes it.",
+     "resources": [
+      {
+       "id": "android-basics-compose",
+       "use": "Follow the navigation lessons"
+      },
+      {
+       "id": "flutter-docs",
+       "use": "Read about lists and navigation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-1-2-e1",
+       "task": "Draw the screens of an app you use and write the stack after three actions.",
+       "check": "The stack matches what back would do."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Navigation",
+      "Lists"
+     ],
+     "assessment": [
+      {
+       "id": "mob-1-2-q1",
+       "kind": "number",
+       "prompt": "What is the depth of the stack at the end of the sample?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "home, list and settings remain."
+      },
+      {
+       "id": "mob-1-2-q2",
+       "kind": "choice",
+       "prompt": "Why pass an id to the detail screen?",
+       "options": [
+        "Ids are shorter than screens",
+        "The screen loads fresh data",
+        "Objects cannot be sent"
+       ],
+       "answer": 1,
+       "why": "A copied object may be stale."
+      },
+      {
+       "id": "mob-1-2-q3",
+       "kind": "choice",
+       "prompt": "What does a lazy list save?",
+       "options": [
+        "Users",
+        "Rows in most cases",
+        "Memory and time"
+       ],
+       "answer": 2,
+       "why": "It builds only visible rows."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Forms, keyboards and validation.",
+     "replaces": [
+      "mobile-development-m2"
+     ]
+    },
+    {
+     "id": "mob-1-forms-validation-mobile",
+     "title": "Forms, keyboards and validation",
+     "why": "Typing on a phone is slow, so the right keyboard and instant, clear validation decide whether a form is finished.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-1-lists-navigation"
+     ],
+     "objectives": [
+      "Choose the keyboard type for a field",
+      "Validate while the user types",
+      "Explain why autofill matters"
+     ],
+     "topics": [
+      "Input type",
+      "Inline validation",
+      "Autofill"
+     ],
+     "terms": [
+      {
+       "term": "Input type",
+       "meaning": "A hint that selects the keyboard, such as email or number."
+      },
+      {
+       "term": "Inline validation",
+       "meaning": "A message next to the field as soon as it is wrong."
+      },
+      {
+       "term": "Autofill",
+       "meaning": "The system filling known values into fields."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Set the input type, so an email field shows the keyboard with an at sign and a phone field shows digits. Validate when the user leaves the field, with a message that says what to fix, and allow autofill and password managers. Keep forms short, because every extra field loses users."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample validates three fields. Change the values in the forms, keyboards and validation sample and run it again to see how the result moves."
+       ],
+       "code": "import re\nrules = {\"email\": lambda v: re.fullmatch(r\"[^@\\s]+@[^@\\s]+\\.[a-z]{2,}\", v) is not None, \"phone\": lambda v: v.isdigit() and 7 <= len(v) <= 15, \"pin\": lambda v: len(v) == 4 and v.isdigit()}\nvals = {\"email\": \"sara@example.com\", \"phone\": \"12ab\", \"pin\": \"1234\"}\nprint({k: rules[k](v) for k, v in vals.items()})",
+       "lang": "python",
+       "output": "{'email': True, 'phone': False, 'pin': True}"
+      }
+     ],
+     "example": "A signup form had nine fields and 40% finished. Cutting it to three raised completion to 70%.",
+     "resources": [
+      {
+       "id": "nng-ux-basics",
+       "use": "Read the study guide on forms"
+      },
+      {
+       "id": "laws-of-ux",
+       "use": "Review patterns for effort"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-1-3-e1",
+       "task": "Reduce a signup form of your own to the fields that are truly needed.",
+       "check": "You can justify each remaining field."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Forms",
+      "Validation"
+     ],
+     "assessment": [
+      {
+       "id": "mob-1-3-q1",
+       "kind": "number",
+       "prompt": "How many of the three fields in the sample are valid?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The phone value has letters."
+      },
+      {
+       "id": "mob-1-3-q2",
+       "kind": "choice",
+       "prompt": "Which keyboard fits a phone number field?",
+       "options": [
+        "The numeric keyboard",
+        "No keyboard",
+        "The emoji keyboard in most cases"
+       ],
+       "answer": 0,
+       "why": "The input type selects a suitable keyboard."
+      },
+      {
+       "id": "mob-1-3-q3",
+       "kind": "choice",
+       "prompt": "Why validate when the user leaves a field?",
+       "options": [
+        "It slows the app",
+        "It hides errors in most cases under normal conditions",
+        "It gives fast, relevant feedback"
+       ],
+       "answer": 2,
+       "why": "The user can fix a mistake at once."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Calling an API from an app."
+    }
+   ],
+   "projects": [
+    {
+     "id": "mob-p1-notes-app",
+     "title": "A notes app with lists, navigation and validation",
+     "hours": 12,
+     "problem": "Build a notes app with a list, a detail and an edit screen, with one state source, validation and a saved draft.",
+     "useCase": "It combines the first skills of mobile work in one portfolio app.",
+     "skills": [
+      "State",
+      "Navigation",
+      "Forms",
+      "Layout"
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "materials": "An emulator or a phone and an editor.",
+     "requires": [
+      "mob-1-forms-validation-mobile"
+     ],
+     "steps": [
+      {
+       "title": "Sketch the screens",
+       "detail": "Draw the list, detail and edit screens and the back stack."
+      },
+      {
+       "title": "Model the state",
+       "detail": "Write one state and the events that change it."
+      },
+      {
+       "title": "Build the list and detail",
+       "detail": "Use a lazy list and pass the id."
+      },
+      {
+       "title": "Build the form",
+       "detail": "Add validation and the right input types."
+      },
+      {
+       "title": "Save the draft",
+       "detail": "Keep the draft when the app pauses."
+      },
+      {
+       "title": "Test on a device",
+       "detail": "Rotate it, kill the app and record what survives."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "A short test report",
+      "Screenshots"
+     ],
+     "expected": "Notes can be created and edited, and a draft survives rotation and a stop of the app.",
+     "rubric": [
+      {
+       "criterion": "State is in one place",
+       "weight": 25,
+       "full": "One source and clear events."
+      },
+      {
+       "criterion": "Navigation is correct",
+       "weight": 25,
+       "full": "Back works as expected."
+      },
+      {
+       "criterion": "Forms are usable",
+       "weight": 25,
+       "full": "Input types and messages."
+      },
+      {
+       "criterion": "Draft survival is tested",
+       "weight": 25,
+       "full": "Documented results."
+      }
+     ],
+     "mistakes": [
+      "Copies of state in several screens",
+      "Touch targets that are too small"
+     ],
+     "extensions": [
+      "Add search"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the code and screenshots.",
+     "interview": "Explain what happens to the draft when the system kills the app."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can load data from a server, store it on the device and work without a network.",
+   "modules": [
+    {
+     "id": "mob-2-rest-client",
+     "title": "Calling an API from an app",
+     "why": "Networks are slow and fail often on a phone, so every call needs a timeout, an error state and a retry plan.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-1-forms-validation-mobile"
+     ],
+     "objectives": [
+      "Make a request off the main thread",
+      "Handle timeouts and errors",
+      "Parse a response safely"
+     ],
+     "topics": [
+      "Main thread",
+      "Timeout",
+      "Serialization"
+     ],
+     "terms": [
+      {
+       "term": "Main thread",
+       "meaning": "The thread that draws the screen and must not block."
+      },
+      {
+       "term": "Timeout",
+       "meaning": "The longest time to wait for a response."
+      },
+      {
+       "term": "Serialization",
+       "meaning": "Turning data into text or text into data."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Never call the network on the main thread, because the screen would freeze. Set a timeout, parse the response defensively and map failures to states the user understands: offline, server error or try again. A retry with growing waits helps with short problems, and a cache shows old data while new data loads."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample retries a flaky call with growing waits. Change the values in the calling an api from an app sample and run it again to see how the result moves."
+       ],
+       "code": "import random\nrandom.seed(3)\ndef flaky():\n    if random.random() < 0.6: raise ConnectionError(\"offline\")\n    return {\"ok\": True}\nwait = 1; total = 0\nfor attempt in range(1, 5):\n    try: print(\"attempt\", attempt, flaky()); break\n    except ConnectionError: total += wait; print(\"failed, wait\", wait); wait *= 2\nprint(\"waited\", total, \"seconds\")",
+       "lang": "python",
+       "output": "failed, wait 1\nfailed, wait 2\nfailed, wait 4\nattempt 4 {'ok': True}\nwaited 7 seconds"
+      }
+     ],
+     "example": "An app freezes on a slow train because the call runs on the main thread. Moving it to a background task keeps the screen alive.",
+     "resources": [
+      {
+       "id": "android-basics-compose",
+       "use": "Follow the lessons on internet data"
+      },
+      {
+       "id": "expo-docs",
+       "use": "See fetch in Expo"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-2-1-e1",
+       "task": "Write the error message you would show for offline, server error and bad data.",
+       "check": "Each message tells the user what to do."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Networking",
+      "Error handling"
+     ],
+     "assessment": [
+      {
+       "id": "mob-2-1-q1",
+       "kind": "number",
+       "prompt": "Waits of 1, 2 and 4 seconds happen before the fourth attempt. How many seconds in total?",
+       "answer": 7,
+       "tolerance": 0,
+       "why": "The waits add up to 7."
+      },
+      {
+       "id": "mob-2-1-q2",
+       "kind": "choice",
+       "prompt": "Why not call the network on the main thread?",
+       "options": [
+        "It costs money",
+        "It is forbidden by law in most cases",
+        "The screen would freeze"
+       ],
+       "answer": 2,
+       "why": "Drawing and input would wait for the network."
+      },
+      {
+       "id": "mob-2-1-q3",
+       "kind": "choice",
+       "prompt": "What should a cache show while loading?",
+       "options": [
+        "An error",
+        "Nothing at all in most cases",
+        "Old data with a hint"
+       ],
+       "answer": 2,
+       "why": "Users prefer slightly old data to a blank screen."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Storing data on the device.",
+     "replaces": [
+      "mobile-development-m3"
+     ]
+    },
+    {
+     "id": "mob-2-local-storage",
+     "title": "Storing data on the device",
+     "why": "Local data makes an app fast and usable offline, and the choice of store depends on the shape of the data.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-2-rest-client"
+     ],
+     "objectives": [
+      "Choose preferences, a database or a file",
+      "Write parameterized local queries",
+      "Plan a schema migration"
+     ],
+     "topics": [
+      "Preferences",
+      "Local database",
+      "Migration"
+     ],
+     "terms": [
+      {
+       "term": "Preferences",
+       "meaning": "Small key and value settings."
+      },
+      {
+       "term": "Local database",
+       "meaning": "A structured store such as SQLite on the device."
+      },
+      {
+       "term": "Migration",
+       "meaning": "A versioned change of the stored structure."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Use preferences for small settings, a SQLite database for structured data you query, and files for large blobs. Queries use parameters, as on a server. When the app is updated, the old database on the phone must be upgraded by a migration, or users lose data or crash at start."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample uses SQLite with a migration. Change the values in the storing data on the device sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table notes(id integer primary key, title text)\"); db.execute(\"pragma user_version = 1\")\ndb.execute(\"insert into notes(title) values (?)\", (\"First\",))\nif db.execute(\"pragma user_version\").fetchone()[0] < 2:\n    db.execute(\"alter table notes add column pinned int default 0\"); db.execute(\"pragma user_version = 2\")\nprint(db.execute(\"select id, title, pinned from notes\").fetchall(), db.execute(\"pragma user_version\").fetchone())",
+       "lang": "python",
+       "output": "[(1, 'First', 0)] (2,)"
+      }
+     ],
+     "example": "An update renames a column without a migration, and every existing user crashes at start. A migration prevents it.",
+     "resources": [
+      {
+       "id": "sqlite-docs",
+       "use": "Read the documentation on SQLite"
+      },
+      {
+       "id": "android-basics-compose",
+       "use": "Follow the lessons on databases"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-2-2-e1",
+       "task": "Write the migration for adding a created_at column to your notes table.",
+       "check": "Existing rows get a default value."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Local storage",
+      "Migrations"
+     ],
+     "assessment": [
+      {
+       "id": "mob-2-2-q1",
+       "kind": "choice",
+       "prompt": "Which store fits the data of a thousand notes you search by title?",
+       "options": [
+        "A local database",
+        "Preferences in most cases",
+        "A text message"
+       ],
+       "answer": 0,
+       "why": "A database supports queries and indexes."
+      },
+      {
+       "id": "mob-2-2-q2",
+       "kind": "number",
+       "prompt": "What version number does the sample database have at the end?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The migration sets version 2."
+      },
+      {
+       "id": "mob-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why write migrations?",
+       "options": [
+        "Old data must work with the new version",
+        "To change colours",
+        "To slow the app in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "An update must not break stored data."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Offline-first and sync."
+    },
+    {
+     "id": "mob-2-offline-first",
+     "title": "Offline-first and sync",
+     "why": "The best apps work without a network and sync later, and syncing needs rules for conflicts.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-2-local-storage"
+     ],
+     "objectives": [
+      "Explain offline-first",
+      "Queue changes while offline",
+      "Resolve a conflict with a clear rule"
+     ],
+     "topics": [
+      "Offline-first",
+      "Sync queue",
+      "Conflict"
+     ],
+     "terms": [
+      {
+       "term": "Offline-first",
+       "meaning": "A design in which the local store is the source for the screen."
+      },
+      {
+       "term": "Sync queue",
+       "meaning": "A list of changes waiting to be sent."
+      },
+      {
+       "term": "Conflict",
+       "meaning": "Two changes to the same item made on different devices."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In an offline-first app the screen reads from the local database, and the network only updates it. Changes made offline go into a queue and are sent when a connection returns. When two devices changed the same note, a rule such as the latest change wins is simple, and for important data you may need to merge or ask the user."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample resolves a conflict by timestamp. Change the values in the offline-first and sync sample and run it again to see how the result moves."
+       ],
+       "code": "local = {\"id\": 1, \"text\": \"Buy milk\", \"t\": 100}\nremote = {\"id\": 1, \"text\": \"Buy oat milk\", \"t\": 140}\nwinner = max(local, remote, key=lambda x: x[\"t\"])\nqueue = [(\"update\", 1, \"Buy tea\", 150)]\nprint(\"winner:\", winner[\"text\"], \"| queued:\", len(queue))",
+       "lang": "python",
+       "output": "winner: Buy oat milk | queued: 1"
+      }
+     ],
+     "example": "A field worker enters data in a tunnel. With a queue the data is stored locally and sent when the signal returns.",
+     "resources": [
+      {
+       "id": "nowinandroid",
+       "use": "Study the offline-first architecture of this app"
+      },
+      {
+       "id": "compose-samples",
+       "use": "See data layers in samples"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-2-3-e1",
+       "task": "Describe what your app does when a user edits a note offline on two devices.",
+       "check": "You pick a rule and name its cost."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Offline-first",
+      "Sync"
+     ],
+     "assessment": [
+      {
+       "id": "mob-2-3-q1",
+       "kind": "choice",
+       "prompt": "Which version wins by timestamp in the sample?",
+       "options": [
+        "Buy milk in most cases",
+        "Buy oat milk",
+        "Buy tea"
+       ],
+       "answer": 1,
+       "why": "It has the highest timestamp of the two."
+      },
+      {
+       "id": "mob-2-3-q2",
+       "kind": "choice",
+       "prompt": "Where does the screen read from in an offline-first app?",
+       "options": [
+        "Always the server in most cases",
+        "A random place",
+        "The local database"
+       ],
+       "answer": 2,
+       "why": "The network only refreshes the local store."
+      },
+      {
+       "id": "mob-2-3-q3",
+       "kind": "choice",
+       "prompt": "What is a cost of latest wins?",
+       "options": [
+        "Slower screens",
+        "More memory in most cases under normal conditions",
+        "An earlier change may be lost"
+       ],
+       "answer": 2,
+       "why": "The older edit is discarded."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Permissions and privacy."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can ask for permissions respectfully, run work in the background and debug on a device.",
+   "modules": [
+    {
+     "id": "mob-3-permissions-privacy",
+     "title": "Permissions and privacy",
+     "why": "Users grant access when they understand why, and apps that ask too early or too much get uninstalled.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-2-offline-first"
+     ],
+     "objectives": [
+      "Ask for a permission at the moment it is needed",
+      "Explain the reason before the system dialog",
+      "Collect the minimum data"
+     ],
+     "topics": [
+      "Runtime permission",
+      "Data minimization",
+      "Privacy policy"
+     ],
+     "terms": [
+      {
+       "term": "Runtime permission",
+       "meaning": "A permission the user grants while using the app."
+      },
+      {
+       "term": "Data minimization",
+       "meaning": "Collecting only what the feature needs."
+      },
+      {
+       "term": "Privacy policy",
+       "meaning": "A document that tells what data you use and why."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Ask for the camera when the user taps scan, not at the first start. Explain the reason in one sentence and handle a refusal gracefully, because the user may say no and the app should still work. Collect only what you need, store sensitive data safely and write a privacy policy that matches what the app does."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample models the flow with a refusal. Change the values in the permissions and privacy sample and run it again to see how the result moves."
+       ],
+       "code": "def scan(permission):\n    if permission == \"granted\": return \"scanning\"\n    if permission == \"denied\": return \"show: type the code by hand\"\n    return \"ask with reason\"\nfor p in (\"unknown\", \"granted\", \"denied\"): print(p, \"->\", scan(p))",
+       "lang": "python",
+       "output": "unknown -> ask with reason\ngranted -> scanning\ndenied -> show: type the code by hand"
+      }
+     ],
+     "example": "A flashlight app asks for contacts and location and receives bad reviews. Removing them doubles installs.",
+     "resources": [
+      {
+       "id": "owasp-mastg",
+       "use": "Read the guide on mobile privacy and security"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-3-1-e1",
+       "task": "List the permissions of an app you use and mark which you think it really needs.",
+       "check": "You can name the feature behind each one."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Permissions",
+      "Privacy"
+     ],
+     "assessment": [
+      {
+       "id": "mob-3-1-q1",
+       "kind": "choice",
+       "prompt": "When should an app ask for the camera?",
+       "options": [
+        "At every start",
+        "At first launch in most cases",
+        "When the user starts a scan"
+       ],
+       "answer": 2,
+       "why": "Context makes the reason clear."
+      },
+      {
+       "id": "mob-3-1-q2",
+       "kind": "choice",
+       "prompt": "What should the app do after a refusal?",
+       "options": [
+        "Ask again at once",
+        "Crash in most cases under normal conditions",
+        "Offer an alternative"
+       ],
+       "answer": 2,
+       "why": "The app must stay usable."
+      },
+      {
+       "id": "mob-3-1-q3",
+       "kind": "number",
+       "prompt": "How many of the three states in the sample show an alternative path?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Only the denied state."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Background work and notifications."
+    },
+    {
+     "id": "mob-3-background-notifications",
+     "title": "Background work and notifications",
+     "why": "The system limits background work to save battery, so apps must use its schedulers and notify with care.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-3-permissions-privacy"
+     ],
+     "objectives": [
+      "Explain why background work is limited",
+      "Use a scheduler for deferred work",
+      "Write a useful notification"
+     ],
+     "topics": [
+      "Work scheduler",
+      "Push notification",
+      "Notification channel"
+     ],
+     "terms": [
+      {
+       "term": "Work scheduler",
+       "meaning": "A system service that runs tasks when conditions allow."
+      },
+      {
+       "term": "Push notification",
+       "meaning": "A message sent from a server to the device."
+      },
+      {
+       "term": "Notification channel",
+       "meaning": "A category the user can switch off separately."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Apps cannot run freely in the background. Hand deferred work such as uploads to the system scheduler with conditions such as network and charging, and let it decide when to run. Send notifications only when they matter to the user, group them in channels and never use them for advertising without consent."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample decides whether a job may run. Change the values in the background work and notifications sample and run it again to see how the result moves."
+       ],
+       "code": "def can_run(job, net, charging, battery):\n    if job[\"needs_wifi\"] and net != \"wifi\": return False\n    if job[\"needs_charging\"] and not charging: return False\n    return battery > 15\njob = {\"needs_wifi\": True, \"needs_charging\": False}\nprint(can_run(job, \"wifi\", False, 60), can_run(job, \"mobile\", False, 60), can_run(job, \"wifi\", False, 10))",
+       "lang": "python",
+       "output": "True False False"
+      }
+     ],
+     "example": "A photo app uploads on mobile data and uses a user data plan. The scheduler with a wifi condition fixes the complaint.",
+     "resources": [
+      {
+       "id": "android-basics-compose",
+       "use": "See the lessons on background work"
+      },
+      {
+       "id": "expo-docs",
+       "use": "Read about notifications"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-3-2-e1",
+       "task": "Choose three tasks of an app and the conditions under which each should run.",
+       "check": "Heavy tasks need wifi or charging."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Background work",
+      "Notifications"
+     ],
+     "assessment": [
+      {
+       "id": "mob-3-2-q1",
+       "kind": "number",
+       "prompt": "How many of the three checks in the sample allow the job?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Only wifi with enough battery."
+      },
+      {
+       "id": "mob-3-2-q2",
+       "kind": "choice",
+       "prompt": "Why does the system limit background work?",
+       "options": [
+        "To save battery",
+        "To reduce screens",
+        "To show ads"
+       ],
+       "answer": 0,
+       "why": "Constant background work drains the battery."
+      },
+      {
+       "id": "mob-3-2-q3",
+       "kind": "choice",
+       "prompt": "What is a channel for?",
+       "options": [
+        "Faster delivery in most cases under normal conditions",
+        "Cheaper messages",
+        "Users can control one kind of notification"
+       ],
+       "answer": 2,
+       "why": "It separates categories."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Emulators, logs and debugging."
+    },
+    {
+     "id": "mob-3-emulators-debugging",
+     "title": "Emulators, logs and debugging",
+     "why": "You cannot own every phone, so you need an emulator, logs and a method for finding a bug.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-3-background-notifications"
+     ],
+     "objectives": [
+      "Use an emulator and a real device",
+      "Read a stack trace",
+      "Debug a layout and a network problem"
+     ],
+     "topics": [
+      "Emulator",
+      "Stack trace",
+      "Breakpoint"
+     ],
+     "terms": [
+      {
+       "term": "Emulator",
+       "meaning": "A program that imitates a phone on your computer."
+      },
+      {
+       "term": "Stack trace",
+       "meaning": "The chain of calls that led to an error."
+      },
+      {
+       "term": "Breakpoint",
+       "meaning": "A marked line where the program pauses."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Test on an emulator for many sizes and on a real device for speed and sensors. Read a stack trace from the top: the first line names the error, and the first line of your own code is the likely place. Use logs, breakpoints and the network inspector, and change one thing at a time."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds your own frame in a stack trace. Change the values in the emulators, logs and debugging sample and run it again to see how the result moves."
+       ],
+       "code": "trace = \"\"\"NullPointerException: name\n  at kotlin.collections.List.get(List.kt:12)\n  at com.shop.app.CartViewModel.total(CartViewModel.kt:40)\n  at com.shop.app.CartScreen.render(CartScreen.kt:18)\"\"\"\nown = [l.strip() for l in trace.splitlines() if \"com.shop.app\" in l][0]\nprint(\"look here first:\", own)",
+       "lang": "python",
+       "output": "look here first: at com.shop.app.CartViewModel.total(CartViewModel.kt:40)"
+      }
+     ],
+     "example": "A crash only appears on a small phone. The emulator with that screen size reproduces it in a minute.",
+     "resources": [
+      {
+       "id": "android-basics-compose",
+       "use": "Follow the lessons on testing and debugging"
+      },
+      {
+       "id": "flutter-docs",
+       "use": "Use the debugging guide"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-3-3-e1",
+       "task": "Create a deliberate bug in a practice app and find it with a breakpoint.",
+       "check": "You record the line and the cause."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "git"
+     ],
+     "skills": [
+      "Debugging",
+      "Emulators"
+     ],
+     "assessment": [
+      {
+       "id": "mob-3-3-q1",
+       "kind": "choice",
+       "prompt": "Which line of the trace in the sample is the first of your own code?",
+       "options": [
+        "CartScreen.kt:18",
+        "List.kt:12 in most cases",
+        "CartViewModel.kt:40"
+       ],
+       "answer": 2,
+       "why": "It is the first line with the app package."
+      },
+      {
+       "id": "mob-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why test on a real device too?",
+       "options": [
+        "It is cheaper",
+        "Speed and sensors differ from an emulator",
+        "Emulators are illegal in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Real hardware shows real behaviour."
+      },
+      {
+       "id": "mob-3-3-q3",
+       "kind": "number",
+       "prompt": "How many lines of the trace are in the app package?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "CartViewModel and CartScreen."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Architecture with MVVM and layers.",
+     "replaces": [
+      "mobile-development-m4"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "mob-p3-offline-app",
+     "title": "An offline-first app with sync, permissions and tests",
+     "hours": 12,
+     "problem": "Build an app that stores data locally, syncs with a server API, asks for one permission correctly and has tests for its logic.",
+     "useCase": "This shows the skills that employers ask for in a junior mobile role.",
+     "skills": [
+      "Local storage",
+      "Networking",
+      "Permissions",
+      "Testing"
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "materials": "An emulator, an editor and a small mock server.",
+     "requires": [
+      "mob-3-emulators-debugging"
+     ],
+     "steps": [
+      {
+       "title": "Choose the idea",
+       "detail": "Pick an app such as a tracker with one device feature."
+      },
+      {
+       "title": "Build the local store",
+       "detail": "Add a database with a migration."
+      },
+      {
+       "title": "Add sync",
+       "detail": "Queue changes and send them when online."
+      },
+      {
+       "title": "Add the permission",
+       "detail": "Ask in context and handle a refusal."
+      },
+      {
+       "title": "Test the logic",
+       "detail": "Write unit tests for sync and conflict rules."
+      },
+      {
+       "title": "Test on devices",
+       "detail": "Try offline, rotation and a killed app and record results."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The tests",
+      "A device test report"
+     ],
+     "expected": "The app works offline, syncs later and handles a refused permission.",
+     "rubric": [
+      {
+       "criterion": "Offline behaviour is correct",
+       "weight": 30,
+       "full": "Works without network."
+      },
+      {
+       "criterion": "Sync and conflicts are tested",
+       "weight": 25,
+       "full": "Rules documented and tested."
+      },
+      {
+       "criterion": "Permission flow is respectful",
+       "weight": 20,
+       "full": "Context and refusal."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Failures included."
+      }
+     ],
+     "mistakes": [
+      "Reading directly from the network on screen",
+      "Asking permissions at launch"
+     ],
+     "extensions": [
+      "Add push notifications"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the report.",
+     "interview": "Explain your conflict rule and its cost."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can structure an app, make it fast and protect its data.",
+   "modules": [
+    {
+     "id": "mob-4-mvvm-architecture",
+     "title": "Architecture with MVVM and layers",
+     "why": "A clear structure lets you change the screen without touching the data code and test each part alone.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-3-emulators-debugging"
+     ],
+     "objectives": [
+      "Separate screen, view model and repository",
+      "Inject dependencies for tests",
+      "Explain a single source of truth"
+     ],
+     "topics": [
+      "ViewModel",
+      "Repository",
+      "Dependency injection"
+     ],
+     "terms": [
+      {
+       "term": "ViewModel",
+       "meaning": "A class that holds screen state and survives rotation."
+      },
+      {
+       "term": "Repository",
+       "meaning": "A class that hides where data comes from."
+      },
+      {
+       "term": "Dependency injection",
+       "meaning": "Passing the parts a class needs instead of creating them inside."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The screen shows state and sends events. The view model holds the state and calls a repository, and the repository decides between the local database and the network. Because the repository is passed in, a test can give the view model a fake one. The local database is the single source of truth."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample tests a view model with a fake repository. Change the values in the architecture with mvvm and layers sample and run it again to see how the result moves."
+       ],
+       "code": "class FakeRepo:\n    def items(self): return [3, 5, 8]\nclass ViewModel:\n    def __init__(self, repo): self.repo = repo\n    def total(self): return sum(self.repo.items())\nprint(ViewModel(FakeRepo()).total())",
+       "lang": "python",
+       "output": "16"
+      }
+     ],
+     "example": "A screen calls the network directly, and every test needs a server. After adding a repository, tests run in milliseconds.",
+     "resources": [
+      {
+       "id": "nowinandroid",
+       "use": "Study the architecture of the app"
+      },
+      {
+       "id": "compose-samples",
+       "use": "Compare sample structures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-4-1-e1",
+       "task": "Draw the layers of an app of yours and mark what each may know.",
+       "check": "The screen knows nothing about the network."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Architecture",
+      "Dependency injection"
+     ],
+     "assessment": [
+      {
+       "id": "mob-4-1-q1",
+       "kind": "number",
+       "prompt": "What total does the view model in the sample return?",
+       "answer": 16,
+       "tolerance": 0,
+       "why": "It sums the three items from the fake repository."
+      },
+      {
+       "id": "mob-4-1-q2",
+       "kind": "choice",
+       "prompt": "Why inject the repository?",
+       "options": [
+        "A test can use a fake one",
+        "It draws faster",
+        "It saves memory in most cases"
+       ],
+       "answer": 0,
+       "why": "The class does not create its own dependencies."
+      },
+      {
+       "id": "mob-4-1-q3",
+       "kind": "choice",
+       "prompt": "What is the single source of truth?",
+       "options": [
+        "The local database",
+        "The screen",
+        "The network request"
+       ],
+       "answer": 0,
+       "why": "All screens read from it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Startup, memory and smooth scrolling."
+    },
+    {
+     "id": "mob-4-mobile-performance",
+     "title": "Startup, memory and smooth scrolling",
+     "why": "Users judge an app in seconds, and a dropped frame or a slow start is felt immediately.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-4-mvvm-architecture"
+     ],
+     "objectives": [
+      "State the frame budget",
+      "Find work that blocks drawing",
+      "Reduce start time"
+     ],
+     "topics": [
+      "Frame budget",
+      "Jank",
+      "Cold start"
+     ],
+     "terms": [
+      {
+       "term": "Frame budget",
+       "meaning": "The time to draw one frame, 16.7 ms at 60 frames per second."
+      },
+      {
+       "term": "Jank",
+       "meaning": "Visible stutter from dropped frames."
+      },
+      {
+       "term": "Cold start",
+       "meaning": "Starting the app when its process is not running."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "At 60 frames per second each frame must be ready in about 16.7 milliseconds, and at 120 in 8.3. Heavy work on the main thread, large images and layouts that rebuild too much cause jank. Measure with the platform profiler, move work off the main thread, size images to the screen and delay what is not needed at start."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes budgets and finds frames over them. Change the values in the startup, memory and smooth scrolling sample and run it again to see how the result moves."
+       ],
+       "code": "for fps in (60, 90, 120): print(fps, \"fps ->\", round(1000 / fps, 1), \"ms\")\nframes = [12, 14, 15, 48, 13, 16, 40, 12]\nprint(\"slow frames:\", sum(1 for f in frames if f > 1000 / 60))",
+       "lang": "python",
+       "output": "60 fps -> 16.7 ms\n90 fps -> 11.1 ms\n120 fps -> 8.3 ms\nslow frames: 2"
+      }
+     ],
+     "example": "A feed scrolls badly because every row decodes a 4 MB image. Resizing images to the display size fixes it.",
+     "resources": [
+      {
+       "id": "compose-samples",
+       "use": "Look at performance guidance in samples"
+      },
+      {
+       "id": "react-native-docs",
+       "use": "Read the performance overview"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-4-2-e1",
+       "task": "Measure the start time of a practice app and list two things you could delay.",
+       "check": "You have a number before any change."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Performance",
+      "Profiling"
+     ],
+     "assessment": [
+      {
+       "id": "mob-4-2-q1",
+       "kind": "number",
+       "prompt": "How many milliseconds does one frame have at 120 frames per second (1 decimal)?",
+       "answer": 8.3,
+       "tolerance": 0.05,
+       "why": "1000 divided by 120."
+      },
+      {
+       "id": "mob-4-2-q2",
+       "kind": "number",
+       "prompt": "How many frames in the sample are over the 60 fps budget?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The 48 and 40 are slow."
+      },
+      {
+       "id": "mob-4-2-q3",
+       "kind": "choice",
+       "prompt": "What causes jank?",
+       "options": [
+        "Dark mode in most cases under normal conditions",
+        "Heavy work on the main thread",
+        "Short lists"
+       ],
+       "answer": 1,
+       "why": "Drawing waits for the work."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Securing an app and its data."
+    },
+    {
+     "id": "mob-4-mobile-security",
+     "title": "Securing an app and its data",
+     "why": "Phones get lost and apps get unpacked, so secrets and data must be protected in the app and on the server.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-4-mobile-performance"
+     ],
+     "objectives": [
+      "Keep secrets out of the app",
+      "Store tokens in secure storage",
+      "Use TLS and check inputs"
+     ],
+     "topics": [
+      "Secure storage",
+      "Certificate pinning",
+      "Obfuscation"
+     ],
+     "terms": [
+      {
+       "term": "Secure storage",
+       "meaning": "A system store for secrets backed by hardware where available."
+      },
+      {
+       "term": "Certificate pinning",
+       "meaning": "Accepting only a known server certificate."
+      },
+      {
+       "term": "Obfuscation",
+       "meaning": "Making code harder to read, which is not real protection."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Anything inside the app can be extracted, so API keys that grant powerful rights must stay on the server. Store session tokens in the secure storage of the system, use TLS for all traffic and validate input on the server, because the app can be modified. The OWASP Mobile guide lists the checks to run before release."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scans source text for secrets. Change the values in the securing an app and its data sample and run it again to see how the result moves."
+       ],
+       "code": "import re\nsrc = 'val url = \"https://api.shop.test\"\\nval key = \"sk_live_9f8a7b6c5d4e3f2a1b0c\"\\nval name = \"Shop\"'\nhits = re.findall(r'(sk_live_\\w+|AKIA\\w{12,})', src)\nprint(\"secrets found:\", len(hits))",
+       "lang": "python",
+       "output": "secrets found: 1"
+      }
+     ],
+     "example": "An app with a payment key in its code is unpacked in ten minutes. Moving the key to the server removes the risk.",
+     "resources": [
+      {
+       "id": "owasp-mastg",
+       "use": "Use the testing guide as a checklist"
+      },
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read the mobile cheat sheet"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-4-3-e1",
+       "task": "Check an app of yours for keys in the source and decide where each one belongs.",
+       "check": "No powerful key is left in the app."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Mobile security",
+      "Securing an app and its data"
+     ],
+     "assessment": [
+      {
+       "id": "mob-4-3-q1",
+       "kind": "number",
+       "prompt": "How many secrets does the scan in the sample find?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "One live key is in the source."
+      },
+      {
+       "id": "mob-4-3-q2",
+       "kind": "choice",
+       "prompt": "Does obfuscation protect a secret?",
+       "options": [
+        "Only on Android",
+        "Yes, completely in most cases",
+        "No, it only slows reading"
+       ],
+       "answer": 2,
+       "why": "Determined people can still extract it."
+      },
+      {
+       "id": "mob-4-3-q3",
+       "kind": "choice",
+       "prompt": "Where should session tokens be stored?",
+       "options": [
+        "In a text file in most cases",
+        "In secure storage",
+        "In the app name"
+       ],
+       "answer": 1,
+       "why": "The system store protects them better."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Build, sign and release."
+    }
+   ],
+   "projects": [
+    {
+     "id": "mob-p4-architected-app",
+     "title": "A tested, layered app with a performance and security review",
+     "hours": 12,
+     "problem": "Refactor your app into screen, view model and repository, add unit tests, measure two performance numbers and run a security checklist.",
+     "useCase": "It proves that you can build an app that a team can maintain.",
+     "skills": [
+      "Architecture",
+      "Testing",
+      "Performance",
+      "Security"
+     ],
+     "toolIds": [
+      "vscode",
+      "git"
+     ],
+     "materials": "An emulator and a test runner.",
+     "requires": [
+      "mob-4-mobile-security"
+     ],
+     "steps": [
+      {
+       "title": "Draw the layers",
+       "detail": "Write down which layer may call which other layer."
+      },
+      {
+       "title": "Refactor",
+       "detail": "Move network and storage into a repository."
+      },
+      {
+       "title": "Test",
+       "detail": "Unit tests with a fake repository."
+      },
+      {
+       "title": "Measure",
+       "detail": "Record start time and slow frames before and after."
+      },
+      {
+       "title": "Review security",
+       "detail": "Run a checklist from the OWASP guide."
+      },
+      {
+       "title": "Write a note",
+       "detail": "Describe findings, fixes and open risks."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The tests",
+      "The measurements",
+      "The security note"
+     ],
+     "expected": "Tests run without a device and the numbers show an improvement.",
+     "rubric": [
+      {
+       "criterion": "Layers are clean",
+       "weight": 25,
+       "full": "No cross-layer shortcuts."
+      },
+      {
+       "criterion": "Tests run without a device",
+       "weight": 25,
+       "full": "Fakes used."
+      },
+      {
+       "criterion": "Measurements are honest",
+       "weight": 25,
+       "full": "Before and after."
+      },
+      {
+       "criterion": "Security review is real",
+       "weight": 25,
+       "full": "Findings fixed."
+      }
+     ],
+     "mistakes": [
+      "Putting logic in screens",
+      "Measuring only on one device"
+     ],
+     "extensions": [
+      "Add screenshot tests"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the code and the note.",
+     "interview": "Explain why the view model survives rotation."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can release an app, watch it in the field and choose a platform strategy.",
+   "modules": [
+    {
+     "id": "mob-5-release-signing",
+     "title": "Build, sign and release",
+     "why": "A store release is a signed package that must pass a checklist, and losing the signing key can block updates forever.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-4-mobile-security"
+     ],
+     "objectives": [
+      "Explain app signing",
+      "Version a release",
+      "Run the pre-release checklist"
+     ],
+     "topics": [
+      "Signing key",
+      "Version code",
+      "Staged rollout"
+     ],
+     "terms": [
+      {
+       "term": "Signing key",
+       "meaning": "The key that proves an update comes from you."
+      },
+      {
+       "term": "Version code",
+       "meaning": "A number that must grow with each release."
+      },
+      {
+       "term": "Staged rollout",
+       "meaning": "Releasing to a small share of users first."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Every release is signed with a key, and the store only accepts updates signed with the same key, so keep it backed up and secret or use the store managed signing. Increase the version for each upload. Run a checklist for crashes, permissions, privacy text and store rules, and release to a small share of users first, so a fault hits few."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a release checklist and a rollout plan. Change the values in the build, sign and release sample and run it again to see how the result moves."
+       ],
+       "code": "checklist = {\"version raised\": True, \"signed\": True, \"privacy policy linked\": False, \"no debug logs\": True}\nprint(\"blockers:\", [k for k, v in checklist.items() if not v])\nshare = 5\nfor day in range(1, 5): print(\"day\", day, \"rollout\", min(100, share * 2 ** (day - 1)), \"%\")",
+       "lang": "python",
+       "output": "blockers: ['privacy policy linked']\nday 1 rollout 5 %\nday 2 rollout 10 %\nday 3 rollout 20 %\nday 4 rollout 40 %"
+      }
+     ],
+     "example": "A release with a crash goes to 5% of users, the crash rate alarm fires and the rollout is stopped before most users are affected.",
+     "resources": [
+      {
+       "id": "fastlane",
+       "use": "Automate builds and uploads"
+      },
+      {
+       "id": "expo-docs",
+       "use": "See the build and submit guide"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-5-1-e1",
+       "task": "Write the release checklist for an app of yours and run it.",
+       "check": "Every item has an owner and a result."
+      }
+     ],
+     "toolIds": [
+      "git",
+      "vscode"
+     ],
+     "skills": [
+      "Release",
+      "Signing"
+     ],
+     "assessment": [
+      {
+       "id": "mob-5-1-q1",
+       "kind": "number",
+       "prompt": "A rollout starts at 5% and doubles each day. What share on day 4?",
+       "answer": 40,
+       "tolerance": 0,
+       "why": "5 doubled three times is 40."
+      },
+      {
+       "id": "mob-5-1-q2",
+       "kind": "choice",
+       "prompt": "What happens if you lose the signing key?",
+       "options": [
+        "Nothing in most cases under normal conditions",
+        "The app becomes faster",
+        "You may not be able to update the app"
+       ],
+       "answer": 2,
+       "why": "Updates must be signed with the same key."
+      },
+      {
+       "id": "mob-5-1-q3",
+       "kind": "choice",
+       "prompt": "Why do a staged rollout?",
+       "options": [
+        "A fault hits few users",
+        "It is cheaper in most cases",
+        "It hides bugs"
+       ],
+       "answer": 0,
+       "why": "You can stop before everyone has it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Crash reports and analytics with consent.",
+     "replaces": [
+      "mobile-development-m5"
+     ]
+    },
+    {
+     "id": "mob-5-crash-analytics",
+     "title": "Crash reports and analytics with consent",
+     "why": "After release you learn about problems from reports, and you may only measure users with their consent.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-5-release-signing"
+     ],
+     "objectives": [
+      "Read a crash-free rate",
+      "Prioritize crashes by users affected",
+      "Collect analytics with consent"
+     ],
+     "topics": [
+      "Crash-free users",
+      "Analytics event",
+      "Consent"
+     ],
+     "terms": [
+      {
+       "term": "Crash-free users",
+       "meaning": "The share of users who did not meet a crash."
+      },
+      {
+       "term": "Analytics event",
+       "meaning": "A recorded user action for product decisions."
+      },
+      {
+       "term": "Consent",
+       "meaning": "The user agrees to the data collection."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Crash reports group crashes by cause, and you fix the one that affects the most users first. A crash-free rate of 99.5% means 5 of 1,000 users had a crash. Analytics events should be few, named clearly and collected only with consent and without personal data, and the user must be able to refuse."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample ranks crashes by affected users. Change the values in the crash reports and analytics with consent sample and run it again to see how the result moves."
+       ],
+       "code": "crashes = {\"NPE in Cart\": 420, \"Timeout in Sync\": 130, \"OOM in Gallery\": 45}\nusers = 20000\nfor k, n in sorted(crashes.items(), key=lambda x: -x[1]): print(k, n, \"users\", round(n / users * 100, 2), \"%\")\nprint(\"crash-free:\", round((1 - sum(crashes.values()) / users) * 100, 2), \"%\")",
+       "lang": "python",
+       "output": "NPE in Cart 420 users 2.1 %\nTimeout in Sync 130 users 0.65 %\nOOM in Gallery 45 users 0.22 %\ncrash-free: 97.03 %"
+      }
+     ],
+     "example": "A new release raises crashes from 0.4% to 2.1% of users. The report shows one cause and a hotfix restores the rate.",
+     "resources": [
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read about logging and privacy"
+      },
+      {
+       "id": "fastlane",
+       "use": "See release automation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-5-2-e1",
+       "task": "Choose five events for an app of yours and write the question each answers.",
+       "check": "Each event serves a decision and avoids personal data."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Crash reporting",
+      "Analytics ethics"
+     ],
+     "assessment": [
+      {
+       "id": "mob-5-2-q1",
+       "kind": "number",
+       "prompt": "420 of 20,000 users meet one crash. What percent is that?",
+       "answer": 2.1,
+       "tolerance": 0.01,
+       "why": "420 divided by 20,000."
+      },
+      {
+       "id": "mob-5-2-q2",
+       "kind": "choice",
+       "prompt": "Which crash should be fixed first?",
+       "options": [
+        "The newest one in most cases under normal conditions",
+        "The shortest one",
+        "The one affecting the most users"
+       ],
+       "answer": 2,
+       "why": "It removes the most pain."
+      },
+      {
+       "id": "mob-5-2-q3",
+       "kind": "choice",
+       "prompt": "What is needed before analytics?",
+       "options": [
+        "The consent of the user",
+        "A bigger phone in most cases",
+        "A new logo"
+       ],
+       "answer": 0,
+       "why": "Collection without consent is not acceptable."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Choosing native or cross-platform."
+    },
+    {
+     "id": "mob-5-platform-strategy",
+     "title": "Choosing native or cross-platform",
+     "why": "The right platform strategy depends on the team, the app and the budget, not on fashion.",
+     "hours": 3,
+     "prerequisites": [
+      "mob-5-crash-analytics"
+     ],
+     "objectives": [
+      "Compare Kotlin, Swift, Flutter and React Native",
+      "Weigh team skills and app needs",
+      "Decide with criteria"
+     ],
+     "topics": [
+      "Native",
+      "Shared code",
+      "Total cost"
+     ],
+     "terms": [
+      {
+       "term": "Native",
+       "meaning": "Using the platform language and tools directly."
+      },
+      {
+       "term": "Shared code",
+       "meaning": "Logic or interface used on several platforms."
+      },
+      {
+       "term": "Total cost",
+       "meaning": "Build, maintain and staff cost over the life of the app."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Native apps give the best access to new platform features and the smoothest feel, but you need two teams for two platforms. Flutter and React Native share most code and speed up small teams, with some limits for special hardware features and a dependency on the framework. A web developer team may prefer React Native, and a design heavy app may prefer Flutter. Decide with weighted criteria, and revisit when the situation changes."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores three options with weights that you can change. Change the values in the choosing native or cross-platform sample and run it again to see how the result moves."
+       ],
+       "code": "w = {\"team skill\": 4, \"platform features\": 2, \"time to market\": 3}\nopts = {\"Kotlin+Swift\": {\"team skill\": 2, \"platform features\": 5, \"time to market\": 2}, \"Flutter\": {\"team skill\": 3, \"platform features\": 3, \"time to market\": 5}, \"React Native\": {\"team skill\": 5, \"platform features\": 3, \"time to market\": 4}}\nfor k, v in opts.items(): print(k, sum(w[c] * v[c] for c in w))",
+       "lang": "python",
+       "output": "Kotlin+Swift 24\nFlutter 33\nReact Native 38"
+      }
+     ],
+     "example": "A web agency chooses React Native because its developers know React, and ships two platforms in four months.",
+     "resources": [
+      {
+       "id": "react-native-docs",
+       "use": "Read the overview"
+      },
+      {
+       "id": "flutter-docs",
+       "use": "Read the introduction"
+      },
+      {
+       "id": "swift-book",
+       "use": "See the Swift language guide"
+      },
+      {
+       "id": "apple-develop-in-swift",
+       "use": "Try the Swift tutorials"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mob-5-3-e1",
+       "task": "Choose weights for an app idea of your own and score the options.",
+       "check": "The result and the weights are written down."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Platform strategy",
+      "Trade-offs"
+     ],
+     "assessment": [
+      {
+       "id": "mob-5-3-q1",
+       "kind": "number",
+       "prompt": "What total does Flutter score in the sample?",
+       "answer": 33,
+       "tolerance": 0,
+       "why": "12 + 6 + 15. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "mob-5-3-q2",
+       "kind": "choice",
+       "prompt": "When might native be best?",
+       "options": [
+        "Never",
+        "Always in most cases under normal conditions for typical data",
+        "When you need new platform features and have teams for both"
+       ],
+       "answer": 2,
+       "why": "The strengths of native fit the need and the team."
+      },
+      {
+       "id": "mob-5-3-q3",
+       "kind": "choice",
+       "prompt": "Why revisit the decision later?",
+       "options": [
+        "Teams and needs change",
+        "Tools never change in most cases",
+        "It is fun"
+       ],
+       "answer": 0,
+       "why": "The best option can change over time."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "mob-p5-store-ready-app",
+     "title": "A store-ready release package with monitoring and a platform note",
+     "hours": 12,
+     "problem": "Prepare an app for release: signed build, store listing text, privacy policy, a staged rollout plan, crash monitoring and a written platform decision.",
+     "useCase": "It shows the end of the road from code to users.",
+     "skills": [
+      "Release",
+      "Monitoring",
+      "Privacy",
+      "Strategy"
+     ],
+     "toolIds": [
+      "git",
+      "vscode"
+     ],
+     "materials": "A finished app and a build tool.",
+     "requires": [
+      "mob-5-platform-strategy"
+     ],
+     "steps": [
+      {
+       "title": "Prepare the build",
+       "detail": "Version, sign and test the release build."
+      },
+      {
+       "title": "Write the listing",
+       "detail": "Store text, screenshots and a privacy policy that matches the app."
+      },
+      {
+       "title": "Plan the rollout",
+       "detail": "Define stages and the numbers that stop it."
+      },
+      {
+       "title": "Add monitoring",
+       "detail": "Crash reports and three consented events."
+      },
+      {
+       "title": "Run the checklist",
+       "detail": "Test permissions, offline and a killed app."
+      },
+      {
+       "title": "Write the platform note",
+       "detail": "Explain your platform choice with criteria."
+      }
+     ],
+     "deliverables": [
+      "The release package",
+      "The checklist result",
+      "The rollout plan",
+      "The platform note"
+     ],
+     "expected": "A reviewer can build the package from your notes and the checklist has no open blockers.",
+     "rubric": [
+      {
+       "criterion": "Release package is complete",
+       "weight": 30,
+       "full": "Signed and versioned."
+      },
+      {
+       "criterion": "Privacy text matches the app",
+       "weight": 25,
+       "full": "No hidden data."
+      },
+      {
+       "criterion": "Rollout and monitoring are defined",
+       "weight": 25,
+       "full": "Stop numbers named."
+      },
+      {
+       "criterion": "Platform note is reasoned",
+       "weight": 20,
+       "full": "Criteria and costs."
+      }
+     ],
+     "mistakes": [
+      "Losing the signing key",
+      "A privacy text that does not match the app"
+     ],
+     "extensions": [
+      "Automate the build with a script"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the notes and the package description.",
+     "interview": "Explain how you would stop a bad release."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Mobile app developer",
+   "stage": "entry",
+   "does": "Builds screens, navigation and data handling for an app in one platform or a cross-platform tool, with tests. Reachable after the Intermediate level.",
+   "skills": [
+    "Kotlin or Dart or TypeScript",
+    "UI layout",
+    "REST APIs",
+    "Local storage"
+   ],
+   "toolIds": [
+    "vscode",
+    "git"
+   ],
+   "interview": [
+    "Explain the life cycle of a screen.",
+    "How do you keep data when the app is killed?"
+   ]
+  },
+  {
+   "title": "Android developer",
+   "stage": "middle",
+   "does": "Owns features in an Android app with Compose, architecture, testing and release. Reachable after the Advanced level.",
+   "skills": [
+    "Kotlin",
+    "Jetpack Compose",
+    "MVVM",
+    "Testing"
+   ],
+   "toolIds": [
+    "git"
+   ],
+   "interview": [
+    "How do you survive a configuration change?",
+    "How do you cache network data?"
+   ]
+  },
+  {
+   "title": "Flutter developer",
+   "stage": "entry",
+   "does": "Builds cross-platform apps from one Dart code base. Reachable after the Intermediate level.",
+   "skills": [
+    "Dart",
+    "Widgets",
+    "State management"
+   ],
+   "toolIds": [
+    "vscode"
+   ],
+   "interview": [
+    "How does Flutter rebuild the screen when state changes?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Companies of every size need apps, and cross-platform tools reduce the cost of two code bases. Employers want to see apps that are published or at least installable, with clean code and tests. Work samples count more than certificates, and none is listed here.",
+  "entryRoutes": [
+   "Publish two small apps and keep the code public",
+   "Join an agency or start-up as a junior",
+   "Port a web tool to a mobile app for a local business",
+   "Contribute to an open-source app"
+  ],
+  "portfolio": [
+   "A small app with navigation, storage and a network call",
+   "An offline-first app with sync and tests",
+   "A release package with a store listing and a privacy note"
+  ],
+  "certifications": []
+ },
+ "readiness": [
+  "I can explain the life cycle of an app and a screen",
+  "I can build lists and forms and navigate between screens",
+  "I can keep state in one place and show request states",
+  "I can store data locally and work offline",
+  "I can ask for permissions at the right moment",
+  "I can test logic and one screen flow",
+  "I can prepare a signed release and a privacy note",
+  "I can find a crash from a report"
+ ],
+ "specializations": [
+  "Android with Kotlin",
+  "Cross-platform with Flutter or React Native",
+  "iOS with Swift",
+  "Mobile security"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 18
+ }
+}

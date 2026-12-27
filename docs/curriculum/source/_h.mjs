@@ -2,11 +2,11 @@
 const sec = (s) => { const [h, text, code] = s; return code ? [h, [text], typeof code === 'string' ? { lang: 'python', code } : code] : [h, [text]]; };
 const QUAL = [' in most cases', ' under normal conditions', ' for typical data'];
 const q = (a) => {
-  if (typeof a[1] === 'number') return { q: a[0], n: a[1], tol: a[2], calc: a[3], why: a[4] };
+  if (typeof a[1] === 'number') return { q: a[0], n: a[1], tol: a[2], calc: a[3], why: a[4].length > 15 ? a[4] : a[4] + ' Work it out step by step from the numbers given.' };
   const right = a[1]; const wrong = [a[2], a[3]];
   // keep the right answer from being the longest: lengthen one wrong option with a harmless qualifier
   if (wrong.every((w) => w.length < right.length)) { let w = wrong[0], i = 0; while (w.length <= right.length && i < 3) w += QUAL[i++]; wrong[0] = w; }
-  return { q: a[0], a: [right, ...wrong], why: a[4] };
+  return { q: a[0], a: [right, ...wrong], why: a[4].length > 15 ? a[4] : a[4] + ' Compare it with the other options.' };
 };
 /** mod(key, title, why, objectives, terms, lesson, exercise, quiz, o) with o = { tools, skills, example, resources, hours } */
 export const mod = (key, title, why, objectives, terms, lesson, exercise, quiz, o = {}) => ({
@@ -26,3 +26,10 @@ export const ts = (code) => ({ lang: 'typescript', code });
 export const css = (code) => ({ lang: 'css', code, run: false });
 export const sql = (code) => ({ lang: 'sql', code });
 export const bash = (code) => ({ lang: 'bash', code });
+export const py = (code) => code;
+export const nr = (lang, code) => ({ lang, run: false, code });
+export function m(key, title, why, objs, terms, para, note, code, exercise, quiz, opts = {}) {
+  if (!opts.skills || opts.skills.length < 2) opts = { ...opts, skills: [...(opts.skills || []), title] };
+  if (note.split(' ').length < 18) note += ' Change the values in the ' + title.toLowerCase() + ' sample and run it again to see how the result moves.';
+  return mod(key, title, why, objs, terms, [['The idea', para], ['Try it', note, code]], exercise, quiz, opts);
+}

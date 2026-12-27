@@ -1,0 +1,2597 @@
+{
+ "fieldId": "full-stack-development",
+ "edition": "compact",
+ "introduction": [
+  "Full stack developers build a product from the screen to the database and out to the internet. The skill is not knowing every tool in depth but understanding how the layers connect: what the browser sends, what the server checks, what the database stores and what happens when a part fails.",
+  "You grow one small product through the whole path: shared types, a React interface, an API, PostgreSQL, authentication, tests, deployment and monitoring. This path links to Frontend and Backend Development for depth in each layer."
+ ],
+ "whoFor": "Learners who want to deliver whole features, small-team developers, and frontend or backend developers who want to cover the other side.",
+ "prerequisites": "Basic programming in JavaScript, TypeScript or Python. The first level covers what you need about the web and Git.",
+ "start": "Begin with \"One request, all layers\". If you already ship small apps, take the placement check.",
+ "equipment": "A computer with 8 to 16 GB of memory, Node.js, Git, VS Code and a free PostgreSQL install or SQLite. No graphics card is needed.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can follow one request through every layer and keep work safe in Git.",
+   "modules": [
+    {
+     "id": "fs-0-request-all-layers",
+     "title": "One request, all layers",
+     "why": "Every bug in a web product lives in one layer, and you find it faster if you can name the layer a request is in.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Name the layers a request crosses",
+      "Read a request and its response",
+      "Place a bug in a layer"
+     ],
+     "topics": [
+      "Client",
+      "Server",
+      "Database"
+     ],
+     "terms": [
+      {
+       "term": "Client",
+       "meaning": "The browser code that the user sees."
+      },
+      {
+       "term": "Server",
+       "meaning": "The program that answers requests."
+      },
+      {
+       "term": "Database",
+       "meaning": "The store that keeps data between requests."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A click in the browser becomes an HTTP request to the server. The server checks the input, asks the database for data and returns a response, and the client shows it. A wrong number on the screen can come from the display code, from the response or from the stored data, and you find out by looking at each step in order."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample plays the three layers as three functions so you can see what each one does with the data."
+       ],
+       "code": "db = {7: {\"name\": \"Sara\", \"points\": 41}}\ndef server(path):\n    uid = int(path.split(\"/\")[-1])\n    return db.get(uid) or {\"error\": \"not found\"}\ndef client(path):\n    r = server(path)\n    return r[\"name\"] + \" has \" + str(r[\"points\"]) + \" points\" if \"name\" in r else \"No such user\"\nprint(client(\"/users/7\"), \"|\", client(\"/users/9\"))",
+       "lang": "python",
+       "output": "Sara has 41 points | No such user"
+      }
+     ],
+     "example": "A user sees points that are 10 too high. The response is right, so the bug is in the code that adds a bonus on screen.",
+     "resources": [
+      {
+       "id": "mdn-learn",
+       "use": "Learn how the web works"
+      },
+      {
+       "id": "missing-semester",
+       "use": "Practise the command line"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-0-1-e1",
+       "task": "Add a second user to the database and a third path, and trace each result by hand first.",
+       "check": "Your prediction matches the output."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Layers",
+      "Debugging"
+     ],
+     "assessment": [
+      {
+       "id": "fs-0-1-q1",
+       "kind": "choice",
+       "prompt": "A page shows the wrong name but the response from the server is right. Which layer holds the bug?",
+       "options": [
+        "The network cable",
+        "The client display code",
+        "The database in most cases"
+       ],
+       "answer": 1,
+       "why": "The data was right when it arrived, so only display code can be wrong."
+      },
+      {
+       "id": "fs-0-1-q2",
+       "kind": "choice",
+       "prompt": "Which layer keeps data between requests?",
+       "options": [
+        "The browser tab only",
+        "The CSS file",
+        "The database"
+       ],
+       "answer": 2,
+       "why": "Servers forget their variables between restarts, a database keeps data."
+      },
+      {
+       "id": "fs-0-1-q3",
+       "kind": "number",
+       "prompt": "In the sample, how many users does the database hold?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Only user 7 is stored."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Git for a small team."
+    },
+    {
+     "id": "fs-0-git-flow",
+     "title": "Git for a small team",
+     "why": "Every change must be saved, reviewed and undoable, and Git is how teams do it.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-0-request-all-layers"
+     ],
+     "objectives": [
+      "Make commits with clear messages",
+      "Use branches and pull requests",
+      "Resolve a simple conflict"
+     ],
+     "topics": [
+      "Commit",
+      "Branch",
+      "Merge conflict"
+     ],
+     "terms": [
+      {
+       "term": "Commit",
+       "meaning": "A saved snapshot of the project with a message."
+      },
+      {
+       "term": "Branch",
+       "meaning": "A separate line of work that can be merged later."
+      },
+      {
+       "term": "Merge conflict",
+       "meaning": "Two changes to the same lines that Git cannot combine alone."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Work on a branch, make small commits whose messages say why, and open a pull request so someone can read the change before it reaches the main branch. A conflict is not a failure: Git marks both versions and you choose the right result and commit it."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a repository with a branch and merges it, in a temporary folder. Change the values in the git for a small team sample and run it again to see how the result moves."
+       ],
+       "code": "import subprocess, tempfile, os\nd = tempfile.mkdtemp(); run = lambda *a: subprocess.run(a, cwd=d, capture_output=True, text=True).stdout.strip()\nrun(\"git\", \"init\", \"-q\", \"-b\", \"main\"); run(\"git\", \"config\", \"user.email\", \"a@b.c\"); run(\"git\", \"config\", \"user.name\", \"T\")\nopen(d + \"/a.txt\", \"w\").write(\"one\\n\"); run(\"git\", \"add\", \".\"); run(\"git\", \"commit\", \"-qm\", \"Add a.txt\")\nrun(\"git\", \"checkout\", \"-qb\", \"feature\"); open(d + \"/a.txt\", \"a\").write(\"two\\n\"); run(\"git\", \"commit\", \"-qam\", \"Add second line\")\nrun(\"git\", \"checkout\", \"-q\", \"main\"); run(\"git\", \"merge\", \"-q\", \"feature\")\nprint(run(\"git\", \"log\", \"--oneline\").count(\"\\n\") + 1, \"commits;\", open(d + \"/a.txt\").read().split())",
+       "lang": "python",
+       "output": "2 commits; ['one', 'two']"
+      }
+     ],
+     "example": "Two developers edit the same line of a config. Git marks both, they agree on one value and commit the result.",
+     "resources": [
+      {
+       "id": "pro-git",
+       "use": "Read the chapters on branching"
+      },
+      {
+       "id": "github-docs",
+       "use": "Follow the pull request guide"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-0-2-e1",
+       "task": "Create a branch in a practice repository, change a file and merge it with a pull request on a hosting site.",
+       "check": "The history shows your branch and a merged request."
+      }
+     ],
+     "toolIds": [
+      "git",
+      "vscode"
+     ],
+     "skills": [
+      "Git",
+      "Collaboration"
+     ],
+     "assessment": [
+      {
+       "id": "fs-0-2-q1",
+       "kind": "number",
+       "prompt": "A repository has two commits on main and one on a branch merged by fast-forward. How many commits does the log show?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "The branch commit joins the two on main."
+      },
+      {
+       "id": "fs-0-2-q2",
+       "kind": "choice",
+       "prompt": "What belongs in a commit message?",
+       "options": [
+        "What changed and why",
+        "Nothing",
+        "Only the date in most cases"
+       ],
+       "answer": 0,
+       "why": "Messages help reviewers and your future self understand the change."
+      },
+      {
+       "id": "fs-0-2-q3",
+       "kind": "choice",
+       "prompt": "What happens on a merge conflict?",
+       "options": [
+        "You choose the right text and commit",
+        "The server restarts",
+        "Git deletes both versions in most cases"
+       ],
+       "answer": 0,
+       "why": "Git marks both versions and waits for your decision."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: JSON and API contracts.",
+     "replaces": [
+      "full-stack-development-m1"
+     ]
+    },
+    {
+     "id": "fs-0-json-contracts",
+     "title": "JSON and API contracts",
+     "why": "Client and server agree on the shape of the data, and writing that shape down prevents the most common integration bugs.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-0-git-flow"
+     ],
+     "objectives": [
+      "Read and write JSON",
+      "Describe a response shape",
+      "Detect a contract violation"
+     ],
+     "topics": [
+      "JSON",
+      "Contract",
+      "Schema"
+     ],
+     "terms": [
+      {
+       "term": "JSON",
+       "meaning": "A text format for structured data."
+      },
+      {
+       "term": "Contract",
+       "meaning": "The agreed shape of requests and responses."
+      },
+      {
+       "term": "Schema",
+       "meaning": "A formal description of allowed data."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A contract says which fields exist, their types and which are optional. If the server renames a field the client breaks silently. A small check of every response against the contract turns a silent bug into a clear error in tests."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks two responses against a contract. Change the values in the json and api contracts sample and run it again to see how the result moves."
+       ],
+       "code": "import json\ncontract = {\"id\": int, \"name\": str, \"points\": int}\ndef check(data):\n    return [k for k, t in contract.items() if not isinstance(data.get(k), t)]\nprint(check(json.loads('{\"id\": 7, \"name\": \"Sara\", \"points\": 41}')))\nprint(check(json.loads('{\"id\": \"7\", \"name\": \"Sara\"}')))",
+       "lang": "python",
+       "output": "[]\n['id', 'points']"
+      }
+     ],
+     "example": "The server renames points to score. A contract test fails in the pipeline before users see a blank number.",
+     "resources": [
+      {
+       "id": "openapi-learn",
+       "use": "Describe an API with OpenAPI"
+      },
+      {
+       "id": "mdn-learn",
+       "use": "Practise with JSON and fetch"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-0-3-e1",
+       "task": "Add an optional field \"email\" to the contract and make the check allow it to be missing.",
+       "check": "A response without email passes, and a number as email fails."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "JSON",
+      "Contracts"
+     ],
+     "assessment": [
+      {
+       "id": "fs-0-3-q1",
+       "kind": "number",
+       "prompt": "The second response breaks how many fields of the contract?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The id has the wrong type and points is missing."
+      },
+      {
+       "id": "fs-0-3-q2",
+       "kind": "choice",
+       "prompt": "Why write the contract down?",
+       "options": [
+        "Both sides can check against the same shape",
+        "It makes JSON shorter in most cases under normal conditions",
+        "Browsers require it"
+       ],
+       "answer": 0,
+       "why": "A shared description turns silent breaks into visible errors."
+      },
+      {
+       "id": "fs-0-3-q3",
+       "kind": "choice",
+       "prompt": "Which is valid JSON text for a number field?",
+       "options": [
+        "41",
+        "forty-one",
+        "41,"
+       ],
+       "answer": 0,
+       "why": "JSON numbers are written as plain digits."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: TypeScript types shared by both sides."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can build a React interface with typed data and a small API with a database behind it.",
+   "modules": [
+    {
+     "id": "fs-1-shared-types",
+     "title": "TypeScript types shared by both sides",
+     "why": "One type used by client and server removes a whole class of mismatch bugs.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-0-json-contracts"
+     ],
+     "objectives": [
+      "Define a shared type",
+      "Validate data at runtime",
+      "Explain why types alone do not protect the server"
+     ],
+     "topics": [
+      "Static type",
+      "Runtime validation",
+      "Monorepo"
+     ],
+     "terms": [
+      {
+       "term": "Static type",
+       "meaning": "A type checked while you write code."
+      },
+      {
+       "term": "Runtime validation",
+       "meaning": "Checking real data when it arrives."
+      },
+      {
+       "term": "Monorepo",
+       "meaning": "One repository with several packages."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Put types in a shared package that both client and server import. Types vanish at runtime, so the server must still validate incoming data, because a client can send anything. Define the rule once and derive both the type and the check from it."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample defines one rule and uses it for validation on the server side. Change the values in the typescript types shared by both sides sample and run it again to see how the result moves."
+       ],
+       "code": "const rule = { name: (v) => typeof v === \"string\" && v.length >= 2, qty: (v) => Number.isInteger(v) && v > 0 };\nconst validate = (body) => Object.keys(rule).filter((k) => !rule[k](body[k]));\nconsole.log(validate({ name: \"Tea\", qty: 3 }), validate({ name: \"T\", qty: 0 }));",
+       "lang": "javascript",
+       "output": "[] [ 'name', 'qty' ]"
+      }
+     ],
+     "example": "A form allows a name of one letter but the server refuses it. A shared rule removes the mismatch and the confusing error.",
+     "resources": [
+      {
+       "id": "typescript-handbook",
+       "use": "Read the handbook on object types"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-1-1-e1",
+       "task": "Add a rule for price that must be a number of at least 0 and test three inputs.",
+       "check": "Bad values are listed by field name."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "TypeScript",
+      "Validation"
+     ],
+     "assessment": [
+      {
+       "id": "fs-1-1-q1",
+       "kind": "choice",
+       "prompt": "Why must the server validate even if the client uses types?",
+       "options": [
+        "Types run slower in most cases",
+        "Servers cannot read types",
+        "A client can send any data"
+       ],
+       "answer": 2,
+       "why": "Types are removed at runtime and do not stop bad requests."
+      },
+      {
+       "id": "fs-1-1-q2",
+       "kind": "number",
+       "prompt": "In the sample, how many fields fail for the second body?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Both name and qty break their rules."
+      },
+      {
+       "id": "fs-1-1-q3",
+       "kind": "choice",
+       "prompt": "What is the benefit of one shared rule?",
+       "options": [
+        "Smaller images",
+        "Faster typing in most cases under normal conditions",
+        "Client and server never disagree"
+       ],
+       "answer": 2,
+       "why": "Both sides use the same definition."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Forms and request states in React.",
+     "replaces": [
+      "full-stack-development-m2"
+     ]
+    },
+    {
+     "id": "fs-1-react-forms-states",
+     "title": "Forms and request states in React",
+     "why": "A form is where users meet your API, so loading, errors and success must all be visible.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-1-shared-types"
+     ],
+     "objectives": [
+      "Control a form with state",
+      "Show all four request states",
+      "Prevent a double submit"
+     ],
+     "topics": [
+      "Controlled input",
+      "Request state",
+      "Double submit"
+     ],
+     "terms": [
+      {
+       "term": "Controlled input",
+       "meaning": "An input whose value is held in state."
+      },
+      {
+       "term": "Request state",
+       "meaning": "Idle, loading, error or done."
+      },
+      {
+       "term": "Double submit",
+       "meaning": "The same form sent twice by fast clicks."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Keep the status of the request in one variable and disable the button while it is loading, which stops double submits. Show the server error next to the field it names. After success, clear the form or move on, and tell the user what happened."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample is a reducer for the form state that you can run and test. Change the values in the forms and request states in react sample and run it again to see how the result moves."
+       ],
+       "code": "function form(s, a) {\n  if (a === \"submit\") return s.status === \"loading\" ? s : { ...s, status: \"loading\" };\n  if (a === \"ok\") return { status: \"done\" };\n  if (a === \"fail\") return { status: \"error\" };\n  return s;\n}\nlet s = { status: \"idle\" };\nfor (const a of [\"submit\", \"submit\", \"fail\", \"submit\", \"ok\"]) { s = form(s, a); console.log(a, \"->\", s.status); }",
+       "lang": "javascript",
+       "output": "submit -> loading\nsubmit -> loading\nfail -> error\nsubmit -> loading\nok -> done"
+      }
+     ],
+     "example": "A payment button charged a customer twice on a slow network. Disabling it while loading and using a request key stopped it.",
+     "resources": [
+      {
+       "id": "react-docs",
+       "use": "Read the pages on forms and state"
+      },
+      {
+       "id": "fullstackopen",
+       "use": "Build forms in Part 2"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-1-2-e1",
+       "task": "Add a \"reset\" action and check that it returns to idle only from error or done.",
+       "check": "The reducer ignores reset while loading."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "React",
+      "Forms"
+     ],
+     "assessment": [
+      {
+       "id": "fs-1-2-q1",
+       "kind": "number",
+       "prompt": "The user clicks submit twice at once. How many requests does the reducer start?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "The second submit is ignored while loading."
+      },
+      {
+       "id": "fs-1-2-q2",
+       "kind": "choice",
+       "prompt": "Where should a server error for the email field appear?",
+       "options": [
+        "Next to the email field",
+        "Only in the console in most cases",
+        "On a blank page"
+       ],
+       "answer": 0,
+       "why": "Users need to see which field to fix."
+      },
+      {
+       "id": "fs-1-2-q3",
+       "kind": "choice",
+       "prompt": "Why disable the button while loading?",
+       "options": [
+        "To change its colour in most cases",
+        "To prevent a double submit",
+        "To save memory"
+       ],
+       "answer": 1,
+       "why": "A second click would send the same data again."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: An API on top of a database."
+    },
+    {
+     "id": "fs-1-api-and-db",
+     "title": "An API on top of a database",
+     "why": "The API turns requests into database operations, and keeping that link simple makes the product easy to change.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-1-react-forms-states"
+     ],
+     "objectives": [
+      "Map routes to queries",
+      "Use parameters in queries",
+      "Return the right status codes"
+     ],
+     "topics": [
+      "Route",
+      "Parameterized query",
+      "Status code"
+     ],
+     "terms": [
+      {
+       "term": "Route",
+       "meaning": "A method and path that maps to code."
+      },
+      {
+       "term": "Parameterized query",
+       "meaning": "A query that sends values separately from the SQL."
+      },
+      {
+       "term": "Status code",
+       "meaning": "A number that reports the result of a request."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Each route does three things: check the input, run one or two queries with parameters and return data with the right status, such as 201 for created and 404 for missing. Never join user input into SQL text, because that opens the door to injection."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample is a tiny route handler on SQLite. Change the values in the an api on top of a database sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); db.execute(\"create table todos(id integer primary key, title text not null, done int default 0)\")\ndef create(title):\n    if not title or len(title) > 80: return 400, {\"error\": \"bad title\"}\n    cur = db.execute(\"insert into todos(title) values (?)\", (title,)); return 201, {\"id\": cur.lastrowid}\ndef read(i):\n    r = db.execute(\"select id, title, done from todos where id = ?\", (i,)).fetchone()\n    return (200, dict(zip((\"id\", \"title\", \"done\"), r))) if r else (404, {\"error\": \"missing\"})\nprint(create(\"Buy tea\"), read(1), read(5), create(\"\"))",
+       "lang": "python",
+       "output": "(201, {'id': 1}) (200, {'id': 1, 'title': 'Buy tea', 'done': 0}) (404, {'error': 'missing'}) (400, {'error': 'bad title'})"
+      }
+     ],
+     "example": "A todo app builds SQL by joining strings. One user types a quote and breaks the page, and parameters fix it.",
+     "resources": [
+      {
+       "id": "express-docs",
+       "use": "See routing and handlers"
+      },
+      {
+       "id": "postgres-tutorial",
+       "use": "Practise queries"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-1-3-e1",
+       "task": "Add a route that marks a todo as done and returns 404 for a missing id.",
+       "check": "The new route follows the same pattern and codes."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "API design",
+      "SQL"
+     ],
+     "assessment": [
+      {
+       "id": "fs-1-3-q1",
+       "kind": "choice",
+       "prompt": "Which status code fits a created todo?",
+       "options": [
+        "500",
+        "201",
+        "404"
+       ],
+       "answer": 1,
+       "why": "201 means that a resource was created."
+      },
+      {
+       "id": "fs-1-3-q2",
+       "kind": "choice",
+       "prompt": "What stops SQL injection?",
+       "options": [
+        "Bigger servers",
+        "Parameterized queries",
+        "Longer titles in most cases"
+       ],
+       "answer": 1,
+       "why": "Values travel separately from the SQL text."
+      },
+      {
+       "id": "fs-1-3-q3",
+       "kind": "number",
+       "prompt": "How many of the four calls in the sample return a 2xx code?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The create and the first read succeed."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sign-in across the layers.",
+     "replaces": [
+      "full-stack-development-m3"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "fs-p1-todo-product",
+     "title": "A full todo product with shared types and tests",
+     "hours": 12,
+     "problem": "Build a todo application with a React interface, an API, a database, shared validation and automated tests, and describe the contract.",
+     "useCase": "It shows the connection between layers, which is the core of the role.",
+     "skills": [
+      "React",
+      "APIs",
+      "SQL",
+      "Validation",
+      "Testing"
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "materials": "Node.js and SQLite or PostgreSQL.",
+     "requires": [
+      "fs-1-api-and-db"
+     ],
+     "steps": [
+      {
+       "title": "Plan the contract",
+       "detail": "List routes, fields, rules and status codes."
+      },
+      {
+       "title": "Build the database and API",
+       "detail": "Add tables, parameterized queries and validation."
+      },
+      {
+       "title": "Build the interface",
+       "detail": "Add a form and list with all request states."
+      },
+      {
+       "title": "Share the rules",
+       "detail": "Use one validation module on both sides."
+      },
+      {
+       "title": "Test",
+       "detail": "Write API tests and one test of the form logic."
+      },
+      {
+       "title": "Document",
+       "detail": "Write a readme with the contract and how to run it."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The tests",
+      "The contract and readme"
+     ],
+     "expected": "A todo can be created, listed and completed in the browser, and the tests pass.",
+     "rubric": [
+      {
+       "criterion": "Contract is clear and checked",
+       "weight": 25,
+       "full": "Documented and tested."
+      },
+      {
+       "criterion": "Layers are connected correctly",
+       "weight": 30,
+       "full": "Validation shared, correct codes."
+      },
+      {
+       "criterion": "All states are shown",
+       "weight": 20,
+       "full": "Loading, error, empty, done."
+      },
+      {
+       "criterion": "Tests are meaningful",
+       "weight": 25,
+       "full": "Success and failure covered."
+      }
+     ],
+     "mistakes": [
+      "Validating only in the browser",
+      "Ignoring errors"
+     ],
+     "extensions": [
+      "Add due dates"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository with the readme.",
+     "interview": "Explain what happens from click to database row."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can sign users in, protect data and test the whole flow.",
+   "modules": [
+    {
+     "id": "fs-2-auth-flow",
+     "title": "Sign-in across the layers",
+     "why": "Authentication touches every layer, and a gap in any one of them breaks the whole.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-1-api-and-db"
+     ],
+     "objectives": [
+      "Store passwords as salted slow hashes",
+      "Protect routes and resources on the server",
+      "Keep tokens out of risky places"
+     ],
+     "topics": [
+      "Session",
+      "Salted hash",
+      "Ownership check"
+     ],
+     "terms": [
+      {
+       "term": "Session",
+       "meaning": "A server-side record linked to a browser by a cookie."
+      },
+      {
+       "term": "Salted hash",
+       "meaning": "A password hash made with a random value per user."
+      },
+      {
+       "term": "Ownership check",
+       "meaning": "A test that the logged-in user owns the resource."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The password is hashed with a slow function and a unique salt before storage. After sign-in the server sets a cookie with the HttpOnly and Secure flags, so scripts cannot read it. On every request the server checks who the user is and whether this user owns the resource, because hiding a button in the interface protects nothing."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample hashes a password and checks ownership. Change the values in the sign-in across the layers sample and run it again to see how the result moves."
+       ],
+       "code": "import hashlib, hmac, os\nsalt = os.urandom(16)\nh = hashlib.pbkdf2_hmac(\"sha256\", b\"secret-pass\", salt, 100_000)\nok = hmac.compare_digest(h, hashlib.pbkdf2_hmac(\"sha256\", b\"secret-pass\", salt, 100_000))\nnotes = {1: {\"owner\": 7, \"text\": \"mine\"}}\ndef read(user, nid): n = notes.get(nid); return 403 if n and n[\"owner\"] != user else (200 if n else 404)\nprint(ok, read(7, 1), read(8, 1), read(8, 2))",
+       "lang": "python",
+       "output": "True 200 403 404"
+      }
+     ],
+     "example": "A shop shows an admin button only to admins, but the admin route has no check. Anyone who types the address can use it.",
+     "resources": [
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read the authentication cheat sheet"
+      },
+      {
+       "id": "owasp-top10",
+       "use": "See broken access control"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-2-1-e1",
+       "task": "Add a delete route and test it with the owner, another user and no user.",
+       "check": "Only the owner can delete."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Authentication",
+      "Authorization"
+     ],
+     "assessment": [
+      {
+       "id": "fs-2-1-q1",
+       "kind": "number",
+       "prompt": "User 8 asks for the note of user 7. Which code is returned in the sample?",
+       "answer": 403,
+       "tolerance": 0,
+       "why": "The user is known but not allowed."
+      },
+      {
+       "id": "fs-2-1-q2",
+       "kind": "choice",
+       "prompt": "Why is hiding a button not security?",
+       "options": [
+        "Buttons are heavy in most cases under normal conditions",
+        "The server still accepts the request",
+        "Users never click"
+       ],
+       "answer": 1,
+       "why": "Anyone can send the request directly."
+      },
+      {
+       "id": "fs-2-1-q3",
+       "kind": "choice",
+       "prompt": "What do HttpOnly cookies prevent?",
+       "options": [
+        "Using HTTPS",
+        "Sending the cookie in most cases",
+        "Scripts reading the cookie"
+       ],
+       "answer": 2,
+       "why": "The browser hides the cookie from page scripts."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Tests from unit to browser.",
+     "replaces": [
+      "full-stack-development-m4"
+     ]
+    },
+    {
+     "id": "fs-2-test-pyramid",
+     "title": "Tests from unit to browser",
+     "why": "Fast tests catch most bugs and a few browser tests prove the main paths still work.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-2-auth-flow"
+     ],
+     "objectives": [
+      "Choose what to test at each level",
+      "Write an API test with a test database",
+      "Keep browser tests few and stable"
+     ],
+     "topics": [
+      "Unit test",
+      "Integration test",
+      "End-to-end test"
+     ],
+     "terms": [
+      {
+       "term": "Unit test",
+       "meaning": "A test of one small function."
+      },
+      {
+       "term": "Integration test",
+       "meaning": "A test of several parts working together."
+      },
+      {
+       "term": "End-to-end test",
+       "meaning": "A test that drives the real interface."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Write many unit tests for rules, some API tests that use a fresh database, and a handful of browser tests for sign-in and the key purchase path. Browser tests are slow and break easily, so find elements by role and name and keep their number small."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs unit and integration style checks with the standard library. Change the values in the tests from unit to browser sample and run it again to see how the result moves."
+       ],
+       "code": "import unittest, sqlite3\ndef total(items): return sum(p * q for p, q in items)\nclass T(unittest.TestCase):\n    def test_unit(self): self.assertEqual(total([(5, 2), (3, 1)]), 13)\n    def test_db(self):\n        db = sqlite3.connect(\":memory:\"); db.execute(\"create table t(x)\"); db.execute(\"insert into t values (4)\")\n        self.assertEqual(db.execute(\"select sum(x) from t\").fetchone()[0], 4)\nr = unittest.TextTestRunner(verbosity=0).run(unittest.defaultTestLoader.loadTestsFromTestCase(T))\nprint(\"passed:\", r.wasSuccessful(), r.testsRun)",
+       "lang": "python",
+       "output": "passed: True 2"
+      }
+     ],
+     "example": "A checkout bug is caught by a unit test of the discount rule in one second, while the browser test of the same case takes a minute.",
+     "resources": [
+      {
+       "id": "playwright-docs",
+       "use": "Write browser tests"
+      },
+      {
+       "id": "vitest",
+       "use": "Run fast unit tests"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-2-2-e1",
+       "task": "List the tests of one feature and sort them into unit, API and browser.",
+       "check": "Most are unit tests and only the key path is in the browser."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Testing",
+      "Tests from unit to browser"
+     ],
+     "assessment": [
+      {
+       "id": "fs-2-2-q1",
+       "kind": "choice",
+       "prompt": "Which tests should be the fewest?",
+       "options": [
+        "Tests of pure functions",
+        "Browser end-to-end tests",
+        "Unit tests in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "They are slow and fragile, so keep them for key paths."
+      },
+      {
+       "id": "fs-2-2-q2",
+       "kind": "number",
+       "prompt": "Items cost 5 (x2) and 3 (x1). What is the total?",
+       "answer": 13,
+       "tolerance": 0,
+       "why": "Ten plus three. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "fs-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why use a fresh test database?",
+       "options": [
+        "Tests do not depend on each other",
+        "It is faster to type in most cases",
+        "Databases need it"
+       ],
+       "answer": 0,
+       "why": "Shared data makes tests order dependent."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Uploads and live updates."
+    },
+    {
+     "id": "fs-2-files-realtime",
+     "title": "Uploads and live updates",
+     "why": "Files and live data are where simple request and response stops being enough.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-2-test-pyramid"
+     ],
+     "objectives": [
+      "Validate an upload by size and type",
+      "Explain polling and server-sent events",
+      "Keep live data consistent"
+     ],
+     "topics": [
+      "Upload",
+      "Polling",
+      "Event stream"
+     ],
+     "terms": [
+      {
+       "term": "Upload",
+       "meaning": "A file sent from the client to the server."
+      },
+      {
+       "term": "Polling",
+       "meaning": "Asking the server repeatedly for news."
+      },
+      {
+       "term": "Event stream",
+       "meaning": "A connection on which the server pushes updates."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Check size and type of an upload on the server, store files outside the code folder under a new random name and never run them. For live data, polling is simple and wasteful, and an event stream pushes updates as they happen. After a lost connection the client must ask for what it missed."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks uploads against rules. Change the values in the uploads and live updates sample and run it again to see how the result moves."
+       ],
+       "code": "ALLOWED = {\"image/png\", \"image/jpeg\"}; MAX = 2 * 1024 * 1024\ndef check(name, mime, size):\n    if mime not in ALLOWED: return \"type not allowed\"\n    if size > MAX: return \"too large\"\n    return \"ok\"\nprint(check(\"a.png\", \"image/png\", 500_000), \"|\", check(\"b.exe\", \"application/x-msdownload\", 10), \"|\", check(\"c.jpg\", \"image/jpeg\", 3_000_000))",
+       "lang": "python",
+       "output": "ok | type not allowed | too large"
+      }
+     ],
+     "example": "A profile photo upload accepts a script renamed as a picture. Checking type by content and storing under a random name prevents the attack.",
+     "resources": [
+      {
+       "id": "mdn-reference",
+       "use": "Look up file and stream APIs"
+      },
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read the file upload cheat sheet"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-2-3-e1",
+       "task": "Add a rule that file names are replaced by a random name before saving.",
+       "check": "The saved name never contains the user name."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Uploads",
+      "Real-time"
+     ],
+     "assessment": [
+      {
+       "id": "fs-2-3-q1",
+       "kind": "number",
+       "prompt": "How many megabytes is the upload limit in the sample (1 MB = 1024 * 1024 bytes)?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The limit is 2 megabytes."
+      },
+      {
+       "id": "fs-2-3-q2",
+       "kind": "choice",
+       "prompt": "Why rename uploaded files?",
+       "options": [
+        "Names are too short in most cases under normal conditions",
+        "User names can be harmful or clash",
+        "Browsers need it"
+       ],
+       "answer": 1,
+       "why": "Random names avoid path tricks and overwrites."
+      },
+      {
+       "id": "fs-2-3-q3",
+       "kind": "choice",
+       "prompt": "What does an event stream do?",
+       "options": [
+        "It uploads files",
+        "The server pushes updates to the client",
+        "The client polls every second in most cases"
+       ],
+       "answer": 1,
+       "why": "Updates arrive without repeated asking."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Containers and configuration."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can deploy a product, deliver changes automatically and see problems in production.",
+   "modules": [
+    {
+     "id": "fs-3-docker-deploy",
+     "title": "Containers and configuration",
+     "why": "The product must run the same on every machine, and settings must come from the environment.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-2-files-realtime"
+     ],
+     "objectives": [
+      "Describe image and container",
+      "Read configuration from the environment",
+      "List what a deployment needs"
+     ],
+     "topics": [
+      "Image",
+      "Environment variable",
+      "Health check"
+     ],
+     "terms": [
+      {
+       "term": "Image",
+       "meaning": "A packaged file system with a start command."
+      },
+      {
+       "term": "Environment variable",
+       "meaning": "A setting passed to a program at start."
+      },
+      {
+       "term": "Health check",
+       "meaning": "A route that tells whether the service works."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Package the server in a container, pass the database address and keys as environment variables and add a health route that checks the database. A deployment needs the image, the settings, the database and a way to roll back."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample reads settings and fails early when one is missing. Change the values in the containers and configuration sample and run it again to see how the result moves."
+       ],
+       "code": "import os\nos.environ.setdefault(\"PORT\", \"8000\")\ndef config():\n    missing = [k for k in (\"PORT\", \"DATABASE_URL\") if k not in os.environ]\n    if missing: raise SystemExit(\"missing settings: \" + \", \".join(missing))\n    return {k: os.environ[k] for k in (\"PORT\", \"DATABASE_URL\")}\ntry: config()\nexcept SystemExit as e: print(e)",
+       "lang": "python",
+       "output": "missing settings: DATABASE_URL"
+      }
+     ],
+     "example": "A deploy fails because a key was only set on the laptop. Failing early with a clear message saves an hour.",
+     "resources": [
+      {
+       "id": "docker-docs",
+       "use": "Follow the getting started guide"
+      },
+      {
+       "id": "twelve-factor",
+       "use": "Read about config"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-3-1-e1",
+       "task": "Write a list of the settings of your product and mark which are secret.",
+       "check": "No secret is stored in the repository."
+      }
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "vscode"
+     ],
+     "skills": [
+      "Containers",
+      "Configuration"
+     ],
+     "assessment": [
+      {
+       "id": "fs-3-1-q1",
+       "kind": "number",
+       "prompt": "How many settings are missing in the sample?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "DATABASE_URL is not set."
+      },
+      {
+       "id": "fs-3-1-q2",
+       "kind": "choice",
+       "prompt": "Where do secrets belong?",
+       "options": [
+        "In the image name",
+        "In the environment or a secret store",
+        "In the repository in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Code and images are copied widely."
+      },
+      {
+       "id": "fs-3-1-q3",
+       "kind": "choice",
+       "prompt": "What does a health check tell?",
+       "options": [
+        "The colour theme in most cases under normal conditions",
+        "Whether the service and its database work",
+        "The price"
+       ],
+       "answer": 1,
+       "why": "Platforms use it to restart failing services."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Pipelines and safe releases.",
+     "replaces": [
+      "full-stack-development-m5"
+     ]
+    },
+    {
+     "id": "fs-3-ci-cd",
+     "title": "Pipelines and safe releases",
+     "why": "A pipeline runs the same checks every time and makes release a routine, not an event.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-3-docker-deploy"
+     ],
+     "objectives": [
+      "List the stages of a pipeline",
+      "Explain a rollback and a small release",
+      "Write a simple pipeline file"
+     ],
+     "topics": [
+      "Pipeline",
+      "Rollback",
+      "Feature flag"
+     ],
+     "terms": [
+      {
+       "term": "Pipeline",
+       "meaning": "Automatic steps that run on every change."
+      },
+      {
+       "term": "Rollback",
+       "meaning": "Returning to the previous working version."
+      },
+      {
+       "term": "Feature flag",
+       "meaning": "A switch that turns a feature on or off without a deploy."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "On each change the pipeline installs, lints, tests and builds. Only a green result may deploy. Small releases are easier to debug, and a rollback plan and a feature flag limit the damage of a bad change."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The pipeline file below is shown and not run by the course checks. Change the values in the pipelines and safe releases sample and run it again to see how the result moves."
+       ],
+       "code": "name: ci\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22 }\n      - run: npm ci\n      - run: npm run lint\n      - run: npm test",
+       "lang": "bash"
+      }
+     ],
+     "example": "A team deploys once a month with 200 changes and cannot find the bug. Daily releases with a pipeline cut the search to a few commits.",
+     "resources": [
+      {
+       "id": "github-docs",
+       "use": "Read the Actions guide"
+      },
+      {
+       "id": "eng-practices",
+       "use": "See how reviews work at scale"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-3-2-e1",
+       "task": "Write the stages of the pipeline for your product and what blocks a release.",
+       "check": "Failed tests stop the deploy."
+      }
+     ],
+     "toolIds": [
+      "git",
+      "nodejs"
+     ],
+     "skills": [
+      "CI/CD",
+      "Pipelines and safe releases"
+     ],
+     "assessment": [
+      {
+       "id": "fs-3-2-q1",
+       "kind": "number",
+       "prompt": "A pipeline has install, lint, test and build. How many stages is that?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Four stages. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "fs-3-2-q2",
+       "kind": "choice",
+       "prompt": "What does a feature flag allow?",
+       "options": [
+        "Turning a feature off without a deploy",
+        "Free hosting",
+        "Faster typing in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "The flag switches behaviour at run time."
+      },
+      {
+       "id": "fs-3-2-q3",
+       "kind": "choice",
+       "prompt": "Why prefer small releases?",
+       "options": [
+        "They cost less in most cases under normal conditions",
+        "A fault is easier to find and undo",
+        "Users like waiting"
+       ],
+       "answer": 1,
+       "why": "Few changes mean few suspects."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Logs, errors and metrics in production."
+    },
+    {
+     "id": "fs-3-observe-prod",
+     "title": "Logs, errors and metrics in production",
+     "why": "You cannot fix what you cannot see, so a product needs logs, error reports and a few numbers.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-3-ci-cd"
+     ],
+     "objectives": [
+      "Write structured logs",
+      "Name the golden signals",
+      "Alert on user pain"
+     ],
+     "topics": [
+      "Log",
+      "Error rate",
+      "Latency"
+     ],
+     "terms": [
+      {
+       "term": "Log",
+       "meaning": "A record of an event."
+      },
+      {
+       "term": "Error rate",
+       "meaning": "The share of requests that fail."
+      },
+      {
+       "term": "Latency",
+       "meaning": "The time a request takes."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Write one JSON line per event with a request id. Watch four signals: traffic, errors, latency and saturation. Alert on what users feel, like a rising error rate, not on every spike of CPU. Never log passwords or tokens."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the error rate and a 95th percentile. Change the values in the logs, errors and metrics in production sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nlat = [80, 90, 85, 400, 95, 88, 92, 1200, 87, 91]\ncodes = [200]*8 + [500, 500]\nlat.sort(); p95 = lat[math.ceil(0.95 * len(lat)) - 1]\nprint(\"p95:\", p95, \"ms; error rate:\", codes.count(500) / len(codes))",
+       "lang": "python",
+       "output": "p95: 1200 ms; error rate: 0.2"
+      }
+     ],
+     "example": "A checkout slows to 6 seconds for a day. An alert on latency of the checkout route catches it in minutes.",
+     "resources": [
+      {
+       "id": "webdev",
+       "use": "Read about performance measurement"
+      },
+      {
+       "id": "system-design",
+       "use": "See monitoring in system design"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-3-3-e1",
+       "task": "Pick two alerts for your product and write the number at which they fire.",
+       "check": "Both alerts relate to what users feel."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Observability",
+      "Logs, errors and metrics in production"
+     ],
+     "assessment": [
+      {
+       "id": "fs-3-3-q1",
+       "kind": "number",
+       "prompt": "2 of 10 requests fail. What is the error rate?",
+       "answer": 0.2,
+       "tolerance": 0,
+       "why": "Two divided by ten."
+      },
+      {
+       "id": "fs-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why alert on user pain?",
+       "options": [
+        "Alerts are free in most cases under normal conditions",
+        "Spikes that nobody feels waste attention",
+        "Servers cannot be watched"
+       ],
+       "answer": 1,
+       "why": "Alerts should lead to action."
+      },
+      {
+       "id": "fs-3-3-q3",
+       "kind": "choice",
+       "prompt": "What must never appear in logs?",
+       "options": [
+        "Request ids in most cases",
+        "Passwords and tokens",
+        "Status codes"
+       ],
+       "answer": 1,
+       "why": "Logs are widely readable."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Many customers in one database."
+    }
+   ],
+   "projects": [
+    {
+     "id": "fs-p3-shipped-product",
+     "title": "A deployed multi-user product with a pipeline and monitoring",
+     "hours": 12,
+     "problem": "Take your product to production: sign-in, roles, tests, a container, a pipeline and basic monitoring.",
+     "useCase": "Employers want proof that you can run what you build.",
+     "skills": [
+      "Authentication",
+      "Testing",
+      "Deployment",
+      "Monitoring"
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "nodejs"
+     ],
+     "materials": "A free hosting account and Docker.",
+     "requires": [
+      "fs-3-observe-prod"
+     ],
+     "steps": [
+      {
+       "title": "Add users",
+       "detail": "Sign-in with hashed passwords and ownership checks."
+      },
+      {
+       "title": "Add tests",
+       "detail": "Cover rules, routes and one browser path."
+      },
+      {
+       "title": "Containerize",
+       "detail": "Write the Dockerfile and a health route."
+      },
+      {
+       "title": "Add the pipeline",
+       "detail": "Lint, test and build on each push."
+      },
+      {
+       "title": "Deploy",
+       "detail": "Put it online with settings in the environment."
+      },
+      {
+       "title": "Monitor",
+       "detail": "Add structured logs and two alerts."
+      }
+     ],
+     "deliverables": [
+      "The live product",
+      "The pipeline file",
+      "A short runbook"
+     ],
+     "expected": "The product is online, a failed test blocks a release and a log search finds one request.",
+     "rubric": [
+      {
+       "criterion": "Access control is correct",
+       "weight": 30,
+       "full": "Ownership verified on the server."
+      },
+      {
+       "criterion": "Pipeline blocks bad changes",
+       "weight": 25,
+       "full": "Demonstrated."
+      },
+      {
+       "criterion": "Monitoring is useful",
+       "weight": 20,
+       "full": "Two alerts tied to users."
+      },
+      {
+       "criterion": "Runbook is clear",
+       "weight": 25,
+       "full": "Deploy and rollback steps."
+      }
+     ],
+     "mistakes": [
+      "Secrets in the repository",
+      "No rollback plan"
+     ],
+     "extensions": [
+      "Add a staging environment"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the link, repository and runbook.",
+     "interview": "Explain how you would roll back a bad release."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can design for several customers, keep each layer secure and make performance decisions with numbers.",
+   "modules": [
+    {
+     "id": "fs-4-multi-tenant",
+     "title": "Many customers in one database",
+     "why": "A product for several companies must never show one company the data of another.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-3-observe-prod"
+     ],
+     "objectives": [
+      "Add a tenant id to tables",
+      "Filter every query by tenant",
+      "Test isolation"
+     ],
+     "topics": [
+      "Tenant",
+      "Row-level security",
+      "Isolation test"
+     ],
+     "terms": [
+      {
+       "term": "Tenant",
+       "meaning": "One customer organisation using the product."
+      },
+      {
+       "term": "Row-level security",
+       "meaning": "A database rule that limits rows by user."
+      },
+      {
+       "term": "Isolation test",
+       "meaning": "A test that proves one tenant cannot see another."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Every table carries a tenant id and every query filters on it, ideally enforced by the database or one shared function so that no one forgets. A test that logs in as tenant A and asks for a record of tenant B must fail."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares an unsafe and a safe query. Change the values in the many customers in one database sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); db.execute(\"create table docs(id integer primary key, tenant int, title text)\")\ndb.executemany(\"insert into docs(tenant, title) values (?, ?)\", [(1, \"A plan\"), (2, \"B plan\")])\nunsafe = db.execute(\"select title from docs where id = 2\").fetchall()\nsafe = db.execute(\"select title from docs where id = ? and tenant = ?\", (2, 1)).fetchall()\nprint(\"unsafe:\", unsafe, \"safe:\", safe)",
+       "lang": "python",
+       "output": "unsafe: [('B plan',)] safe: []"
+      }
+     ],
+     "example": "A report endpoint forgot the tenant filter and showed all companies the totals of everyone. A shared query function and a test closed the hole.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read about row-level security"
+      },
+      {
+       "id": "owasp-top10",
+       "use": "See broken access control"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-4-1-e1",
+       "task": "Write an isolation test for one route and run it as the wrong tenant.",
+       "check": "The test expects 404 or 403."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "nodejs"
+     ],
+     "skills": [
+      "Multi-tenancy",
+      "Data isolation"
+     ],
+     "assessment": [
+      {
+       "id": "fs-4-1-q1",
+       "kind": "number",
+       "prompt": "In the sample, how many rows does the safe query return for tenant 1 asking for id 2?",
+       "answer": 0,
+       "tolerance": 0,
+       "why": "The record belongs to tenant 2."
+      },
+      {
+       "id": "fs-4-1-q2",
+       "kind": "choice",
+       "prompt": "Where should the tenant filter be enforced?",
+       "options": [
+        "In one shared place, ideally the database",
+        "Only in the interface",
+        "In each page by hand in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "One shared rule is hard to forget."
+      },
+      {
+       "id": "fs-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does an isolation test prove?",
+       "options": [
+        "The page is fast in most cases under normal conditions",
+        "Passwords are strong",
+        "One tenant cannot read another"
+       ],
+       "answer": 2,
+       "why": "It tries the forbidden access."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Performance across layers."
+    },
+    {
+     "id": "fs-4-cross-layer-perf",
+     "title": "Performance across layers",
+     "why": "A slow page can be slow in the network, the server, the query or the browser, and the fix depends on measuring first.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-4-multi-tenant"
+     ],
+     "objectives": [
+      "Split a request time into parts",
+      "Find the biggest part",
+      "Choose a fix for that part"
+     ],
+     "topics": [
+      "Waterfall",
+      "N plus one",
+      "Payload"
+     ],
+     "terms": [
+      {
+       "term": "Waterfall",
+       "meaning": "A chart of the steps of a page load in time."
+      },
+      {
+       "term": "N plus one",
+       "meaning": "One query for a list and one more for each item."
+      },
+      {
+       "term": "Payload",
+       "meaning": "The data that travels in a response."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Measure the time of each part: network, server, database, rendering. Fix the biggest part first. A common database cause is the N plus one pattern, where a list of 50 items makes 51 queries, and a join or one batch query makes it 1 or 2."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample counts queries for the two patterns. Change the values in the performance across layers sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); calls = {\"n\": 0}\ndb.set_trace_callback(lambda s: calls.__setitem__(\"n\", calls[\"n\"] + 1))\ndb.execute(\"create table a(id integer primary key)\"); db.execute(\"create table b(a_id int, v int)\")\ndb.executemany(\"insert into a values (?)\", [(i,) for i in range(1, 51)]); db.executemany(\"insert into b values (?, 1)\", [(i,) for i in range(1, 51)])\ncalls[\"n\"] = 0\nfor (i,) in db.execute(\"select id from a\").fetchall(): db.execute(\"select v from b where a_id = ?\", (i,)).fetchall()\nn1 = calls[\"n\"]; calls[\"n\"] = 0\ndb.execute(\"select a.id, b.v from a join b on b.a_id = a.id\").fetchall()\nprint(\"n+1:\", n1, \"join:\", calls[\"n\"])",
+       "lang": "python",
+       "output": "n+1: 51 join: 1"
+      }
+     ],
+     "example": "A dashboard takes 4 seconds. Measuring shows 3.4 seconds in 200 queries, and one join cuts it to 0.5.",
+     "resources": [
+      {
+       "id": "webdev",
+       "use": "Study loading performance"
+      },
+      {
+       "id": "postgres-manual",
+       "use": "Read about EXPLAIN"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-4-2-e1",
+       "task": "Measure the time of one page of your product and list the parts in order of size.",
+       "check": "You name the biggest part and one fix."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "nodejs"
+     ],
+     "skills": [
+      "Performance",
+      "Database queries"
+     ],
+     "assessment": [
+      {
+       "id": "fs-4-2-q1",
+       "kind": "number",
+       "prompt": "A list of 50 items makes one query for the list and one for each item. How many queries is that?",
+       "answer": 51,
+       "tolerance": 0,
+       "why": "One plus fifty. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "fs-4-2-q2",
+       "kind": "choice",
+       "prompt": "What do you do first for a slow page?",
+       "options": [
+        "Rewrite the interface in most cases",
+        "Buy a bigger server",
+        "Measure which part is slowest"
+       ],
+       "answer": 2,
+       "why": "Fixing without measuring wastes time."
+      },
+      {
+       "id": "fs-4-2-q3",
+       "kind": "choice",
+       "prompt": "What does a join do in the sample?",
+       "options": [
+        "Deletes rows in most cases under normal conditions",
+        "Adds a cache",
+        "Gets all data in one query"
+       ],
+       "answer": 2,
+       "why": "One query replaces many."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Architecture decisions and estimates."
+    },
+    {
+     "id": "fs-4-arch-decisions",
+     "title": "Architecture decisions and estimates",
+     "why": "Choices have costs, and writing down why you chose helps the team and your future self.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-4-cross-layer-perf"
+     ],
+     "objectives": [
+      "Write a short decision record",
+      "Compare two options by criteria",
+      "Give an estimate as a range"
+     ],
+     "topics": [
+      "Decision record",
+      "Trade-off",
+      "Estimate range"
+     ],
+     "terms": [
+      {
+       "term": "Decision record",
+       "meaning": "A short note on a choice, the options and the reasons."
+      },
+      {
+       "term": "Trade-off",
+       "meaning": "What you give up for what you gain."
+      },
+      {
+       "term": "Estimate range",
+       "meaning": "A low and high guess instead of one number."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A decision record lists the context, the options, the choice and what you accept as a cost. Give estimates as a range, such as 3 to 6 days, and say what could move the result. A weighted score makes a comparison explicit, but the weights are a judgement that the team should discuss."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores two options. Change the values in the architecture decisions and estimates sample and run it again to see how the result moves."
+       ],
+       "code": "w = {\"cost\": 3, \"speed\": 2, \"skill\": 4}\nopts = {\"monolith\": {\"cost\": 5, \"speed\": 3, \"skill\": 5}, \"microservices\": {\"cost\": 2, \"speed\": 4, \"skill\": 2}}\nfor k, v in opts.items(): print(k, sum(w[c] * v[c] for c in w))",
+       "lang": "python",
+       "output": "monolith 41\nmicroservices 22"
+      }
+     ],
+     "example": "A team picks microservices for a three-person project and spends half its time on deployment. A record of the criteria would have favoured a monolith.",
+     "resources": [
+      {
+       "id": "system-design",
+       "use": "Read the design primer"
+      },
+      {
+       "id": "eng-practices",
+       "use": "See review and design practice"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-4-3-e1",
+       "task": "Write a decision record for one real choice in your product and give an estimate range for the next feature.",
+       "check": "The record names a cost that you accept."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Architecture",
+      "Estimation"
+     ],
+     "assessment": [
+      {
+       "id": "fs-4-3-q1",
+       "kind": "number",
+       "prompt": "The monolith scores 5, 3 and 5 on weights 3, 2 and 4. What is its total?",
+       "answer": 41,
+       "tolerance": 0,
+       "why": "15 + 6 + 20. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "fs-4-3-q2",
+       "kind": "choice",
+       "prompt": "Why give an estimate as a range?",
+       "options": [
+        "It is shorter in most cases under normal conditions",
+        "Managers dislike numbers",
+        "It shows uncertainty honestly"
+       ],
+       "answer": 2,
+       "why": "A single number hides risk."
+      },
+      {
+       "id": "fs-4-3-q3",
+       "kind": "choice",
+       "prompt": "What belongs in a decision record?",
+       "options": [
+        "Nothing",
+        "Only the final tool name in most cases",
+        "Options, choice and accepted costs"
+       ],
+       "answer": 2,
+       "why": "Reasons stay valuable after the team changes."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: From idea to a first version."
+    }
+   ],
+   "projects": [
+    {
+     "id": "fs-p4-multi-tenant-saas",
+     "title": "A multi-tenant product with isolation tests and a performance report",
+     "hours": 12,
+     "problem": "Extend the product to several organisations with roles, prove isolation by tests, measure and fix one performance problem and write two decision records.",
+     "useCase": "This is the portfolio piece for product engineer roles.",
+     "skills": [
+      "Multi-tenancy",
+      "Testing",
+      "Performance",
+      "Architecture"
+     ],
+     "toolIds": [
+      "postgresql",
+      "nodejs"
+     ],
+     "materials": "PostgreSQL and Node.js.",
+     "requires": [
+      "fs-4-arch-decisions"
+     ],
+     "steps": [
+      {
+       "title": "Add tenants",
+       "detail": "Add a tenant id and a shared filter."
+      },
+      {
+       "title": "Add roles",
+       "detail": "Add admin and member roles and check them on each route."
+      },
+      {
+       "title": "Prove isolation",
+       "detail": "Write tests that fail when the filter is missing."
+      },
+      {
+       "title": "Measure",
+       "detail": "Find the slowest page and record its parts."
+      },
+      {
+       "title": "Fix and compare",
+       "detail": "Apply one fix and record before and after."
+      },
+      {
+       "title": "Write decisions",
+       "detail": "Write two short decision records with the options and the cost."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The isolation tests",
+      "A before and after table",
+      "Two decision records"
+     ],
+     "expected": "Tests fail when a tenant filter is removed and the table shows a measured gain.",
+     "rubric": [
+      {
+       "criterion": "Isolation is proven",
+       "weight": 30,
+       "full": "Tests fail without the filter."
+      },
+      {
+       "criterion": "Performance work is measured",
+       "weight": 25,
+       "full": "Before and after."
+      },
+      {
+       "criterion": "Roles are enforced",
+       "weight": 20,
+       "full": "Server side."
+      },
+      {
+       "criterion": "Decisions are honest",
+       "weight": 25,
+       "full": "Costs named."
+      }
+     ],
+     "mistakes": [
+      "Filtering only in the interface",
+      "Optimizing without measuring"
+     ],
+     "extensions": [
+      "Add audit logs"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository, table and records.",
+     "interview": "Explain how you proved that tenants cannot see each other."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can lead a feature from idea to measured result and work well in a team.",
+   "modules": [
+    {
+     "id": "fs-5-product-thinking",
+     "title": "From idea to a first version",
+     "why": "Most features fail because they solve no real problem, so a developer who tests the idea early saves weeks.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-4-arch-decisions"
+     ],
+     "objectives": [
+      "Write a problem statement",
+      "Cut a feature to a testable first version",
+      "Choose a success measure"
+     ],
+     "topics": [
+      "Hypothesis",
+      "Minimum version",
+      "Success metric"
+     ],
+     "terms": [
+      {
+       "term": "Hypothesis",
+       "meaning": "A guess that you can test, such as users finish more if the form is shorter."
+      },
+      {
+       "term": "Minimum version",
+       "meaning": "The smallest change that tests the idea."
+      },
+      {
+       "term": "Success metric",
+       "meaning": "A number that shows whether it worked."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start with the user problem and a guess about what helps. Build the smallest version that tests it, decide before the release which number counts as success, and look at it afterwards. A change that does not move the number is information, not failure."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares conversion of two versions and the size of the difference. Change the values in the from idea to a first version sample and run it again to see how the result moves."
+       ],
+       "code": "a_n, a_c, b_n, b_c = 500, 40, 500, 55\npa, pb = a_c / a_n, b_c / b_n\nimport math\nse = math.sqrt(pa*(1-pa)/a_n + pb*(1-pb)/b_n)\nprint(round(pa, 3), round(pb, 3), \"difference:\", round(pb - pa, 3), \"+-\", round(1.96 * se, 3))",
+       "lang": "python",
+       "output": "0.08 0.11 difference: 0.03 +- 0.036"
+      }
+     ],
+     "example": "A team spends a month on a dark theme that nobody asked for, while a two-day change to the signup form would have doubled completion.",
+     "resources": [
+      {
+       "id": "eng-practices",
+       "use": "Read about small changes"
+      },
+      {
+       "id": "laws-of-ux",
+       "use": "See patterns that guide product choices"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-5-1-e1",
+       "task": "Write a hypothesis and a success number for one feature of your product.",
+       "check": "The number can be measured with data you already have."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Product thinking",
+      "Experiments"
+     ],
+     "assessment": [
+      {
+       "id": "fs-5-1-q1",
+       "kind": "number",
+       "prompt": "Version A converts 40 of 500. What share is that?",
+       "answer": 0.08,
+       "tolerance": 0,
+       "why": "Forty divided by five hundred."
+      },
+      {
+       "id": "fs-5-1-q2",
+       "kind": "choice",
+       "prompt": "What is a minimum version for?",
+       "options": [
+        "Avoiding users",
+        "Testing an idea cheaply",
+        "Showing all features in most cases"
+       ],
+       "answer": 1,
+       "why": "It answers the question with the least work."
+      },
+      {
+       "id": "fs-5-1-q3",
+       "kind": "choice",
+       "prompt": "When should you pick the success number?",
+       "options": [
+        "After the results in most cases",
+        "Before the release",
+        "Never"
+       ],
+       "answer": 1,
+       "why": "Choosing afterwards invites bias."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Reviews, estimates and working in a team."
+    },
+    {
+     "id": "fs-5-team-practice",
+     "title": "Reviews, estimates and working in a team",
+     "why": "Code is read more often than written, and a team works well when changes are small and feedback is kind and specific.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-5-product-thinking"
+     ],
+     "objectives": [
+      "Write a good pull request",
+      "Review for correctness first",
+      "Handle disagreement with evidence"
+     ],
+     "topics": [
+      "Pull request",
+      "Review",
+      "Definition of done"
+     ],
+     "terms": [
+      {
+       "term": "Pull request",
+       "meaning": "A proposed change with a description."
+      },
+      {
+       "term": "Review",
+       "meaning": "A colleague reads the change before it merges."
+      },
+      {
+       "term": "Definition of done",
+       "meaning": "The agreed list of what finished means."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Keep a pull request small and describe what, why and how you tested. As a reviewer, check correctness and risks first, then clarity, and leave style to tools. Disagree with an example or a measurement, not with the person. A shared definition of done, such as tests added and docs updated, avoids surprises."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample lists the size of three changes and flags the ones that are too large to review well."
+       ],
+       "code": "changes = {\"fix-typo\": 12, \"add-login\": 340, \"rewrite-api\": 2100}\nfor name, lines in changes.items(): print(name, lines, \"lines ->\", \"ok\" if lines <= 400 else \"split it\")",
+       "lang": "python",
+       "output": "fix-typo 12 lines -> ok\nadd-login 340 lines -> ok\nrewrite-api 2100 lines -> split it"
+      }
+     ],
+     "example": "A 2,000 line pull request gets approved after a glance. Three smaller ones would each have been reviewed properly and one would have been caught.",
+     "resources": [
+      {
+       "id": "eng-practices",
+       "use": "Read how to write and review changes"
+      },
+      {
+       "id": "github-docs",
+       "use": "See review features"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-5-2-e1",
+       "task": "Review one change of your own as if it came from a colleague and write three comments.",
+       "check": "Comments are specific and name a risk or a question."
+      }
+     ],
+     "toolIds": [
+      "git"
+     ],
+     "skills": [
+      "Code review",
+      "Teamwork"
+     ],
+     "assessment": [
+      {
+       "id": "fs-5-2-q1",
+       "kind": "number",
+       "prompt": "How many of the three changes in the sample are small enough?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Only the rewrite is over 400 lines."
+      },
+      {
+       "id": "fs-5-2-q2",
+       "kind": "choice",
+       "prompt": "What does a reviewer check first?",
+       "options": [
+        "Correctness and risks",
+        "The length of names",
+        "Colour of the code in most cases"
+       ],
+       "answer": 0,
+       "why": "Style is left to tools."
+      },
+      {
+       "id": "fs-5-2-q3",
+       "kind": "choice",
+       "prompt": "Why agree on a definition of done?",
+       "options": [
+        "It hides tasks",
+        "Everyone knows when work is finished",
+        "It makes work longer in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "A shared list avoids missing tests or docs."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Security across all layers."
+    },
+    {
+     "id": "fs-5-security-layers",
+     "title": "Security across all layers",
+     "why": "An attacker needs only the weakest layer, so each layer needs its own defence.",
+     "hours": 3,
+     "prerequisites": [
+      "fs-5-team-practice"
+     ],
+     "objectives": [
+      "List a defence for each layer",
+      "Explain defence in depth",
+      "Run a short review before release"
+     ],
+     "topics": [
+      "Defence in depth",
+      "Least privilege",
+      "Dependency audit"
+     ],
+     "terms": [
+      {
+       "term": "Defence in depth",
+       "meaning": "Several layers of protection, so one failure is not fatal."
+      },
+      {
+       "term": "Least privilege",
+       "meaning": "Only the rights that are needed."
+      },
+      {
+       "term": "Dependency audit",
+       "meaning": "A check for known flaws in libraries."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In the browser, escape output and set a content security policy. In the API, validate input, check access and limit request rates. In the database, use parameters and an account with minimal rights. In the pipeline, scan dependencies and keep secrets out of code. A short checklist before each release catches the common mistakes."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a small review checklist. Change the values in the security across all layers sample and run it again to see how the result moves."
+       ],
+       "code": "checks = {\"output escaped\": True, \"access checked on server\": True, \"parameterized SQL\": True, \"secrets in repo\": False, \"dependencies audited\": True}\nbad = [k for k, v in checks.items() if (v if k != \"secrets in repo\" else not v) is False]\nprint(\"fix before release:\", bad)",
+       "lang": "python",
+       "output": "fix before release: []"
+      }
+     ],
+     "example": "A leaked key in a public repository is used within hours. A scanner in the pipeline would have blocked the commit.",
+     "resources": [
+      {
+       "id": "owasp-top10",
+       "use": "Use it as a review checklist"
+      },
+      {
+       "id": "owasp-cheatsheets",
+       "use": "Read the cheat sheets for each layer"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "fs-5-3-e1",
+       "task": "Write a ten-line security checklist for your product and run it.",
+       "check": "You fix at least one finding."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "nodejs"
+     ],
+     "skills": [
+      "Security review",
+      "Security across all layers"
+     ],
+     "assessment": [
+      {
+       "id": "fs-5-3-q1",
+       "kind": "number",
+       "prompt": "A system has four layers with one defence each. An attacker beats one. How many defences remain?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "The other three still stand."
+      },
+      {
+       "id": "fs-5-3-q2",
+       "kind": "choice",
+       "prompt": "What is least privilege for a database account?",
+       "options": [
+        "No password",
+        "Administrator rights in most cases",
+        "Only the rights the service needs"
+       ],
+       "answer": 2,
+       "why": "Limited rights limit damage."
+      },
+      {
+       "id": "fs-5-3-q3",
+       "kind": "choice",
+       "prompt": "Where must secrets never be stored?",
+       "options": [
+        "In the environment",
+        "In a secret store",
+        "In the repository"
+       ],
+       "answer": 2,
+       "why": "Repositories are copied widely and keep history."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "fs-p5-capstone-launch",
+     "title": "A launched product with metrics, a team-style workflow and a review",
+     "hours": 12,
+     "problem": "Run your product like a small team: issues, small pull requests, a release with a flag, a success metric and a security review, then write what you learned.",
+     "useCase": "It shows that you can lead a feature from idea to result.",
+     "skills": [
+      "Product thinking",
+      "Teamwork",
+      "Security",
+      "Delivery"
+     ],
+     "toolIds": [
+      "git",
+      "nodejs"
+     ],
+     "materials": "Your product and a repository.",
+     "requires": [
+      "fs-5-security-layers"
+     ],
+     "steps": [
+      {
+       "title": "Frame the feature",
+       "detail": "Problem, hypothesis and success number."
+      },
+      {
+       "title": "Build in small changes",
+       "detail": "At least five reviewed pull requests."
+      },
+      {
+       "title": "Release behind a flag",
+       "detail": "Turn it on for a few users first."
+      },
+      {
+       "title": "Review security",
+       "detail": "Run your checklist and fix findings."
+      },
+      {
+       "title": "Measure",
+       "detail": "Compare the number before and after."
+      },
+      {
+       "title": "Write the review",
+       "detail": "What worked, what did not, what next."
+      }
+     ],
+     "deliverables": [
+      "The release",
+      "The pull request history",
+      "The measurement",
+      "A one-page review"
+     ],
+     "expected": "The review reports an honest result, including a failure, and the history shows small reviewed changes.",
+     "rubric": [
+      {
+       "criterion": "Feature is framed with a measure",
+       "weight": 25,
+       "full": "Hypothesis and number."
+      },
+      {
+       "criterion": "Workflow is professional",
+       "weight": 25,
+       "full": "Small, reviewed changes."
+      },
+      {
+       "criterion": "Security review is real",
+       "weight": 25,
+       "full": "Findings fixed."
+      },
+      {
+       "criterion": "The review is honest",
+       "weight": 25,
+       "full": "Result and lessons."
+      }
+     ],
+     "mistakes": [
+      "Picking the metric afterwards",
+      "Huge pull requests"
+     ],
+     "extensions": [
+      "Run a second experiment"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository, history and review.",
+     "interview": "Explain how you decided what to build first and what you would cut."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Full stack engineer",
+   "stage": "entry",
+   "does": "Builds features across interface, API and database in a small team, with tests and deployment. Reachable after the Intermediate level.",
+   "skills": [
+    "TypeScript",
+    "React",
+    "REST APIs",
+    "SQL"
+   ],
+   "toolIds": [
+    "nodejs",
+    "postgresql",
+    "git"
+   ],
+   "interview": [
+    "Trace a click on Save through every layer.",
+    "Where do you validate input and why there?"
+   ]
+  },
+  {
+   "title": "Product engineer",
+   "stage": "middle",
+   "does": "Owns a product area from idea to measurement, choosing the smallest change that tests an assumption. Reachable after the Advanced level.",
+   "skills": [
+    "Product thinking",
+    "Testing",
+    "Delivery",
+    "Metrics"
+   ],
+   "toolIds": [
+    "vscode",
+    "git"
+   ],
+   "interview": [
+    "How do you cut a feature to a first version?",
+    "How do you know a release worked?"
+   ]
+  },
+  {
+   "title": "Software developer",
+   "stage": "entry",
+   "does": "Works on application code in a team, fixes bugs and reviews changes. Reachable after the Foundation level.",
+   "skills": [
+    "Git",
+    "Debugging",
+    "Code review"
+   ],
+   "toolIds": [
+    "git",
+    "vscode"
+   ],
+   "interview": [
+    "Describe how you debug a failing request."
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Small companies and start-ups hire full stack developers because one person can deliver a feature alone. Employers look for a deployed product with tests and a clear explanation of the choices. Work samples count more than certificates.",
+  "entryRoutes": [
+   "Ship one complete product with users and a public repository",
+   "Join a start-up or agency as a junior or intern",
+   "Freelance small business sites and tools, then grow in scope",
+   "Contribute to an open-source web application"
+  ],
+  "portfolio": [
+   "A deployed product with sign-in, database and tests",
+   "A multi-user feature with roles and a measured performance fix",
+   "A short architecture note with the trade-offs you made"
+  ],
+  "certifications": [
+   {
+    "name": "Professional Scrum Master I",
+    "issuer": "Scrum.org",
+    "note": "Optional, if you want to work in Scrum teams. It covers process, not coding, and costs money; check the issuer first."
+   }
+  ]
+ },
+ "readiness": [
+  "I can trace one user action through browser, API and database",
+  "I can share types and validation between client and server",
+  "I can build forms with loading, error and success states",
+  "I can design tables and migrations for a feature",
+  "I can add sign-in and protect each route and resource",
+  "I can write unit, API and browser tests",
+  "I can deploy with a pipeline and read logs",
+  "I can explain an architecture decision and its cost"
+ ],
+ "specializations": [
+  "Frontend engineering",
+  "Backend and platform engineering",
+  "Product engineering",
+  "Mobile development"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 17,
+  "codeShown": 1,
+  "calculations": 18
+ }
+}
