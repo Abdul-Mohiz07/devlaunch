@@ -1,0 +1,2507 @@
+{
+ "fieldId": "mechatronics",
+ "edition": "compact",
+ "introduction": [
+  "Mechatronics joins mechanics, electronics, control and software in one machine: a robot arm, a 3D printer, a washing machine, a drone. The skill is not any single part but making them work together, which means calculating torques, choosing sensors, tuning feedback and writing software that keeps the machine safe.",
+  "You start with the system view and sensors, then actuators with torque and gear calculations, motor drivers, stepper and servo motors, and microcontroller programming. Next come models with differential equations, kinematics, PID control simulated in Python, tuning and limits, state estimation, embedded software structure, mechanical design for motion, system identification, power and heat, machine safety, digital twins and project management. Every project has a simulation version, so no hardware is required."
+ ],
+ "whoFor": "Learners who want to build smart machines, students of mechanical, electrical or computer engineering, and makers who want a rigorous base.",
+ "prerequisites": "School algebra and basic physics. Programming basics help, and Python and C are introduced in context.",
+ "start": "Begin with \"The mechatronic system\". If you already know motors and sensors, take the placement check and start at modelling.",
+ "equipment": "A computer with 8 to 16 GB of memory, Python and an optional low-cost microcontroller board with a small motor. Use low-voltage supplies only. Moving parts can injure: keep fingers, hair and loose clothing away from them.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can describe a mechatronic system and choose basic sensors and motors.",
+   "modules": [
+    {
+     "id": "mec-0-mechatronic-system",
+     "title": "The mechatronic system",
+     "why": "A machine is a loop of sensing, deciding and acting, and every part must fit the others.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Name the parts of a mechatronic system",
+      "Draw a block diagram of a control loop",
+      "List requirements as numbers"
+     ],
+     "topics": [
+      "Actuator",
+      "Sensor",
+      "Feedback"
+     ],
+     "terms": [
+      {
+       "term": "Actuator",
+       "meaning": "A part that makes something move, such as a motor."
+      },
+      {
+       "term": "Sensor",
+       "meaning": "A part that measures a physical quantity."
+      },
+      {
+       "term": "Feedback",
+       "meaning": "Using the measured output to correct the input."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A machine has a controller that reads sensors, computes a command and drives actuators, and mechanics that turn the actuator motion into the useful motion. Requirements must be numbers: a positioning arm that must reach within 0.5 millimetres in 2 seconds with a load of 1 kilogram. These numbers drive the choice of motor, sensor resolution and controller speed. A block diagram shows the signals between parts."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample turns requirements into derived numbers. Change the values in the the mechatronic system sample and run it again to see how the result moves."
+       ],
+       "code": "travel_mm, time_s, tol_mm, load_kg = 200, 2.0, 0.5, 1.0\navg_speed = travel_mm / time_s\npeak_speed = 1.5 * avg_speed                       # trapezoid profile estimate\nsteps_needed = travel_mm / tol_mm\nforce_N = load_kg * 9.81 + load_kg * (peak_speed / 1000) / 0.3\nprint(\"average speed:\", avg_speed, \"mm/s | peak speed about\", peak_speed, \"mm/s | sensor resolution counts over travel >=\", steps_needed * 4, \"(4x margin)\")\nprint(\"force for load and 0.3 s acceleration:\", round(force_N, 1), \"N\")",
+       "lang": "python",
+       "output": "average speed: 100.0 mm/s | peak speed about 150.0 mm/s | sensor resolution counts over travel >= 1600.0 (4x margin)\nforce for load and 0.3 s acceleration: 10.3 N"
+      }
+     ],
+     "example": "A team buys a motor before writing down the load and speed, and finds that it cannot move the arm fast enough.",
+     "resources": [
+      {
+       "id": "ocw-ll-mechanical",
+       "use": "See a mechanical engineering overview"
+      },
+      {
+       "id": "aac-textbook",
+       "use": "Review electrical basics for machines"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-0-1-e1",
+       "task": "Write five numeric requirements for a camera slider and derive the speed and the sensor resolution.",
+       "check": "You show the derivation."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "System thinking",
+      "Requirements"
+     ],
+     "assessment": [
+      {
+       "id": "mec-0-1-q1",
+       "kind": "number",
+       "prompt": "A travel of 200 mm in 2 s has an average speed of how many mm/s?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "Distance over time."
+      },
+      {
+       "id": "mec-0-1-q2",
+       "kind": "number",
+       "prompt": "A 0.5 mm tolerance over 200 mm needs at least how many positions?",
+       "answer": 400,
+       "tolerance": 0,
+       "why": "Travel over tolerance."
+      },
+      {
+       "id": "mec-0-1-q3",
+       "kind": "choice",
+       "prompt": "Why write requirements as numbers?",
+       "options": [
+        "They can be tested",
+        "They are shorter",
+        "They look neat in most cases"
+       ],
+       "answer": 0,
+       "why": "Numbers drive the design."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sensors and signal conditioning.",
+     "replaces": [
+      "mechatronics-m1"
+     ]
+    },
+    {
+     "id": "mec-0-sensors-conditioning",
+     "title": "Sensors and signal conditioning",
+     "why": "Sensors give small, noisy signals that must be scaled, filtered and converted before a controller can use them.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-0-mechatronic-system"
+     ],
+     "objectives": [
+      "Choose sensors for position, speed, force and temperature",
+      "Scale a signal to the converter range",
+      "Filter noise"
+     ],
+     "topics": [
+      "Encoder",
+      "Signal conditioning",
+      "Resolution"
+     ],
+     "terms": [
+      {
+       "term": "Encoder",
+       "meaning": "A sensor that gives pulses as a shaft turns."
+      },
+      {
+       "term": "Signal conditioning",
+       "meaning": "Amplifying, filtering and level shifting a signal."
+      },
+      {
+       "term": "Resolution",
+       "meaning": "The smallest change that can be measured."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An encoder with 1,000 lines gives 4,000 counts per revolution when both edges of two channels are counted, which is 0.09 degrees per count. A strain gauge gives millivolts and needs an amplifier. A converter with 10 bits and a 5 volt range has steps of 4.9 millivolts. Choose a sensor with a resolution about ten times finer than your tolerance, and filter noise without adding too much delay."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes encoder resolution and the effect of a moving average. Change the values in the sensors and signal conditioning sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nlines = 1000; counts = lines * 4\nprint(\"counts per rev:\", counts, \"| degrees per count:\", 360 / counts, \"| mm per count on a 5 mm lead screw:\", 5 / counts)\nlsb = 5 / 2 ** 10; print(\"10-bit ADC step:\", round(lsb * 1000, 2), \"mV\")\nrng = np.random.default_rng(1); sig = np.sin(np.linspace(0, 6.28, 200)) + rng.normal(0, 0.15, 200)\nfor k in (1, 5, 15): f = np.convolve(sig, np.ones(k) / k, \"same\"); print(\"window\", k, \"noise rms:\", round(float(np.std(f - np.sin(np.linspace(0, 6.28, 200)))), 3))",
+       "lang": "python",
+       "output": "counts per rev: 4000 | degrees per count: 0.09 | mm per count on a 5 mm lead screw: 0.00125\n10-bit ADC step: 4.88 mV\nwindow 1 noise rms: 0.139\nwindow 5 noise rms: 0.049\nwindow 15 noise rms: 0.024"
+      }
+     ],
+     "example": "A speed reading is noisy and the controller shakes, and a filter with a small delay makes it smooth.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "See how to read sensors"
+      },
+      {
+       "id": "ocw-circuits",
+       "use": "Review amplifiers and filters"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-0-2-e1",
+       "task": "Choose a position sensor for a 100 mm slider with a 0.05 mm tolerance and compute the counts needed.",
+       "check": "You compare two options."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "arduino-ide"
+     ],
+     "skills": [
+      "Sensors",
+      "Signal conditioning"
+     ],
+     "assessment": [
+      {
+       "id": "mec-0-2-q1",
+       "kind": "number",
+       "prompt": "An encoder with 1,000 lines in quadrature gives how many counts per revolution?",
+       "answer": 4000,
+       "tolerance": 0,
+       "why": "Four edges per line."
+      },
+      {
+       "id": "mec-0-2-q2",
+       "kind": "number",
+       "prompt": "How many degrees is one count?",
+       "answer": 0.09,
+       "tolerance": 0.001,
+       "why": "A full turn over counts."
+      },
+      {
+       "id": "mec-0-2-q3",
+       "kind": "choice",
+       "prompt": "What does a moving average add?",
+       "options": [
+        "Speed",
+        "Delay",
+        "Voltage"
+       ],
+       "answer": 1,
+       "why": "Smoothing uses past samples."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Motors, torque and gears."
+    },
+    {
+     "id": "mec-0-motors-torque-gears",
+     "title": "Motors, torque and gears",
+     "why": "The motor and gearbox must supply the torque and speed that the load needs, with margin.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-0-sensors-conditioning"
+     ],
+     "objectives": [
+      "Compute torque, speed and power",
+      "Choose a gear ratio",
+      "Compare motor types"
+     ],
+     "topics": [
+      "Torque",
+      "Gear ratio",
+      "Stall"
+     ],
+     "terms": [
+      {
+       "term": "Torque",
+       "meaning": "A turning force, in newton metres."
+      },
+      {
+       "term": "Gear ratio",
+       "meaning": "The ratio of input speed to output speed."
+      },
+      {
+       "term": "Stall",
+       "meaning": "A condition where the motor is held and cannot turn."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Power is torque times angular speed. A gearbox with ratio N multiplies torque by N and divides speed by N, minus losses of 10 to 30 percent. To lift a 2 kilogram load on a 5 centimetre radius drum at 0.1 metre per second needs about 1 newton metre at the drum, and a motor with 0.05 newton metres then needs a gear ratio of at least 20 plus margin. Choose a DC motor for speed, a stepper for simple positioning and a servo for position with feedback."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample chooses a gear ratio and checks the motor. Change the values in the motors, torque and gears sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nm_kg, r_m, v = 2.0, 0.05, 0.10\nT_load = m_kg * 9.81 * r_m; w_load = v / r_m\nprint(\"load torque:\", round(T_load, 2), \"Nm | load speed:\", w_load, \"rad/s =\", round(w_load * 60 / (2 * math.pi), 1), \"rpm | power:\", round(T_load * w_load, 2), \"W\")\nT_motor, rpm_motor, eff = 0.05, 3000, 0.75\nN = 24; T_out = T_motor * N * eff; w_out = rpm_motor * 2 * math.pi / 60 / N\nprint(\"gear ratio\", N, \"-> output torque\", round(T_out, 2), \"Nm, speed\", round(w_out, 2), \"rad/s | margin torque:\", round(T_out / T_load, 2), \"| speed ok:\", w_out >= w_load)",
+       "lang": "python",
+       "output": "load torque: 0.98 Nm | load speed: 2.0 rad/s = 19.1 rpm | power: 1.96 W\ngear ratio 24 -> output torque 0.9 Nm, speed 13.09 rad/s | margin torque: 0.92 | speed ok: True"
+      }
+     ],
+     "example": "A motor that is 30 percent too weak overheats in a few minutes and fails, while a larger gear ratio would have fixed it.",
+     "resources": [
+      {
+       "id": "ocw-mechanics-materials",
+       "use": "Review forces and torque"
+      },
+      {
+       "id": "engineering-statics",
+       "use": "Practise static force problems"
+      },
+      {
+       "id": "openstax-college-physics",
+       "use": "Review rotational motion"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-0-3-e1",
+       "task": "Choose a motor and gearbox for lifting 5 kg at 0.05 m/s on a 4 cm drum with a safety factor of 2.",
+       "check": "You list the three numbers that you checked."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Torque and power",
+      "Gear choice"
+     ],
+     "assessment": [
+      {
+       "id": "mec-0-3-q1",
+       "kind": "number",
+       "prompt": "2 kg on a 0.05 m radius needs how many N m (2 decimals)?",
+       "answer": 0.98,
+       "tolerance": 0.01,
+       "why": "Force times radius."
+      },
+      {
+       "id": "mec-0-3-q2",
+       "kind": "number",
+       "prompt": "A gear ratio of 24 and 75 percent efficiency turn 0.05 N m into how many N m?",
+       "answer": 0.9,
+       "tolerance": 0.01,
+       "why": "Torque times ratio times efficiency."
+      },
+      {
+       "id": "mec-0-3-q3",
+       "kind": "choice",
+       "prompt": "What does a gearbox do to speed?",
+       "options": [
+        "Keeps it",
+        "Raises it in most cases under normal conditions",
+        "Reduces it by the ratio"
+       ],
+       "answer": 2,
+       "why": "Torque goes up and speed goes down."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: DC motors, H-bridges and PWM."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can drive motors and program microcontrollers.",
+   "modules": [
+    {
+     "id": "mec-1-dc-motor-drivers-pwm",
+     "title": "DC motors, H-bridges and PWM",
+     "why": "A microcontroller cannot power a motor directly, so a driver switches the current and PWM sets the average voltage.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-0-motors-torque-gears"
+     ],
+     "objectives": [
+      "Explain an H-bridge",
+      "Compute PWM average voltage and current",
+      "Protect against stall and back voltage"
+     ],
+     "topics": [
+      "H-bridge",
+      "PWM",
+      "Back EMF"
+     ],
+     "terms": [
+      {
+       "term": "H-bridge",
+       "meaning": "A circuit of four switches that drives a motor in both directions."
+      },
+      {
+       "term": "PWM",
+       "meaning": "Pulse-width modulation, switching fast so that the average voltage is controlled."
+      },
+      {
+       "term": "Back EMF",
+       "meaning": "The voltage that a turning motor generates."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An H-bridge lets current flow through the motor in either direction, and PWM sets the average voltage as the duty cycle times the supply. At a duty of 40 percent on a 12 volt supply, the average is 4.8 volts. The current is limited by the winding resistance minus the back voltage, so at stall it is the supply over the resistance, which can be many times the running current. Add current limits and diodes, and never switch both transistors of one side on at once."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes average voltage, stall current and a start-up check. Change the values in the dc motors, h-bridges and pwm sample and run it again to see how the result moves."
+       ],
+       "code": "supply, duty, R, kv = 12.0, 0.40, 1.2, 0.02    # winding ohm, volt per rad/s\nv_avg = supply * duty\nprint(\"average voltage:\", v_avg, \"V | stall current at that duty:\", round(v_avg / R, 2), \"A | at full duty:\", round(supply / R, 1), \"A\")\nw = 200.0; back = kv * w\nprint(\"running at 200 rad/s: back EMF\", back, \"V -> current\", round((supply * 0.8 - back) / R, 2), \"A at 80 percent duty\")\nprint(\"driver rating needed (stall at full duty, margin 1.5):\", round(supply / R * 1.5, 1), \"A\")",
+       "lang": "python",
+       "output": "average voltage: 4.800000000000001 V | stall current at that duty: 4.0 A | at full duty: 10.0 A\nrunning at 200 rad/s: back EMF 4.0 V -> current 4.67 A at 80 percent duty\ndriver rating needed (stall at full duty, margin 1.5): 15.0 A"
+      }
+     ],
+     "example": "A driver chip burns out the first time the arm hits a stop, because the stall current was ten times its rating.",
+     "resources": [
+      {
+       "id": "ocw-circuits-labs",
+       "use": "See lab ideas for power circuits"
+      },
+      {
+       "id": "arduino-docs",
+       "use": "See motor driver examples"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-1-1-e1",
+       "task": "Compute the stall current and choose the driver rating for a motor with 0.8 ohm winding on 12 V.",
+       "check": "You add a margin."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "arduino-ide"
+     ],
+     "skills": [
+      "Motor drivers",
+      "PWM"
+     ],
+     "assessment": [
+      {
+       "id": "mec-1-1-q1",
+       "kind": "number",
+       "prompt": "A 12 V supply at 40 percent duty gives how many V on average (2 decimals)?",
+       "answer": 4.8,
+       "tolerance": 0.01,
+       "why": "Supply times duty."
+      },
+      {
+       "id": "mec-1-1-q2",
+       "kind": "number",
+       "prompt": "Stall current of 12 V over 1.2 ohm is how many A?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Ohm law. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "mec-1-1-q3",
+       "kind": "choice",
+       "prompt": "What must never happen in an H-bridge?",
+       "options": [
+        "A reverse turn in most cases under normal conditions",
+        "A low duty",
+        "Both switches on one side on together"
+       ],
+       "answer": 2,
+       "why": "It makes a short circuit."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Stepper motors and servos."
+    },
+    {
+     "id": "mec-1-steppers-servos",
+     "title": "Stepper motors and servos",
+     "why": "Steppers move in fixed steps without feedback, and servos use feedback to reach a position.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-1-dc-motor-drivers-pwm"
+     ],
+     "objectives": [
+      "Compute step resolution with microstepping",
+      "Choose between a stepper and a servo",
+      "Explain lost steps"
+     ],
+     "topics": [
+      "Step angle",
+      "Microstepping",
+      "Lost steps"
+     ],
+     "terms": [
+      {
+       "term": "Step angle",
+       "meaning": "The angle moved per full step."
+      },
+      {
+       "term": "Microstepping",
+       "meaning": "Dividing a full step into smaller steps with current control."
+      },
+      {
+       "term": "Lost steps",
+       "meaning": "Steps that are skipped when torque is insufficient."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A typical stepper has 200 full steps per revolution, which is 1.8 degrees, and with 16 microsteps this becomes 3,200 positions. On a lead screw of 8 millimetres per revolution, one microstep moves 2.5 micrometres, though the real accuracy is worse. If the load torque exceeds the available torque at a speed, the motor skips steps and the controller does not know it. A servo uses an encoder and corrects, so it never loses position without notice."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes resolution and the step rate for a speed. Change the values in the stepper motors and servos sample and run it again to see how the result moves."
+       ],
+       "code": "steps_rev, micro, lead_mm = 200, 16, 8.0\nres_um = lead_mm / (steps_rev * micro) * 1000\nprint(\"positions per rev:\", steps_rev * micro, \"| resolution:\", res_um, \"um per microstep\")\nv_mm_s = 100\nrate = v_mm_s / lead_mm * steps_rev * micro\nprint(\"step rate for\", v_mm_s, \"mm/s:\", round(rate), \"steps/s (pulse every\", round(1e6 / rate, 1), \"us)\")\nfor rpm, torque in ((60, 0.40), (300, 0.30), (900, 0.12)): print(rpm, \"rpm: available torque\", torque, \"Nm\")",
+       "lang": "python",
+       "output": "positions per rev: 3200 | resolution: 2.5 um per microstep\nstep rate for 100 mm/s: 40000 steps/s (pulse every 25.0 us)\n60 rpm: available torque 0.4 Nm\n300 rpm: available torque 0.3 Nm\n900 rpm: available torque 0.12 Nm"
+      }
+     ],
+     "example": "A printer layer shifts sideways in the middle of a job, because the stepper lost steps at high acceleration.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "See stepper and servo libraries"
+      },
+      {
+       "id": "platformio",
+       "use": "Run the same code on several boards"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-1-2-e1",
+       "task": "Choose between a stepper and a servo for a 3D printer axis and for a conveyor with varying load and justify each.",
+       "check": "You mention lost steps."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Stepper control",
+      "Resolution"
+     ],
+     "assessment": [
+      {
+       "id": "mec-1-2-q1",
+       "kind": "number",
+       "prompt": "200 steps with 16 microsteps give how many positions per revolution?",
+       "answer": 3200,
+       "tolerance": 0,
+       "why": "Steps times microsteps."
+      },
+      {
+       "id": "mec-1-2-q2",
+       "kind": "number",
+       "prompt": "A stepper step angle is how many degrees?",
+       "answer": 1.8,
+       "tolerance": 0.001,
+       "why": "A turn over steps."
+      },
+      {
+       "id": "mec-1-2-q3",
+       "kind": "choice",
+       "prompt": "What can a servo do that a plain stepper cannot?",
+       "options": [
+        "Detect that it missed a position",
+        "Run silently only",
+        "Move without power in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It has feedback."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Microcontroller programming for machines."
+    },
+    {
+     "id": "mec-1-microcontroller-io",
+     "title": "Microcontroller programming for machines",
+     "why": "Machine code must run at fixed times, read inputs and set outputs without blocking.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-1-steppers-servos"
+     ],
+     "objectives": [
+      "Structure a control loop with a fixed period",
+      "Use timers and interrupts",
+      "Test control code on a PC"
+     ],
+     "topics": [
+      "Control loop",
+      "Timer interrupt",
+      "Fixed point"
+     ],
+     "terms": [
+      {
+       "term": "Control loop",
+       "meaning": "Code that reads, computes and writes at a regular period."
+      },
+      {
+       "term": "Timer interrupt",
+       "meaning": "An interrupt that fires at a fixed interval."
+      },
+      {
+       "term": "Fixed point",
+       "meaning": "Using integers to represent fractions."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A timer interrupt sets a flag every 1 millisecond, and the main loop runs the control step when the flag is set, so the period is steady. Keep the interrupt short and never wait inside the loop. On small chips, fixed-point integers replace floating point to save time. Code that contains only calculation can be compiled and tested on a PC with simulated inputs, which is a great way to test a controller before it moves a machine."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample is C code of a fixed-point control step tested on a PC. Change the values in the microcontroller programming for machines sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\n/* Q8 fixed point: value * 256 */\ntypedef struct { int32_t kp, ki; int32_t integ; int32_t out_min, out_max; } pi_t;\nstatic int32_t pi_step(pi_t *c, int32_t err_q8) {\n    c->integ += (c->ki * err_q8) >> 8;\n    if (c->integ > c->out_max) c->integ = c->out_max; if (c->integ < c->out_min) c->integ = c->out_min;\n    int32_t u = ((c->kp * err_q8) >> 8) + c->integ;\n    if (u > c->out_max) u = c->out_max; if (u < c->out_min) u = c->out_min;\n    return u;\n}\nint main(void) {\n    pi_t c = { 2 * 256, 32, 0, -255 * 256, 255 * 256 };\n    int32_t pos = 0, sp = 100 * 256;                         /* position in Q8 */\n    for (int t = 0; t < 60; t++) {\n        int32_t u = pi_step(&c, sp - pos);\n        pos += (u >> 6) - (pos >> 6) / 2;                    /* toy plant: integrates the command and has friction */\n        if (t % 10 == 0) printf(\"t=%2d ms pos=%3d command=%4d\\n\", t, pos >> 8, u >> 8);\n    }\n    return 0;\n}",
+       "lang": "c",
+       "output": "t= 0 ms pos=  3 command= 212\nt=10 ms pos= 38 command= 244\nt=20 ms pos= 71 command= 233\nt=30 ms pos= 98 command= 197\nt=40 ms pos=117 command= 149\nt=50 ms pos=126 command= 100"
+      }
+     ],
+     "example": "A controller on a small chip uses floating point and misses its period, and a fixed-point version meets it.",
+     "resources": [
+      {
+       "id": "platformio",
+       "use": "Build and test projects"
+      },
+      {
+       "id": "freertos-book",
+       "use": "See real-time scheduling"
+      },
+      {
+       "id": "arduino-docs",
+       "use": "See timer functions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-1-3-e1",
+       "task": "Port the sample to Python and compare the trajectories to find a rounding difference.",
+       "check": "You state the difference in counts."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Embedded control code",
+      "Fixed point"
+     ],
+     "assessment": [
+      {
+       "id": "mec-1-3-q1",
+       "kind": "number",
+       "prompt": "A timer interrupt every 1 ms gives a loop rate of how many Hz?",
+       "answer": 1000,
+       "tolerance": 0,
+       "why": "One over the period."
+      },
+      {
+       "id": "mec-1-3-q2",
+       "kind": "number",
+       "prompt": "In Q8 fixed point, what integer represents 2.0?",
+       "answer": 512,
+       "tolerance": 0,
+       "why": "Multiply by 256."
+      },
+      {
+       "id": "mec-1-3-q3",
+       "kind": "choice",
+       "prompt": "Why keep an interrupt short?",
+       "options": [
+        "It saves paint in most cases under normal conditions",
+        "It blocks other work and adds jitter",
+        "It is louder"
+       ],
+       "answer": 1,
+       "why": "Long handlers delay the loop."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Modelling machines with differential equations.",
+     "replaces": [
+      "mechatronics-m2"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "mec-p1-motor-position-sim",
+     "title": "A simulated motor position system with a driver and a fixed-point controller",
+     "hours": 12,
+     "problem": "Build a simulation of a DC motor with an H-bridge limit, a quadrature encoder and a fixed-point PI controller in C or Python, record the step response and report overshoot, settling time and the peak current.",
+     "useCase": "It shows the full loop from driver to controller without hardware.",
+     "skills": [
+      "Modelling",
+      "Control",
+      "Embedded code"
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "materials": "Python or C.",
+     "requires": [
+      "mec-1-microcontroller-io"
+     ],
+     "steps": [
+      {
+       "title": "Write the requirements",
+       "detail": "Position tolerance, settling time and current limit."
+      },
+      {
+       "title": "Model the motor and driver",
+       "detail": "Voltage, current, torque and an encoder with its resolution."
+      },
+      {
+       "title": "Write the controller",
+       "detail": "Fixed-point PI with limits and a fixed period."
+      },
+      {
+       "title": "Simulate a step",
+       "detail": "Log position, current and command over time."
+      },
+      {
+       "title": "Compute the metrics",
+       "detail": "Overshoot, settling time and the peak current from the data."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Whether the requirements are met and what you would change."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The plots or tables",
+      "The report"
+     ],
+     "expected": "The metrics are computed from data and compared with the requirements.",
+     "rubric": [
+      {
+       "criterion": "Model is plausible",
+       "weight": 25,
+       "full": "Units checked."
+      },
+      {
+       "criterion": "Controller works",
+       "weight": 30,
+       "full": "No windup problem."
+      },
+      {
+       "criterion": "Metrics are computed",
+       "weight": 25,
+       "full": "From logged data."
+      },
+      {
+       "criterion": "Report is clear",
+       "weight": 20,
+       "full": "Changes proposed."
+      }
+     ],
+     "mistakes": [
+      "Ignoring current limits",
+      "Eyeballing the response"
+     ],
+     "extensions": [
+      "Add a disturbance"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain how you computed settling time."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can model machines, compute kinematics and tune feedback.",
+   "modules": [
+    {
+     "id": "mec-2-modelling-ode",
+     "title": "Modelling machines with differential equations",
+     "why": "A model predicts how a machine responds, and you can simulate it before building anything.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-1-microcontroller-io"
+     ],
+     "objectives": [
+      "Write the equations of a DC motor",
+      "Simulate with a numerical method",
+      "Check a model against data"
+     ],
+     "topics": [
+      "Differential equation",
+      "Time constant",
+      "Euler method"
+     ],
+     "terms": [
+      {
+       "term": "Differential equation",
+       "meaning": "An equation that links a quantity and its rate of change."
+      },
+      {
+       "term": "Time constant",
+       "meaning": "The time to reach about 63 percent of the final value."
+      },
+      {
+       "term": "Euler method",
+       "meaning": "A simple step-by-step numerical solution."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A DC motor has an electrical equation, with voltage across the resistance, the inductance and the back voltage, and a mechanical equation, with torque equal to inertia times acceleration plus friction. With a small inductance the motor behaves as a first-order system with a mechanical time constant of inertia times resistance over the square of the motor constant. You simulate with small time steps and check the result against known limits: the final speed and the time constant."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a motor step and compares with theory. Change the values in the modelling machines with differential equations sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nR, L, Kt, Ke, J, b = 1.2, 0.002, 0.05, 0.05, 2e-4, 1e-4\ndt, T, V = 1e-4, 0.4, 12.0\ni = w = 0.0; ws = []\nfor k in range(int(T / dt)):\n    di = (V - R * i - Ke * w) / L; dw = (Kt * i - b * w) / J\n    i += di * dt; w += dw * dt; ws.append(w)\nws = np.array(ws); w_final = Kt * V / (R * b + Kt * Ke)\ntau = J * R / (R * b + Kt * Ke)\nt63 = np.argmax(ws >= 0.632 * ws[-1]) * dt\nprint(\"final speed:\", round(ws[-1], 1), \"rad/s | theory:\", round(w_final, 1), \"| time constant sim:\", round(t63 * 1000, 1), \"ms | theory:\", round(tau * 1000, 1), \"ms\")",
+       "lang": "python",
+       "output": "final speed: 226.3 rad/s | theory: 229.0 | time constant sim: 89.7 ms | theory: 91.6 ms"
+      }
+     ],
+     "example": "A simulated motor reaches a speed three times the datasheet value, which reveals a unit error between rpm and rad/s.",
+     "resources": [
+      {
+       "id": "ocw-dynamics",
+       "use": "Study dynamics and equations of motion"
+      },
+      {
+       "id": "openmodelica",
+       "use": "See acausal modelling tools"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use ODE solvers"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-2-1-e1",
+       "task": "Change the inertia to double the load and predict the new time constant before you run the simulation.",
+       "check": "You compare the prediction with the result."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Modelling",
+      "Simulation"
+     ],
+     "assessment": [
+      {
+       "id": "mec-2-1-q1",
+       "kind": "number",
+       "prompt": "A time constant of 25 ms means that after 5 time constants how many ms have passed?",
+       "answer": 125,
+       "tolerance": 0,
+       "why": "Multiply. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "mec-2-1-q2",
+       "kind": "choice",
+       "prompt": "Doubling inertia does what to the mechanical time constant?",
+       "options": [
+        "Halves it in most cases",
+        "Keeps it",
+        "Doubles it"
+       ],
+       "answer": 2,
+       "why": "It is proportional to inertia."
+      },
+      {
+       "id": "mec-2-1-q3",
+       "kind": "choice",
+       "prompt": "Why check a model against limits?",
+       "options": [
+        "To avoid tests",
+        "To make it larger in most cases under normal conditions",
+        "To catch errors in equations or units"
+       ],
+       "answer": 2,
+       "why": "Known results reveal mistakes."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Kinematics of arms and mechanisms.",
+     "replaces": [
+      "mechatronics-m4"
+     ]
+    },
+    {
+     "id": "mec-2-kinematics-arms",
+     "title": "Kinematics of arms and mechanisms",
+     "why": "Kinematics links joint angles to the position of the tool, and it is the base of every robot arm.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-2-modelling-ode"
+     ],
+     "objectives": [
+      "Compute forward kinematics of a two-link arm",
+      "Solve inverse kinematics",
+      "Detect unreachable points"
+     ],
+     "topics": [
+      "Forward kinematics",
+      "Inverse kinematics",
+      "Workspace"
+     ],
+     "terms": [
+      {
+       "term": "Forward kinematics",
+       "meaning": "Computing the tool position from the joint angles."
+      },
+      {
+       "term": "Inverse kinematics",
+       "meaning": "Computing the joint angles for a wanted tool position."
+      },
+      {
+       "term": "Workspace",
+       "meaning": "The set of points that the tool can reach."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "For a two-link arm with lengths L1 and L2, the tool position follows from the sum of the two link vectors. Inverse kinematics uses the law of cosines to find the elbow angle, and there are usually two solutions, elbow up and elbow down. Points outside the circle of radius L1 plus L2 or inside the circle of radius the difference of the lengths cannot be reached, and near these edges small tool moves need large joint moves."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample solves both directions and checks the round trip. Change the values in the kinematics of arms and mechanisms sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nL1, L2 = 0.30, 0.20\ndef fk(a, b): return (L1 * math.cos(a) + L2 * math.cos(a + b), L1 * math.sin(a) + L2 * math.sin(a + b))\ndef ik(x, y, up=True):\n    d = (x * x + y * y - L1 * L1 - L2 * L2) / (2 * L1 * L2)\n    if abs(d) > 1: return None\n    b = math.acos(d) * (1 if up else -1)\n    a = math.atan2(y, x) - math.atan2(L2 * math.sin(b), L1 + L2 * math.cos(b)); return a, b\ntgt = (0.35, 0.15); sol = ik(*tgt)\nprint(\"angles (deg):\", [round(math.degrees(v), 1) for v in sol], \"| back to position:\", [round(v, 3) for v in fk(*sol)])\nprint(\"point (0.6, 0): reachable?\", ik(0.6, 0) is not None, \"| max reach\", L1 + L2)",
+       "lang": "python",
+       "output": "angles (deg): [-8.2, 82.8] | back to position: [0.35, 0.15]\npoint (0.6, 0): reachable? False | max reach 0.5"
+      }
+     ],
+     "example": "A pick-and-place arm cannot reach the edge of the table because the end point is outside the circle of maximum reach.",
+     "resources": [
+      {
+       "id": "modern-robotics",
+       "use": "Study the code library for kinematics"
+      },
+      {
+       "id": "python-robotics",
+       "use": "See arm navigation examples"
+      },
+      {
+       "id": "ocw-robotics",
+       "use": "See the lectures on kinematics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-2-2-e1",
+       "task": "Compute the workspace limits of an arm with L1 of 0.4 and L2 of 0.25 and test one point inside and one outside.",
+       "check": "You state the minimum reach."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Kinematics",
+      "Workspace"
+     ],
+     "assessment": [
+      {
+       "id": "mec-2-2-q1",
+       "kind": "number",
+       "prompt": "Maximum reach of an arm with links 0.30 and 0.20 is how many m?",
+       "answer": 0.5,
+       "tolerance": 0.001,
+       "why": "Sum of lengths. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "mec-2-2-q2",
+       "kind": "number",
+       "prompt": "Minimum reach of the same arm is how many m?",
+       "answer": 0.1,
+       "tolerance": 0.001,
+       "why": "Difference of lengths."
+      },
+      {
+       "id": "mec-2-2-q3",
+       "kind": "number",
+       "prompt": "How many solutions does a reachable point usually have?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Elbow up and elbow down."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: PID control."
+    },
+    {
+     "id": "mec-2-pid-control",
+     "title": "PID control",
+     "why": "PID is the standard feedback controller, and a simulation shows how each term changes the response.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-2-kinematics-arms"
+     ],
+     "objectives": [
+      "Explain proportional, integral and derivative action",
+      "Simulate a step response",
+      "Measure overshoot and settling time"
+     ],
+     "topics": [
+      "Setpoint",
+      "Overshoot",
+      "Settling time"
+     ],
+     "terms": [
+      {
+       "term": "Setpoint",
+       "meaning": "The value that the controller should reach."
+      },
+      {
+       "term": "Overshoot",
+       "meaning": "How far the output goes beyond the setpoint."
+      },
+      {
+       "term": "Settling time",
+       "meaning": "The time to stay within a small band of the setpoint."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The proportional term reacts to the present error, the integral term removes the remaining steady error by summing past error, and the derivative term damps by reacting to the rate of change. A high gain gives a fast response and more overshoot, and too high gives oscillation. You judge a controller by the step response: overshoot in percent, the rise time and the settling time within two percent of the final value."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a motor speed with three controllers and prints the metrics. Change the values in the pid control sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ndef sim(kp, ki, kd, T=3.0, dt=0.001):\n    tau, K = 0.25, 1.0; y = 0.0; integ = 0.0; prev = 1.0; ys = []\n    for k in range(int(T / dt)):\n        e = 1.0 - y; integ += e * dt; d = (e - prev) / dt; prev = e\n        u = kp * e + ki * integ + kd * d\n        y += dt * (K * u - y) / tau; ys.append(y)\n    return np.array(ys)\nfor name, g in ((\"P\", (4, 0, 0)), (\"PI\", (4, 6, 0)), (\"PID\", (4, 6, 0.1))):\n    y = sim(*g); os_ = max(0, (y.max() - 1) * 100); out = np.where(abs(y - 1) > 0.02)[0]; ts = (out[-1] + 1) / 1000 if len(out) else 0\n    print(f\"{name:4} final {y[-1]:.3f} | overshoot {os_:5.1f} % | settling (2 %) {ts:.2f} s\")",
+       "lang": "python",
+       "output": "P    final 0.800 | overshoot   0.0 % | settling (2 %) 3.00 s\nPI   final 0.997 | overshoot   0.0 % | settling (2 %) 1.60 s\nPID  final 0.997 | overshoot   0.0 % | settling (2 %) 1.43 s"
+      }
+     ],
+     "example": "A heater controller oscillates around the setpoint, and lowering the gain by half makes it settle smoothly.",
+     "resources": [
+      {
+       "id": "python-control",
+       "use": "Use the control library for analysis"
+      },
+      {
+       "id": "ocw-feedback-control",
+       "use": "See the theory of feedback"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use signal tools"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-2-3-e1",
+       "task": "Tune Kp, Ki and Kd for a given plant until overshoot is under 10 percent and settling under 1 second and keep your trials in a table.",
+       "check": "You show at least five trials."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "PID",
+      "Step response"
+     ],
+     "assessment": [
+      {
+       "id": "mec-2-3-q1",
+       "kind": "number",
+       "prompt": "A step to 1.0 reaches 1.12. What is the overshoot in percent?",
+       "answer": 12,
+       "tolerance": 0.01,
+       "why": "Excess over setpoint."
+      },
+      {
+       "id": "mec-2-3-q2",
+       "kind": "choice",
+       "prompt": "Which term removes steady error?",
+       "options": [
+        "Proportional only",
+        "Integral",
+        "Derivative"
+       ],
+       "answer": 1,
+       "why": "It sums the error over time."
+      },
+      {
+       "id": "mec-2-3-q3",
+       "kind": "choice",
+       "prompt": "What does the derivative term do?",
+       "options": [
+        "Heats the motor",
+        "Damps fast changes",
+        "Adds steady error in most cases"
+       ],
+       "answer": 1,
+       "why": "It reacts to the rate of change."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Tuning, saturation and windup."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can handle limits, estimation and the software structure of a machine.",
+   "modules": [
+    {
+     "id": "mec-3-tuning-windup-limits",
+     "title": "Tuning, saturation and windup",
+     "why": "Real actuators have limits, and a controller that ignores them winds up and overshoots badly.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-2-pid-control"
+     ],
+     "objectives": [
+      "Apply a tuning rule",
+      "Explain integrator windup",
+      "Add anti-windup"
+     ],
+     "topics": [
+      "Saturation",
+      "Windup",
+      "Ziegler-Nichols"
+     ],
+     "terms": [
+      {
+       "term": "Saturation",
+       "meaning": "The actuator cannot deliver more than its limit."
+      },
+      {
+       "term": "Windup",
+       "meaning": "The integral term grows while the output is saturated."
+      },
+      {
+       "term": "Ziegler-Nichols",
+       "meaning": "A classic rule that sets gains from the oscillation point."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The Ziegler-Nichols method raises the proportional gain until the loop oscillates steadily at the ultimate gain Ku and period Pu, then sets Kp to 0.6 Ku, Ki to 1.2 Ku over Pu and Kd to 0.075 Ku times Pu. These values are a start that usually needs reduction. When the actuator saturates, the integral keeps growing, and after the target is reached the output overshoots for a long time. Clamping the integral or stopping it while saturated fixes this."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares a controller with and without anti-windup. Change the values in the tuning, saturation and windup sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ndef run(anti, umax=1.0, T=6.0, dt=0.002):\n    tau, y, integ = 0.5, 0.0, 0.0; ys = []\n    for k in range(int(T / dt)):\n        e = 2.0 - y\n        u_raw = 3.0 * e + 4.0 * integ; u = max(-umax, min(umax, u_raw))\n        if not anti or u == u_raw: integ += e * dt\n        y += dt * (3 * u - y) / tau; ys.append(y)\n    ys = np.array(ys); return ys.max(), np.where(abs(ys - 2) > 0.04)[0][-1] * dt\nfor anti in (False, True): mx, ts = run(anti); print(\"anti-windup\" if anti else \"plain      \", \"peak:\", round(mx, 2), \"| settling:\", round(ts, 2), \"s\")\nKu, Pu = 8.0, 0.5; print(\"Ziegler-Nichols PID:\", 0.6 * Ku, round(1.2 * Ku / Pu, 2), round(0.075 * Ku * Pu, 2))",
+       "lang": "python",
+       "output": "plain       peak: 2.29 | settling: 2.38 s\nanti-windup peak: 2.0 | settling: 1.68 s\nZiegler-Nichols PID: 4.8 19.2 0.3"
+      }
+     ],
+     "example": "A heater overshoots by 20 degrees after a cold start, because the integral grew while the heater was at full power.",
+     "resources": [
+      {
+       "id": "python-control",
+       "use": "Analyse loops"
+      },
+      {
+       "id": "ocw-feedback-control",
+       "use": "See limits in feedback design"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-3-1-e1",
+       "task": "Add anti-windup to a controller of your own and show the response to a large step with a limited actuator.",
+       "check": "You compare peaks."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Tuning",
+      "Anti-windup"
+     ],
+     "assessment": [
+      {
+       "id": "mec-3-1-q1",
+       "kind": "number",
+       "prompt": "Ku of 8 gives a Ziegler-Nichols Kp of how much?",
+       "answer": 4.8,
+       "tolerance": 0.01,
+       "why": "Zero point six Ku."
+      },
+      {
+       "id": "mec-3-1-q2",
+       "kind": "choice",
+       "prompt": "What causes windup?",
+       "options": [
+        "The integral grows while the output is saturated",
+        "A low gain in most cases under normal conditions for typical data",
+        "A cold motor"
+       ],
+       "answer": 0,
+       "why": "The error cannot be corrected."
+      },
+      {
+       "id": "mec-3-1-q3",
+       "kind": "choice",
+       "prompt": "What is a fix for windup?",
+       "options": [
+        "Raise the gain in most cases under normal conditions",
+        "Remove the sensor",
+        "Stop or clamp the integral during saturation"
+       ],
+       "answer": 2,
+       "why": "This keeps the state bounded."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: State space and estimation."
+    },
+    {
+     "id": "mec-3-state-estimation",
+     "title": "State space and estimation",
+     "why": "Machines often cannot measure everything, and an estimator combines a model with noisy sensors.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-3-tuning-windup-limits"
+     ],
+     "objectives": [
+      "Write a state-space model",
+      "Explain a Kalman filter in one dimension",
+      "Choose process and measurement noise"
+     ],
+     "topics": [
+      "State",
+      "Kalman filter",
+      "Innovation"
+     ],
+     "terms": [
+      {
+       "term": "State",
+       "meaning": "The set of numbers that describes a system at one moment."
+      },
+      {
+       "term": "Kalman filter",
+       "meaning": "An estimator that weighs a model prediction against a measurement."
+      },
+      {
+       "term": "Innovation",
+       "meaning": "The difference between a measurement and its prediction."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A state-space model writes the next state as a matrix times the state plus an input term. A Kalman filter predicts the state, grows its uncertainty, then corrects with the measurement by an amount that depends on the ratio of the uncertainties. The gain is high when the sensor is trusted and low when it is noisy. The sample estimates a position from noisy measurements of a moving object."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a one-dimensional Kalman filter and compares errors. Change the values in the state space and estimation sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nrng = np.random.default_rng(3)\nn, v, dt = 200, 1.0, 0.1\ntruth = np.arange(n) * v * dt; meas = truth + rng.normal(0, 1.0, n)\nx, P, Q, R = 0.0, 1.0, 0.001, 1.0; est = []\nfor z in meas:\n    x += v * dt; P += Q\n    K = P / (P + R); x += K * (z - x); P *= (1 - K); est.append(x)\nest = np.array(est)\nprint(\"rms error raw measurement:\", round(float(np.sqrt(np.mean((meas - truth) ** 2))), 3), \"| Kalman:\", round(float(np.sqrt(np.mean((est - truth) ** 2))), 3), \"| final gain:\", round(K, 3))",
+       "lang": "python",
+       "output": "rms error raw measurement: 1.031 | Kalman: 0.144 | final gain: 0.031"
+      }
+     ],
+     "example": "A drone attitude estimate drifts with a gyro alone and jumps with a noisy accelerometer, and a filter that combines them is stable.",
+     "resources": [
+      {
+       "id": "kalman-book",
+       "use": "Read the practical introduction"
+      },
+      {
+       "id": "python-control",
+       "use": "See state-space tools"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-3-2-e1",
+       "task": "Change the measurement noise to 4 and predict whether the gain goes up or down before running it.",
+       "check": "You confirm with the result."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "State space",
+      "Kalman filter"
+     ],
+     "assessment": [
+      {
+       "id": "mec-3-2-q1",
+       "kind": "number",
+       "prompt": "With P = 0.1 and R = 0.9 the gain K = P/(P+R) is what?",
+       "answer": 0.1,
+       "tolerance": 0.001,
+       "why": "Ratio of uncertainties."
+      },
+      {
+       "id": "mec-3-2-q2",
+       "kind": "choice",
+       "prompt": "Higher measurement noise makes the gain do what?",
+       "options": [
+        "Rise",
+        "Stay",
+        "Fall"
+       ],
+       "answer": 2,
+       "why": "Trust the sensor less."
+      },
+      {
+       "id": "mec-3-2-q3",
+       "kind": "choice",
+       "prompt": "What is innovation?",
+       "options": [
+        "A patent in most cases under normal conditions",
+        "A gain",
+        "The measurement minus the prediction"
+       ],
+       "answer": 2,
+       "why": "It is the surprise."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Software structure and buses."
+    },
+    {
+     "id": "mec-3-machine-software-structure",
+     "title": "Software structure and buses",
+     "why": "A machine program is a set of states, tasks and messages, and a clear structure makes it safe and testable.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-3-state-estimation"
+     ],
+     "objectives": [
+      "Design a state machine for a machine",
+      "Describe CAN and I2C use",
+      "Handle faults and a safe stop"
+     ],
+     "topics": [
+      "State machine",
+      "CAN bus",
+      "Safe state"
+     ],
+     "terms": [
+      {
+       "term": "State machine",
+       "meaning": "A design where behaviour depends on the current state and events."
+      },
+      {
+       "term": "CAN bus",
+       "meaning": "A robust serial bus used in vehicles and machines."
+      },
+      {
+       "term": "Safe state",
+       "meaning": "A state in which the machine cannot cause harm."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A machine has states such as idle, homing, running, fault and emergency stop, and events cause transitions between them. Every state has a defined action for an emergency stop, and the fault state must lead to a safe state, such as motors off with brakes on. Devices talk over buses: I2C for short distances on one board, and CAN for noisy environments with many nodes. A watchdog restarts the controller if the program hangs."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a table-driven machine through events including a fault. Change the values in the software structure and buses sample and run it again to see how the result moves."
+       ],
+       "code": "states = [\"IDLE\", \"HOMING\", \"RUN\", \"FAULT\", \"ESTOP\"]\nevents = [\"start\", \"homed\", \"stop\", \"fault\", \"estop\", \"reset\"]\nT = {(\"IDLE\", \"start\"): \"HOMING\", (\"HOMING\", \"homed\"): \"RUN\", (\"RUN\", \"stop\"): \"IDLE\", (\"RUN\", \"fault\"): \"FAULT\", (\"HOMING\", \"fault\"): \"FAULT\", (\"FAULT\", \"reset\"): \"IDLE\", (\"ESTOP\", \"reset\"): \"IDLE\"}\ndef step(s, e):\n    if e == \"estop\": return \"ESTOP\"\n    return T.get((s, e), s)\ns = \"IDLE\"; trace = [s]\nfor e in [\"start\", \"homed\", \"fault\", \"start\", \"reset\", \"start\", \"estop\", \"start\", \"reset\"]:\n    s = step(s, e); trace.append(s)\nprint(\" -> \".join(trace))\nprint(\"emergency stop reachable from every state:\", all(step(x, \"estop\") == \"ESTOP\" for x in states))",
+       "lang": "python",
+       "output": "IDLE -> HOMING -> RUN -> FAULT -> FAULT -> IDLE -> HOMING -> ESTOP -> ESTOP -> IDLE\nemergency stop reachable from every state: True"
+      }
+     ],
+     "example": "A machine keeps running after a door opens, because the door event was not handled in the running state.",
+     "resources": [
+      {
+       "id": "freertos-book",
+       "use": "See tasks and queues"
+      },
+      {
+       "id": "aac-plc",
+       "use": "See how PLC logic handles states"
+      },
+      {
+       "id": "openplc",
+       "use": "Try PLC programming in software"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-3-3-e1",
+       "task": "Draw the state machine for a conveyor with a door switch and write the safe-state outputs for each state.",
+       "check": "Each state names its outputs."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "State machines",
+      "Safety states"
+     ],
+     "assessment": [
+      {
+       "id": "mec-3-3-q1",
+       "kind": "number",
+       "prompt": "A machine has 5 states and 6 events. How many table cells?",
+       "answer": 30,
+       "tolerance": 0,
+       "why": "States times events."
+      },
+      {
+       "id": "mec-3-3-q2",
+       "kind": "choice",
+       "prompt": "What must an emergency stop lead to?",
+       "options": [
+        "A long delay",
+        "A safe state",
+        "Full speed"
+       ],
+       "answer": 1,
+       "why": "Motion must stop safely."
+      },
+      {
+       "id": "mec-3-3-q3",
+       "kind": "choice",
+       "prompt": "Which bus suits a noisy vehicle?",
+       "options": [
+        "A loose wire",
+        "A radio toy link",
+        "CAN"
+       ],
+       "answer": 2,
+       "why": "It is built for noisy environments."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Mechanical design for motion and CAD."
+    }
+   ],
+   "projects": [
+    {
+     "id": "mec-p3-arm-control-sim",
+     "title": "A simulated two-link arm with kinematics, PID and a state machine",
+     "hours": 12,
+     "problem": "Build a simulation of a two-link arm with motor models, inverse kinematics for a path, joint PID controllers with anti-windup, a Kalman filter on a noisy encoder and a state machine with a safe stop, and report tracking error.",
+     "useCase": "It integrates the disciplines in one machine without hardware.",
+     "skills": [
+      "Kinematics",
+      "Control",
+      "Software structure"
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "materials": "Python.",
+     "requires": [
+      "mec-3-machine-software-structure"
+     ],
+     "steps": [
+      {
+       "title": "Define the task",
+       "detail": "A path, the speed limits and the accuracy needed."
+      },
+      {
+       "title": "Model the joints",
+       "detail": "Motors, gears and limits with units checked."
+      },
+      {
+       "title": "Plan the motion",
+       "detail": "Inverse kinematics along the path with reach checks."
+      },
+      {
+       "title": "Add control and estimation",
+       "detail": "PID with anti-windup and an estimator for noisy measurements."
+      },
+      {
+       "title": "Add the machine logic",
+       "detail": "States, a safe stop and fault handling in a table."
+      },
+      {
+       "title": "Evaluate the machine",
+       "detail": "Tracking error, peak torque and the response to a fault."
+      }
+     ],
+     "deliverables": [
+      "The simulation code",
+      "The result table",
+      "The report"
+     ],
+     "expected": "Tracking error is within the requirement and the safe stop works in every state.",
+     "rubric": [
+      {
+       "criterion": "Kinematics is correct",
+       "weight": 25,
+       "full": "Round trip tested."
+      },
+      {
+       "criterion": "Control is sound",
+       "weight": 30,
+       "full": "Limits handled."
+      },
+      {
+       "criterion": "Safety logic works",
+       "weight": 25,
+       "full": "All states tested."
+      },
+      {
+       "criterion": "Report is clear",
+       "weight": 20,
+       "full": "Numbers shown."
+      }
+     ],
+     "mistakes": [
+      "Ignoring torque limits",
+      "No test of the fault path"
+     ],
+     "extensions": [
+      "Add a third joint"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain how your safe stop works."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can design the mechanics, power and test of a complete machine.",
+   "modules": [
+    {
+     "id": "mec-4-mechanical-design-motion",
+     "title": "Mechanical design for motion and CAD",
+     "why": "Good motion needs stiff, light and well-supported parts, and CAD lets you check them before making.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-3-machine-software-structure"
+     ],
+     "objectives": [
+      "Choose a transmission for a task",
+      "Compute the load on bearings and shafts",
+      "Use CAD with parameters"
+     ],
+     "topics": [
+      "Lead screw",
+      "Backlash",
+      "Parametric CAD"
+     ],
+     "terms": [
+      {
+       "term": "Lead screw",
+       "meaning": "A screw that turns rotation into linear motion."
+      },
+      {
+       "term": "Backlash",
+       "meaning": "Free play in a transmission."
+      },
+      {
+       "term": "Parametric CAD",
+       "meaning": "CAD in which dimensions are variables that drive the model."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A lead screw turns rotation into linear motion, and its force is torque times two pi times efficiency over the lead, so a screw with a lead of 8 millimetres and efficiency of 40 percent turns 0.5 newton metres into about 160 newtons. Belts are fast and have some stretch, and gears are stiff and have backlash. Parametric CAD lets you change a dimension and update the whole design, and scripts in CadQuery or OpenSCAD make a design reproducible."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the force of a lead screw and the bending of a shaft. Change the values in the mechanical design for motion and cad sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nT, lead, eff = 0.5, 0.008, 0.40\nF = T * 2 * math.pi * eff / lead\nprint(\"lead screw force:\", round(F), \"N | self-locking if efficiency below about 0.5:\", eff < 0.5)\n# cantilever shaft: deflection = F L^3 / (3 E I)\nFl, L, d, E = 50.0, 0.1, 0.008, 200e9\nI = math.pi * d ** 4 / 64; defl = Fl * L ** 3 / (3 * E * I)\nprint(\"shaft tip deflection:\", round(defl * 1e6, 1), \"um for\", Fl, \"N at\", L * 1000, \"mm\")",
+       "lang": "python",
+       "output": "lead screw force: 157 N | self-locking if efficiency below about 0.5: True\nshaft tip deflection: 414.5 um for 50.0 N at 100.0 mm"
+      }
+     ],
+     "example": "A positioning axis wobbles because the shaft is too thin, and a larger diameter reduces deflection sixteen times.",
+     "resources": [
+      {
+       "id": "freecad-docs",
+       "use": "Learn parametric modelling"
+      },
+      {
+       "id": "cadquery",
+       "use": "Script CAD with Python"
+      },
+      {
+       "id": "openscad",
+       "use": "Describe parts in code"
+      },
+      {
+       "id": "ocw-machine-design",
+       "use": "See machine element notes"
+      },
+      {
+       "id": "ocw-cad",
+       "use": "See a course on CAD and fabrication"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-4-1-e1",
+       "task": "Choose a screw lead and a shaft diameter for a 100 N load with a deflection limit of 20 micrometres and show the numbers.",
+       "check": "You compare two diameters."
+      }
+     ],
+     "toolIds": [
+      "freecad",
+      "python"
+     ],
+     "skills": [
+      "Mechanism design",
+      "CAD"
+     ],
+     "assessment": [
+      {
+       "id": "mec-4-1-q1",
+       "kind": "number",
+       "prompt": "Force from 0.5 N m, lead 0.008 m and efficiency 0.4 is about how many N (round)?",
+       "answer": 157,
+       "tolerance": 1,
+       "why": "Torque times two pi times efficiency over lead."
+      },
+      {
+       "id": "mec-4-1-q2",
+       "kind": "choice",
+       "prompt": "Which transmission has free play?",
+       "options": [
+        "A rigid weld in most cases",
+        "Gears with backlash",
+        "A solid block"
+       ],
+       "answer": 1,
+       "why": "Backlash is play between teeth."
+      },
+      {
+       "id": "mec-4-1-q3",
+       "kind": "choice",
+       "prompt": "What is parametric CAD?",
+       "options": [
+        "A model driven by variables",
+        "A printer",
+        "A paint tool in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Changing a number updates the design."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: System identification.",
+     "replaces": [
+      "mechatronics-m3"
+     ]
+    },
+    {
+     "id": "mec-4-system-identification",
+     "title": "System identification",
+     "why": "When you do not know the model parameters, you can measure a step response and fit them.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-4-mechanical-design-motion"
+     ],
+     "objectives": [
+      "Run a step test safely",
+      "Fit a first-order model",
+      "Validate with new data"
+     ],
+     "topics": [
+      "System identification",
+      "Least squares",
+      "Validation"
+     ],
+     "terms": [
+      {
+       "term": "System identification",
+       "meaning": "Estimating a model from measured input and output data."
+      },
+      {
+       "term": "Least squares",
+       "meaning": "Choosing parameters that minimise the sum of squared errors."
+      },
+      {
+       "term": "Validation",
+       "meaning": "Checking a model on data that was not used to fit it."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Apply a small step to the input, record the output and fit a first-order model with a gain and a time constant. The gain is the final output over the step size, and the time constant is the time to reach 63 percent. Then test the model on another experiment, such as a different step size, because a model that fits only its training data is not useful. Keep experiments within safe limits of speed and force."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample fits a model to noisy step data and validates it on a second step. Change the values in the system identification sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom scipy.optimize import curve_fit\nrng = np.random.default_rng(5)\nf = lambda t, K, tau: K * (1 - np.exp(-t / tau))\nt = np.linspace(0, 2, 100)\ny1 = 3.0 * f(t, 1.8, 0.35) + rng.normal(0, 0.05, t.size)\n(Kf, tauf), _ = curve_fit(lambda t, K, tau: 3.0 * f(t, K, tau), t, y1, p0=[1, 0.1])\ny2 = 6.0 * f(t, 1.8, 0.35) + rng.normal(0, 0.05, t.size)\npred = 6.0 * f(t, Kf, tauf)\nprint(\"fitted gain:\", round(Kf, 2), \"time constant:\", round(tauf, 3), \"| validation rms error on a 6 V step:\", round(float(np.sqrt(np.mean((pred - y2) ** 2))), 3))",
+       "lang": "python",
+       "output": "fitted gain: 1.8 time constant: 0.351 | validation rms error on a 6 V step: 0.057"
+      }
+     ],
+     "example": "A model fitted at low speed fails at high speed because friction changes, and validation at a second speed shows it.",
+     "resources": [
+      {
+       "id": "scipy-docs",
+       "use": "Use curve fitting"
+      },
+      {
+       "id": "python-control",
+       "use": "Use identification tools"
+      },
+      {
+       "id": "openmodelica",
+       "use": "See model-based tools"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-4-2-e1",
+       "task": "Plan a step test for a motor with a safe voltage, a duration and the data to record, and write the fit steps.",
+       "check": "You include the validation step."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "System identification",
+      "Curve fitting"
+     ],
+     "assessment": [
+      {
+       "id": "mec-4-2-q1",
+       "kind": "number",
+       "prompt": "A step of 3 V gives a final output of 5.4. What is the gain (1 decimal)?",
+       "answer": 1.8,
+       "tolerance": 0.01,
+       "why": "Output over input."
+      },
+      {
+       "id": "mec-4-2-q2",
+       "kind": "number",
+       "prompt": "After one time constant the output reaches about what percent of final?",
+       "answer": 63,
+       "tolerance": 1,
+       "why": "One minus one over e."
+      },
+      {
+       "id": "mec-4-2-q3",
+       "kind": "choice",
+       "prompt": "Why validate on new data?",
+       "options": [
+        "It adds noise",
+        "A model must work beyond the data it was fitted on",
+        "It saves time in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Otherwise it may only memorise."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Power and thermal budget."
+    },
+    {
+     "id": "mec-4-power-thermal-budget",
+     "title": "Power and thermal budget",
+     "why": "A machine fails when its supply or its parts get too hot, so power and heat are calculated early.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-4-system-identification"
+     ],
+     "objectives": [
+      "Sum the power of all loads",
+      "Compute motor heating and duty",
+      "Choose a supply and a fuse"
+     ],
+     "topics": [
+      "RMS current",
+      "Duty cycle (motor)",
+      "Thermal resistance"
+     ],
+     "terms": [
+      {
+       "term": "RMS current",
+       "meaning": "The effective current that determines heating over a cycle."
+      },
+      {
+       "term": "Duty cycle (motor)",
+       "meaning": "The share of time that a motor runs under load."
+      },
+      {
+       "term": "Thermal resistance",
+       "meaning": "The temperature rise per watt."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Add the peak and the average power of every part and size the supply for the peak with margin. Motor heating depends on the root mean square of the current, which is higher than the average for a cycle with short strong pulses. A motor with 1.2 ohm winding at 2 amperes RMS dissipates 4.8 watts, and with a thermal resistance of 10 degrees per watt it rises 48 degrees, which may exceed its limit. A fuse protects against a short circuit, not against slow overheating."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes RMS current, heating and the supply size for a duty cycle. Change the values in the power and thermal budget sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ncycle = [(0.5, 3.0), (1.0, 0.5), (0.5, 0.0), (1.0, 1.5)]       # (seconds, amps)\nT = sum(t for t, _ in cycle); i_rms = (sum(t * i * i for t, i in cycle) / T) ** 0.5; i_avg = sum(t * i for t, i in cycle) / T\nR, theta, amb = 1.2, 10.0, 30\nP = i_rms ** 2 * R\nprint(\"average:\", round(i_avg, 2), \"A | RMS:\", round(i_rms, 2), \"A | heating:\", round(P, 2), \"W | winding temperature:\", round(amb + P * theta, 1), \"C\")\nloads_w = {\"motors peak\": 70, \"controller\": 4, \"sensors\": 2, \"driver losses\": 8}\nprint(\"peak supply power:\", sum(loads_w.values()), \"W -> choose >=\", round(sum(loads_w.values()) * 1.3), \"W supply\")",
+       "lang": "python",
+       "output": "average: 1.17 A | RMS: 1.53 A | heating: 2.8 W | winding temperature: 58.0 C\npeak supply power: 84 W -> choose >= 109 W supply"
+      }
+     ],
+     "example": "A robot runs for ten minutes and a motor overheats, because the average current looked fine and the RMS current was twice as large.",
+     "resources": [
+      {
+       "id": "ocw-circuits",
+       "use": "Review power in circuits"
+      },
+      {
+       "id": "ocw-circuits-labs",
+       "use": "See lab practices"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-4-3-e1",
+       "task": "Compute the winding temperature of a motor under your own duty cycle and decide whether you need cooling.",
+       "check": "You compare it with a limit of 100 C."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Power budget",
+      "Thermal calculation"
+     ],
+     "assessment": [
+      {
+       "id": "mec-4-3-q1",
+       "kind": "number",
+       "prompt": "A current of 2 A RMS in 1.2 ohm gives how many W?",
+       "answer": 4.8,
+       "tolerance": 0.01,
+       "why": "I squared R. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "mec-4-3-q2",
+       "kind": "number",
+       "prompt": "4.8 W with 10 C per W gives how many C of rise?",
+       "answer": 48,
+       "tolerance": 0,
+       "why": "Power times thermal resistance."
+      },
+      {
+       "id": "mec-4-3-q3",
+       "kind": "choice",
+       "prompt": "Why is RMS current used for heating?",
+       "options": [
+        "Heat depends on the square of current",
+        "It is smaller in most cases under normal conditions",
+        "It is easier"
+       ],
+       "answer": 0,
+       "why": "Pulses count more than their average."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Machine safety and risk assessment."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "expert",
+   "goal": "You can make a machine safe, test it with a digital twin and manage the project.",
+   "modules": [
+    {
+     "id": "mec-5-machine-safety",
+     "title": "Machine safety and risk assessment",
+     "why": "Machines can injure people, so safety is designed in with a documented risk assessment and independent protective functions.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-4-power-thermal-budget"
+     ],
+     "objectives": [
+      "Identify hazards of a machine",
+      "Estimate risk and choose measures",
+      "Describe emergency stops and guards"
+     ],
+     "topics": [
+      "Hazard",
+      "Risk",
+      "Interlock"
+     ],
+     "terms": [
+      {
+       "term": "Hazard",
+       "meaning": "A source of possible harm."
+      },
+      {
+       "term": "Risk",
+       "meaning": "The combination of the severity of harm and the likelihood that it happens."
+      },
+      {
+       "term": "Interlock",
+       "meaning": "A device that prevents a machine from running when a guard is open."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "List the hazards: moving parts, crushing, heat, electricity and unexpected start. Rate the severity and the likelihood and reduce risk in a fixed order: remove the hazard by design, add guards and protective devices, and only then use warnings and training. An emergency stop must work independently of the normal software, usually by cutting power to the actuators with a hardware circuit. Rules and standards differ by country, so a certified safety engineer must approve real machines. This module teaches the way of thinking."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores hazards and ranks them. Change the values in the machine safety and risk assessment sample and run it again to see how the result moves."
+       ],
+       "code": "hazards = [(\"crushing at the joint\", 4, 3), (\"hot motor surface\", 2, 4), (\"unexpected start after fault\", 5, 2), (\"loose wire contact\", 3, 2)]    # severity 1-5, likelihood 1-5\nfor name, s, l in sorted(hazards, key=lambda h: -h[1] * h[2]): print(f\"{name:30} severity {s} x likelihood {l} = risk {s * l:2} ->\", \"reduce by design now\" if s * l >= 12 else \"guard or label\")",
+       "lang": "python",
+       "output": "crushing at the joint          severity 4 x likelihood 3 = risk 12 -> reduce by design now\nunexpected start after fault   severity 5 x likelihood 2 = risk 10 -> guard or label\nhot motor surface              severity 2 x likelihood 4 = risk  8 -> guard or label\nloose wire contact             severity 3 x likelihood 2 = risk  6 -> guard or label"
+      }
+     ],
+     "example": "A student robot restarts by itself after a fault is cleared, which would have injured someone if it had not been caught in testing.",
+     "resources": [
+      {
+       "id": "aac-plc",
+       "use": "See safety in PLC systems"
+      },
+      {
+       "id": "inductive-university",
+       "use": "See industrial safety concepts"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-5-1-e1",
+       "task": "Write a risk table for a small robot arm with five hazards, a measure for each and the residual risk.",
+       "check": "You apply the order of measures."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Risk assessment",
+      "Safety design"
+     ],
+     "assessment": [
+      {
+       "id": "mec-5-1-q1",
+       "kind": "number",
+       "prompt": "Severity 4 and likelihood 3 give what risk score?",
+       "answer": 12,
+       "tolerance": 0,
+       "why": "Multiply the two."
+      },
+      {
+       "id": "mec-5-1-q2",
+       "kind": "choice",
+       "prompt": "What is the first measure to reduce risk?",
+       "options": [
+        "Add a warning label in most cases",
+        "Remove the hazard by design",
+        "Train the user"
+       ],
+       "answer": 1,
+       "why": "Design out the hazard first."
+      },
+      {
+       "id": "mec-5-1-q3",
+       "kind": "choice",
+       "prompt": "What should an emergency stop not depend on?",
+       "options": [
+        "A red button in most cases",
+        "The normal software alone",
+        "Power"
+       ],
+       "answer": 1,
+       "why": "It must work if the software fails."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Digital twins and testing."
+    },
+    {
+     "id": "mec-5-digital-twin-testing",
+     "title": "Digital twins and testing",
+     "why": "A simulation of the machine lets you test control and fault cases before the real machine exists.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-5-machine-safety"
+     ],
+     "objectives": [
+      "Build a test plan with simulation levels",
+      "Run fault injection",
+      "Compare simulation with the real machine"
+     ],
+     "topics": [
+      "Digital twin",
+      "Fault injection",
+      "Hardware in the loop"
+     ],
+     "terms": [
+      {
+       "term": "Digital twin",
+       "meaning": "A simulation model that tracks a real machine."
+      },
+      {
+       "term": "Fault injection",
+       "meaning": "Adding failures on purpose to test the response."
+      },
+      {
+       "term": "Hardware in the loop",
+       "meaning": "Testing real controller hardware against a simulated machine."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Test in levels: the model alone, the control code against the model, the real controller against the model, and finally the real machine at reduced speed. Inject faults such as a sensor that sticks, a motor that stalls or a lost message, and check that the machine reaches its safe state. Compare the simulation with measurements, and update the model when they differ. Tools such as Webots provide ready simulations of robots."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample injects sensor faults into a control loop and checks the safe stop. Change the values in the digital twins and testing sample and run it again to see how the result moves."
+       ],
+       "code": "def run(fault=None):\n    pos, v, safe = 0.0, 0.0, False\n    for k in range(400):\n        meas = pos if not (fault == \"stuck\" and k > 100) else 0.5          # sensor sticks at 0.5\n        err = 1.0 - meas; u = 4 * err; v += (u - v) * 0.05; pos += v * 0.01\n        if abs(pos - meas) > 0.3 or abs(v) > 5: safe = True; break          # plausibility check -> safe stop\n    return round(pos, 2), safe, k\nprint(\"no fault:\", run()); print(\"stuck sensor:\", run(\"stuck\"))",
+       "lang": "python",
+       "output": "no fault: (1.0, False, 399)\nstuck sensor: (1.09, True, 101)"
+      }
+     ],
+     "example": "A fault injection test shows that a stuck encoder makes a robot arm run away, and a plausibility check is added before the machine is built.",
+     "resources": [
+      {
+       "id": "webots",
+       "use": "Run robot simulations"
+      },
+      {
+       "id": "px4",
+       "use": "See simulation in the loop for drones"
+      },
+      {
+       "id": "ros2-docs",
+       "use": "See simulation tools for robots"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-5-2-e1",
+       "task": "Write a fault list of six faults for a machine and the expected reaction of each, and check two by simulation.",
+       "check": "You report the result."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Simulation testing",
+      "Fault injection"
+     ],
+     "assessment": [
+      {
+       "id": "mec-5-2-q1",
+       "kind": "number",
+       "prompt": "Four test levels: how many steps come before the real machine?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Model, code and controller."
+      },
+      {
+       "id": "mec-5-2-q2",
+       "kind": "choice",
+       "prompt": "What is fault injection?",
+       "options": [
+        "Giving a medicine in most cases",
+        "Adding failures on purpose",
+        "Cleaning code"
+       ],
+       "answer": 1,
+       "why": "It tests the response to faults."
+      },
+      {
+       "id": "mec-5-2-q3",
+       "kind": "choice",
+       "prompt": "Why compare the twin with the machine?",
+       "options": [
+        "To waste time",
+        "To make a poster in most cases",
+        "To correct the model"
+       ],
+       "answer": 2,
+       "why": "Differences show model errors."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Integration and project management."
+    },
+    {
+     "id": "mec-5-project-management-integration",
+     "title": "Integration and project management",
+     "why": "Most mechatronic projects fail at the interfaces between disciplines, so planning and documentation matter.",
+     "hours": 3,
+     "prerequisites": [
+      "mec-5-digital-twin-testing"
+     ],
+     "objectives": [
+      "Define interfaces between parts",
+      "Plan integration steps and tests",
+      "Write documentation that others can use"
+     ],
+     "topics": [
+      "Interface",
+      "Integration",
+      "Bill of materials"
+     ],
+     "terms": [
+      {
+       "term": "Interface",
+       "meaning": "The agreed connection between two parts, with signals, units and limits."
+      },
+      {
+       "term": "Integration",
+       "meaning": "Joining parts and testing that they work together."
+      },
+      {
+       "term": "Bill of materials",
+       "meaning": "The list of all parts with quantities."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Write down every interface: the connector, the voltage, the signal type, the timing and the units. Integrate in small steps and test after each, starting with the power, then one actuator, then sensors, then control. Keep a bill of materials, wiring diagrams, parameters and the test results under version control. A short risk register lists what could go wrong and who acts, and a schedule with margin avoids the usual overrun."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks interfaces for mismatched voltage or units. Change the values in the integration and project management sample and run it again to see how the result moves."
+       ],
+       "code": "interfaces = [(\"controller out\", \"5V PWM\", \"driver in\", \"3.3V logic\"), (\"encoder\", \"5V quadrature\", \"controller in\", \"3.3V logic\"), (\"driver\", \"12V\", \"motor\", \"12V\"), (\"sensor\", \"0-10V\", \"ADC\", \"0-3.3V\")]\nfor a, va, b, vb in interfaces: print(f\"{a:14} -> {b:14}\", \"ok\" if va.split(\"V\")[0] == vb.split(\"V\")[0] or va == vb else f\"MISMATCH ({va} vs {vb}): add level shifting or a divider\")",
+       "lang": "python",
+       "output": "controller out -> driver in      MISMATCH (5V PWM vs 3.3V logic): add level shifting or a divider\nencoder        -> controller in  MISMATCH (5V quadrature vs 3.3V logic): add level shifting or a divider\ndriver         -> motor          ok\nsensor         -> ADC            MISMATCH (0-10V vs 0-3.3V): add level shifting or a divider"
+      }
+     ],
+     "example": "A project connects a 5 V sensor to a 3.3 V input, which damages the controller in the first test.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise technical documents"
+      },
+      {
+       "id": "fe-mechanical-spec",
+       "use": "See the exam topics for mechanical engineers"
+      },
+      {
+       "id": "fe-other-spec",
+       "use": "See the topics for other disciplines"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "mec-5-3-e1",
+       "task": "Write an interface table for your own project with at least eight signals and their limits.",
+       "check": "Mismatches are marked."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "skills": [
+      "Integration",
+      "Documentation"
+     ],
+     "assessment": [
+      {
+       "id": "mec-5-3-q1",
+       "kind": "number",
+       "prompt": "A schedule of 10 weeks with 30 percent margin is how many weeks?",
+       "answer": 13,
+       "tolerance": 0,
+       "why": "Add the margin. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "mec-5-3-q2",
+       "kind": "choice",
+       "prompt": "Where do projects usually fail?",
+       "options": [
+        "In the name",
+        "In the font in most cases under normal conditions",
+        "At interfaces between disciplines"
+       ],
+       "answer": 2,
+       "why": "Parts built by different people meet there."
+      },
+      {
+       "id": "mec-5-3-q3",
+       "kind": "choice",
+       "prompt": "What should be under version control?",
+       "options": [
+        "Nothing",
+        "Code, parameters and documents",
+        "Only the case in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "They change and must be tracked."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "mec-p5-mechatronics-capstone",
+     "title": "A complete mechatronic machine design with simulation and a safety case",
+     "hours": 12,
+     "problem": "Design a small automated machine such as a pick-and-place unit: requirements, motor and gear selection, a model and controller, a state machine with a safe stop, a power and thermal budget, a risk assessment, a simulated test with faults and a documented bill of materials.",
+     "useCase": "It is the capstone that joins mechanics, electronics, control and software.",
+     "skills": [
+      "Integration",
+      "Safety",
+      "Simulation"
+     ],
+     "toolIds": [
+      "python",
+      "freecad"
+     ],
+     "materials": "Python and FreeCAD.",
+     "requires": [
+      "mec-5-project-management-integration"
+     ],
+     "steps": [
+      {
+       "title": "Write the requirements",
+       "detail": "Speed, accuracy, load, safety and cost."
+      },
+      {
+       "title": "Select the components",
+       "detail": "Motor, gearbox, sensors and driver with calculations."
+      },
+      {
+       "title": "Model and control",
+       "detail": "A simulation with a tuned controller and an estimator."
+      },
+      {
+       "title": "Design the machine logic",
+       "detail": "States, interlocks and a safe stop."
+      },
+      {
+       "title": "Check power and heat",
+       "detail": "RMS currents, temperature rise and the supply size."
+      },
+      {
+       "title": "Test and document",
+       "detail": "Fault injection, risk table, interface list and bill of materials."
+      }
+     ],
+     "deliverables": [
+      "The design package",
+      "The simulation results",
+      "The safety and test documents"
+     ],
+     "expected": "Requirements are met in simulation, faults lead to a safe state and every calculation can be checked.",
+     "rubric": [
+      {
+       "criterion": "Requirements met in simulation",
+       "weight": 25,
+       "full": "Data shown."
+      },
+      {
+       "criterion": "Component selection justified",
+       "weight": 25,
+       "full": "Margins stated."
+      },
+      {
+       "criterion": "Safety case is credible",
+       "weight": 25,
+       "full": "Hazards and measures."
+      },
+      {
+       "criterion": "Documentation is complete",
+       "weight": 25,
+       "full": "Interfaces and BOM."
+      }
+     ],
+     "mistakes": [
+      "No margins",
+      "No test of the fault path"
+     ],
+     "extensions": [
+      "Build a prototype"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the package without private data.",
+     "interview": "Explain your riskiest assumption."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Mechatronics engineer",
+   "stage": "entry",
+   "does": "Designs and integrates machines with sensors, actuators and control software. Reachable after the Advanced level.",
+   "skills": [
+    "Control",
+    "Sensors",
+    "Actuators",
+    "Embedded C"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How would you choose a motor for a given load?",
+    "How do you tune a PID controller?"
+   ]
+  },
+  {
+   "title": "Automation engineer",
+   "stage": "entry",
+   "does": "Builds and commissions automated lines and machines. Reachable after the Advanced level.",
+   "skills": [
+    "PLC basics",
+    "Safety",
+    "Commissioning"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "What do you check before starting a machine for the first time?"
+   ]
+  },
+  {
+   "title": "Electromechanical designer",
+   "stage": "middle",
+   "does": "Designs the mechanical and electrical parts of a product together. Reachable after the Expert level.",
+   "skills": [
+    "CAD",
+    "Power budgets",
+    "Mechanical design"
+   ],
+   "toolIds": [
+    "freecad"
+   ],
+   "interview": [
+    "How do you check that a motor will not overheat?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Mechatronics work appears in manufacturing, vehicles, medical devices, consumer products and robotics. Employers value people who connect disciplines and can show a working system with a model, a controller and test results. Certificates such as the FE exam and CAD associate programmes show specific knowledge, and a professional registration depends on your country. Content here is written by an author, and no qualified engineer has reviewed it yet.",
+  "entryRoutes": [
+   "Publish a simulated and, if possible, a built machine with a model, controller and tests",
+   "Move from mechanical, electrical or software work and add the missing discipline",
+   "Join a robotics or student engineering team",
+   "Study engineering at a university and use this path for projects"
+  ],
+  "portfolio": [
+   "A motor control project with a model, PID tuning and step response plots",
+   "A mechanism design with torque and power calculations",
+   "A state machine and safety analysis for a small machine"
+  ],
+  "certifications": [
+   {
+    "name": "Fundamentals of Engineering (FE) exam",
+    "issuer": "NCEES",
+    "url": "https://ncees.org/exams/fe-exam/",
+    "note": "Shows graduate-level engineering fundamentals for licensing in the USA; the exam costs 225 US dollars according to the page."
+   },
+   {
+    "name": "Certified SOLIDWORKS Associate (CSWA)",
+    "issuer": "Dassault Systemes",
+    "note": "Shows CAD skills with SolidWorks. Named from general knowledge and not checked online; look at the issuer site before you pay."
+   },
+   {
+    "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+    "issuer": "The engineering council of the country",
+    "note": "National engineering registration. Named from general knowledge and not checked online; ask the engineering council of your country."
+   }
+  ]
+ },
+ "readiness": [
+  "I can choose a motor and gearbox from torque and speed needs",
+  "I can write a differential equation model of a motor and simulate it",
+  "I can compute forward kinematics of a two-link arm",
+  "I can tune a PID controller and explain overshoot and settling time",
+  "I can handle saturation and integrator windup",
+  "I can write a state machine for a machine with a safe stop",
+  "I can compute a power budget and a temperature rise",
+  "I can describe a risk assessment for a machine"
+ ],
+ "specializations": [
+  "Robotics",
+  "Industrial automation",
+  "Medical devices",
+  "Vehicles and drones"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 28
+ }
+}
