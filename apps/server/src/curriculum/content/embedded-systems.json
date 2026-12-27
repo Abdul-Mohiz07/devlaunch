@@ -1,0 +1,2557 @@
+{
+ "fieldId": "embedded-systems",
+ "edition": "compact",
+ "introduction": [
+  "Embedded software runs inside devices: thermostats, medical pumps, cars, sensors and toys. It has little memory, no operating system to hide behind, and it must often react within a fixed time, so careful, measured code matters more than clever code.",
+  "You learn C for hardware (bits, registers, volatile), inputs and outputs, timers and interrupts, serial buses, sensors, state machines, memory and the linker, power and battery life, real-time scheduling, watchdogs and updates, testing on a PC, and the workflow of a product. Samples are C programs that run on a PC with simulated registers, so you can test the logic without a board. A board is useful but not required."
+ ],
+ "whoFor": "Learners who want to write firmware, developers who work close to hardware, and electronics students who need a software base.",
+ "prerequisites": "Some programming experience. C is introduced from the first modules, and basic electronics helps.",
+ "start": "Begin with \"What is inside a microcontroller\". If you already know C, take the placement check and start at interrupts.",
+ "equipment": "A computer with 8 to 16 GB of memory, a C compiler and an editor. A low-cost board and a few sensors are helpful. Work with low voltages only, and never connect mains power to your projects.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You know what is inside a microcontroller and can use C for bits and registers.",
+   "modules": [
+    {
+     "id": "emb-0-mcu-inside",
+     "title": "What is inside a microcontroller",
+     "why": "A microcontroller is a small computer on one chip, and its limits shape every design decision.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Name the parts of a microcontroller",
+      "Compare flash, RAM and registers",
+      "Explain the clock and its role"
+     ],
+     "topics": [
+      "Flash",
+      "RAM",
+      "Peripheral"
+     ],
+     "terms": [
+      {
+       "term": "Flash",
+       "meaning": "Memory that keeps the program without power."
+      },
+      {
+       "term": "RAM",
+       "meaning": "Fast memory for variables that is lost without power."
+      },
+      {
+       "term": "Peripheral",
+       "meaning": "A hardware block such as a timer or a serial port."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A microcontroller has a processor, flash for the program, a little RAM for data and peripherals that handle timing and communication, all connected by buses. A typical small chip has 64 kilobytes of flash and 8 kilobytes of RAM, so you cannot use large libraries or waste memory. The clock sets the speed: at 16 MHz, one instruction takes about 62.5 nanoseconds."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program prints how long a loop takes at a given clock and how much memory a table uses."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\nint main(void) {\n    double clock_hz = 16e6, cycles = 4.0;\n    printf(\"instruction time: %.1f ns\\n\", 1e9 / clock_hz);\n    printf(\"loop of 1000 x %.0f cycles: %.2f ms\\n\", cycles, 1000 * cycles / clock_hz * 1e3);\n    uint16_t table[500];\n    printf(\"table of %zu entries uses %zu bytes of 8192\\n\", sizeof table / sizeof table[0], sizeof table);\n    return 0;\n}",
+       "lang": "c",
+       "output": "instruction time: 62.5 ns\nloop of 1000 x 4 cycles: 0.25 ms\ntable of 500 entries uses 1000 bytes of 8192"
+      }
+     ],
+     "example": "A project fails to fit because a developer stores a 12 KB table in RAM on a chip with 8 KB, and moving it to flash solves it.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "Read the reference of a small board"
+      },
+      {
+       "id": "aac-textbook",
+       "use": "Review the basics of digital electronics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-0-1-e1",
+       "task": "Compute how many bytes a table of 1,000 readings of 16 bits needs and say if it fits in 8 KB of RAM with 2 KB left for the rest.",
+       "check": "You give the answer in bytes."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Microcontroller basics",
+      "Memory limits"
+     ],
+     "assessment": [
+      {
+       "id": "emb-0-1-q1",
+       "kind": "number",
+       "prompt": "At 16 MHz, how many nanoseconds is one clock cycle?",
+       "answer": 62.5,
+       "tolerance": 0,
+       "why": "One over the frequency."
+      },
+      {
+       "id": "emb-0-1-q2",
+       "kind": "number",
+       "prompt": "A table of 500 entries of 2 bytes uses how many bytes?",
+       "answer": 1000,
+       "tolerance": 0,
+       "why": "Entries times size."
+      },
+      {
+       "id": "emb-0-1-q3",
+       "kind": "choice",
+       "prompt": "Where is the program stored?",
+       "options": [
+        "In flash",
+        "In a register",
+        "In RAM"
+       ],
+       "answer": 0,
+       "why": "Flash keeps it without power."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Bit operations in C.",
+     "replaces": [
+      "emb-m1"
+     ]
+    },
+    {
+     "id": "emb-0-c-bit-operations",
+     "title": "Bit operations in C",
+     "why": "Hardware registers are controlled by single bits, so setting, clearing and testing them is a daily skill.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-0-mcu-inside"
+     ],
+     "objectives": [
+      "Set, clear, toggle and test bits",
+      "Use masks and shifts",
+      "Pack and unpack fields"
+     ],
+     "topics": [
+      "Mask",
+      "Shift",
+      "Register"
+     ],
+     "terms": [
+      {
+       "term": "Mask",
+       "meaning": "A number with the bits of interest set."
+      },
+      {
+       "term": "Shift",
+       "meaning": "Moving bits left or right."
+      },
+      {
+       "term": "Register",
+       "meaning": "A hardware location that controls a peripheral."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "To set bit n, OR the value with one shifted left by n, to clear it AND with the inverted mask, and to toggle it XOR. A test is an AND with the mask. Use named constants for bit positions, and avoid magic numbers. Fields wider than one bit are read by shifting and masking, which is how you read a sensor status register."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program uses bit operations on a simulated control register. Change the values in the bit operations in c sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\n#define BIT(n) (1u << (n))\n#define EN BIT(0)\n#define IRQ BIT(3)\n#define MODE_SHIFT 4\n#define MODE_MASK (0x3u << MODE_SHIFT)\nint main(void) {\n    uint8_t reg = 0;\n    reg |= EN; reg |= IRQ;\n    reg = (uint8_t)((reg & ~MODE_MASK) | (2u << MODE_SHIFT));\n    printf(\"reg=0x%02X enabled=%d irq=%d mode=%u\\n\", reg, !!(reg & EN), !!(reg & IRQ), (reg & MODE_MASK) >> MODE_SHIFT);\n    reg &= (uint8_t)~IRQ; reg ^= EN;\n    printf(\"after clear and toggle: 0x%02X\\n\", reg);\n    return 0;\n}",
+       "lang": "c",
+       "output": "reg=0x29 enabled=1 irq=1 mode=2\nafter clear and toggle: 0x20"
+      }
+     ],
+     "example": "A driver writes a whole register to change one bit and wipes other settings, and a read-modify-write with masks fixes it.",
+     "resources": [
+      {
+       "id": "compiler-explorer",
+       "use": "See the assembly produced by bit operations"
+      },
+      {
+       "id": "ocw-computation-structures",
+       "use": "Review binary representation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-0-2-e1",
+       "task": "Write macros for a status register with a ready bit and a 3-bit error code and test them.",
+       "check": "You print the values before and after a change."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Bit manipulation",
+      "C macros"
+     ],
+     "assessment": [
+      {
+       "id": "emb-0-2-q1",
+       "kind": "number",
+       "prompt": "Setting bit 0 and bit 3 of a zero byte gives what decimal value?",
+       "answer": 9,
+       "tolerance": 0,
+       "why": "Bit 0 is 1 and bit 3 is 8."
+      },
+      {
+       "id": "emb-0-2-q2",
+       "kind": "choice",
+       "prompt": "What operation clears a bit?",
+       "options": [
+        "AND with the inverted mask",
+        "OR with the mask in most cases",
+        "Shift left"
+       ],
+       "answer": 0,
+       "why": "Zeroes remove the bit."
+      },
+      {
+       "id": "emb-0-2-q3",
+       "kind": "number",
+       "prompt": "What does 0x30 >> 4 give?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Shift right by four bits."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Volatile, pointers and fixed-width types."
+    },
+    {
+     "id": "emb-0-volatile-pointers-memory",
+     "title": "Volatile, pointers and fixed-width types",
+     "why": "The compiler assumes that memory only changes when your code changes it, and hardware breaks that assumption.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-0-c-bit-operations"
+     ],
+     "objectives": [
+      "Explain volatile",
+      "Use pointers to hardware addresses",
+      "Choose fixed-width integer types"
+     ],
+     "topics": [
+      "volatile",
+      "Memory-mapped register",
+      "Fixed-width type"
+     ],
+     "terms": [
+      {
+       "term": "volatile",
+       "meaning": "A keyword that tells the compiler a value can change without notice."
+      },
+      {
+       "term": "Memory-mapped register",
+       "meaning": "A register that is accessed like a variable at a fixed address."
+      },
+      {
+       "term": "Fixed-width type",
+       "meaning": "An integer type of known size such as uint16_t."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A status register can change at any moment, so the variable must be volatile, or the compiler may read it once and loop forever on the old value. Peripherals appear at fixed addresses and are accessed through volatile pointers. Use uint8_t, uint16_t and uint32_t, never plain int, because the size of int depends on the chip. A simulated register block lets you test such code on a PC."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program simulates a peripheral and polls its volatile status register. Change the values in the volatile, pointers and fixed-width types sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\ntypedef struct { volatile uint32_t status; volatile uint32_t data; } uart_t;\nstatic uart_t fake;                                   /* stands in for hardware at a fixed address */\n#define UART (&fake)\nstatic void hardware_tick(int t) { if (t == 3) { fake.data = 'A'; fake.status |= 1u; } }\nint main(void) {\n    int t = 0;\n    while (!(UART->status & 1u)) { hardware_tick(t++); }\n    printf(\"received '%c' after %d ticks, sizeof(uart_t)=%zu\\n\", (char)UART->data, t, sizeof(uart_t));\n    return 0;\n}",
+       "lang": "c",
+       "output": "received 'A' after 4 ticks, sizeof(uart_t)=8"
+      }
+     ],
+     "example": "A loop that waits for a flag works in debug builds and hangs in release builds, because the flag was not volatile and the compiler read it only once.",
+     "resources": [
+      {
+       "id": "compiler-explorer",
+       "use": "Compare the assembly with and without volatile"
+      },
+      {
+       "id": "embedded-rust",
+       "use": "See how another language models registers"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-0-3-e1",
+       "task": "Explain in two sentences what could go wrong with the polling loop above without volatile.",
+       "check": "You mention optimisation."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "volatile",
+      "Memory-mapped IO"
+     ],
+     "assessment": [
+      {
+       "id": "emb-0-3-q1",
+       "kind": "number",
+       "prompt": "A struct of two uint32_t values has how many bytes?",
+       "answer": 8,
+       "tolerance": 0,
+       "why": "Four bytes each."
+      },
+      {
+       "id": "emb-0-3-q2",
+       "kind": "choice",
+       "prompt": "Why is volatile needed for a status register?",
+       "options": [
+        "It saves RAM",
+        "It is faster in most cases under normal conditions",
+        "The value can change without code writing it"
+       ],
+       "answer": 2,
+       "why": "The compiler must reread it."
+      },
+      {
+       "id": "emb-0-3-q3",
+       "kind": "choice",
+       "prompt": "Which type has a known size?",
+       "options": [
+        "int in most cases",
+        "long",
+        "uint16_t"
+       ],
+       "answer": 2,
+       "why": "Fixed-width types are exact."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: GPIO, timers and PWM."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can use timers, interrupts and serial ports with correct calculations.",
+   "modules": [
+    {
+     "id": "emb-1-gpio-timers-pwm",
+     "title": "GPIO, timers and PWM",
+     "why": "Pins, timers and pulse-width modulation are the base of all control, and the settings come from arithmetic.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-0-volatile-pointers-memory"
+     ],
+     "objectives": [
+      "Configure a pin as input or output",
+      "Compute timer reload values",
+      "Compute a PWM duty cycle"
+     ],
+     "topics": [
+      "GPIO",
+      "Prescaler",
+      "Duty cycle"
+     ],
+     "terms": [
+      {
+       "term": "GPIO",
+       "meaning": "A general purpose pin that software can read or write."
+      },
+      {
+       "term": "Prescaler",
+       "meaning": "A divider that slows the clock of a timer."
+      },
+      {
+       "term": "Duty cycle",
+       "meaning": "The share of a period for which a signal is high."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A timer counts clock ticks, and with a prescaler of p at clock f it ticks f over p times per second. For a period of T seconds the reload value is T times the tick rate minus one. PWM varies the duty cycle to control brightness or motor speed: the compare value is the duty times the period in ticks. Choose the prescaler so that the reload value fits in the register."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program computes timer settings and checks the error. Change the values in the gpio, timers and pwm sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\n#include <math.h>\nint main(void) {\n    double f = 16e6; unsigned presc = 64; double target_hz = 1000;\n    double tick = f / presc;\n    unsigned reload = (unsigned)lround(tick / target_hz) - 1;\n    double actual = tick / (reload + 1);\n    printf(\"tick %.0f Hz, reload %u (fits 16 bit: %d), actual %.3f Hz, error %.3f %%\\n\", tick, reload, reload <= 65535, actual, (actual - target_hz) / target_hz * 100);\n    double duty = 0.35; unsigned cmp = (unsigned)lround(duty * (reload + 1));\n    printf(\"PWM compare for 35%%: %u of %u\\n\", cmp, reload + 1);\n    return 0;\n}",
+       "lang": "c",
+       "output": "tick 250000 Hz, reload 249 (fits 16 bit: 1), actual 1000.000 Hz, error 0.000 %\nPWM compare for 35%: 88 of 250"
+      }
+     ],
+     "example": "A motor controller runs rough because the PWM frequency is in the audible range, and a different prescaler moves it to 20 kHz.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "See the timer and PWM reference"
+      },
+      {
+       "id": "platformio",
+       "use": "Use a build system for several boards"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-1-1-e1",
+       "task": "Choose the prescaler and reload value for a 50 Hz servo signal on a 16 MHz clock with a 16-bit timer.",
+       "check": "You report the error."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "arduino-ide"
+     ],
+     "skills": [
+      "Timers",
+      "PWM"
+     ],
+     "assessment": [
+      {
+       "id": "emb-1-1-q1",
+       "kind": "number",
+       "prompt": "16 MHz with a prescaler of 64 gives how many ticks per second?",
+       "answer": 250000,
+       "tolerance": 0,
+       "why": "Clock over prescaler."
+      },
+      {
+       "id": "emb-1-1-q2",
+       "kind": "number",
+       "prompt": "A 1 kHz period at 250 kHz tick has how many ticks?",
+       "answer": 250,
+       "tolerance": 0,
+       "why": "Tick rate over frequency."
+      },
+      {
+       "id": "emb-1-1-q3",
+       "kind": "number",
+       "prompt": "A 20 percent duty on 250 ticks has a compare value of what?",
+       "answer": 50,
+       "tolerance": 0,
+       "why": "Duty times the period."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Interrupts and rules for service routines."
+    },
+    {
+     "id": "emb-1-interrupts-isr",
+     "title": "Interrupts and rules for service routines",
+     "why": "Interrupts let hardware call your code at once, and they come with strict rules.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-1-gpio-timers-pwm"
+     ],
+     "objectives": [
+      "Explain interrupt flow and latency",
+      "Keep service routines short",
+      "Share data safely with the main loop"
+     ],
+     "topics": [
+      "ISR",
+      "Latency",
+      "Race condition"
+     ],
+     "terms": [
+      {
+       "term": "ISR",
+       "meaning": "Interrupt service routine, code that runs when an interrupt happens."
+      },
+      {
+       "term": "Latency",
+       "meaning": "The time from the event to the first instruction of the routine."
+      },
+      {
+       "term": "Race condition",
+       "meaning": "A fault that depends on the timing of two parts of a program."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "When an interrupt occurs, the processor saves its state and runs the routine, so the routine should only set a flag, store a value or push to a queue, and leave the work for the main loop. Shared variables must be volatile, and multi-byte values need protection, because an interrupt in the middle of a read can give half old and half new data. A safe pattern is a ring buffer with one writer and one reader."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program shows a ring buffer filled by a simulated ISR and read by the main loop. Change the values in the interrupts and rules for service routines sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\n#define N 8\nstatic volatile uint8_t buf[N]; static volatile uint8_t head, tail;\nstatic void isr_put(uint8_t v) { uint8_t next = (head + 1) % N; if (next != tail) { buf[head] = v; head = next; } }\nstatic int main_get(int *v) { if (tail == head) return 0; *v = buf[tail]; tail = (tail + 1) % N; return 1; }\nint main(void) {\n    for (int i = 10; i < 14; i++) isr_put((uint8_t)i);\n    int v, sum = 0, n = 0;\n    while (main_get(&v)) { sum += v; n++; }\n    printf(\"read %d values, sum %d, buffer empty: %d\\n\", n, sum, tail == head);\n    return 0;\n}",
+       "lang": "c",
+       "output": "read 4 values, sum 46, buffer empty: 1"
+      }
+     ],
+     "example": "A control loop reads a timestamp that an interrupt updates, and once in a while it sees a time that jumps backwards, because the read was not protected.",
+     "resources": [
+      {
+       "id": "quantum-leaps",
+       "use": "Study event-driven design lessons"
+      },
+      {
+       "id": "freertos-book",
+       "use": "Read about interrupts in a real-time system"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-1-2-e1",
+       "task": "List three things that a service routine must not do and say why for each.",
+       "check": "One of them is a long wait."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Interrupts",
+      "Concurrency"
+     ],
+     "assessment": [
+      {
+       "id": "emb-1-2-q1",
+       "kind": "number",
+       "prompt": "A ring buffer of size 8 holds at most how many items with the full/empty rule used?",
+       "answer": 7,
+       "tolerance": 0,
+       "why": "One slot stays empty."
+      },
+      {
+       "id": "emb-1-2-q2",
+       "kind": "choice",
+       "prompt": "What should an ISR do?",
+       "options": [
+        "Wait for a button",
+        "Run long calculations in most cases under normal conditions",
+        "Set a flag or store data and return"
+       ],
+       "answer": 2,
+       "why": "Short routines keep latency low."
+      },
+      {
+       "id": "emb-1-2-q3",
+       "kind": "choice",
+       "prompt": "Why can a 32-bit variable be read wrongly on an 8-bit chip?",
+       "options": [
+        "It is too big in most cases under normal conditions",
+        "It is signed",
+        "The read takes several instructions"
+       ],
+       "answer": 2,
+       "why": "An interrupt can occur between the parts."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Serial communication with UART."
+    },
+    {
+     "id": "emb-1-uart-serial",
+     "title": "Serial communication with UART",
+     "why": "Serial ports are the first way to talk to a board, and the baud rate and framing must match on both sides.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-1-interrupts-isr"
+     ],
+     "objectives": [
+      "Compute baud rate and byte time",
+      "Describe framing",
+      "Write a safe line reader"
+     ],
+     "topics": [
+      "Baud rate",
+      "Frame",
+      "Buffer overflow"
+     ],
+     "terms": [
+      {
+       "term": "Baud rate",
+       "meaning": "The number of symbols per second on a serial line."
+      },
+      {
+       "term": "Frame",
+       "meaning": "A start bit, data bits and a stop bit that form one byte."
+      },
+      {
+       "term": "Buffer overflow",
+       "meaning": "Writing past the end of a buffer."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A common frame has one start bit, eight data bits and one stop bit, so ten bits per byte. At 115,200 baud a byte takes about 87 microseconds and the line carries about 11,520 bytes per second. Receive data into a buffer with a size limit, because a long message without a line end can overflow it. The clock error between the two sides must be below about two percent."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program parses lines from a byte stream with a size limit. Change the values in the serial communication with uart sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <string.h>\n#define LINE_MAX_LEN 16\nstatic char line[LINE_MAX_LEN]; static size_t len; static int overflowed;\nstatic void on_byte(char b) {\n    if (b == '\\n') { line[len] = 0; printf(\"line: '%s'%s\\n\", line, overflowed ? \" (was truncated)\" : \"\"); len = 0; overflowed = 0; return; }\n    if (len < LINE_MAX_LEN - 1) line[len++] = b; else overflowed = 1;\n}\nint main(void) {\n    const char *stream = \"T=21.5\\nHUM=40\\nTHIS LINE IS FAR TOO LONG FOR THE BUFFER\\nOK\\n\";\n    for (const char *p = stream; *p; p++) on_byte(*p);\n    double baud = 115200; printf(\"byte time %.1f us, bytes per s %.0f\\n\", 10 / baud * 1e6, baud / 10);\n    return 0;\n}",
+       "lang": "c",
+       "output": "line: 'T=21.5'\nline: 'HUM=40'\nline: 'THIS LINE IS FA' (was truncated)\nline: 'OK'\nbyte time 86.8 us, bytes per s 11520"
+      }
+     ],
+     "example": "A device crashes when a terminal sends a line of 300 characters into a 64-byte buffer, and a length check fixes it.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "Read the serial reference"
+      },
+      {
+       "id": "esp-idf",
+       "use": "See the UART driver guide"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-1-3-e1",
+       "task": "Compute the time to send a 64-byte message at 9,600 baud and decide if a 10 ms deadline can be met.",
+       "check": "You show the calculation."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "arduino-ide"
+     ],
+     "skills": [
+      "UART",
+      "Safe input handling"
+     ],
+     "assessment": [
+      {
+       "id": "emb-1-3-q1",
+       "kind": "number",
+       "prompt": "At 115,200 baud with 10 bits per byte, how many bytes per second?",
+       "answer": 11520,
+       "tolerance": 0,
+       "why": "Baud over bits per byte."
+      },
+      {
+       "id": "emb-1-3-q2",
+       "kind": "number",
+       "prompt": "How many bits does one 8N1 frame have?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Start, data and stop."
+      },
+      {
+       "id": "emb-1-3-q3",
+       "kind": "choice",
+       "prompt": "Why limit the line buffer size?",
+       "options": [
+        "A long line could overflow it",
+        "It makes the line faster in most cases",
+        "It saves colours"
+       ],
+       "answer": 0,
+       "why": "Overflow corrupts memory."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: ADC readings and sensor scaling.",
+     "replaces": [
+      "emb-m1"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "emb-p1-host-tested-blinker",
+     "title": "A timer-driven LED controller with host tests",
+     "hours": 12,
+     "problem": "Write a timer and PWM calculation module and a serial command parser in C, test both on a PC with simulated registers, and document the timing numbers.",
+     "useCase": "It is the first firmware sample that proves testing without hardware.",
+     "skills": [
+      "C",
+      "Timers",
+      "Testing"
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "materials": "A C compiler and an editor.",
+     "requires": [
+      "emb-1-uart-serial"
+     ],
+     "steps": [
+      {
+       "title": "Define the requirements",
+       "detail": "Blink rate, brightness steps and the serial commands."
+      },
+      {
+       "title": "Write the timing module",
+       "detail": "Reload and compare values with a range check."
+      },
+      {
+       "title": "Write the parser",
+       "detail": "Bounded line buffer and command handling."
+      },
+      {
+       "title": "Write the host tests",
+       "detail": "Table-driven tests with expected values."
+      },
+      {
+       "title": "Simulate the registers",
+       "detail": "A fake register block for the module."
+      },
+      {
+       "title": "Document the numbers",
+       "detail": "Clock, prescaler, error and the memory used."
+      }
+     ],
+     "deliverables": [
+      "The C source",
+      "The test output",
+      "The timing note"
+     ],
+     "expected": "All tests pass on a PC and the note explains each number.",
+     "rubric": [
+      {
+       "criterion": "Timing is correct",
+       "weight": 30,
+       "full": "Error stated."
+      },
+      {
+       "criterion": "Parser is safe",
+       "weight": 25,
+       "full": "No overflow."
+      },
+      {
+       "criterion": "Tests are meaningful",
+       "weight": 25,
+       "full": "Table-driven."
+      },
+      {
+       "criterion": "Documentation is clear",
+       "weight": 20,
+       "full": "Numbers explained."
+      }
+     ],
+     "mistakes": [
+      "Unbounded buffers",
+      "Tests that need hardware"
+     ],
+     "extensions": [
+      "Add a second timer channel"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain how you test code without a board."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can read sensors over buses and structure code with state machines.",
+   "modules": [
+    {
+     "id": "emb-2-adc-sensor-scaling",
+     "title": "ADC readings and sensor scaling",
+     "why": "A raw reading is a number of steps, and turning it into units needs scaling, calibration and filtering.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-1-uart-serial"
+     ],
+     "objectives": [
+      "Convert counts to volts and units",
+      "Apply a linear calibration",
+      "Smooth readings with a simple filter"
+     ],
+     "topics": [
+      "Count",
+      "Calibration",
+      "Moving average"
+     ],
+     "terms": [
+      {
+       "term": "Count",
+       "meaning": "The raw number from the converter."
+      },
+      {
+       "term": "Calibration",
+       "meaning": "Adjusting values using known reference points."
+      },
+      {
+       "term": "Moving average",
+       "meaning": "The average of the last few readings."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An ADC returns a count between zero and two to the power n minus one, and the voltage is the count times the reference divided by the number of steps. A sensor datasheet gives the relation between voltage and unit, for example 10 millivolts per degree with an offset. Use integer arithmetic where possible to save time and space, and smooth noisy readings with a moving average or an exponential filter."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program converts counts to temperature with integer maths and filters them. Change the values in the adc readings and sensor scaling sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\nint main(void) {\n    const uint16_t counts[] = {512, 515, 509, 700, 513, 511};       /* 700 is a spike */\n    int32_t ema = counts[0] * 16;\n    for (unsigned i = 0; i < sizeof counts / sizeof counts[0]; i++) {\n        ema += (counts[i] * 16 - ema) / 4;                       /* alpha 1/4, fixed point */\n        int32_t mv = (int32_t)(ema / 16) * 3300 / 1023;\n        int32_t tenths = (mv - 500) ;                           /* 10 mV per degree, 500 mV at 0 C: tenths of a degree */\n        printf(\"count %3u filtered %4d -> %4d mV -> %d.%d C\\n\", counts[i], (int)(ema / 16), (int)mv, (int)(tenths / 10), (int)((tenths < 0 ? -tenths : tenths) % 10));\n    }\n    return 0;\n}",
+       "lang": "c",
+       "output": "count 512 filtered  512 -> 1651 mV -> 115.1 C\ncount 515 filtered  512 -> 1651 mV -> 115.1 C\ncount 509 filtered  511 -> 1648 mV -> 114.8 C\ncount 700 filtered  558 -> 1800 mV -> 130.0 C\ncount 513 filtered  547 -> 1764 mV -> 126.4 C\ncount 511 filtered  538 -> 1735 mV -> 123.5 C"
+      }
+     ],
+     "example": "A temperature display jumps by 20 degrees when a motor starts, and a median filter hides the spikes.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "See analogRead and the reference voltage"
+      },
+      {
+       "id": "edge-impulse",
+       "use": "See sensor data preparation ideas"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-2-1-e1",
+       "task": "Calibrate a sensor at two known points and compute the slope and offset for your own numbers.",
+       "check": "You check the error at a third point."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "python"
+     ],
+     "skills": [
+      "ADC scaling",
+      "Filtering"
+     ],
+     "assessment": [
+      {
+       "id": "emb-2-1-q1",
+       "kind": "number",
+       "prompt": "A 10-bit ADC at count 512 and a 3.3 V reference reads about how many mV (round)?",
+       "answer": 1652,
+       "tolerance": 1,
+       "why": "Count times reference over steps."
+      },
+      {
+       "id": "emb-2-1-q2",
+       "kind": "choice",
+       "prompt": "Why use a filter?",
+       "options": [
+        "To save power",
+        "To add noise in most cases under normal conditions",
+        "To reduce noise and spikes"
+       ],
+       "answer": 2,
+       "why": "Readings fluctuate."
+      },
+      {
+       "id": "emb-2-1-q3",
+       "kind": "choice",
+       "prompt": "What does calibration use?",
+       "options": [
+        "Random values in most cases",
+        "Known reference points",
+        "The colour"
+       ],
+       "answer": 1,
+       "why": "It fixes the scale and offset."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: I2C and SPI drivers."
+    },
+    {
+     "id": "emb-2-i2c-spi-drivers",
+     "title": "I2C and SPI drivers",
+     "why": "Most sensors use I2C or SPI, and a driver that hides the bus makes code testable.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-2-adc-sensor-scaling"
+     ],
+     "objectives": [
+      "Compare I2C and SPI",
+      "Write a driver with a bus interface",
+      "Test a driver with a fake bus"
+     ],
+     "topics": [
+      "I2C",
+      "SPI",
+      "Bus abstraction"
+     ],
+     "terms": [
+      {
+       "term": "I2C",
+       "meaning": "A two-wire bus where devices have addresses."
+      },
+      {
+       "term": "SPI",
+       "meaning": "A four-wire bus with a chip select for each device."
+      },
+      {
+       "term": "Bus abstraction",
+       "meaning": "An interface that separates a driver from the real hardware."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "I2C uses two lines and addresses, which saves pins and is slower, and SPI uses a clock, data lines and one select line per device, which costs pins and is faster. A good driver calls functions such as read register and write register through a table of functions, so on a PC you can supply a fake bus that returns known values. Then you can test conversion code and error handling without hardware."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program tests a sensor driver with a fake I2C bus. Change the values in the i2c and spi drivers sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\ntypedef struct { int (*read)(uint8_t addr, uint8_t reg, uint8_t *buf, int n); } bus_t;\nstatic int fake_read(uint8_t addr, uint8_t reg, uint8_t *buf, int n) {\n    if (addr != 0x48) return -1;                                   /* device not found */\n    if (reg == 0x00 && n == 2) { buf[0] = 0x19; buf[1] = 0x80; return 0; }   /* 25.5 C: 0x1980 */\n    return -2;\n}\nstatic int read_temp_tenths(const bus_t *b, uint8_t addr, int *out) {\n    uint8_t d[2]; int r = b->read(addr, 0x00, d, 2); if (r) return r;\n    int16_t raw = (int16_t)((d[0] << 8) | d[1]);\n    *out = (raw >> 8) * 10 + ((raw & 0xFF) * 10) / 256;\n    return 0;\n}\nint main(void) {\n    bus_t bus = { fake_read }; int t;\n    printf(\"ok: %d tenths, status %d\\n\", (read_temp_tenths(&bus, 0x48, &t), t), read_temp_tenths(&bus, 0x48, &t));\n    printf(\"wrong address status: %d\\n\", read_temp_tenths(&bus, 0x49, &t));\n    return 0;\n}",
+       "lang": "c",
+       "output": "ok: 255 tenths, status 0\nwrong address status: -1"
+      }
+     ],
+     "example": "A sensor driver is tested against a fake bus that returns error codes, and a missing check is found before the board is built.",
+     "resources": [
+      {
+       "id": "platformio",
+       "use": "Organise drivers and tests in a project"
+      },
+      {
+       "id": "esp-idf",
+       "use": "See driver APIs for buses"
+      },
+      {
+       "id": "zephyr-docs",
+       "use": "See a device model with buses"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-2-2-e1",
+       "task": "Add a test for a bus that returns an error in the middle of a transfer and handle it in the driver.",
+       "check": "The driver returns an error code and not garbage."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "I2C and SPI",
+      "Driver design"
+     ],
+     "assessment": [
+      {
+       "id": "emb-2-2-q1",
+       "kind": "number",
+       "prompt": "A device at 7-bit address 0x48 equals which decimal address?",
+       "answer": 72,
+       "tolerance": 0,
+       "why": "Convert from hex."
+      },
+      {
+       "id": "emb-2-2-q2",
+       "kind": "choice",
+       "prompt": "Which bus needs one select line per device?",
+       "options": [
+        "SPI",
+        "I2C",
+        "UART"
+       ],
+       "answer": 0,
+       "why": "SPI uses chip select lines."
+      },
+      {
+       "id": "emb-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why use a bus interface?",
+       "options": [
+        "It uses less RAM",
+        "The driver can be tested on a PC",
+        "It is shorter in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "A fake bus replaces hardware."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: State machines.",
+     "replaces": [
+      "emb-m2"
+     ]
+    },
+    {
+     "id": "emb-2-state-machines",
+     "title": "State machines",
+     "why": "A device that reacts to events is a state machine, and writing it as one makes the behaviour clear and testable.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-2-i2c-spi-drivers"
+     ],
+     "objectives": [
+      "Describe states, events and transitions",
+      "Implement a table-driven machine",
+      "Test every transition"
+     ],
+     "topics": [
+      "State",
+      "Event",
+      "Transition"
+     ],
+     "terms": [
+      {
+       "term": "State",
+       "meaning": "A condition in which a device waits for events."
+      },
+      {
+       "term": "Event",
+       "meaning": "A trigger such as a button press or a timeout."
+      },
+      {
+       "term": "Transition",
+       "meaning": "A change from one state to another."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "List the states and the events, and for each pair decide the next state and the action. A table makes missing cases visible, and a test can walk through every row. Add timeouts as events, and a default for unexpected events, which is often an error state. Such machines are easy to draw, review and test, unlike nested conditions."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program runs a door lock machine through a sequence of events. Change the values in the state machines sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\ntypedef enum { LOCKED, OPENING, OPEN, ALARM, N_STATES } state_t;\ntypedef enum { E_KEY_OK, E_KEY_BAD, E_TIMEOUT, E_CLOSE, N_EVENTS } event_t;\nstatic const state_t next[N_STATES][N_EVENTS] = {\n    /* LOCKED    */ { OPENING, ALARM, LOCKED, LOCKED },\n    /* OPENING */ { OPEN, ALARM, LOCKED, OPENING },\n    /* OPEN      */ { OPEN, OPEN, LOCKED, LOCKED },\n    /* ALARM     */ { ALARM, ALARM, LOCKED, ALARM },\n};\nstatic const char *name[] = {\"LOCKED\", \"OPENING\", \"OPEN\", \"ALARM\"};\nint main(void) {\n    event_t seq[] = { E_KEY_OK, E_KEY_OK, E_CLOSE, E_KEY_BAD, E_TIMEOUT };\n    state_t s = LOCKED;\n    for (unsigned i = 0; i < sizeof seq / sizeof seq[0]; i++) { state_t n = next[s][seq[i]]; printf(\"%s --%d--> %s\\n\", name[s], (int)seq[i], name[n]); s = n; }\n    printf(\"table cells: %d\\n\", N_STATES * N_EVENTS);\n    return 0;\n}",
+       "lang": "c",
+       "output": "LOCKED --0--> OPENING\nOPENING --0--> OPEN\nOPEN --3--> LOCKED\nLOCKED --1--> ALARM\nALARM --2--> LOCKED\ntable cells: 16"
+      }
+     ],
+     "example": "A device hangs when a button is pressed during a firmware update, because the nested conditions did not cover that case, and a table would have shown the gap.",
+     "resources": [
+      {
+       "id": "quantum-leaps",
+       "use": "Study state machine lessons"
+      },
+      {
+       "id": "nand2tetris",
+       "use": "See state in hardware design"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-2-3-e1",
+       "task": "Draw a state diagram for a coffee machine with four states and write the table.",
+       "check": "Every cell has a value."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "State machines",
+      "Behaviour design"
+     ],
+     "assessment": [
+      {
+       "id": "emb-2-3-q1",
+       "kind": "number",
+       "prompt": "A machine has 4 states and 4 events. How many table cells exist?",
+       "answer": 16,
+       "tolerance": 0,
+       "why": "States times events."
+      },
+      {
+       "id": "emb-2-3-q2",
+       "kind": "choice",
+       "prompt": "What does a table make visible?",
+       "options": [
+        "Missing cases",
+        "Speed",
+        "Colours in most cases"
+       ],
+       "answer": 0,
+       "why": "Empty cells stand out."
+      },
+      {
+       "id": "emb-2-3-q3",
+       "kind": "choice",
+       "prompt": "What is a good default for an unexpected event?",
+       "options": [
+        "Reboot always",
+        "Ignore it silently in most cases",
+        "A safe or error state"
+       ],
+       "answer": 2,
+       "why": "Unexpected input needs a defined result."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Debugging and reading schematics."
+    }
+   ],
+   "projects": [
+    {
+     "id": "emb-p2-sensor-node-firmware",
+     "title": "A sensor node firmware core with drivers and a state machine, tested on a PC",
+     "hours": 12,
+     "problem": "Write the firmware core of a sensor node: an ADC reading and scaling module, an I2C driver with a fake bus, a state machine for sampling and reporting, and host tests for every transition.",
+     "useCase": "It shows that you can structure firmware so that it can be tested.",
+     "skills": [
+      "Drivers",
+      "State machines",
+      "Testing"
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "materials": "A C compiler.",
+     "requires": [
+      "emb-2-state-machines"
+     ],
+     "steps": [
+      {
+       "title": "Specify the node",
+       "detail": "Sampling period, reporting rule and error handling."
+      },
+      {
+       "title": "Write the ADC module",
+       "detail": "Scaling, calibration and a filter."
+      },
+      {
+       "title": "Write the I2C driver",
+       "detail": "A bus interface and a fake bus."
+      },
+      {
+       "title": "Write the state machine",
+       "detail": "Table with timeouts and an error state."
+      },
+      {
+       "title": "Write the tests",
+       "detail": "Every transition and every bus error."
+      },
+      {
+       "title": "Measure resources",
+       "detail": "Report the size of the code and data and the worst-case time per cycle."
+      }
+     ],
+     "deliverables": [
+      "The source files",
+      "The test report",
+      "The resource note"
+     ],
+     "expected": "All transitions are tested, bus errors are handled and the resource numbers are stated.",
+     "rubric": [
+      {
+       "criterion": "Drivers are testable",
+       "weight": 30,
+       "full": "Fake bus."
+      },
+      {
+       "criterion": "State machine is complete",
+       "weight": 25,
+       "full": "No empty cells."
+      },
+      {
+       "criterion": "Error handling is shown",
+       "weight": 25,
+       "full": "Bus errors tested."
+      },
+      {
+       "criterion": "Resource note is honest",
+       "weight": 20,
+       "full": "Measured."
+      }
+     ],
+     "mistakes": [
+      "Hardware-only testing",
+      "Ignoring bus errors"
+     ],
+     "extensions": [
+      "Add a low-power state"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and report.",
+     "interview": "Explain how a bus error travels through your code."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can debug, budget memory and power, and read hardware documents.",
+   "modules": [
+    {
+     "id": "emb-3-debugging-schematics",
+     "title": "Debugging and reading schematics",
+     "why": "Most bugs sit between hardware and software, so you must read both and measure.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-2-state-machines"
+     ],
+     "objectives": [
+      "Use a systematic debugging order",
+      "Read a schematic and a data sheet",
+      "Use logs, assertions and test pins"
+     ],
+     "topics": [
+      "Assertion",
+      "Test pin",
+      "Debug probe"
+     ],
+     "terms": [
+      {
+       "term": "Assertion",
+       "meaning": "A check that stops the program when something impossible happens."
+      },
+      {
+       "term": "Test pin",
+       "meaning": "A pin that you toggle to measure timing."
+      },
+      {
+       "term": "Debug probe",
+       "meaning": "A tool that connects the computer to the chip."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start with power, clock and reset, then pins and buses, then software, and change one thing at a time. Read the schematic to see which pin is connected to what, which pull-ups exist and which voltage the part expects, and compare with the data sheet limits. A pin that you set high at the start of a routine and low at the end shows its duration on an oscilloscope, which is often the quickest way to measure timing."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program checks a pin table against the schematic. Change the values in the debugging and reading schematics sample and run it again to see how the result moves."
+       ],
+       "code": "schematic = {\"PA0\": \"button\", \"PA1\": \"led\", \"PB6\": \"i2c_scl\", \"PB7\": \"i2c_sda\", \"PA9\": \"uart_tx\"}\nfirmware = {\"PA0\": \"button\", \"PA1\": \"uart_tx\", \"PB6\": \"i2c_scl\", \"PB7\": \"i2c_sda\"}\nfor pin in sorted(set(schematic) | set(firmware)):\n    s, f = schematic.get(pin), firmware.get(pin)\n    print(pin, \"ok\" if s == f else f\"MISMATCH schematic={s} firmware={f}\")",
+       "lang": "python",
+       "output": "PA0 ok\nPA1 MISMATCH schematic=led firmware=uart_tx\nPA9 MISMATCH schematic=uart_tx firmware=None\nPB6 ok\nPB7 ok"
+      }
+     ],
+     "example": "A serial output stays silent because the firmware uses a pin that the schematic connects to an LED.",
+     "resources": [
+      {
+       "id": "kicad-docs",
+       "use": "Read the schematic editor guide"
+      },
+      {
+       "id": "ocw-circuits",
+       "use": "Review circuit reading"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-3-1-e1",
+       "task": "Write the debugging order for a board that prints nothing on the serial port.",
+       "check": "It starts with power."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Debugging",
+      "Schematic reading"
+     ],
+     "assessment": [
+      {
+       "id": "emb-3-1-q1",
+       "kind": "number",
+       "prompt": "A routine takes 40 microseconds and runs every 1 ms. What share of time is it in percent?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Duration over period."
+      },
+      {
+       "id": "emb-3-1-q2",
+       "kind": "choice",
+       "prompt": "What do you check first on a dead board?",
+       "options": [
+        "Power, clock and reset",
+        "The font",
+        "The colour of the code"
+       ],
+       "answer": 0,
+       "why": "Basics fail most often."
+      },
+      {
+       "id": "emb-3-1-q3",
+       "kind": "choice",
+       "prompt": "What does a test pin show?",
+       "options": [
+        "The duration of a routine",
+        "The price",
+        "The code size in most cases"
+       ],
+       "answer": 0,
+       "why": "Its width on a scope."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The memory map and the linker."
+    },
+    {
+     "id": "emb-3-memory-map-linker",
+     "title": "The memory map and the linker",
+     "why": "The linker decides where code and data live, and the map file tells you how much room is left.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-3-debugging-schematics"
+     ],
+     "objectives": [
+      "Read sections of a map file",
+      "Compute stack and heap budgets",
+      "Avoid dynamic allocation"
+     ],
+     "topics": [
+      "Section",
+      "Stack",
+      "Heap"
+     ],
+     "terms": [
+      {
+       "term": "Section",
+       "meaning": "A group of code or data, such as text, data and bss."
+      },
+      {
+       "term": "Stack",
+       "meaning": "Memory for function calls and local variables."
+      },
+      {
+       "term": "Heap",
+       "meaning": "Memory for dynamic allocation."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Code goes to flash, initialised data is copied from flash to RAM at start, and uninitialised data is zeroed, so RAM use is data plus bss plus stack plus heap. Dynamic allocation can fail or fragment memory after months of use, so many embedded projects allocate everything statically. Estimate the stack from the deepest call chain, add a margin and fill the stack with a pattern to find how much was used."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program computes a memory budget from section sizes. Change the values in the the memory map and the linker sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\nint main(void) {\n    int flash_total = 65536, ram_total = 8192;\n    int text = 41200, rodata = 6100, data = 380, bss = 2210, stack = 1024, heap = 0;\n    int flash_used = text + rodata + data;                          /* data is stored in flash too */\n    int ram_used = data + bss + stack + heap;\n    printf(\"flash: %d of %d (%.1f %%), free %d\\n\", flash_used, flash_total, 100.0 * flash_used / flash_total, flash_total - flash_used);\n    printf(\"ram:   %d of %d (%.1f %%), free %d\\n\", ram_used, ram_total, 100.0 * ram_used / ram_total, ram_total - ram_used);\n    return 0;\n}",
+       "lang": "c",
+       "output": "flash: 47680 of 65536 (72.8 %), free 17856\nram:   3614 of 8192 (44.1 %), free 4578"
+      }
+     ],
+     "example": "A device resets after three days because the heap fragments, and replacing dynamic allocation with fixed pools removes the failure.",
+     "resources": [
+      {
+       "id": "compiler-explorer",
+       "use": "See how code size changes with options"
+      },
+      {
+       "id": "bootlin",
+       "use": "Read about linker scripts and boot"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-3-2-e1",
+       "task": "Read the map file of a small program and make the budget table with a 20 percent reserve.",
+       "check": "You say which resource limits you first."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "python"
+     ],
+     "skills": [
+      "Memory budgeting",
+      "Linker maps"
+     ],
+     "assessment": [
+      {
+       "id": "emb-3-2-q1",
+       "kind": "number",
+       "prompt": "Data 380, bss 2,210 and stack 1,024 bytes use how many bytes of RAM?",
+       "answer": 3614,
+       "tolerance": 0,
+       "why": "Add the three parts."
+      },
+      {
+       "id": "emb-3-2-q2",
+       "kind": "choice",
+       "prompt": "What is a risk of dynamic allocation?",
+       "options": [
+        "Less memory",
+        "Faster code in most cases under normal conditions",
+        "Fragmentation and failure over time"
+       ],
+       "answer": 2,
+       "why": "Long-running devices suffer."
+      },
+      {
+       "id": "emb-3-2-q3",
+       "kind": "choice",
+       "prompt": "How can you measure stack use?",
+       "options": [
+        "Guess in most cases under normal conditions",
+        "Read the colour",
+        "Fill it with a pattern and check it"
+       ],
+       "answer": 2,
+       "why": "The untouched part keeps the pattern."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Power consumption and battery life."
+    },
+    {
+     "id": "emb-3-power-battery-life",
+     "title": "Power consumption and battery life",
+     "why": "A battery device lives or dies by its average current, and sleeping most of the time is the main tool.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-3-memory-map-linker"
+     ],
+     "objectives": [
+      "Compute average current from duty cycle",
+      "Estimate battery life",
+      "Use sleep modes"
+     ],
+     "topics": [
+      "Duty cycle (power)",
+      "Sleep current",
+      "Capacity"
+     ],
+     "terms": [
+      {
+       "term": "Duty cycle (power)",
+       "meaning": "The share of time that the device is active."
+      },
+      {
+       "term": "Sleep current",
+       "meaning": "The current drawn while the processor sleeps."
+      },
+      {
+       "term": "Capacity",
+       "meaning": "The charge a battery stores, in ampere hours."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Average current is the weighted sum of the currents of each mode: active current times active time plus sleep current times sleep time, divided by the period. A device that wakes for 20 milliseconds each minute at 15 milliamperes and sleeps at 5 microamperes averages about 5 microamperes plus 5 microamperes, so ten microamperes. Battery life is capacity divided by average current, reduced by self-discharge and temperature effects."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program computes the average current and the life of a battery. Change the values in the power consumption and battery life sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\nint main(void) {\n    double active_a = 0.015, sleep_a = 5e-6, t_active = 0.020, period = 60.0;\n    double avg = (active_a * t_active + sleep_a * (period - t_active)) / period;\n    double cap_ah = 0.220, derate = 0.8;                             /* coin cell, usable share */\n    double hours = cap_ah * derate / avg;\n    printf(\"average %.2f uA, life %.0f days (%.2f years)\\n\", avg * 1e6, hours / 24, hours / 24 / 365);\n    return 0;\n}",
+       "lang": "c",
+       "output": "average 10.00 uA, life 733 days (2.01 years)"
+      }
+     ],
+     "example": "A sensor node is promised for two years and lasts four months, because a pull-up resistor leaked 40 microamperes during sleep, which was eight times the design target.",
+     "resources": [
+      {
+       "id": "esp-idf",
+       "use": "See sleep mode guidance"
+      },
+      {
+       "id": "raspberrypi-docs",
+       "use": "See power notes of a small board"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-3-3-e1",
+       "task": "Compute the battery life for your own duty cycle and find which mode dominates.",
+       "check": "You say what you would change first."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Power estimation",
+      "Low-power design"
+     ],
+     "assessment": [
+      {
+       "id": "emb-3-3-q1",
+       "kind": "number",
+       "prompt": "15 mA for 20 ms every 60 s averages about how many uA (round, active part only)?",
+       "answer": 5,
+       "tolerance": 0.5,
+       "why": "Charge per period over the period."
+      },
+      {
+       "id": "emb-3-3-q2",
+       "kind": "number",
+       "prompt": "A 176 mAh usable battery at 10 uA lasts how many days (round)?",
+       "answer": 733,
+       "tolerance": 1,
+       "why": "Capacity over current, in days."
+      },
+      {
+       "id": "emb-3-3-q3",
+       "kind": "choice",
+       "prompt": "What is the main tool for long battery life?",
+       "options": [
+        "A faster clock in most cases",
+        "Sleeping most of the time",
+        "More LEDs"
+       ],
+       "answer": 1,
+       "why": "The sleep current dominates."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: RTOS tasks, queues and priorities."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "advanced",
+   "goal": "You can schedule tasks in real time, protect devices and update them safely.",
+   "modules": [
+    {
+     "id": "emb-4-rtos-tasks-queues",
+     "title": "RTOS tasks, queues and priorities",
+     "why": "A real-time operating system lets several activities run with priorities, and it brings new risks such as priority inversion.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-3-power-battery-life"
+     ],
+     "objectives": [
+      "Explain tasks, queues and semaphores",
+      "Describe priority inversion",
+      "Choose between a loop and an RTOS"
+     ],
+     "topics": [
+      "Task",
+      "Queue",
+      "Priority inversion"
+     ],
+     "terms": [
+      {
+       "term": "Task",
+       "meaning": "An independent activity scheduled by the RTOS."
+      },
+      {
+       "term": "Queue",
+       "meaning": "A safe channel to pass messages between tasks."
+      },
+      {
+       "term": "Priority inversion",
+       "meaning": "A low-priority task blocks a high-priority one."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An RTOS runs the highest-priority ready task and switches when a more important one becomes ready. Tasks should communicate through queues and not by shared variables. Priority inversion happens when a low-priority task holds a lock that a high-priority task needs, while a medium task keeps the low one from running, and priority inheritance fixes it. Use a simple loop with interrupts when the system is small, and an RTOS when activities have different timing needs."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program simulates a fixed-priority scheduler and measures the response of a high-priority task. Change the values in the rtos tasks, queues and priorities sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\ntypedef struct { const char *name; int prio, period, wcet, remaining; } task_t;\nint main(void) {\n    task_t t[] = { {\"sense\", 3, 10, 2, 0}, {\"control\", 2, 20, 5, 0}, {\"log\", 1, 50, 10, 0} };\n    int worst_sense_resp = 0, start_sense = -1;\n    for (int tick = 0; tick < 100; tick++) {\n        for (int i = 0; i < 3; i++) if (tick % t[i].period == 0) { t[i].remaining = t[i].wcet; if (i == 0) start_sense = tick; }\n        int run = -1;\n        for (int i = 0; i < 3; i++) if (t[i].remaining > 0 && (run < 0 || t[i].prio > t[run].prio)) run = i;\n        if (run >= 0) { t[run].remaining--; if (run == 0 && t[0].remaining == 0) { int r = tick + 1 - start_sense; if (r > worst_sense_resp) worst_sense_resp = r; } }\n    }\n    printf(\"worst response of sense: %d ticks (period 10)\\n\", worst_sense_resp);\n    return 0;\n}",
+       "lang": "c",
+       "output": "worst response of sense: 2 ticks (period 10)"
+      }
+     ],
+     "example": "A logging task holds a lock that the control task needs, and the control task misses its deadline, which is a classic inversion.",
+     "resources": [
+      {
+       "id": "freertos-book",
+       "use": "Read the chapters on tasks and queues"
+      },
+      {
+       "id": "zephyr-docs",
+       "use": "See the kernel services overview"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-4-1-e1",
+       "task": "Draw the timeline of three tasks with priorities and mark one possible priority inversion.",
+       "check": "You name the fix."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "RTOS",
+      "Scheduling"
+     ],
+     "assessment": [
+      {
+       "id": "emb-4-1-q1",
+       "kind": "number",
+       "prompt": "A task needs 2 ticks of computing every 10 ticks. What is its utilisation in percent?",
+       "answer": 20,
+       "tolerance": 0,
+       "why": "Time over period."
+      },
+      {
+       "id": "emb-4-1-q2",
+       "kind": "choice",
+       "prompt": "What fixes priority inversion?",
+       "options": [
+        "Priority inheritance",
+        "More tasks",
+        "A faster clock in most cases"
+       ],
+       "answer": 0,
+       "why": "The lock holder runs with the higher priority."
+      },
+      {
+       "id": "emb-4-1-q3",
+       "kind": "choice",
+       "prompt": "How should tasks communicate?",
+       "options": [
+        "Through queues",
+        "Through global variables only",
+        "Through colours"
+       ],
+       "answer": 0,
+       "why": "Queues are safe."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Real-time analysis with rate monotonic scheduling."
+    },
+    {
+     "id": "emb-4-real-time-analysis",
+     "title": "Real-time analysis with rate monotonic scheduling",
+     "why": "You can check by calculation whether tasks will meet their deadlines.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-4-rtos-tasks-queues"
+     ],
+     "objectives": [
+      "Compute utilisation",
+      "Apply the rate monotonic bound",
+      "Run response time analysis"
+     ],
+     "topics": [
+      "Utilisation",
+      "Deadline",
+      "Worst-case execution time"
+     ],
+     "terms": [
+      {
+       "term": "Utilisation",
+       "meaning": "The share of processor time that a task set needs."
+      },
+      {
+       "term": "Deadline",
+       "meaning": "The time by which a task must finish."
+      },
+      {
+       "term": "Worst-case execution time",
+       "meaning": "The longest time that a task can take."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "For a set of periodic tasks, add the ratios of worst-case execution time to period. With rate monotonic priorities, where shorter periods get higher priority, a set is surely schedulable if the utilisation is at most n times two to the power one over n minus one, which is 0.78 for three tasks. If it exceeds that, response time analysis can still show that the deadlines are met."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program checks a task set against the bound and by response time analysis. Change the values in the real-time analysis with rate monotonic scheduling sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ntasks = [(\"sense\", 10, 2), (\"control\", 20, 5), (\"log\", 50, 10)]   # name, period, wcet\nU = sum(c / t for _, t, c in tasks); n = len(tasks); bound = n * (2 ** (1 / n) - 1)\nprint(\"U =\", round(U, 3), \"bound =\", round(bound, 3), \"->\", \"safe by bound\" if U <= bound else \"check by response time\")\ndef response(i):\n    c_i = tasks[i][2]; r = c_i\n    while True:\n        r_new = c_i + sum(math.ceil(r / tasks[j][1]) * tasks[j][2] for j in range(i))\n        if r_new == r or r_new > tasks[i][1]: return r_new\n        r = r_new\nfor i, (nme, t, c) in enumerate(tasks): print(nme, \"response\", response(i), \"deadline\", t, \"OK\" if response(i) <= t else \"MISSED\")",
+       "lang": "python",
+       "output": "U = 0.65 bound = 0.78 -> safe by bound\nsense response 2 deadline 10 OK\ncontrol response 7 deadline 20 OK\nlog response 19 deadline 50 OK"
+      }
+     ],
+     "example": "A system passes every test but misses a deadline once a week, and response time analysis shows that the lowest task has no margin at its worst case.",
+     "resources": [
+      {
+       "id": "freertos-book",
+       "use": "Read the section on scheduling"
+      },
+      {
+       "id": "quantum-leaps",
+       "use": "See timing-focused lessons"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-4-2-e1",
+       "task": "Check your own task set for utilisation and response time and say which task has the least margin.",
+       "check": "You give the margin in time units."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Schedulability",
+      "Timing analysis"
+     ],
+     "assessment": [
+      {
+       "id": "emb-4-2-q1",
+       "kind": "number",
+       "prompt": "Tasks with C/T of 0.2, 0.25 and 0.2 have which total utilisation?",
+       "answer": 0.65,
+       "tolerance": 0.001,
+       "why": "Add the ratios. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "emb-4-2-q2",
+       "kind": "number",
+       "prompt": "What is the rate monotonic bound for 3 tasks (3 decimals)?",
+       "answer": 0.78,
+       "tolerance": 0.005,
+       "why": "n times two to the one over n minus one."
+      },
+      {
+       "id": "emb-4-2-q3",
+       "kind": "choice",
+       "prompt": "Which task gets the highest priority?",
+       "options": [
+        "The longest in most cases under normal conditions",
+        "The newest",
+        "The one with the shortest period"
+       ],
+       "answer": 2,
+       "why": "This is the rate monotonic rule."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Watchdogs, bootloaders and safe updates."
+    },
+    {
+     "id": "emb-4-watchdog-bootloader-updates",
+     "title": "Watchdogs, bootloaders and safe updates",
+     "why": "Devices in the field must recover from faults and be updated without bricking.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-4-real-time-analysis"
+     ],
+     "objectives": [
+      "Use a watchdog correctly",
+      "Describe a bootloader with two images",
+      "Verify an update before use"
+     ],
+     "topics": [
+      "Watchdog",
+      "Bootloader",
+      "Image signature"
+     ],
+     "terms": [
+      {
+       "term": "Watchdog",
+       "meaning": "A timer that resets the chip if software does not check in."
+      },
+      {
+       "term": "Bootloader",
+       "meaning": "A small program that starts the main firmware and can update it."
+      },
+      {
+       "term": "Image signature",
+       "meaning": "A cryptographic proof that firmware comes from the maker."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A watchdog resets the device if it is not fed in time, but feeding it from a timer interrupt hides a stuck main loop, so feed it only after the important tasks have run. A safe update writes the new firmware into a second slot, checks its checksum and signature, boots it once and keeps the old image until the new one confirms that it works. Signing prevents attackers from loading their own code."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program simulates an update with checksum verification and rollback. Change the values in the watchdogs, bootloaders and safe updates sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\nstatic uint32_t crc(const uint8_t *d, int n) { uint32_t c = 0xFFFFFFFFu; for (int i = 0; i < n; i++) { c ^= d[i]; for (int k = 0; k < 8; k++) c = (c >> 1) ^ (0xEDB88320u & (0u - (c & 1u))); } return ~c; }\nint main(void) {\n    uint8_t fw[] = \"firmware v2 image bytes\";\n    uint32_t expected = crc(fw, sizeof fw);\n    fw[5] ^= 1;                                                   /* one bit flipped in transfer */\n    int ok = crc(fw, sizeof fw) == expected;\n    printf(\"slot B valid: %d -> %s\\n\", ok, ok ? \"boot slot B\" : \"keep running slot A (rollback)\");\n    return 0;\n}",
+       "lang": "c",
+       "output": "slot B valid: 0 -> keep running slot A (rollback)"
+      }
+     ],
+     "example": "An update is interrupted by a power cut and the device cannot start, and a two-slot bootloader with rollback would have kept it running.",
+     "resources": [
+      {
+       "id": "zephyr-docs",
+       "use": "See the bootloader and update guides"
+      },
+      {
+       "id": "bootlin",
+       "use": "Read the boot process material"
+      },
+      {
+       "id": "tinyusb",
+       "use": "See a USB stack used for updates"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-4-3-e1",
+       "task": "Write the steps of an update that never leaves the device without a working image.",
+       "check": "You include the case of power loss during the update."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Watchdogs",
+      "Safe updates"
+     ],
+     "assessment": [
+      {
+       "id": "emb-4-3-q1",
+       "kind": "number",
+       "prompt": "An image slot is 64 KB and the firmware is 40 KB. How many KB are free in the slot?",
+       "answer": 24,
+       "tolerance": 0,
+       "why": "Slot minus image."
+      },
+      {
+       "id": "emb-4-3-q2",
+       "kind": "choice",
+       "prompt": "Why not feed a watchdog from a timer interrupt?",
+       "options": [
+        "It hides a stuck main loop",
+        "It is slower in most cases under normal conditions",
+        "It uses more RAM"
+       ],
+       "answer": 0,
+       "why": "The interrupt still runs when the loop is stuck."
+      },
+      {
+       "id": "emb-4-3-q3",
+       "kind": "choice",
+       "prompt": "What does a signature prove?",
+       "options": [
+        "The firmware comes from the maker",
+        "The firmware is fast in most cases",
+        "The battery is full"
+       ],
+       "answer": 0,
+       "why": "It protects against loading foreign code."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Testing on the host and coding standards."
+    }
+   ],
+   "projects": [
+    {
+     "id": "emb-p4-reliable-device-design",
+     "title": "A reliable device design with timing, power and update analysis",
+     "hours": 12,
+     "problem": "Produce the design and analysis of a battery device: task set with schedulability, a power budget, a watchdog strategy and a safe update procedure, with calculations and a C simulation.",
+     "useCase": "It shows firmware-engineer thinking about reliability.",
+     "skills": [
+      "Real time",
+      "Power",
+      "Reliability"
+     ],
+     "toolIds": [
+      "vscode",
+      "python"
+     ],
+     "materials": "Python and a C compiler.",
+     "requires": [
+      "emb-4-watchdog-bootloader-updates"
+     ],
+     "steps": [
+      {
+       "title": "List the tasks",
+       "detail": "Periods, worst-case times and priorities."
+      },
+      {
+       "title": "Check schedulability",
+       "detail": "Utilisation, bound and response times."
+      },
+      {
+       "title": "Build the power budget",
+       "detail": "Modes, currents and battery life."
+      },
+      {
+       "title": "Design the watchdog use",
+       "detail": "Which tasks must report before feeding."
+      },
+      {
+       "title": "Design the update",
+       "detail": "Two slots, checks and rollback, simulated in C."
+      },
+      {
+       "title": "Write the review",
+       "detail": "The weakest assumption and how you would test it."
+      }
+     ],
+     "deliverables": [
+      "The analysis sheet",
+      "The C simulation",
+      "The review note"
+     ],
+     "expected": "The numbers support the design and the update simulation recovers from a corrupted image.",
+     "rubric": [
+      {
+       "criterion": "Timing analysis is correct",
+       "weight": 25,
+       "full": "Response times."
+      },
+      {
+       "criterion": "Power budget is honest",
+       "weight": 25,
+       "full": "Modes and life."
+      },
+      {
+       "criterion": "Update is safe",
+       "weight": 30,
+       "full": "Rollback proven."
+      },
+      {
+       "criterion": "Review names risks",
+       "weight": 20,
+       "full": "Weakest assumption."
+      }
+     ],
+     "mistakes": [
+      "Ignoring worst-case time",
+      "Feeding the watchdog blindly"
+     ],
+     "extensions": [
+      "Add a signature check"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the analysis and simulation.",
+     "interview": "Explain what happens on a power cut during an update."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can test, secure and ship firmware, and understand the wider ecosystem.",
+   "modules": [
+    {
+     "id": "emb-5-host-testing-standards",
+     "title": "Testing on the host and coding standards",
+     "why": "Most firmware logic can be tested on a PC, and standards reduce the common mistakes.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-4-watchdog-bootloader-updates"
+     ],
+     "objectives": [
+      "Design code to be testable on a PC",
+      "Write table-driven tests",
+      "Apply a coding standard and static checks"
+     ],
+     "topics": [
+      "Hardware abstraction",
+      "Unit test",
+      "Static analysis"
+     ],
+     "terms": [
+      {
+       "term": "Hardware abstraction",
+       "meaning": "A layer that hides hardware details from the logic."
+      },
+      {
+       "term": "Unit test",
+       "meaning": "A small automatic test of one function."
+      },
+      {
+       "term": "Static analysis",
+       "meaning": "Checking code for mistakes without running it."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Separate logic from hardware access, so that the logic compiles on a PC and the hardware layer is replaced by a fake. Table-driven tests list inputs and expected outputs, and are easy to extend. A coding standard such as MISRA C limits risky constructs, and a compiler with all warnings on plus a static analyser finds many faults early. Keep every test in the build so that nobody skips it."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program runs a table-driven test of a conversion function. Change the values in the testing on the host and coding standards sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <stdint.h>\nstatic int32_t counts_to_mv(uint16_t c, uint16_t full, int32_t vref_mv) { return (int32_t)((int64_t)c * vref_mv / full); }\ntypedef struct { uint16_t c; int32_t expect; } case_t;\nint main(void) {\n    const case_t t[] = { {0, 0}, {1023, 3300}, {512, 1651}, {1, 3} };\n    int fails = 0;\n    for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) {\n        int32_t got = counts_to_mv(t[i].c, 1023, 3300);\n        if (got != t[i].expect) { printf(\"FAIL c=%u got %d expect %d\\n\", t[i].c, (int)got, (int)t[i].expect); fails++; }\n    }\n    printf(\"%d failures of %zu\\n\", fails, sizeof t / sizeof t[0]);\n    return fails;\n}",
+       "lang": "c",
+       "output": "0 failures of 4"
+      }
+     ],
+     "example": "A conversion function overflows for large counts on a 16-bit integer, and a table test on the PC finds the case in seconds.",
+     "resources": [
+      {
+       "id": "platformio",
+       "use": "Run host tests in a project"
+      },
+      {
+       "id": "pro-git",
+       "use": "Keep tests in version control"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-5-1-e1",
+       "task": "Add three edge cases to the table and fix the function if a case fails.",
+       "check": "All cases pass at the end."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "git"
+     ],
+     "skills": [
+      "Unit testing",
+      "Coding standards"
+     ],
+     "assessment": [
+      {
+       "id": "emb-5-1-q1",
+       "kind": "number",
+       "prompt": "A test table has 12 cases and 2 fail. How many pass?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Twelve minus two."
+      },
+      {
+       "id": "emb-5-1-q2",
+       "kind": "choice",
+       "prompt": "Why separate logic from hardware access?",
+       "options": [
+        "It is shorter in most cases under normal conditions",
+        "It uses less RAM",
+        "The logic can be tested on a PC"
+       ],
+       "answer": 2,
+       "why": "Fakes replace the hardware layer."
+      },
+      {
+       "id": "emb-5-1-q3",
+       "kind": "choice",
+       "prompt": "What does static analysis do?",
+       "options": [
+        "Makes code faster",
+        "Finds mistakes without running code",
+        "Runs the board in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It scans the source."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Security and the step to embedded Linux."
+    },
+    {
+     "id": "emb-5-security-embedded-linux",
+     "title": "Security and the step to embedded Linux",
+     "why": "Connected devices are attacked, and larger devices run Linux, which changes the skills that you need.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-5-host-testing-standards"
+     ],
+     "objectives": [
+      "List basic security measures for devices",
+      "Compare a microcontroller and embedded Linux",
+      "Choose a platform for a product"
+     ],
+     "topics": [
+      "Secure boot",
+      "Attack surface",
+      "Embedded Linux"
+     ],
+     "terms": [
+      {
+       "term": "Secure boot",
+       "meaning": "Starting only firmware that has a valid signature."
+      },
+      {
+       "term": "Attack surface",
+       "meaning": "The ways in which a device can be attacked."
+      },
+      {
+       "term": "Embedded Linux",
+       "meaning": "A Linux system on a small computer inside a product."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Basic measures are unique credentials per device and no default passwords, signed updates, encrypted connections, least privilege and a way to patch. A small microcontroller is cheap and uses little power, and a Linux system offers networking, file systems and many libraries at the cost of memory, boot time and power. Choose by the requirements: timing, power, cost and the effort of maintenance for years."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program scores a platform choice with simple criteria. Change the values in the security and the step to embedded linux sample and run it again to see how the result moves."
+       ],
+       "code": "reqs = {\"hard real time\": 3, \"battery years\": 3, \"rich networking\": 1, \"touch display\": 0, \"low unit cost\": 2}\nscores = {\"microcontroller\": {\"hard real time\": 3, \"battery years\": 3, \"rich networking\": 1, \"touch display\": 1, \"low unit cost\": 3},\n          \"embedded linux\":  {\"hard real time\": 1, \"battery years\": 1, \"rich networking\": 3, \"touch display\": 3, \"low unit cost\": 1}}\nfor p, s in scores.items(): print(p, sum(reqs[k] * s[k] for k in reqs))",
+       "lang": "python",
+       "output": "microcontroller 25\nembedded linux 11"
+      }
+     ],
+     "example": "Thousands of cameras with the same default password are found by a scan, and unique passwords per device would have prevented it.",
+     "resources": [
+      {
+       "id": "bootlin",
+       "use": "Study embedded Linux training materials"
+      },
+      {
+       "id": "raspberrypi-docs",
+       "use": "See a small Linux board"
+      },
+      {
+       "id": "micropython",
+       "use": "See a higher-level option for small chips"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-5-2-e1",
+       "task": "Choose a platform for a device of your own with five weighted criteria and explain the result.",
+       "check": "You say what would change the decision."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Device security",
+      "Platform choice"
+     ],
+     "assessment": [
+      {
+       "id": "emb-5-2-q1",
+       "kind": "number",
+       "prompt": "A requirement has a weight of 3 and a score of 3. What is the product?",
+       "answer": 9,
+       "tolerance": 0,
+       "why": "Weight times score."
+      },
+      {
+       "id": "emb-5-2-q2",
+       "kind": "choice",
+       "prompt": "Why avoid default passwords?",
+       "options": [
+        "They are widely known",
+        "They are long in most cases",
+        "They use memory"
+       ],
+       "answer": 0,
+       "why": "Attackers try them first."
+      },
+      {
+       "id": "emb-5-2-q3",
+       "kind": "choice",
+       "prompt": "What is an advantage of embedded Linux?",
+       "options": [
+        "Simpler timing",
+        "Rich networking and libraries",
+        "Lower power in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It brings a large software ecosystem."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Product development workflow."
+    },
+    {
+     "id": "emb-5-product-development-workflow",
+     "title": "Product development workflow",
+     "why": "A product is more than firmware: requirements, testing, documentation and a plan for the years after release.",
+     "hours": 3,
+     "prerequisites": [
+      "emb-5-security-embedded-linux"
+     ],
+     "objectives": [
+      "Write requirements that can be tested",
+      "Plan builds, tests and releases",
+      "Plan support and updates"
+     ],
+     "topics": [
+      "Requirement",
+      "Continuous integration",
+      "Release candidate"
+     ],
+     "terms": [
+      {
+       "term": "Requirement",
+       "meaning": "A statement of what the product must do, written so that it can be tested."
+      },
+      {
+       "term": "Continuous integration",
+       "meaning": "Building and testing automatically on every change."
+      },
+      {
+       "term": "Release candidate",
+       "meaning": "A version that may become the final release."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A good requirement has a number and a test, such as response to a button within 100 milliseconds. Keep the code in version control, build and run the host tests automatically on every change and keep a record of which firmware version is on which device. Plan support: how updates are delivered, how long the product is supported and how problems are reported. The tools in this path, such as PlatformIO and Git, support this workflow."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The program checks requirements for a testable number. Change the values in the product development workflow sample and run it again to see how the result moves."
+       ],
+       "code": "reqs = [\"Respond to a button within 100 ms\", \"Be user friendly\", \"Run 1 year on a coin cell\", \"Fast boot\", \"Survive a power cut during update\"]\nimport re\nfor r in reqs: print(\"testable\" if re.search(r\"\\d\", r) or \"survive\" in r.lower() else \"vague   \", \"-\", r)",
+       "lang": "python",
+       "output": "testable - Respond to a button within 100 ms\nvague    - Be user friendly\ntestable - Run 1 year on a coin cell\nvague    - Fast boot\ntestable - Survive a power cut during update"
+      }
+     ],
+     "example": "A team ships a product with a requirement of fast start, and nobody can say whether it was met, because it was never measured.",
+     "resources": [
+      {
+       "id": "platformio",
+       "use": "Set up builds and tests"
+      },
+      {
+       "id": "pro-git",
+       "use": "Review branching and tags"
+      },
+      {
+       "id": "fprime",
+       "use": "See a flight software framework for inspiration"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "emb-5-3-e1",
+       "task": "Rewrite two vague requirements of a project of yours so that each has a number and a test.",
+       "check": "A colleague can write the test from your text."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "git"
+     ],
+     "skills": [
+      "Requirements",
+      "Workflow"
+     ],
+     "assessment": [
+      {
+       "id": "emb-5-3-q1",
+       "kind": "number",
+       "prompt": "A product has 40 requirements and 6 are vague. How many are testable?",
+       "answer": 34,
+       "tolerance": 0,
+       "why": "Forty minus six."
+      },
+      {
+       "id": "emb-5-3-q2",
+       "kind": "choice",
+       "prompt": "What should a requirement include?",
+       "options": [
+        "A measurable limit",
+        "A colour",
+        "An opinion in most cases"
+       ],
+       "answer": 0,
+       "why": "It must be testable."
+      },
+      {
+       "id": "emb-5-3-q3",
+       "kind": "choice",
+       "prompt": "What does continuous integration do?",
+       "options": [
+        "Writes code",
+        "Sells the product in most cases under normal conditions",
+        "Builds and tests on every change"
+       ],
+       "answer": 2,
+       "why": "Problems are found early."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "emb-p5-firmware-capstone",
+     "title": "A complete firmware design package with host tests",
+     "hours": 12,
+     "problem": "Deliver the firmware design for a small connected device: requirements, drivers with fake buses, a state machine, timing and power analysis, a safe update design, security measures and a test report that runs on a PC.",
+     "useCase": "It is the capstone that shows the full firmware engineering cycle.",
+     "skills": [
+      "Firmware design",
+      "Testing",
+      "Reliability"
+     ],
+     "toolIds": [
+      "vscode",
+      "python"
+     ],
+     "materials": "A C compiler, Python and Git.",
+     "requires": [
+      "emb-5-product-development-workflow"
+     ],
+     "steps": [
+      {
+       "title": "Write testable requirements",
+       "detail": "Numbers and a named test for each requirement."
+      },
+      {
+       "title": "Implement the core",
+       "detail": "Drivers, state machine and parser in C."
+      },
+      {
+       "title": "Test on the PC",
+       "detail": "Table tests and error cases for all modules."
+      },
+      {
+       "title": "Analyse timing and power",
+       "detail": "Schedulability, response times and battery life."
+      },
+      {
+       "title": "Design update and security",
+       "detail": "Two slots, signature check and credentials per device."
+      },
+      {
+       "title": "Write the review",
+       "detail": "Weakest assumption, open risks and what you would test on hardware."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The test report",
+      "The analysis and review"
+     ],
+     "expected": "Tests pass on a PC, analysis supports the requirements and the review lists real risks.",
+     "rubric": [
+      {
+       "criterion": "Requirements are testable",
+       "weight": 20,
+       "full": "Numbers."
+      },
+      {
+       "criterion": "Code is tested",
+       "weight": 30,
+       "full": "Edge cases."
+      },
+      {
+       "criterion": "Analysis is honest",
+       "weight": 25,
+       "full": "Worst case."
+      },
+      {
+       "criterion": "Update and security designed",
+       "weight": 25,
+       "full": "Rollback and keys."
+      }
+     ],
+     "mistakes": [
+      "Vague requirements",
+      "No test for failure cases"
+     ],
+     "extensions": [
+      "Port the code to a real board"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository without secrets.",
+     "interview": "Explain what you could not test without hardware."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Embedded software engineer",
+   "stage": "entry",
+   "does": "Writes and tests firmware for devices and fixes problems found on hardware. Reachable after the Intermediate level.",
+   "skills": [
+    "C",
+    "Peripherals",
+    "Debugging",
+    "Testing"
+   ],
+   "toolIds": [
+    "vscode",
+    "python"
+   ],
+   "interview": [
+    "What does volatile do and when is it needed?",
+    "How do you share data between an interrupt and the main loop?"
+   ]
+  },
+  {
+   "title": "Firmware engineer",
+   "stage": "middle",
+   "does": "Owns the software of a product, including drivers, updates and reliability. Reachable after the Advanced level.",
+   "skills": [
+    "RTOS",
+    "Bootloaders",
+    "Memory budgets"
+   ],
+   "toolIds": [
+    "vscode"
+   ],
+   "interview": [
+    "How would you update firmware in the field safely?"
+   ]
+  },
+  {
+   "title": "IoT firmware developer",
+   "stage": "entry",
+   "does": "Builds connected devices with sensors, radios and low power. Reachable after the Advanced level.",
+   "skills": [
+    "Low power",
+    "Networking",
+    "Security"
+   ],
+   "toolIds": [
+    "vscode",
+    "python"
+   ],
+   "interview": [
+    "How do you make a battery device last a year?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Embedded skills are needed wherever a product has a processor: consumer devices, vehicles, medical equipment, industry and agriculture. Employers look for working samples more than certificates: a repository with tested drivers, a state machine and a power estimate says more than a list of tools. No certification is listed for this path, because work samples count more here.",
+  "entryRoutes": [
+   "Publish three firmware projects with tests that run on a PC",
+   "Move from electronics, testing or general software work toward firmware",
+   "Contribute to open-source embedded libraries or documentation",
+   "Join an internship or a hardware club that ships real devices"
+  ],
+  "portfolio": [
+   "A driver for a sensor with a host test using a simulated bus",
+   "A state machine product with a clear diagram and tests",
+   "A power budget with a calculation of battery life"
+  ],
+  "certifications": []
+ },
+ "readiness": [
+  "I can use bit operations and volatile correctly",
+  "I can configure a timer for a PWM duty cycle and a period",
+  "I can write an interrupt service routine that is short and safe",
+  "I can write a driver with a simulated bus and test it on a PC",
+  "I can design a state machine",
+  "I can read a map file and budget memory",
+  "I can estimate battery life",
+  "I can check a task set against rate monotonic limits"
+ ],
+ "specializations": [
+  "Real-time systems",
+  "Low-power IoT",
+  "Safety-critical firmware",
+  "Embedded Linux"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 25
+ }
+}
