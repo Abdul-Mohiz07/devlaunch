@@ -1,9 +1,11 @@
 # Link audit before the push (2026-12-27)
 
+> **Current results are in the section "Browser pass, 2026-12-27 (evening)" below and in `DEVLAUNCH_1.1.0_PROGRESS.md` section 4.** The first section describes the state before that pass (automated checks only, nothing opened); its counts are historical.
+
 ## External addresses
 - Clickable addresses in the product: **573 unique** (463 library resources, 110 more from tool and career pages). Syntax check (`link-syntax.mjs`): **0 problems**, all https, no spaces, no local addresses. The list is `all-urls.txt`. 31 further web addresses appear only inside lesson text or code samples; they are not links.
 - Network check (`check-urls.mjs`): **NOT RUN against real sites.** The environment I worked in blocks the course sites, and I did not try to find out which hosts work. So there are **0 opened, 0 redirected, 0 broken, 0 restricted and 0 timed out recorded** and no replacement was made. Nothing was marked verified.
-- Status of the library: VERIFIED_OPEN 21 (opened by an earlier session on 2026-12-26), UNVERIFIED 442. The 110 non-library addresses have no status yet.
+- Status of the library at that time (historical): VERIFIED_OPEN 21, UNVERIFIED 442. Superseded by the browser pass below.
 - The checker was tested against a local test server: it reports ANSWERED, ANSWERED_REDIRECTED, NOT_FOUND, REFUSED (401/403/429), TOO_MANY_REDIRECTS (10 hops), TIMEOUT and DNS_FAILURE correctly. It never writes a VERIFIED status. A page that answers is not a verified course, and a YouTube page that answers is not a verified video.
 
 ## What to run on your Windows computer
