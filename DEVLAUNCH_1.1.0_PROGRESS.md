@@ -19,10 +19,22 @@ All 45 are served by the app. The Learning Center and every discipline page say 
 - Installation: 6 new tests for support levels and the install plan. Progress and migration: the existing tests that keep released ids and learner progress pass.
 
 ## 4. Resources verified
-463 different addresses, 976 uses by a discipline, 1,920 links from lessons (`docs/curriculum/RESOURCE_VERIFICATION.md`).
-- VERIFIED_OPEN: 21 addresses (pages an earlier session opened and read on 2026-12-26).
-- UNVERIFIED: 442. BROKEN, PAID, ACCESS_RESTRICTED, VERIFIED_REDIRECT, replaced: 0 recorded.
-- This session cannot reach the course sites (the network blocks them), so no page was opened and none was marked verified. `node apps/server/content-tools/verify-resources.mjs check` on a computer with internet records what each address answers; a person then opens the pages and records them with `mark`. An answering domain does not make a status VERIFIED.
+463 different addresses, 976 uses by a discipline, 1,920 links from lessons (`docs/curriculum/RESOURCE_VERIFICATION.md`). Updated 2026-12-27 evening.
+- Method: each page was opened in a real browser on the owner's laptop and its title or text read. An HTTP answer alone never set a status. Only the first page of each address was read; free or paid was not judged.
+- Library: VERIFIED_OPEN 376, VERIFIED_REDIRECT 78, UNVERIFIED 9, BROKEN 0, PAID 0, ACCESS_RESTRICTED 0. The 21 addresses opened on 2026-12-26 are preserved.
+- Other addresses (110 tool, download, certification and tutorial pages, outside the library record): 106 opened (66 open, 39 redirect, 1 broken), 4 not opened. See `docs/curriculum/other-urls-opened-2026-12-27.tsv` and `docs/curriculum/LINK_AUDIT.md`.
+- **13 unverified addresses (for the owner's Windows computer):**
+  - monai.io: browser refused to load it (cause unknown)
+  - pygame.org: HTTP 502 twice
+  - phaser.io: Cloudflare bot check, not solved
+  - allaboutcircuits.com/textbook/ and its PLC chapter: Cloudflare bot check, not solved
+  - osha.gov (2 addresses): HTTP 403
+  - fhwa.dot.gov (2 addresses): HTTP 500 twice
+  - docs.octave.org (2 addresses): browser refused to load them
+  - analog.com LTspice (2 addresses): HTTP 403 "Access Denied"
+- **Destination relevance flags:** (1) Miniconda: the old page now lands on an Anaconda "Distribution vs. Miniconda" comparison page, not the installer list. (2) Kaggle: `kaggle.com/docs/notebooks` now goes to the notebooks listing, not documentation. Owner decision on better links.
+- **Possibly outdated:** the five NCEES FE exam specification PDFs open, but three say effective January 2014 (Mechanical, Electrical and Computer, Industrial and Systems) and two say July 2020 (Chemical, Other Disciplines). Check against the current NCEES page.
+- **Fixed:** the DBeaver tutorial link (`dbeaver.com/docs/dbeaver/User-Guide/`) showed a 404 page. It now points to the DBeaver "Guides & Tutorials" page (`dbeaver.com/docs/dbeaver/`), which was opened and read. No address was guessed.
 
 ## 5. Human review
 None. The twelve engineering disciplines (electrical, electronics, mechanical, civil, mechatronics, robotics, automation, aerospace, biomedical, chemical, environmental, industrial) need a qualified reviewer. Their constants, limits, formulas and safety text are illustrative. No reviewer has approved anything.
@@ -40,4 +52,4 @@ Level 1, DevLaunch installs and checks (approval first): 14. Level 2, guided wit
 Edition notice; install plan (skips installed tools, adds a missing prerequisite such as Python for JupyterLab, clear messages); support level per tool shown in Toolkits; lesson links to Toolkits and Environments open for the lesson's own discipline; the overview downloads about 600 KB less at start; the resource verification record and checker; the curriculum audit script; the browser test; the Windows checklist.
 
 ## Still open
-Human review, learner trials and Windows tests (above); opening and recording all unverified resource pages; deeper content for the compact paths; Narrator/NVDA testing.
+Human review, learner trials and Windows tests (above); checking the 13 unverified addresses from Windows, the Miniconda and Kaggle links, the NCEES editions; deeper content for the compact paths; Narrator/NVDA testing.
