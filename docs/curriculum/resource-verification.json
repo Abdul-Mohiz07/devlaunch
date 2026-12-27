@@ -123,15 +123,19 @@
   },
   "mdn-learn": {
    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free, no account needed"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Learn web development | MDN\"",
+   "declaredAccess": "Free, no account needed",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "mdn-reference": {
    "url": "https://developer.mozilla.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free, no account needed"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://developer.mozilla.org/en-US/ titled \"MDN Web Docs\"",
+   "declaredAccess": "Free, no account needed",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "odin": {
    "url": "https://www.theodinproject.com/",
@@ -189,15 +193,19 @@
   },
   "pytest-docs": {
    "url": "https://docs.pytest.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.pytest.org/en/stable/ titled \"pytest documentation\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "docker-docs": {
    "url": "https://docs.docker.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Docker Docs\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "kubernetes-docs": {
    "url": "https://kubernetes.io/docs/",
@@ -207,9 +215,11 @@
   },
   "terraform-docs": {
    "url": "https://developer.hashicorp.com/terraform",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read; cloud resources that you create can cost money"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Terraform | HashiCorp Developer\"",
+   "declaredAccess": "Free to read; cloud resources that you create can cost money",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "opentofu-docs": {
    "url": "https://opentofu.org/",
@@ -219,9 +229,11 @@
   },
   "ansible-docs": {
    "url": "https://docs.ansible.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Ansible Community | Ansible documentation\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "prometheus-docs": {
    "url": "https://prometheus.io/",
@@ -237,9 +249,11 @@
   },
   "github-docs": {
    "url": "https://docs.github.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.github.com/en titled \"GitHub Docs\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "missing-semester": {
    "url": "https://missing.csail.mit.edu/",
@@ -297,9 +311,11 @@
   },
   "owasp-cheatsheets": {
    "url": "https://cheatsheetseries.owasp.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction - OWASP Cheat Sheet Series\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "owasp-asvs": {
    "url": "https://github.com/OWASP/ASVS",
@@ -345,9 +361,11 @@
   },
   "attack": {
    "url": "https://attack.mitre.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"MITRE ATT&CK\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "sigma": {
    "url": "https://sigmahq.io/",
@@ -381,9 +399,11 @@
   },
   "metasploit": {
    "url": "https://docs.metasploit.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source; use it only in your own lab"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home | Metasploit Documentation\"",
+   "declaredAccess": "Free and open source; use it only in your own lab",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "wazuh": {
    "url": "https://wazuh.com/",
@@ -489,9 +509,11 @@
   },
   "airflow-docs": {
    "url": "https://airflow.apache.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Apache Airflow\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "spark-docs": {
    "url": "https://spark.apache.org/",
@@ -525,9 +547,11 @@
   },
   "delta-docs": {
    "url": "https://delta.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home | Delta Lake\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "trino-docs": {
    "url": "https://trino.io/",
@@ -537,9 +561,11 @@
   },
   "dbt-docs": {
    "url": "https://docs.getdbt.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read; dbt Core is free, and the cloud platform has paid plans"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"dbt Developer Hub\"",
+   "declaredAccess": "Free to read; dbt Core is free, and the cloud platform has paid plans",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "gx-docs": {
    "url": "https://greatexpectations.io/",
@@ -633,27 +659,35 @@
   },
   "d2l": {
    "url": "https://d2l.ai/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Dive into Deep Learning\"",
+   "declaredAccess": "Free to read online; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fastbook": {
    "url": "https://course.fast.ai/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free course and notebooks; the print book is paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Practical Deep Learning for Coders\"",
+   "declaredAccess": "Free course and notebooks; the print book is paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cs231n-notes": {
    "url": "https://cs231n.github.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"CS231n Deep Learning for Computer Vision\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "opencv-tutorials": {
    "url": "https://docs.opencv.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenCV documentation index\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ultralytics": {
    "url": "https://docs.ultralytics.com/",
@@ -681,9 +715,11 @@
   },
   "spacy-course": {
    "url": "https://course.spacy.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free, in the browser, in several languages"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://course.spacy.io/en/ titled \"Advanced NLP with spaCy, a free online course\"",
+   "declaredAccess": "Free, in the browser, in several languages",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nltk-book": {
    "url": "https://www.nltk.org/book/",
@@ -759,9 +795,11 @@
   },
   "openai-cookbook": {
    "url": "https://cookbook.openai.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Examples are free; calling the models costs money"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://developers.openai.com titled \"Cookbook\"",
+   "declaredAccess": "Examples are free; calling the models costs money",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "anthropic-courses": {
    "url": "https://github.com/anthropics/courses",
@@ -783,9 +821,11 @@
   },
   "ragas": {
    "url": "https://docs.ragas.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source; model calls may cost money"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.ragas.io/en/stable/ titled \"Ragas\"",
+   "declaredAccess": "Free and open source; model calls may cost money",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "mlflow": {
    "url": "https://mlflow.org/",
@@ -795,9 +835,11 @@
   },
   "evidently": {
    "url": "https://docs.evidentlyai.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The open source library is free; the cloud service has paid plans"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.evidentlyai.com/introduction titled \"What is Evidently? - Documentation\"",
+   "declaredAccess": "The open source library is free; the cloud service has paid plans",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "mml-book": {
    "url": "https://mml-book.github.io/",
@@ -807,15 +849,19 @@
   },
   "think-stats": {
    "url": "https://allendowney.github.io/ThinkStats/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Think Stats: Exploratory Data Analysis in Python, 3rd edition\"",
+   "declaredAccess": "Free to read online",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "think-python": {
    "url": "https://allendowney.github.io/ThinkPython/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Think Python, 3rd edition\"",
+   "declaredAccess": "Free to read online",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "think-dsp": {
    "url": "https://github.com/AllenDowney/ThinkDSP",
@@ -849,9 +895,11 @@
   },
   "swe-google": {
    "url": "https://abseil.io/resources/swe-book",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"abseil / Software Engineering at Google\"",
+   "declaredAccess": "Free to read online; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "eng-practices": {
    "url": "https://github.com/google/eng-practices",
@@ -861,9 +909,11 @@
   },
   "system-design": {
    "url": "https://github.com/donnemartin/system-design-primer",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"GitHub - donnemartin/system-design-primer: Learn how to design large-scale systems\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ods": {
    "url": "https://opendatastructures.org/",
@@ -879,9 +929,11 @@
   },
   "django-docs": {
    "url": "https://docs.djangoproject.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free, with a tutorial"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.djangoproject.com/en/6.1/ titled \"Django documentation\"",
+   "declaredAccess": "Free, with a tutorial",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "express-docs": {
    "url": "https://expressjs.com/",
@@ -891,9 +943,11 @@
   },
   "nestjs-docs": {
    "url": "https://docs.nestjs.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Documentation | NestJS - A progressive Node.js framework\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openapi-learn": {
    "url": "https://learn.openapis.org/",
@@ -927,9 +981,11 @@
   },
   "rust-book": {
    "url": "https://doc.rust-lang.org/book/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"The Rust Programming Language\"",
+   "declaredAccess": "Free to read online; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fullstackopen": {
    "url": "https://fullstackopen.com/en/",
@@ -975,9 +1031,11 @@
   },
   "flutter-docs": {
    "url": "https://docs.flutter.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Flutter documentation\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "react-native-docs": {
    "url": "https://reactnative.dev/",
@@ -987,9 +1045,11 @@
   },
   "expo-docs": {
    "url": "https://docs.expo.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free tools; the build service has free and paid plans"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Expo documentation\"",
+   "declaredAccess": "Free tools; the build service has free and paid plans",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "swift-book": {
    "url": "https://docs.swift.org/swift-book/",
@@ -999,9 +1059,11 @@
   },
   "godot-docs": {
    "url": "https://docs.godotengine.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.godotengine.org/en/stable/ titled \"Godot Docs 4.8 branch\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "learn-gdscript": {
    "url": "https://gdquest.github.io/learn-gdscript/",
@@ -1047,9 +1109,11 @@
   },
   "openzeppelin": {
    "url": "https://docs.openzeppelin.com/contracts/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenZeppelin Contracts | OpenZeppelin Docs\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "foundry-book": {
    "url": "https://getfoundry.sh/",
@@ -1065,9 +1129,11 @@
   },
   "contract-security": {
    "url": "https://consensysdiligence.github.io/smart-contract-best-practices/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Ethereum Smart Contract Best Practices\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "selenium-docs": {
    "url": "https://www.selenium.dev/",
@@ -1077,9 +1143,11 @@
   },
   "cypress-docs": {
    "url": "https://docs.cypress.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The app is free; the cloud service has paid plans"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Cypress Documentation\"",
+   "declaredAccess": "The app is free; the cloud service has paid plans",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "k6-docs": {
    "url": "https://grafana.com/docs/k6/",
@@ -1101,9 +1169,11 @@
   },
   "uswds": {
    "url": "https://designsystem.digital.gov/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"USWDS: The United States Web Design System\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "18f-methods": {
    "url": "https://github.com/18F/methods",
@@ -1113,9 +1183,11 @@
   },
   "carbon": {
    "url": "https://carbondesignsystem.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://www.carbondesignsystem.com/ titled \"Home | Carbon Design System\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "finops": {
    "url": "https://www.finops.org/framework/",
@@ -1137,9 +1209,11 @@
   },
   "containerlab": {
    "url": "https://containerlab.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; some vendor images need their own licence"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"containerlab\"",
+   "declaredAccess": "Free; some vendor images need their own licence",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "mininet": {
    "url": "https://mininet.org/",
@@ -1167,9 +1241,11 @@
   },
   "arduino-docs": {
    "url": "https://docs.arduino.cc/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; hardware costs money"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page has no title tag; page text begins \"Arduino Documentation\" with Hardware, Software, Tutorials, Language Reference menus",
+   "declaredAccess": "Free; hardware costs money",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "raspberrypi-docs": {
    "url": "https://www.raspberrypi.com/documentation/",
@@ -1179,21 +1255,27 @@
   },
   "esp-idf": {
    "url": "https://docs.espressif.com/projects/esp-idf/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; hardware costs money"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.espressif.com/projects/esp-idf/en/latest/esp32/ titled \"ESP-IDF Programming Guide - ESP32\"",
+   "declaredAccess": "Free; hardware costs money",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "micropython": {
    "url": "https://docs.micropython.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.micropython.org/en/latest/ titled \"Overview, MicroPython latest documentation\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "embedded-rust": {
    "url": "https://docs.rust-embedded.org/book/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction - The Embedded Rust Book\" (first attempt was refused, second attempt opened)",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "quantum-leaps": {
    "url": "https://www.state-machine.com/video-course",
@@ -1311,15 +1393,19 @@
   },
   "ros2-docs": {
    "url": "https://docs.ros.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Showed an automatic \"Making sure you're not a bot\" wait page, then loaded \"ROS Developer Documentation\" with Getting Started and Contribute menus (no challenge was solved)",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nav2": {
    "url": "https://docs.nav2.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.nav2.org/rolling/ titled \"NAV2 - Nav2 Docs\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "moveit": {
    "url": "https://moveit.picknik.ai/",
@@ -1335,9 +1421,11 @@
   },
   "webots": {
    "url": "https://cyberbotics.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Cyberbotics: Robotics simulation with Webots\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "modern-robotics": {
    "url": "https://github.com/NxRLab/ModernRobotics",
@@ -1347,9 +1435,11 @@
   },
   "python-robotics": {
    "url": "https://atsushisakai.github.io/PythonRobotics/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Welcome to PythonRobotics's documentation!\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "autonomous-robots": {
    "url": "https://github.com/Introduction-to-Autonomous-Robots/Introduction-to-Autonomous-Robots",
@@ -1401,9 +1491,11 @@
   },
   "cadquery": {
    "url": "https://cadquery.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://cadquery.readthedocs.io/en/latest/ titled \"CadQuery Documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "engineering-statics": {
    "url": "https://engineeringstatics.org/",
@@ -1413,9 +1505,11 @@
   },
   "cantera": {
    "url": "https://cantera.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Open-source chemical kinetics, thermodynamics, and transport, Cantera\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "coolprop": {
    "url": "https://www.coolprop.org",
@@ -1467,15 +1561,19 @@
   },
   "px4": {
    "url": "https://docs.px4.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PX4 Autopilot Documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ardupilot": {
    "url": "https://ardupilot.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"ArduPilot - Versatile, Trusted, Open\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "skyfield": {
    "url": "https://rhodesmill.org/skyfield/",
@@ -1503,9 +1601,11 @@
   },
   "concrete-properties": {
    "url": "https://concrete-properties.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://concrete-properties.readthedocs.io/en/stable/ titled \"concreteproperties documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ifcopenshell": {
    "url": "https://ifcopenshell.org/",
@@ -1515,9 +1615,11 @@
   },
   "qgis-docs": {
    "url": "https://docs.qgis.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; the address moved to https://www.qgis.org and showed a page titled \"QGIS resources\" (the official QGIS documentation index), not a documentation manual itself",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "epanet": {
    "url": "https://github.com/OpenWaterAnalytics/EPANET",
@@ -1539,15 +1641,19 @@
   },
   "openaq": {
    "url": "https://docs.openaq.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; an account gives an API key"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenAQ API Docs\"",
+   "declaredAccess": "Free; an account gives an API key",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "brightway": {
    "url": "https://docs.brightway.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source; large databases need a licence"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.brightway.dev/en/latest/ titled \"Brightway LCA Software Framework\"",
+   "declaredAccess": "Free and open source; large databases need a licence",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "watertap": {
    "url": "https://watertap.readthedocs.io/",
@@ -1575,9 +1681,11 @@
   },
   "biosteam": {
    "url": "https://biosteam.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://biosteam.readthedocs.io/en/latest/ titled \"BioSTEAM documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "neurokit": {
    "url": "https://neuropsychology.github.io/NeuroKit/",
@@ -1611,9 +1719,11 @@
   },
   "biopython": {
    "url": "https://biopython.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Biopython\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "simpleitk": {
    "url": "https://simpleitk.org/",
@@ -1623,15 +1733,19 @@
   },
   "ortools": {
    "url": "https://developers.google.com/optimization",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OR-Tools | Google for Developers\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pulp": {
    "url": "https://coin-or.github.io/pulp/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://www.coin-or.org/pulp/ titled \"Optimization with PuLP, PuLP 4.4.0 documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pyomo-cookbook": {
    "url": "https://github.com/jckantor/ND-Pyomo-Cookbook",
@@ -1647,9 +1761,11 @@
   },
   "ciw": {
    "url": "https://ciw.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://ciw.readthedocs.io/en/latest/ titled \"Welcome to Ciw's documentation! Ciw 3.2.7\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-physics": {
    "url": "https://openstax.org/details/books/university-physics-volume-1",
@@ -1719,9 +1835,11 @@
   },
   "langgraph": {
    "url": "https://docs.langchain.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The library is free; hosted services and model calls can cost money"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home - Docs by LangChain\"",
+   "declaredAccess": "The library is free; hosted services and model calls can cost money",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "opentelemetry": {
    "url": "https://opentelemetry.io/",
@@ -1731,9 +1849,11 @@
   },
   "argocd": {
    "url": "https://argo-cd.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://argo-cd.readthedocs.io/en/stable/ titled \"Argo CD - Declarative GitOps CD for Kubernetes\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "helm": {
    "url": "https://helm.sh/",
@@ -1749,15 +1869,19 @@
   },
   "localstack": {
    "url": "https://docs.localstack.cloud/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Has a free plan with limits; other plans are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Welcome to LocalStack Docs\"",
+   "declaredAccess": "Has a free plan with limits; other plans are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "twelve-factor": {
    "url": "https://12factor.net/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"The Twelve-Factor App\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "azure-docs": {
    "url": "https://learn.microsoft.com/azure/",
@@ -1767,9 +1891,11 @@
   },
   "kicad-docs": {
    "url": "https://docs.kicad.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Documentation | KiCad\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "webdev": {
    "url": "https://web.dev/",
@@ -1803,33 +1929,43 @@
   },
   "dbeaver-docs": {
    "url": "https://dbeaver.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The community edition is free; other editions are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"DBeaver Community, Free Open-Source Database Management Tool\"",
+   "declaredAccess": "The community edition is free; other editions are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cassandra-docs": {
    "url": "https://cassandra.apache.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened slowly (about 50 s); moved to https://cassandra.apache.org/_/index.html titled \"Apache Cassandra | Apache Cassandra Documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "clickhouse-docs": {
    "url": "https://clickhouse.com/docs",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The open source version is free; the cloud service is paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home - ClickHouse Documentation\"",
+   "declaredAccess": "The open source version is free; the cloud service is paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "arrow-docs": {
    "url": "https://arrow.apache.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Apache Arrow\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "beam-docs": {
    "url": "https://beam.apache.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Apache Beam\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "hive-docs": {
    "url": "https://hive.apache.org/",
@@ -1911,15 +2047,19 @@
   },
   "ethers-docs": {
    "url": "https://docs.ethers.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.ethers.org/v6/ ; no title tag, page text shows ethers 6.18.0 DOCUMENTATION, Getting Started, Cookbook",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ipfs-docs": {
    "url": "https://docs.ipfs.tech/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"IPFS Documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fabric-docs": {
    "url": "https://hyperledger-fabric.readthedocs.io/",
@@ -1929,9 +2069,11 @@
   },
   "bitcoin-core": {
    "url": "https://bitcoincore.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Bitcoin Core\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "winget": {
    "url": "https://github.com/microsoft/winget-cli",
@@ -2061,9 +2203,11 @@
   },
   "fastlane": {
    "url": "https://docs.fastlane.tools/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"fastlane docs\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "netbox": {
    "url": "https://netbox.dev/",
@@ -2157,9 +2301,11 @@
   },
   "asterisk-docs": {
    "url": "https://docs.asterisk.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Asterisk Documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "kamailio": {
    "url": "https://www.kamailio.org/",
@@ -2223,9 +2369,11 @@
   },
   "allure": {
    "url": "https://allurereport.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Allure Report, open-source HTML test automation report tool\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "calculix": {
    "url": "https://github.com/Dhondtguido/CalculiX",
@@ -2661,9 +2809,11 @@
   },
   "ocw-technical-communication": {
    "url": "https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title and text \"The Engineering Student's Guide To Effective Technical Communication\", RES.16-9960 Spring 2026",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "messer-sy0-701": {
    "url": "https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/",
@@ -2679,15 +2829,19 @@
   },
   "cs50-cybersecurity": {
    "url": "https://cs50.harvard.edu/cybersecurity/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title and text \"CS50's Introduction to Cybersecurity\", Welcome page",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cs50-sql": {
    "url": "https://cs50.harvard.edu/sql/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"CS50's Introduction to Databases with SQL\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "portswigger-paths": {
    "url": "https://portswigger.net/web-security/learning-paths",
@@ -2715,15 +2869,19 @@
   },
   "android-basics-compose": {
    "url": "https://developer.android.com/courses/android-basics-compose/course",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Android Basics with Compose course | Android Developers\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "apple-develop-in-swift": {
    "url": "https://developer.apple.com/tutorials/develop-in-swift",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Develop in Swift | Apple Developer Documentation\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nng-ux-basics": {
    "url": "https://www.nngroup.com/articles/ux-basics-study-guide/",
@@ -2786,14 +2944,14 @@
   "totalDisciplineUses": 976,
   "byStatus": {
    "VERIFIED_OPEN": {
-    "resources": 21,
-    "lessonLinks": 180,
-    "disciplineUses": 89
+    "resources": 77,
+    "lessonLinks": 457,
+    "disciplineUses": 217
    },
    "VERIFIED_REDIRECT": {
-    "resources": 0,
-    "lessonLinks": 0,
-    "disciplineUses": 0
+    "resources": 23,
+    "lessonLinks": 98,
+    "disciplineUses": 38
    },
    "ACCESS_RESTRICTED": {
     "resources": 0,
@@ -2816,9 +2974,9 @@
     "disciplineUses": 0
    },
    "UNVERIFIED": {
-    "resources": 442,
-    "lessonLinks": 1740,
-    "disciplineUses": 887
+    "resources": 363,
+    "lessonLinks": 1365,
+    "disciplineUses": 721
    }
   },
   "automatedChecks": {
