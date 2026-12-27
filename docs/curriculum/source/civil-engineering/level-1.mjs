@@ -231,7 +231,7 @@ print(slope.round(0))
         ]],
       ],
       example: 'A district office plans a school on a flat-looking plot. The slope map shows a shallow valley across it, and a neighbour confirms that the plot stands under water every monsoon.',
-      resources: {
+      resources: { 'fhwa-local-aid-catalog': 'See local transport project programmes.',
         'qgis-docs': 'Use the training manual to load a raster and a vector layer, and then find the pages on terrain analysis and on coordinate reference systems.',
       },
       exercises: [
@@ -310,7 +310,7 @@ print(round(solid.Volume / 1e9, 3), "m3")
         ]],
       ],
       example: 'A foreman calls the office: the window in plan A is 1,200 mm wide and in the list 1,000 mm. Both are official, and nobody noted which one is newer, so ten windows wait for an answer.',
-      resources: {
+      resources: { ifcopenshell: 'Read building information models.',
         'freecad-docs': 'Look for the introduction to the interface, then for the page on Python scripting, and rebuild the footing of this lesson.',
       },
       exercises: [

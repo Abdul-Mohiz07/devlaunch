@@ -242,7 +242,7 @@ print(insertion_sort(range(1, 201))[1])
         ]],
       ],
       example: 'A school portal checked each new registration number against all old ones in a list. It worked in the test with 300 pupils. On registration day with 40,000 requests, the checks took minutes, and a set solved it.',
-      resources: {
+      resources: { 'ocw-algorithms-2011': 'Study algorithms in depth.',
         'ods': 'Look for the parts on array-based lists and on sorting, and compare their costs with the table of this lesson.',
         'ocw-algorithms': 'Look for the lectures on asymptotic notation and on sorting, and watch one of them with the examples of this lesson in mind.',
       },
@@ -387,7 +387,7 @@ print(inorder(mixed), height(mixed), height(line))
         ]],
       ],
       example: 'A text editor team implemented undo with a stack of commands. When they added redo, they kept a second stack, and every new edit emptied the redo stack, which matched what users expect.',
-      resources: {
+      resources: { 'rust-book': 'Read a safe systems language book.',
         'ods': 'Look for the parts on hash tables and binary search trees, and compare their pictures with the samples above.',
         'ocw-algorithms': 'Find the lectures on hashing and on search trees, and follow one example by hand.',
       },

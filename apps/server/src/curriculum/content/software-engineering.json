@@ -1990,6 +1990,10 @@
      "example": "A school portal checked each new registration number against all old ones in a list. It worked in the test with 300 pupils. On registration day with 40,000 requests, the checks took minutes, and a set solved it.",
      "resources": [
       {
+       "id": "ocw-algorithms-2011",
+       "use": "Study algorithms in depth."
+      },
+      {
        "id": "ods",
        "use": "Look for the parts on array-based lists and on sorting, and compare their costs with the table of this lesson."
       },
@@ -2196,6 +2200,10 @@
      ],
      "example": "A text editor team implemented undo with a stack of commands. When they added redo, they kept a second stack, and every new edit emptied the redo stack, which matched what users expect.",
      "resources": [
+      {
+       "id": "rust-book",
+       "use": "Read a safe systems language book."
+      },
       {
        "id": "ods",
        "use": "Look for the parts on hash tables and binary search trees, and compare their pictures with the samples above."

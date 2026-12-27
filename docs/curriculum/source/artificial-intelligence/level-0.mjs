@@ -64,7 +64,7 @@ for name, actions in (("honest", honest), ("cheat", cheat)):
         ]],
       ],
       example: 'A bank measured its chat assistant by the share of conversations without a human. The number rose, and so did the number of angry branch visits, until the team counted solved problems instead.',
-      resources: {
+      resources: { spinningup: 'Study reinforcement learning concepts.',
         'ms-ai': 'Read the introduction and compare its definition of AI with the agent loop from this lesson.',
         'ocw-ai-101': 'Use it as a second, more general introduction and note one idea that this lesson does not mention.',
       },

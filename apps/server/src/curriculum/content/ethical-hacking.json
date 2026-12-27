@@ -180,6 +180,10 @@
      "example": "A student leaves a vulnerable training application on a bridged network, and it is found and abused within a day.",
      "resources": [
       {
+       "id": "metasploit",
+       "use": "Study authorised lab testing tools"
+      },
+      {
        "id": "linux-journey",
        "use": "Learn the basics of the lab systems"
       },

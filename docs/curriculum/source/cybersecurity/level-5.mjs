@@ -66,7 +66,7 @@ print("slower than 4 h:", sum(h > 4 for h in hours), "of", len(hours))
         ]],
       ],
       example: 'A team of six closes 300 alerts a day. The new lead lets them delete the four worst rules in the first week, and in the freed hours they find an old account that has been used from two countries.',
-      resources: {
+      resources: { 'messer-sy0-801': 'Prepare for a security foundation exam.',
         'wazuh': 'Read how alerts get their level and how rules are changed, and compare this with the life of an alert in the lesson.',
         'attack': 'Build a layer of ten methods that matter for a small company, and mark them as tested, written or missing.',
       },

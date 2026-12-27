@@ -1,5 +1,6 @@
 {
  "fieldId": "mechanical-engineering",
+ "edition": "compact",
  "introduction": [
   "Mechanical engineers design everything that moves, carries a load, or heats and cools: machines, vehicles, pumps, tools and the factories that make them. They decide shape, material and process, and they prove with numbers and tests that the result works and does not hurt anybody.",
   "Here you start with forces and units and end with a complete gear unit that is ready for release. You calculate in nearly every lesson, by hand first and then in Python, and you model and draw your parts in FreeCAD. The path takes several hundred hours. It gives you solid basics and real work to show, but it does not replace an engineering degree or a licence where the law asks for one."
@@ -5508,6 +5509,10 @@
      "example": "Two analysts report 180 and 410 MPa for the same lug. The reviewer finds that both modelled a sharp corner, with different meshes. With the real 3 mm fillet both reach 236 MPa.",
      "resources": [
       {
+       "id": "dolfinx-tutorial",
+       "use": "Follow a finite element tutorial."
+      },
+      {
        "id": "calculix",
        "use": "Install the pre-processor, follow a static example and find where element type, contact and reactions are set."
       },
@@ -6457,7 +6462,7 @@
   "Mechatronic products: for people who like motion and electronics. Continue with motors, sensors and controllers, in the disciplines Mechatronics and Robotics of this app."
  ],
  "checks": {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "codeRun": 31,
   "codeShown": 1,
   "calculations": 50

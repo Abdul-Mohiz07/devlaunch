@@ -1198,6 +1198,10 @@
      "example": "A support team asked for tickets \"from last week\". The analyst filtered with BETWEEN on a timestamp and lost every ticket after midnight of the last day, because the end date meant the start of that day.",
      "resources": [
       {
+       "id": "ms-ds",
+       "use": "Plan further data science study."
+      },
+      {
        "id": "sql-mystery",
        "use": "Solve the first steps of the case. Write each query in your own words in a notebook."
       },
@@ -2556,6 +2560,10 @@
      ],
      "example": "A weekly report showed a bar chart of complaints with the axis starting at 480. A rise from 490 to 520 looked like a tripling, and the operations manager called an emergency meeting.",
      "resources": [
+      {
+       "id": "plotly-docs",
+       "use": "Draw interactive charts."
+      },
       {
        "id": "wilke-dataviz",
        "use": "Read the chapters on visualizing amounts, distributions and on the use of colour. Redraw one example with your own data."

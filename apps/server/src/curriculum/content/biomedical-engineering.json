@@ -298,6 +298,10 @@
      "example": "A recording sampled too slowly shows a false slow rhythm, because a fast component was aliased.",
      "resources": [
       {
+       "id": "mne",
+       "use": "Process brain signal recordings."
+      },
+      {
        "id": "think-dsp",
        "use": "Learn signals with code"
       },

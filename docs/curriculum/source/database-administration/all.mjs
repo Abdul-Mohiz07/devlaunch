@@ -49,7 +49,7 @@ SELECT count(*) FROM t WHERE city <> 'Lahore';
 SELECT count(*) FROM t WHERE city IS NULL;
 `), ['Predict the three results before you run them, then explain the second one.', 'Your explanation mentions NULL.'],
         [['A table has 4 rows, 2 are Lahore, 1 Karachi and 1 NULL. How many rows does city <> Lahore return?', 1, 0, '1', 'The NULL row is not returned.'], ['How do you test for a missing value?', 'IS NULL', '= NULL', '== NULL', 'Comparison with equals gives unknown.'], ['What should you do before an UPDATE?', 'Run the same WHERE as a SELECT', 'Delete the table', 'Disable logging', 'You see which rows would change.']],
-        { tools: ['dbeaver', 'python'], skills: ['SQL', 'Querying'], example: 'An UPDATE without WHERE changes every price in a table, and a backup restore costs the afternoon.', resources: { pgexercises: 'Practise basic queries', 'sql-mystery': 'Solve a case with SQL' } }),
+        { tools: ['dbeaver', 'python'], skills: ['SQL', 'Querying'], example: 'An UPDATE without WHERE changes every price in a table, and a backup restore costs the afternoon.', resources: { 'dbeaver-docs': 'Use a database client.', pgexercises: 'Practise basic queries', 'sql-mystery': 'Solve a case with SQL' } }),
     ]),
     lvl('You can combine tables, protect data with constraints and use transactions.', [
       m('joins-aggregates', 'Joins and aggregates', 'Most real questions need data from several tables, summarised.', ['Join tables on keys', 'Group and aggregate', 'Spot a wrong join that multiplies rows'], { 'JOIN': 'Combining rows of two tables by a condition.', 'GROUP BY': 'Collecting rows into groups to summarise.', 'Aggregate': 'A function such as count, sum or average over a group.' },

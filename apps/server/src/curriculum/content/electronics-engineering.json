@@ -414,6 +414,10 @@
      "example": "An LED connected directly to a 5 V pin burns out in a second, and a 330 ohm resistor makes it last for years.",
      "resources": [
       {
+       "id": "skywater",
+       "use": "See an open chip process kit."
+      },
+      {
        "id": "ocw-circuits",
        "use": "Read about nonlinear elements"
       },

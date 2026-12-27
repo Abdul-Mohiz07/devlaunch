@@ -1,5 +1,6 @@
 {
  "fieldId": "artificial-intelligence",
+ "edition": "compact",
  "introduction": [
   "Artificial intelligence builds programs that perceive a situation and choose actions to reach a goal. The field is wider than machine learning. It includes search, games, logic, planning, reasoning with probabilities, learning from rewards and from data, and the language and vision models that are in the news.",
   "Here you write the classic algorithms yourself in plain Python, then train models, build applications on language models, and learn to test, run and limit them. You also learn where AI fails and which rules apply. It is hard work, and every module ends with something that you can run and check."
@@ -103,6 +104,10 @@
      ],
      "example": "A bank measured its chat assistant by the share of conversations without a human. The number rose, and so did the number of angry branch visits, until the team counted solved problems instead.",
      "resources": [
+      {
+       "id": "spinningup",
+       "use": "Study reinforcement learning concepts."
+      },
       {
        "id": "ms-ai",
        "use": "Read the introduction and compare its definition of AI with the agent loop from this lesson."
@@ -6142,7 +6147,7 @@
   "Planning and optimisation: for those who liked constraints and plans. Study operations research, constraint programming and the planners that use PDDL."
  ],
  "checks": {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "codeRun": 48,
   "codeShown": 3,
   "calculations": 42

@@ -180,7 +180,7 @@ print("always-no accuracy", (fp + tn) / (tp + fp + fn + tn))
         [['A system has 40 true positives, 10 false positives and 20 false negatives. What is the precision?', 0.8, 0, '40 / (40 + 10)', 'Precision = TP / (TP + FP) = 0.8.'],
          ['Two classes have F1 values 0.9 and 0.5. What is the macro F1?', 0.7, 0, '(0.9 + 0.5) / 2', 'The macro F1 is the plain average: 0.7.'],
          ['Why can accuracy be high for a poor classifier?', 'One class may be very common', 'Accuracy ignores correct answers', 'F1 is always lower than accuracy', 'Always predicting the majority class gives a high accuracy.']],
-        { tools: T, skills: ['Classification metrics', 'Error analysis'], example: 'A hospital tool flags notes that mention a rare event. With 2% positives, an accuracy of 98% is worthless, and recall decides whether the tool is useful.', resources: { 'sklearn-pitfalls': 'Use metrics correctly and avoid leakage' } }),
+        { tools: T, skills: ['Classification metrics', 'Error analysis'], example: 'A hospital tool flags notes that mention a rare event. With 2% positives, an accuracy of 98% is worthless, and recall decides whether the tool is useful.', resources: { 'hf-audio': 'Try audio and speech models', 'sklearn-pitfalls': 'Use metrics correctly and avoid leakage' } }),
     ]),
     lvl('You can use transformers, embeddings and fine-tuning in a sensible way and measure what they achieve.', [
       mod('tokens-attention', 'Subword tokens and attention', 'Modern models split text into subword pieces and weigh them with attention, which determines cost, limits and failures on rare words.',

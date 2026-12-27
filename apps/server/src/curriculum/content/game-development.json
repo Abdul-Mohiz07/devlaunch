@@ -64,6 +64,10 @@
      "example": "A platformer feels slow on a laptop at 30 fps and wildly fast on a monitor at 144. Delta time makes both feel the same.",
      "resources": [
       {
+       "id": "pygame",
+       "use": "Build a 2D game loop in Python."
+      },
+      {
        "id": "game-patterns",
        "use": "Read the chapter on the game loop"
       },
@@ -534,6 +538,10 @@
      "example": "An enemy attacks while stunned because two flags disagree. A single state field prevents it.",
      "resources": [
       {
+       "id": "p5js",
+       "use": "Prototype visuals in the browser."
+      },
+      {
        "id": "game-patterns",
        "use": "Read the chapter on state"
       },
@@ -859,6 +867,14 @@
      ],
      "example": "A platformer jump feels floaty. Doubling the gravity on the way down and keeping the same height makes it feel snappy.",
      "resources": [
+      {
+       "id": "phaser",
+       "use": "Build browser games."
+      },
+      {
+       "id": "libgdx",
+       "use": "See a Java game framework."
+      },
       {
        "id": "openstax-college-physics",
        "use": "Review motion under constant acceleration"
@@ -1214,6 +1230,10 @@
      ],
      "example": "A boss is beaten by 98% of testers. A simulation shows the damage is too low, and a change brings it to 55%.",
      "resources": [
+      {
+       "id": "tiled",
+       "use": "Design tile maps and levels."
+      },
       {
        "id": "game-patterns",
        "use": "Read about data-driven design"
@@ -1884,6 +1904,10 @@
      ],
      "example": "A hit flash is made by mixing white into the sprite for six frames, which costs almost nothing on the card.",
      "resources": [
+      {
+       "id": "raylib",
+       "use": "Try a small C game library."
+      },
       {
        "id": "book-of-shaders",
        "use": "Read the first chapters"

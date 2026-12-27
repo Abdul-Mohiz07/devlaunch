@@ -1,9 +1,7 @@
 # Session checkpoint, 2026-12-27
 
-**Branch:** `feature/learning-1.1.0`. **In the app:** 28 of 45 disciplines. **Unpushed local commits** after `0411db9` (last push); remote main untouched at `a0c4201`.
+**Branch:** `feature/learning-1.1.0`. **In the app:** 45 of 45 disciplines. **Unpushed local commits** after `0411db9` (last push); remote main untouched at `a0c4201`.
 
-**Next, in order:** data-engineering, big-data, ethical-hacking, digital-forensics, electronics-engineering, embedded-systems, internet-of-things, computer-engineering, telecommunications, mechatronics, robotics, automation, aerospace-engineering, environmental-engineering, chemical-engineering, biomedical-engineering, industrial-engineering.
-
-Workflow per discipline: `python3 /root/work/show.py <id>`, write `/root/work/content/<id>/all.mjs` (exactly 6 `lvl()`, 18+ modules), compile with `--compact`, confirm the summary JSON line, then `--write`. Save with `/root/work/save.sh`.
+**Content is complete; next, in order:** (1) re-run browser/axe QA with `/root/work/lc4.py`; (2) the open app items listed in `DEVLAUNCH_1.1.0_PROGRESS.md`; (3) Windows reminder test and rc.3 Sandbox test by the user; (4) human review of the twelve engineering disciplines; (5) confirm the remote and the working tree, then push if the user says so.
 
 **Do not:** rewrite finished disciplines, touch the website, merge, release, push without checking the remote, or build an installer. Windows tests are still not run.

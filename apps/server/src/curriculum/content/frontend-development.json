@@ -64,6 +64,10 @@
      "example": "A shop page uses divs for everything. A screen reader user cannot find the navigation, and replacing three divs with header, nav and main fixes it.",
      "resources": [
       {
+       "id": "vite-docs",
+       "use": "Learn the build tool."
+      },
+      {
        "id": "mdn-learn",
        "use": "Learn HTML structure and elements"
       },
@@ -1456,6 +1460,10 @@
      ],
      "example": "A team had twelve breakpoints and a layout that nobody understood. Using fluid sizes and two breakpoints cut the CSS by a third.",
      "resources": [
+      {
+       "id": "nextjs-docs",
+       "use": "See a full-stack web framework."
+      },
       {
        "id": "webdev",
        "use": "Read the responsive design course"

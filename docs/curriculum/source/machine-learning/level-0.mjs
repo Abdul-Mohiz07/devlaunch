@@ -56,7 +56,7 @@ print("learned limit:", best, "mistakes:", mistakes(best))
         ]],
       ],
       example: 'A parcel company wanted a model that reads house numbers from customer notes. A look at 200 notes showed that 170 followed one of three patterns, so three text rules went live in the same week.',
-      resources: { 'ms-ml': 'Read the introduction on what machine learning is and on fairness, and skip the code for now.' },
+      resources: { streamlit: 'Share a model as a small web app.', 'ms-ml': 'Read the introduction on what machine learning is and on fairness, and skip the code for now.' },
       exercises: [
         ['Eight payments of 200, 450, 900, 1,500, 2,200, 3,000, 4,800 and 7,000 rupees have the labels 0, 0, 0, 1, 0, 1, 1, 1, where 1 means fraud. Find on paper the limit "more than x is fraud" with the fewest mistakes.', 'The limits 900 and 2,200 both give one mistake. No limit gives zero, because 2,200 is genuine and 1,500 is fraud.', 'Try each amount as the limit and count false alarms and missed frauds separately.'],
         ['Choose three apps on your phone. For one learned function in each, write down the example, two features, the label, and when the label becomes known.', 'None of your features is known only after the label, and each label could be collected without asking a person every time, or you noted who would have to ask.'],

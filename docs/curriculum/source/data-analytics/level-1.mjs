@@ -309,7 +309,7 @@ SELECT COUNT(*) AS wrong_test FROM orders WHERE coupon = NULL;
         ]],
       ],
       example: 'A support team asked for tickets "from last week". The analyst filtered with BETWEEN on a timestamp and lost every ticket after midnight of the last day, because the end date meant the start of that day.',
-      resources: {
+      resources: { 'ms-ds': 'Plan further data science study.',
         'sql-mystery': 'Solve the first steps of the case. Write each query in your own words in a notebook.',
         'sqlite-docs': 'Look up SELECT and the page on NULL handling when a query surprises you.',
       },

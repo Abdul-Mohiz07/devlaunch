@@ -996,6 +996,10 @@
      "example": "A hospital tool flags notes that mention a rare event. With 2% positives, an accuracy of 98% is worthless, and recall decides whether the tool is useful.",
      "resources": [
       {
+       "id": "hf-audio",
+       "use": "Try audio and speech models"
+      },
+      {
        "id": "sklearn-pitfalls",
        "use": "Use metrics correctly and avoid leakage"
       }

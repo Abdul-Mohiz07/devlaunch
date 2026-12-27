@@ -1,5 +1,6 @@
 {
  "fieldId": "cybersecurity",
+ "edition": "compact",
  "introduction": [
   "Cybersecurity protects data, systems and the people who depend on them. A clinic, a bank or a school cannot work when its files are encrypted, its payments are redirected or its records are public. Defenders make such attacks harder, notice them early and bring things back in order.",
   "Here you learn the work of a defender from the ground up. You build a closed lab, read logs and network traffic, harden machines, repair a web application, write detection rules and handle a staged incident. At the end you run a small monitoring centre for two weeks. You learn how attacks work, well enough to find and stop them, and you practise only on your own machines."
@@ -5697,6 +5698,10 @@
      "example": "A team of six closes 300 alerts a day. The new lead lets them delete the four worst rules in the first week, and in the freed hours they find an old account that has been used from two countries.",
      "resources": [
       {
+       "id": "messer-sy0-801",
+       "use": "Prepare for a security foundation exam."
+      },
+      {
        "id": "wazuh",
        "use": "Read how alerts get their level and how rules are changed, and compare this with the life of an alert in the lesson."
       },
@@ -6534,7 +6539,7 @@
   "Governance and risk: for people who write and negotiate well. Learn ISO/IEC 27001, audit methods, data protection law and supplier management."
  ],
  "checks": {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "codeRun": 70,
   "codeShown": 19,
   "calculations": 25

@@ -1,5 +1,6 @@
 {
  "fieldId": "machine-learning",
+ "edition": "compact",
  "introduction": [
   "Machine learning builds programs whose rules come from examples. Such models sort payments by their risk of fraud, estimate arrival times, order search results and warn of machine failures.",
   "You start with a single learned limit and write the main algorithms yourself: neighbours, gradient descent, a decision tree, boosting, k-means and a small network. Then you learn what the daily work consists of: features, honest tests, probabilities that hold, pipelines, services, monitoring and retraining. Eleven projects lead from 150 labelled messages to a system that you operate through twelve simulated months."
@@ -101,6 +102,10 @@
      ],
      "example": "A parcel company wanted a model that reads house numbers from customer notes. A look at 200 notes showed that 170 followed one of three patterns, so three text rules went live in the same week.",
      "resources": [
+      {
+       "id": "streamlit",
+       "use": "Share a model as a small web app."
+      },
       {
        "id": "ms-ml",
        "use": "Read the introduction on what machine learning is and on fairness, and skip the code for now."
@@ -6423,7 +6428,7 @@
   "Neural networks: for people who work with pictures, sound or text. Continue with the disciplines Deep Learning, Computer Vision or Natural Language Processing."
  ],
  "checks": {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "codeRun": 70,
   "codeShown": 4,
   "calculations": 33

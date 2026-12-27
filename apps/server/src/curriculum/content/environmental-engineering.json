@@ -427,6 +427,10 @@
      "example": "A town adds a second discharge just above the lowest point of an oxygen sag, and fish die in the next dry summer.",
      "resources": [
       {
+       "id": "epanet",
+       "use": "Simulate a water network."
+      },
+      {
        "id": "ocw-water-quality",
        "use": "Study water quality control"
       },

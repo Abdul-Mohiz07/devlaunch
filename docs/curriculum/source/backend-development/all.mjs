@@ -44,7 +44,7 @@ print(method, path, headers["Content-Type"], body)
         [['A request has the request line and two headers. How many lines does the head have?', 3, 0, '1 + 2', 'One request line plus two header lines.'],
          ['Which part of a request says what to do?', 'The method', 'The body', 'The host name', 'Methods such as GET and POST name the action.'],
          ['What separates the headers from the body?', 'An empty line', 'A semicolon', 'The status code', 'A blank line ends the headers.']],
-        { tools: T, skills: ['HTTP', 'Debugging requests'], example: 'An app shows a vague error. Reading the raw response reveals a 415 status because the client sent the body without a JSON content type.', resources: { 'mdn-learn': 'Learn how the web and HTTP work', 'missing-semester': 'Practise tools for the command line' } }),
+        { tools: T, skills: ['HTTP', 'Debugging requests'], example: 'An app shows a vague error. Reading the raw response reveals a 415 status because the client sent the body without a JSON content type.', resources: { 'graphql-docs': 'Learn the query language for APIs.', 'mdn-learn': 'Learn how the web and HTTP work', 'missing-semester': 'Practise tools for the command line' } }),
       mod('status-urls', 'Status codes and URLs', 'Status codes tell clients what happened, and wrong ones make errors hard to find and automatic retries unsafe.',
         ['Group status codes into families', 'Choose the right code for common cases', 'Parse a URL into its parts'],
         { 'Status code': 'A three-digit number that tells the result of a request.', 'Query string': 'The part of a URL after the question mark with name and value pairs.', 'Idempotent': 'Repeating the request gives the same result as doing it once.' },
@@ -254,7 +254,7 @@ print("database calls:", calls["db"], "of 6 requests")
         [['80 of 100 requests are answered from the cache. What is the hit rate?', 0.8, 0, '80 / 100', 'Hits divided by requests is 0.8.'],
          ['Which status code tells a client that it sent too many requests?', '429', '404', '201', '429 means too many requests.'],
          ['What is the hardest part of caching?', 'Invalidating old values', 'Storing values', 'Reading values', 'The cache must not show data that has changed.']],
-        { tools: T, skills: ['Caching', 'Rate limiting'], example: 'A price page makes 2,000 database queries per minute. A cache with a 30-second expiry cuts them to 40 with almost no visible difference.', resources: { 'redis-docs': 'Study caching patterns and expiry', 'nginx-docs': 'See rate limiting at the proxy' } }),
+        { tools: T, skills: ['Caching', 'Rate limiting'], example: 'A price page makes 2,000 database queries per minute. A cache with a 30-second expiry cuts them to 40 with almost no visible difference.', resources: { 'prisma-docs': 'See a typed database toolkit.', 'nestjs-docs': 'See a structured server framework.', 'redis-docs': 'Study caching patterns and expiry', 'nginx-docs': 'See rate limiting at the proxy' } }),
     ]),
     lvl('You can run background work safely, avoid race conditions and package and deploy a service.', [
       mod('queues-idempotency', 'Queues and idempotent jobs', 'Slow or unreliable work belongs in a queue, and because a job may run twice, it must be safe to repeat.',

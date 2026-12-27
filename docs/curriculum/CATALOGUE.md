@@ -1,56 +1,56 @@
 # Catalogue of the learning content
 
-Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 28 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
+Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 45 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
 
-Total: 590 modules, 184 projects, 2354 questions, 1329 exercises.
+Total: 898 modules, 239 projects, 3278 questions, 1637 exercises.
 
 | Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Edition | Status |
 |---|---|---|---|---|---|---|---|---|
-| Artificial Intelligence | 6 of 6 | 25 | 10 | 125 | 77 | 19 (3 / 15 / 1) | full | Awaiting learner trial |
-| Backend Development | 6 of 6 | 18 | 3 | 54 | 18 | 29 (4 / 21 / 4) | compact | Awaiting learner trial |
-| Big Data | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Artificial Intelligence | 6 of 6 | 25 | 10 | 125 | 77 | 20 (3 / 16 / 1) | compact | Awaiting learner trial |
+| Backend Development | 6 of 6 | 18 | 3 | 54 | 18 | 32 (4 / 24 / 4) | compact | Awaiting learner trial |
+| Big Data | 6 of 6 | 18 | 3 | 54 | 18 | 16 (0 / 15 / 1) | compact | Awaiting learner trial |
 | Blockchain | 6 of 6 | 18 | 4 | 54 | 18 | 16 (0 / 16 / 0) | compact | Awaiting learner trial |
 | Cloud Computing | 6 of 6 | 18 | 4 | 54 | 18 | 20 (0 / 17 / 3) | compact | Awaiting learner trial |
 | Computer Vision | 6 of 6 | 18 | 3 | 54 | 18 | 19 (3 / 16 / 0) | compact | Awaiting learner trial |
-| Cybersecurity | 6 of 6 | 25 | 11 | 125 | 75 | 20 (1 / 19 / 0) | full | Awaiting learner trial |
-| Data Analytics | 6 of 6 | 24 | 9 | 114 | 89 | 24 (9 / 13 / 2) | compact | Awaiting learner trial |
-| Data Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Cybersecurity | 6 of 6 | 25 | 11 | 125 | 75 | 21 (1 / 19 / 1) | compact | Awaiting learner trial |
+| Data Analytics | 6 of 6 | 24 | 9 | 114 | 89 | 26 (9 / 15 / 2) | compact | Awaiting learner trial |
+| Data Engineering | 6 of 6 | 18 | 5 | 54 | 18 | 23 (6 / 16 / 1) | compact | Awaiting learner trial |
 | Data Science | 6 of 6 | 27 | 11 | 127 | 85 | 20 (20 / 0 / 0) | full | Awaiting learner trial |
-| Database Administration | 6 of 6 | 18 | 4 | 54 | 18 | 15 (1 / 12 / 2) | compact | Awaiting learner trial |
+| Database Administration | 6 of 6 | 18 | 4 | 54 | 18 | 16 (1 / 13 / 2) | compact | Awaiting learner trial |
 | Deep Learning | 6 of 6 | 21 | 7 | 87 | 61 | 10 (2 / 8 / 0) | compact | Awaiting learner trial |
 | DevOps | 6 of 6 | 25 | 11 | 125 | 83 | 20 (1 / 18 / 1) | full | Awaiting learner trial |
-| Digital Forensics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Ethical Hacking | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Frontend Development | 6 of 6 | 18 | 3 | 54 | 18 | 22 (0 / 22 / 0) | compact | Awaiting learner trial |
+| Digital Forensics | 6 of 6 | 18 | 3 | 54 | 18 | 20 (0 / 20 / 0) | compact | Awaiting learner trial |
+| Ethical Hacking | 6 of 6 | 19 | 4 | 57 | 19 | 16 (0 / 13 / 3) | compact | Awaiting learner trial |
+| Frontend Development | 6 of 6 | 18 | 3 | 54 | 18 | 24 (0 / 24 / 0) | compact | Awaiting learner trial |
 | Full Stack Development | 6 of 6 | 18 | 4 | 54 | 18 | 22 (2 / 19 / 1) | compact | Awaiting learner trial |
-| Game Development | 6 of 6 | 18 | 4 | 54 | 18 | 10 (0 / 9 / 1) | compact | Awaiting learner trial |
+| Game Development | 6 of 6 | 18 | 4 | 54 | 18 | 16 (0 / 15 / 1) | compact | Awaiting learner trial |
 | Generative AI | 6 of 6 | 18 | 2 | 54 | 18 | 19 (2 / 17 / 0) | compact | Awaiting learner trial |
 | IT Support | 6 of 6 | 18 | 3 | 54 | 18 | 20 (0 / 15 / 5) | compact | Awaiting learner trial |
-| Machine Learning | 6 of 6 | 25 | 11 | 125 | 97 | 20 (12 / 8 / 0) | full | Awaiting learner trial |
+| Machine Learning | 6 of 6 | 25 | 11 | 125 | 97 | 21 (12 / 9 / 0) | compact | Awaiting learner trial |
 | Mobile Development | 6 of 6 | 18 | 4 | 54 | 18 | 16 (0 / 12 / 4) | compact | Awaiting learner trial |
-| Natural Language Processing | 6 of 6 | 18 | 2 | 54 | 18 | 17 (3 / 14 / 0) | compact | Awaiting learner trial |
+| Natural Language Processing | 6 of 6 | 18 | 2 | 54 | 18 | 18 (3 / 15 / 0) | compact | Awaiting learner trial |
 | Networking | 6 of 6 | 25 | 11 | 125 | 85 | 20 (0 / 18 / 2) | full | Awaiting learner trial |
 | Quality Assurance and Testing | 6 of 6 | 18 | 4 | 54 | 18 | 18 (1 / 17 / 0) | compact | Awaiting learner trial |
-| Software Engineering | 6 of 6 | 25 | 9 | 119 | 72 | 21 (2 / 18 / 1) | compact | Awaiting learner trial |
+| Software Engineering | 6 of 6 | 25 | 9 | 119 | 72 | 23 (2 / 19 / 2) | compact | Awaiting learner trial |
 | Systems Administration | 6 of 6 | 18 | 4 | 54 | 18 | 25 (0 / 21 / 4) | compact | Awaiting learner trial |
 | UI/UX Design | 6 of 6 | 18 | 4 | 54 | 18 | 13 (0 / 11 / 2) | compact | Awaiting learner trial |
 | Web Development | 6 of 6 | 25 | 11 | 125 | 82 | 25 (2 / 22 / 1) | full | Awaiting learner trial |
-| Aerospace Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Automation | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Biomedical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Chemical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Civil Engineering | 6 of 6 | 23 | 10 | 103 | 64 | 20 (1 / 12 / 7) | compact | Awaiting human review |
-| Computer Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Aerospace Engineering | 6 of 6 | 18 | 3 | 54 | 18 | 39 (1 / 21 / 17) | compact | Awaiting human review |
+| Automation | 6 of 6 | 18 | 3 | 54 | 18 | 24 (1 / 11 / 12) | compact | Awaiting human review |
+| Biomedical Engineering | 6 of 6 | 18 | 3 | 54 | 18 | 28 (2 / 15 / 11) | compact | Awaiting human review |
+| Chemical Engineering | 6 of 6 | 18 | 2 | 54 | 18 | 31 (0 / 13 / 18) | compact | Awaiting human review |
+| Civil Engineering | 6 of 6 | 23 | 10 | 103 | 64 | 23 (1 / 14 / 8) | compact | Awaiting human review |
+| Computer Engineering | 6 of 6 | 18 | 3 | 54 | 18 | 19 (0 / 10 / 9) | compact | Awaiting learner trial |
 | Electrical Engineering | 6 of 6 | 25 | 10 | 119 | 91 | 17 (0 / 10 / 7) | compact | Awaiting human review |
-| Electronics Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Embedded Systems | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Environmental Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Industrial Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Internet of Things | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Mechanical Engineering | 6 of 6 | 25 | 11 | 125 | 98 | 20 (1 / 11 / 8) | full | Awaiting human review |
-| Mechatronics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Robotics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Telecommunications | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Electronics Engineering | 6 of 6 | 19 | 4 | 57 | 19 | 19 (0 / 9 / 10) | compact | Awaiting human review |
+| Embedded Systems | 6 of 6 | 18 | 4 | 54 | 18 | 20 (1 / 15 / 4) | compact | Awaiting learner trial |
+| Environmental Engineering | 6 of 6 | 18 | 3 | 54 | 18 | 34 (2 / 17 / 15) | compact | Awaiting human review |
+| Industrial Engineering | 6 of 6 | 18 | 3 | 54 | 18 | 26 (3 / 10 / 13) | compact | Awaiting human review |
+| Internet of Things | 6 of 6 | 18 | 3 | 54 | 18 | 20 (0 / 17 / 3) | compact | Awaiting learner trial |
+| Mechanical Engineering | 6 of 6 | 25 | 11 | 125 | 98 | 21 (1 / 12 / 8) | compact | Awaiting human review |
+| Mechatronics | 6 of 6 | 18 | 3 | 54 | 18 | 33 (1 / 18 / 14) | compact | Awaiting human review |
+| Robotics | 6 of 6 | 18 | 3 | 54 | 18 | 24 (2 / 16 / 6) | compact | Awaiting human review |
+| Telecommunications | 6 of 6 | 18 | 3 | 54 | 18 | 23 (0 / 13 / 10) | compact | Awaiting learner trial |
 
 ## Artificial Intelligence
 
@@ -125,7 +125,7 @@ Prove with numbers that an AI system works and when it does not, run it in produ
 
 Roles: AI Engineer, Junior Machine Learning Engineer, Applied AI Specialist, AI Test and Evaluation Engineer, Decision Support and Optimisation Engineer, AI Solutions Architect.
 
-Resources: [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared); [AI 101](https://ocw.mit.edu/courses/res-6-013-ai-101-fall-2021/) (link found, page not opened); [The Nature of Code](https://natureofcode.com/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Think Python](https://allendowney.github.io/ThinkPython/) (public source compared); [Code for Artificial Intelligence: A Modern Approach](https://github.com/aimacode/aima-python) (public source compared); [Planning tutorial and Fast Downward](https://www.fast-downward.org/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [Deep Reinforcement Learning Course](https://huggingface.co/learn/deep-rl-course) (public source compared); [Gymnasium documentation](https://gymnasium.farama.org/) (public source compared); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) (public source compared); [AI Agents Course](https://huggingface.co/learn/agents-course) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
+Resources: [Spinning Up in Deep RL](https://spinningup.openai.com/) (public source compared); [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared); [AI 101](https://ocw.mit.edu/courses/res-6-013-ai-101-fall-2021/) (link found, page not opened); [The Nature of Code](https://natureofcode.com/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Think Python](https://allendowney.github.io/ThinkPython/) (public source compared); [Code for Artificial Intelligence: A Modern Approach](https://github.com/aimacode/aima-python) (public source compared); [Planning tutorial and Fast Downward](https://www.fast-downward.org/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [Deep Reinforcement Learning Course](https://huggingface.co/learn/deep-rl-course) (public source compared); [Gymnasium documentation](https://gymnasium.farama.org/) (public source compared); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Machine Learning Zoomcamp](https://github.com/DataTalksClub/machine-learning-zoomcamp) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) (public source compared); [AI Agents Course](https://huggingface.co/learn/agents-course) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -188,7 +188,70 @@ You can estimate capacity, make a service survive failures of its parts and defe
 
 Roles: Junior backend developer, Backend engineer, Platform engineer.
 
-Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [Express documentation](https://expressjs.com/) (public source compared); [OpenAPI documentation](https://learn.openapis.org/) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [SQLite documentation](https://sqlite.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Learning paths (Web Security Academy)](https://portswigger.net/web-security/learning-paths) (link found, page not opened); [pytest documentation](https://docs.pytest.org/) (public source compared); [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) (public source compared); [OpenTelemetry documentation](https://opentelemetry.io/) (public source compared); [Redis documentation](https://redis.io/docs/) (public source compared); [NGINX documentation](https://nginx.org/) (public source compared); [RabbitMQ documentation](https://www.rabbitmq.com/) (public source compared); [Apache Kafka documentation](https://kafka.apache.org/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) (link found, page not opened); [Docker documentation](https://docs.docker.com/) (public source compared); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Grafana k6 documentation](https://grafana.com/docs/k6/) (public source compared); [Site Reliability Engineering book (table of contents)](https://sre.google/sre-book/table-of-contents/) (link found, page not opened).
+Resources: [GraphQL](https://graphql.org/learn/) (public source compared); [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [Express documentation](https://expressjs.com/) (public source compared); [OpenAPI documentation](https://learn.openapis.org/) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [SQLite documentation](https://sqlite.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Learning paths (Web Security Academy)](https://portswigger.net/web-security/learning-paths) (link found, page not opened); [pytest documentation](https://docs.pytest.org/) (public source compared); [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) (public source compared); [OpenTelemetry documentation](https://opentelemetry.io/) (public source compared); [Prisma documentation](https://www.prisma.io/docs) (public source compared); [NestJS documentation](https://docs.nestjs.com/) (public source compared); [Redis documentation](https://redis.io/docs/) (public source compared); [NGINX documentation](https://nginx.org/) (public source compared); [RabbitMQ documentation](https://www.rabbitmq.com/) (public source compared); [Apache Kafka documentation](https://kafka.apache.org/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) (link found, page not opened); [Docker documentation](https://docs.docker.com/) (public source compared); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Grafana k6 documentation](https://grafana.com/docs/k6/) (public source compared); [Site Reliability Engineering book (table of contents)](https://sre.google/sre-book/table-of-contents/) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Big Data
+
+Big data is the craft of working with data that is too large, too fast or too varied for one computer. The central lesson is honest: most problems are not big, and the skill is knowing when a laptop is enough and when you need a cluster.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can tell when data is really big and reason about its size.
+
+- **When data is really big** (3 h): Volume, Velocity, Variety
+- **Numbers every engineer should know** (3 h): Latency, Throughput, Data locality
+- **Distributed storage and replication** (3 h): Block, Replication factor, Erasure coding
+
+### Beginner
+
+You can compute with MapReduce ideas and handle partitions, skew and file formats.
+
+- **MapReduce in plain Python** (3 h): Map, Reduce, Combiner
+- **Partitioning, shuffles and skew** (3 h): Hash partition, Skew, Salting
+- **File formats and compression at scale** (3 h): Column pruning, Predicate pushdown, Codec
+
+### Foundation
+
+You can use Spark and SQL engines with an understanding of plans and joins.
+
+- **Spark DataFrames and lazy evaluation** (3 h): Transformation, Action, DataFrame
+- **Query plans and join strategies** (3 h): Broadcast join, Shuffle join, Explain plan
+- **SQL engines and table formats** (3 h): Snapshot, Time travel, Compaction
+- Project: **A measured study of joins and skew** (12 h)
+
+### Intermediate
+
+You can handle streams, consistency and approximate answers.
+
+- **Streaming: event time, windows and watermarks** (3 h): Event time, Window, Watermark
+- **Logs, partitions and consumer groups** (3 h): Partition, Consumer group, Retention
+- **Consistency, availability and the CAP idea** (3 h): Partition (network), Eventual consistency, Quorum
+
+### Advanced
+
+You can use approximate algorithms, scale NoSQL stores and size a cluster.
+
+- **Approximate algorithms: Bloom filters, counting sketches and HyperLogLog** (3 h): Bloom filter, Count-min sketch, HyperLogLog
+- **NoSQL at scale and sharding** (3 h): Consistent hashing, Partition key, Hot partition
+- **Cluster sizing and tuning** (3 h): Executor, Spill, Bottleneck
+- Project: **A streaming and sketching lab with measured error** (12 h)
+
+### Expert
+
+You can plan cost, govern data at scale and review large-scale designs.
+
+- **Cost and capacity planning at scale** (3 h): On-demand, Reserved capacity, Egress
+- **Governance and privacy at scale** (3 h): Retention policy, Column masking, k-anonymity
+- **Reviewing a large-scale design** (3 h): Failure mode, Blast radius, Back-of-envelope
+- Project: **A large-scale data system design with numbers** (12 h)
+
+Roles: Big data engineer, Data platform engineer, Distributed data architect.
+
+Resources: [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [DuckDB documentation](https://duckdb.org/) (public source compared); [Apache Hadoop documentation](https://hadoop.apache.org/) (public source compared); [Apache Spark documentation](https://spark.apache.org/) (public source compared); [Data Engineering Zoomcamp](https://github.com/DataTalksClub/data-engineering-zoomcamp) (public source compared); [Apache Arrow documentation](https://arrow.apache.org/) (public source compared); [Trino documentation](https://trino.io/) (public source compared); [Apache Iceberg documentation](https://iceberg.apache.org/) (public source compared); [Delta Lake documentation](https://delta.io/) (public source compared); [ClickHouse documentation](https://clickhouse.com/docs) (public source compared); [Apache Flink documentation](https://flink.apache.org/) (public source compared); [Apache Beam documentation](https://beam.apache.org/) (public source compared); [Apache Kafka documentation](https://kafka.apache.org/) (public source compared); [Apache Cassandra documentation](https://cassandra.apache.org/) (public source compared); [Apache Hive](https://hive.apache.org/) (public source compared); [The Analytics Edge](https://ocw.mit.edu/courses/15-071-the-analytics-edge-spring-2017/) (link found, page not opened).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -457,7 +520,7 @@ Run security as a service for a whole organisation: a team that keeps up, automa
 
 Roles: Junior SOC analyst, IT support or system administrator with security tasks, Vulnerability analyst, Incident responder, Detection engineer, Security engineer, Head of security.
 
-Resources: [Security 101 for Beginners](https://github.com/microsoft/Security-101) (public source compared); [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Wireshark](https://www.wireshark.org/) (public source compared); [Linux Journey](https://labex.io/linuxjourney) (public source compared); [Sysinternals documentation](https://learn.microsoft.com/sysinternals/) (public source compared); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [KeePassXC](https://keepassxc.org/) (public source compared); [Nmap](https://nmap.org/) (public source compared); [osquery](https://osquery.io/) (public source compared); [MITRE ATT&CK](https://attack.mitre.org/) (public source compared); [Wazuh](https://wazuh.com/) (public source compared); [Sigma rules](https://sigmahq.io/) (public source compared); [Trivy](https://trivy.dev/) (public source compared); [YARA documentation](https://virustotal.github.io/yara/) (public source compared); [Zeek documentation](https://zeek.org/) (public source compared); [Suricata User Guide](https://suricata.io/) (public source compared); [OWASP Threat Dragon](https://www.threatdragon.com/) (public source compared); [Application Security Verification Standard](https://github.com/OWASP/ASVS) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
+Resources: [Security 101 for Beginners](https://github.com/microsoft/Security-101) (public source compared); [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Wireshark](https://www.wireshark.org/) (public source compared); [Linux Journey](https://labex.io/linuxjourney) (public source compared); [Sysinternals documentation](https://learn.microsoft.com/sysinternals/) (public source compared); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [KeePassXC](https://keepassxc.org/) (public source compared); [Nmap](https://nmap.org/) (public source compared); [osquery](https://osquery.io/) (public source compared); [MITRE ATT&CK](https://attack.mitre.org/) (public source compared); [Wazuh](https://wazuh.com/) (public source compared); [Sigma rules](https://sigmahq.io/) (public source compared); [Trivy](https://trivy.dev/) (public source compared); [YARA documentation](https://virustotal.github.io/yara/) (public source compared); [Zeek documentation](https://zeek.org/) (public source compared); [Suricata User Guide](https://suricata.io/) (public source compared); [OWASP Threat Dragon](https://www.threatdragon.com/) (public source compared); [Application Security Verification Standard](https://github.com/OWASP/ASVS) (public source compared); [Security+ SY0-801 Training Videos](https://www.professormesser.com/sy0-801-certification-course/sy0-801-security-plus-course/) (link found, page not opened); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -532,7 +595,72 @@ You can turn an analysis into a decision, keep the data behind it trustworthy an
 
 Roles: Junior data analyst, Business intelligence analyst, Senior analyst.
 
-Resources: [Principles of Data Science](https://openstax.org/books/principles-data-science/pages/1-introduction) (page opened); [Summarizing quantitative data](https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data) (page opened); [Workplace Software and Skills](https://openstax.org/details/books/workplace-software-skills) (public source compared); [OpenRefine](https://openrefine.org/) (public source compared); [SQL Murder Mystery](https://mystery.knightlab.com/) (public source compared); [SQLite documentation](https://sqlite.org/) (public source compared); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [DuckDB documentation](https://duckdb.org/) (public source compared); [Introductory Statistics 2e](https://openstax.org/details/books/introductory-statistics-2e) (public source compared); [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) (page opened); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [dbt documentation](https://docs.getdbt.com/) (public source compared); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Metabase](https://www.metabase.com/) (public source compared); [Apache Superset](https://superset.apache.org/) (public source compared); [The Analytics Edge](https://ocw.mit.edu/courses/15-071-the-analytics-edge-spring-2017/) (link found, page not opened); [seaborn documentation](https://seaborn.pydata.org/) (public source compared); [OpenIntro Statistics](https://www.openintro.org/book/os/) (page opened); [Think Stats](https://allendowney.github.io/ThinkStats/) (public source compared); [Causal Inference for The Brave and True](https://matheusfacure.github.io/python-causality-handbook/landing-page.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened).
+Resources: [Principles of Data Science](https://openstax.org/books/principles-data-science/pages/1-introduction) (page opened); [Summarizing quantitative data](https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data) (page opened); [Workplace Software and Skills](https://openstax.org/details/books/workplace-software-skills) (public source compared); [OpenRefine](https://openrefine.org/) (public source compared); [Data Science for Beginners](https://github.com/microsoft/Data-Science-For-Beginners) (public source compared); [SQL Murder Mystery](https://mystery.knightlab.com/) (public source compared); [SQLite documentation](https://sqlite.org/) (public source compared); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [DuckDB documentation](https://duckdb.org/) (public source compared); [Introductory Statistics 2e](https://openstax.org/details/books/introductory-statistics-2e) (public source compared); [Plotly Python](https://plotly.com/python/) (public source compared); [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) (page opened); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [dbt documentation](https://docs.getdbt.com/) (public source compared); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Metabase](https://www.metabase.com/) (public source compared); [Apache Superset](https://superset.apache.org/) (public source compared); [The Analytics Edge](https://ocw.mit.edu/courses/15-071-the-analytics-edge-spring-2017/) (link found, page not opened); [seaborn documentation](https://seaborn.pydata.org/) (public source compared); [OpenIntro Statistics](https://www.openintro.org/book/os/) (page opened); [Think Stats](https://allendowney.github.io/ThinkStats/) (public source compared); [Causal Inference for The Brave and True](https://matheusfacure.github.io/python-causality-handbook/landing-page.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Data Engineering
+
+Data engineers build the systems that move data from where it is created to where people can use it: reports, models and products. The work is about reliability: pipelines that run every day, produce the same answer when repeated and tell you when something is wrong.
+
+Study time: about 114 hours with all projects.
+
+### Orientation
+
+You can say what data engineering is and move simple files into tables.
+
+- **What data engineering is** (3 h): Pipeline, ETL, ELT
+- **Files and formats: CSV, JSON and columnar** (3 h): CSV, Columnar format, Encoding
+- **Python and SQL together** (3 h): Parameter, Transaction, Bulk insert
+
+### Beginner
+
+You can model data in a star schema and extract data from APIs reliably.
+
+- **Star schemas and grain** (3 h): Fact table, Dimension, Grain
+- **Slowly changing dimensions** (3 h): SCD type 1, SCD type 2, Surrogate key
+- **Extraction from APIs with pagination and retries** (3 h): Pagination, Backoff, Rate limit
+- Project: **A small warehouse: files in, star schema out** (12 h)
+
+### Foundation
+
+You can load data safely and repeatedly, and transform it with tests.
+
+- **Idempotent loads** (3 h): Idempotent, Upsert, Natural key
+- **Incremental loads and watermarks** (3 h): Watermark, Late data, Overlap
+- **Transformations and tests in SQL** (3 h): Staging model, Mart, Test
+- Project: **An incremental pipeline with tests and a rerun proof** (12 h)
+
+### Intermediate
+
+You can orchestrate jobs, keep data quality high and run pipelines in containers.
+
+- **Orchestration and dependency graphs** (3 h): DAG, Backfill, Scheduler
+- **Data quality checks and monitoring** (3 h): Freshness, Volume check, Quarantine
+- **Containers and reproducible environments** (3 h): Image, Pinned version, Environment variable
+- Project: **An orchestrated pipeline with quality checks in a container** (12 h)
+
+### Advanced
+
+You can design stores for large data, handle streams and change schemas safely.
+
+- **Warehouses, lakes and partitions** (3 h): Data lake, Partition, Table format
+- **Distributed processing basics** (3 h): Partition of data, Shuffle, Skew
+- **Streaming and change data capture** (3 h): Topic, Offset, CDC
+- Project: **A partitioned lake with a streaming ingest and a cost estimate** (12 h)
+
+### Expert
+
+You can govern, monitor and design data platforms with privacy and cost in mind.
+
+- **Schema evolution and data contracts** (3 h): Schema drift, Data contract, Backward compatible
+- **Lineage, privacy and deletion** (3 h): Lineage, Pseudonymisation, Right to erasure
+- **Monitoring, cost and platform design** (3 h): Data SLO, Unit cost, Design review
+- Project: **A governed data platform design with a working core** (12 h)
+
+Roles: Data engineer, Analytics engineer, ETL developer.
+
+Resources: [Data Engineering Zoomcamp](https://github.com/DataTalksClub/data-engineering-zoomcamp) (public source compared); [The Turing Way: Guide for Reproducible Research](https://book.the-turing-way.org/reproducible-research) (page opened); [Apache Arrow documentation](https://arrow.apache.org/) (public source compared); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [DuckDB documentation](https://duckdb.org/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [dbt documentation](https://docs.getdbt.com/) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [Apache Airflow documentation](https://airflow.apache.org/) (public source compared); [Great Expectations](https://greatexpectations.io/) (public source compared); [Grafana](https://grafana.com/docs/) (public source compared); [Docker documentation](https://docs.docker.com/) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [Apache Iceberg documentation](https://iceberg.apache.org/) (public source compared); [Delta Lake documentation](https://delta.io/) (public source compared); [Trino documentation](https://trino.io/) (public source compared); [Apache Spark documentation](https://spark.apache.org/) (public source compared); [Apache Beam documentation](https://beam.apache.org/) (public source compared); [Apache Kafka documentation](https://kafka.apache.org/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -676,7 +804,7 @@ You can plan upgrades, recovery and the choice of the right data store.
 
 Roles: Database administrator (DBA), Database reliability engineer, Data architect.
 
-Resources: [SQLite documentation](https://sqlite.org/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [SQL Murder Mystery](https://mystery.knightlab.com/) (public source compared); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [pgBackRest](https://pgbackrest.org/) (public source compared); [PgBouncer](https://www.pgbouncer.org/) (public source compared); [ClickHouse documentation](https://clickhouse.com/docs) (public source compared); [Patroni documentation](https://github.com/patroni/patroni) (public source compared); [MongoDB documentation](https://www.mongodb.com/docs/) (public source compared); [MariaDB Server](https://mariadb.org/) (public source compared); [Incident Response with Google's Strategies](https://sre.google/sre-book/emergency-response/) (link found, page not opened); [Redis documentation](https://redis.io/docs/) (public source compared); [Apache Cassandra documentation](https://cassandra.apache.org/) (public source compared).
+Resources: [SQLite documentation](https://sqlite.org/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [DBeaver Community](https://dbeaver.io/) (public source compared); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [SQL Murder Mystery](https://mystery.knightlab.com/) (public source compared); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [pgBackRest](https://pgbackrest.org/) (public source compared); [PgBouncer](https://www.pgbouncer.org/) (public source compared); [ClickHouse documentation](https://clickhouse.com/docs) (public source compared); [Patroni documentation](https://github.com/patroni/patroni) (public source compared); [MongoDB documentation](https://www.mongodb.com/docs/) (public source compared); [MariaDB Server](https://mariadb.org/) (public source compared); [Incident Response with Google's Strategies](https://sre.google/sre-book/emergency-response/) (link found, page not opened); [Redis documentation](https://redis.io/docs/) (public source compared); [Apache Cassandra documentation](https://cassandra.apache.org/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -828,6 +956,134 @@ Resources: [Software Engineering at Google](https://abseil.io/resources/swe-book
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
+## Digital Forensics
+
+Digital forensics is the careful work of finding, preserving and explaining digital evidence. Courts, employers and incident teams rely on the results, so the method matters as much as the answer: every step must be documented, repeatable and respectful of the privacy of the people involved.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You understand evidence, the law and integrity, and can make a safe copy.
+
+- **Evidence, chain of custody and legal limits** (3 h): Chain of custody, Volatile data, Authority
+- **Hashes and integrity** (3 h): Hash, Integrity, Collision
+- **Imaging and write blockers** (3 h): Forensic image, Write blocker, Acquisition
+
+### Beginner
+
+You can read file systems, recover files by signature and use metadata.
+
+- **File systems, deleted files and slack space** (3 h): Cluster, File table, Slack space
+- **File signatures and carving** (3 h): Magic number, Carving, Footer
+- **Metadata in files and documents** (3 h): Metadata, EXIF, Time zone offset
+
+### Foundation
+
+You can read common Windows, Linux and browser artifacts and parse mail headers.
+
+- **Windows artifacts: event logs, registry and prefetch** (3 h): Event log, Registry, Prefetch
+- **Linux artifacts: logs, history and persistence** (3 h): Authentication log, Cron, Persistence
+- **Browser history and email headers** (3 h): Browser history, Email header, Received line
+- Project: **A case write-up from a self-made practice image** (12 h)
+
+### Intermediate
+
+You can build timelines, correlate logs and read network traffic.
+
+- **Timelines** (3 h): Timeline, Normalisation, Super timeline
+- **Log correlation and detection rules** (3 h): Correlation, Detection rule, Clock skew
+- **Network forensics** (3 h): Packet capture, Flow, DNS query
+
+### Advanced
+
+You can examine memory, cloud and mobile sources and run a first response.
+
+- **Memory forensics** (3 h): Memory image, Process list, Order of volatility
+- **Cloud and mobile sources** (3 h): Audit log, Encryption by default, Legal process
+- **Incident response and malware triage as a concept** (3 h): Containment, Triage, Indicator
+- Project: **An incident case with memory, logs and a timeline** (12 h)
+
+### Expert
+
+You can anticipate anti-forensics, write reports, give testimony and run a quality laboratory.
+
+- **Anti-forensics awareness** (3 h): Anti-forensics, Secure deletion, Timestomping
+- **Reporting and giving testimony** (3 h): Expert opinion, Limitation, Reproducibility
+- **Laboratory quality and tool validation** (3 h): Validation, Standard operating procedure, Retention
+- Project: **A complete forensic examination with a validated tool and a report** (12 h)
+
+Roles: Digital forensics analyst, DFIR specialist, Threat investigator.
+
+Resources: [Ghidra](https://github.com/NationalSecurityAgency/ghidra) (public source compared); [Security 101 for Beginners](https://github.com/microsoft/Security-101) (public source compared); [Autopsy](https://github.com/sleuthkit/autopsy) (public source compared); [CyberChef](https://gchq.github.io/CyberChef/) (public source compared); [ExifTool](https://exiftool.org/) (public source compared); [The Sleuth Kit](https://www.sleuthkit.org/sleuthkit/) (public source compared); [Sysinternals documentation](https://learn.microsoft.com/sysinternals/) (public source compared); [Digital Forensics Artifacts](https://github.com/ForensicArtifacts/artifacts) (public source compared); [Hayabusa](https://github.com/Yamato-Security/hayabusa) (public source compared); [osquery](https://osquery.io/) (public source compared); [Plaso](https://plaso.readthedocs.io/) (public source compared); [Timesketch](https://timesketch.org/) (public source compared); [Sigma rules](https://sigmahq.io/) (public source compared); [Chainsaw](https://github.com/WithSecureLabs/chainsaw) (public source compared); [Wireshark](https://www.wireshark.org/) (public source compared); [Zeek documentation](https://zeek.org/) (public source compared); [Volatility 3](https://volatilityfoundation.org/) (public source compared); [YARA documentation](https://virustotal.github.io/yara/) (public source compared); [Velociraptor](https://docs.velociraptor.app/) (public source compared); [MITRE ATT&CK](https://attack.mitre.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Ethical Hacking
+
+Ethical hacking means testing the security of systems with the written permission of their owner, in order to find weaknesses and get them fixed before a criminal finds them. Permission and scope are not a formality: testing a system without authorisation is a crime in most countries, whatever your intention.
+
+Study time: about 105 hours with all projects.
+
+### Orientation
+
+You know the law and scope rules and can build a safe closed lab.
+
+- **Law, permission and scope** (3 h): Authorisation, Scope, Rules of engagement
+- **A closed virtual lab** (3 h): Host-only network, Snapshot, Target machine
+- **Networks and HTTP for testers** (3 h): Port, HTTP method, Cookie
+
+### Beginner
+
+You can use Linux and scan only your own systems.
+
+- **Linux for testers** (3 h): Shell, Permission bits, Log file
+- **Reconnaissance on your own targets** (3 h): Reconnaissance, Banner, Attack surface
+- **Scanning your own systems** (3 h): Open port, Baseline, Service detection
+- Project: **A scoped lab test with a short report** (12 h)
+
+### Foundation
+
+You can find and fix common web weaknesses on training applications.
+
+- **Enumeration and risk from versions** (3 h): Enumeration, CVE, Patch
+- **Injection weaknesses and their fix** (3 h): Injection, Parameterised query, Input validation
+- **Broken access control and its fix** (3 h): Access control, Object reference, Authorisation check
+
+### Intermediate
+
+You can find configuration and script weaknesses and audit passwords safely.
+
+- **Cross-site scripting and output encoding** (3 h): XSS, Output encoding, CSP
+- **Security misconfiguration, headers and TLS** (3 h): Security header, TLS, Default credentials
+- **Password storage and auditing your own hashes** (3 h): Hash, Salt, Key stretching
+- Project: **Find and fix three weaknesses in a training application** (12 h)
+
+### Advanced
+
+You understand deeper system, directory, wireless and API risks well enough to defend against them.
+
+- **Privilege escalation concepts and hardening** (3 h): Privilege escalation, SUID file, Least privilege
+- **Active Directory concepts for defenders** (3 h): Domain, Group policy, Service account
+- **Wireless and social engineering as defence topics** (3 h): WPA3, Phishing, Awareness training
+- **APIs and cloud: testing within scope and defending** (3 h): API, Token, Misconfigured storage
+- Project: **A defensive review of a lab environment** (12 h)
+
+### Expert
+
+You can rate, report and retest findings, and work ethically as a professional.
+
+- **Rating findings with CVSS** (3 h): CVSS, Base score, Context
+- **Reporting and retesting** (3 h): Executive summary, Evidence, Retest
+- **Ethics, bug bounty rules and career** (3 h): Responsible disclosure, Safe harbour, Conflict of interest
+- Project: **A complete scoped test and report in a lab** (12 h)
+
+Roles: Penetration tester, Application security engineer, Red team operator.
+
+Resources: [Security 101 for Beginners](https://github.com/microsoft/Security-101) (public source compared); [CS50's Introduction to Cybersecurity](https://cs50.harvard.edu/cybersecurity/) (link found, page not opened); [Metasploit Framework](https://docs.metasploit.com/) (public source compared); [Linux Journey](https://labex.io/linuxjourney) (public source compared); [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) (public source compared); [MDN Web Docs](https://developer.mozilla.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/) (public source compared); [MITRE ATT&CK](https://attack.mitre.org/) (public source compared); [Nmap](https://nmap.org/) (public source compared); [OWASP WebGoat](https://owasp.org/www-project-webgoat/) (public source compared); [Learning paths (Web Security Academy)](https://portswigger.net/web-security/learning-paths) (link found, page not opened); [Damn Vulnerable Web Application](https://github.com/digininja/DVWA) (public source compared); [Application Security Verification Standard](https://github.com/OWASP/ASVS) (public source compared); [CyberChef](https://gchq.github.io/CyberChef/) (public source compared); [CompTIA Security+ SY0-701 Training Course](https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
 ## Frontend Development
 
 Frontend developers build what people see and touch in a browser: pages, forms, dashboards and apps. The work needs more than looks. An interface must load fast, work with a keyboard and a screen reader, handle errors and stay maintainable.
@@ -887,7 +1143,7 @@ You can build a small design system, secure the interface against injection and 
 
 Roles: Junior frontend developer, Frontend engineer, Design systems engineer.
 
-Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [Web Development for Beginners](https://github.com/microsoft/Web-Dev-For-Beginners) (public source compared); [The Odin Project curriculum](https://www.theodinproject.com/) (public source compared); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [MDN Web Docs](https://developer.mozilla.org/) (public source compared); [Full Stack Open](https://fullstackopen.com/en/) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [React documentation](https://react.dev/) (public source compared); [ESLint documentation](https://eslint.org/) (public source compared); [Web Content Accessibility Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (public source compared); [Web Accessibility Tutorials](https://www.w3.org/WAI/tutorials/) (public source compared); [The A11Y Project](https://www.a11yproject.com/) (public source compared); [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) (public source compared); [web.dev](https://web.dev/) (public source compared); [Tailwind CSS documentation](https://tailwindcss.com/docs) (public source compared); [Storybook](https://storybook.js.org/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [Vitest documentation](https://vitest.dev/) (public source compared); [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) (public source compared); [Carbon Design System](https://carbondesignsystem.com/) (public source compared); [GOV.UK Frontend and Design System](https://frontend.design-system.service.gov.uk/) (public source compared).
+Resources: [Vite documentation](https://vite.dev/) (public source compared); [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [Web Development for Beginners](https://github.com/microsoft/Web-Dev-For-Beginners) (public source compared); [The Odin Project curriculum](https://www.theodinproject.com/) (public source compared); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [MDN Web Docs](https://developer.mozilla.org/) (public source compared); [Full Stack Open](https://fullstackopen.com/en/) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [React documentation](https://react.dev/) (public source compared); [ESLint documentation](https://eslint.org/) (public source compared); [Web Content Accessibility Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (public source compared); [Web Accessibility Tutorials](https://www.w3.org/WAI/tutorials/) (public source compared); [The A11Y Project](https://www.a11yproject.com/) (public source compared); [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) (public source compared); [Next.js documentation](https://nextjs.org/docs) (public source compared); [web.dev](https://web.dev/) (public source compared); [Tailwind CSS documentation](https://tailwindcss.com/docs) (public source compared); [Storybook](https://storybook.js.org/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [Vitest documentation](https://vitest.dev/) (public source compared); [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) (public source compared); [Carbon Design System](https://carbondesignsystem.com/) (public source compared); [GOV.UK Frontend and Design System](https://frontend.design-system.service.gov.uk/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -1015,7 +1271,7 @@ You can network a simple game, work in a team and release responsibly.
 
 Roles: Gameplay programmer, Game developer, Technical artist.
 
-Resources: [Game Programming Patterns](https://gameprogrammingpatterns.com/) (public source compared); [Godot Engine documentation](https://docs.godotengine.org/) (public source compared); [The Nature of Code](https://natureofcode.com/) (public source compared); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Learn GDScript From Zero](https://gdquest.github.io/learn-gdscript/) (public source compared); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Laws of UX (Home)](https://lawsofux.com/) (link found, page not opened); [Open Data Structures](https://opendatastructures.org/) (public source compared); [LearnOpenGL, code repository](https://learnopengl.com/) (public source compared); [The Book of Shaders](https://thebookofshaders.com/) (public source compared).
+Resources: [Pygame documentation](https://www.pygame.org/) (public source compared); [Game Programming Patterns](https://gameprogrammingpatterns.com/) (public source compared); [Godot Engine documentation](https://docs.godotengine.org/) (public source compared); [The Nature of Code](https://natureofcode.com/) (public source compared); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Learn GDScript From Zero](https://gdquest.github.io/learn-gdscript/) (public source compared); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [p5.js](https://p5js.org/) (public source compared); [Phaser](https://phaser.io/) (public source compared); [libGDX](https://libgdx.com/) (public source compared); [Laws of UX (Home)](https://lawsofux.com/) (link found, page not opened); [Open Data Structures](https://opendatastructures.org/) (public source compared); [Tiled Map Editor](https://www.mapeditor.org/) (public source compared); [LearnOpenGL, code repository](https://learnopengl.com/) (public source compared); [raylib](https://www.raylib.com/) (public source compared); [The Book of Shaders](https://thebookofshaders.com/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -1218,7 +1474,7 @@ You can run a model as a product: trained by an automatic pipeline, served withi
 
 Roles: Data labelling and quality specialist, Junior machine learning engineer, Machine learning engineer, Applied machine learning scientist, MLOps engineer, Lead machine learning engineer.
 
-Resources: [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [NumPy Tutorials](https://numpy.org/numpy-tutorials/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine learning in Python with scikit-learn](https://inria.github.io/scikit-learn-mooc/) (page opened); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [MLflow documentation](https://mlflow.org/) (public source compared); [Clustering](https://scikit-learn.org/stable/modules/clustering.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Interpretable Machine Learning, 3rd edition](https://christophm.github.io/interpretable-ml-book/) (page opened); [MLOps Zoomcamp](https://github.com/DataTalksClub/mlops-zoomcamp) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [Evidently](https://docs.evidentlyai.com/) (public source compared).
+Resources: [Streamlit documentation](https://docs.streamlit.io/) (public source compared); [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [NumPy Tutorials](https://numpy.org/numpy-tutorials/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine learning in Python with scikit-learn](https://inria.github.io/scikit-learn-mooc/) (page opened); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [MLflow documentation](https://mlflow.org/) (public source compared); [Clustering](https://scikit-learn.org/stable/modules/clustering.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Interpretable Machine Learning, 3rd edition](https://christophm.github.io/interpretable-ml-book/) (page opened); [MLOps Zoomcamp](https://github.com/DataTalksClub/mlops-zoomcamp) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [Evidently](https://docs.evidentlyai.com/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -1344,7 +1600,7 @@ You can judge annotation quality and bias, estimate cost and latency, and defend
 
 Roles: NLP engineer, Search and relevance engineer, Computational linguist.
 
-Resources: [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [Natural Language Processing with Python](https://www.nltk.org/book/) (public source compared); [Advanced NLP with spaCy](https://course.spacy.io/) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared); [Gensim documentation](https://radimrehurek.com/gensim/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Stanza](https://stanfordnlp.github.io/stanza/) (public source compared); [Build a Large Language Model (From Scratch), code](https://github.com/rasbt/LLMs-from-scratch) (public source compared); [Sentence Transformers documentation](https://www.sbert.net/) (public source compared); [Faiss](https://faiss.ai/) (public source compared); [Transformers documentation](https://huggingface.co/docs/transformers) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp) (public source compared); [Prompt Engineering Guide](https://www.promptingguide.ai/) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
+Resources: [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [Natural Language Processing with Python](https://www.nltk.org/book/) (public source compared); [Advanced NLP with spaCy](https://course.spacy.io/) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared); [Gensim documentation](https://radimrehurek.com/gensim/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Stanza](https://stanfordnlp.github.io/stanza/) (public source compared); [Audio Course](https://huggingface.co/learn/audio-course) (public source compared); [Build a Large Language Model (From Scratch), code](https://github.com/rasbt/LLMs-from-scratch) (public source compared); [Sentence Transformers documentation](https://www.sbert.net/) (public source compared); [Faiss](https://faiss.ai/) (public source compared); [Transformers documentation](https://huggingface.co/docs/transformers) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp) (public source compared); [Prompt Engineering Guide](https://www.promptingguide.ai/) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -1562,7 +1818,7 @@ You can design a change before building it, run a service against a reliability 
 
 Roles: Junior software engineer, Backend developer, Software engineer, Technical lead.
 
-Resources: [Software Engineering at Google](https://abseil.io/resources/swe-book) (public source compared); [Computer Science curriculum](https://github.com/ossu/computer-science) (public source compared); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [Open Data Structures](https://opendatastructures.org/) (public source compared); [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [GitHub Docs](https://docs.github.com/) (public source compared); [pytest documentation](https://docs.pytest.org/) (public source compared); [Google Engineering Practices](https://github.com/google/eng-practices) (public source compared); [Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) (link found, page not opened); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Hypothesis documentation](https://hypothesis.readthedocs.io/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [OWASP Threat Dragon](https://www.threatdragon.com/) (public source compared).
+Resources: [Software Engineering at Google](https://abseil.io/resources/swe-book) (public source compared); [Computer Science curriculum](https://github.com/ossu/computer-science) (public source compared); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [Open Data Structures](https://opendatastructures.org/) (public source compared); [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [GitHub Docs](https://docs.github.com/) (public source compared); [pytest documentation](https://docs.pytest.org/) (public source compared); [Google Engineering Practices](https://github.com/google/eng-practices) (public source compared); [Introduction to Algorithms (Fall 2011)](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/) (link found, page not opened); [Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) (link found, page not opened); [The Rust Programming Language](https://doc.rust-lang.org/book/) (public source compared); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Hypothesis documentation](https://hypothesis.readthedocs.io/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [OWASP Threat Dragon](https://www.threatdragon.com/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -1772,6 +2028,257 @@ Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Lear
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
+## Aerospace Engineering
+
+Aerospace engineering is the design of vehicles that fly in air and in space. The same few laws of physics apply everywhere, but the numbers change a great deal with height, speed and mass.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can describe the air, the four forces and the numerical tools you will use.
+
+- **The atmosphere and the four forces** (3 h): Density, Lift, Drag
+- **Numerical tools: Python and Octave** (3 h): Root finder, Euler step, Vectorised
+- **Calculus and dynamics for flight** (3 h): Derivative, Kinetic energy, Potential energy
+
+### Beginner
+
+You can predict lift and drag and the performance of an aircraft.
+
+- **Airfoils and lift** (3 h): Lift coefficient, Angle of attack, Stall
+- **Drag and the drag polar** (3 h): Parasite drag, Induced drag, Oswald factor
+- **Performance: range, climb and takeoff** (3 h): Range, Rate of climb, Specific fuel consumption
+
+### Foundation
+
+You can reason about structures, stability and propulsion.
+
+- **Structures, materials and composites** (3 h): Stress, Safety factor, Composite
+- **Stability and control** (3 h): Static margin, Trim, Phugoid
+- **Propulsion: propellers, jets and rockets** (3 h): Thrust, Propulsive efficiency, Specific impulse
+- Project: **An aircraft sizing and performance model in Python** (12 h)
+
+### Intermediate
+
+You can calculate rocket performance, orbits and spacecraft environments.
+
+- **The rocket equation and staging** (3 h): Delta-v, Mass ratio, Staging
+- **Orbits and transfers** (3 h): Gravitational parameter, Hohmann transfer, Apogee
+- **Spacecraft subsystems and the space environment** (3 h): Subsystem, Solar constant, Radiative balance
+- Project: **A mission delta-v and orbit tool** (12 h)
+
+### Advanced
+
+You can simulate flight, model flows and design with CAD and tests.
+
+- **Flight mechanics simulation** (3 h): Point mass, Flight path angle, Integrator
+- **Computational aerodynamics: lifting line and panels** (3 h): Lifting line, Panel method, CFD
+- **CAD and wind tunnel testing** (3 h): Parametric model, Reynolds number, Blockage
+
+### Expert
+
+You can plan avionics, drones, reliability and a complete mission.
+
+- **Avionics, control and drones** (3 h): Autopilot, Failsafe, Hover power
+- **Systems engineering, reliability and certification** (3 h): Requirement, MTBF, Redundancy
+- **Putting it together: mission and career** (3 h): Feasibility study, Sensitivity, Portfolio
+- Project: **A conceptual design study of a small aircraft or spacecraft** (12 h)
+
+Roles: Aerospace engineer, Flight software engineer, Propulsion analyst.
+
+Resources: [Beginners Guide to Aeronautics](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/) (link found, page not opened); [Guided Tours of the BGA](https://www.grc.nasa.gov/www/k-12/airplane/guided.htm) (link found, page not opened); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [NumPy Tutorials](https://numpy.org/numpy-tutorials/) (public source compared); [SciPy documentation](https://scipy.org/) (public source compared); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [Single Variable Calculus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/) (link found, page not opened); [Dynamics](https://ocw.mit.edu/courses/16-07-dynamics-fall-2009/) (link found, page not opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Aerodynamics](https://ocw.mit.edu/courses/16-100-aerodynamics-fall-2005/) (link found, page not opened); [Fluid Mechanics (Unified Engineering)](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/fluid-mechanics/) (link found, page not opened); [AeroSandbox](https://github.com/peterdsharpe/AeroSandbox) (public source compared); [OpenVSP](https://openvsp.org/) (public source compared); [Unified Engineering I, II, III, & IV](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/) (link found, page not opened); [Thermodynamics and Propulsion (Unified Engineering)](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/thermo-propulsion/) (link found, page not opened); [Engineering Statics: Open and Interactive](https://engineeringstatics.org/) (public source compared); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [Mechanics and Materials II](https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/) (link found, page not opened); [Aerospace Dynamics](https://ocw.mit.edu/courses/16-61-aerospace-dynamics-spring-2003/) (link found, page not opened); [JSBSim](https://github.com/JSBSim-Team/jsbsim) (public source compared); [Cantera documentation](https://cantera.org/) (public source compared); [Introduction to Heat Transfer](https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/) (link found, page not opened); [OpenRocket](https://openrocket.info/) (public source compared); [Skyfield documentation](https://rhodesmill.org/skyfield/) (public source compared); [PythonRobotics](https://atsushisakai.github.io/PythonRobotics/) (public source compared); [F Prime](https://fprime.jpl.nasa.gov/) (public source compared); [Intermediate Heat and Mass Transfer](https://ocw.mit.edu/courses/2-51-intermediate-heat-and-mass-transfer-fall-2008/) (link found, page not opened); [SU2](https://su2code.github.io/) (public source compared); [OpenFOAM Foundation repository](https://openfoam.org/) (public source compared); [FreeCAD documentation](https://wiki.freecad.org/) (public source compared); [How to CAD Almost Anything](https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/) (link found, page not opened); [PX4 documentation](https://docs.px4.io/) (public source compared); [ArduPilot documentation](https://ardupilot.org/) (public source compared); [Kalman and Bayesian Filters in Python](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python) (public source compared); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [OpenMDAO documentation](https://openmdao.org/) (public source compared); [Fundamentals of Engineering (FE) MECHANICAL CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Mec-CBT-specs.pdf) (link found, page not opened); [Analysis and Design of Feedback Control Systems](https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/resources/laboratory-assignments/) (link found, page not opened); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Automation
+
+Automation makes machines and processes run with little human effort. A good automation engineer starts by asking what should be automated, then builds logic, control, networks and monitoring that stay safe when something fails.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can judge what to automate and name the parts of an automated system.
+
+- **What to automate and why** (3 h): Payback, Process description, Cycle time
+- **Sensors, actuators and electrical basics** (3 h): Digital signal, Analogue signal, Sinking and sourcing
+- **Relays, ladder logic and the PLC** (3 h): PLC, Scan cycle, Latch
+
+### Beginner
+
+You can write the logic for timers, sequences and structured text.
+
+- **Timers and counters** (3 h): On-delay timer, Preset, Edge
+- **Sequences and state machines** (3 h): State, Transition, Interlock
+- **Structured text and good program structure** (3 h): Structured text, Function block, Tag
+- Project: **A tested sequence for a simulated machine** (12 h)
+
+### Foundation
+
+You can build operator screens, tune loops and size motors and actuators.
+
+- **Operator screens and alarms** (3 h): HMI, Hysteresis, Alarm flood
+- **PID control and tuning** (3 h): Setpoint, Process variable, Dead time
+- **Motors, drives and pneumatics** (3 h): Synchronous speed, VSD, Bore
+
+### Intermediate
+
+You can connect devices with Modbus and OPC UA and monitor a plant with SCADA.
+
+- **Modbus and serial communication with Python** (3 h): Register, CRC, Function code
+- **OPC UA, SCADA and historians** (3 h): SCADA, OPC UA, Historian
+- **Batch control and process recipes** (3 h): Recipe, Phase, Traceability
+- Project: **A Modbus-monitored process with alarms and a log** (12 h)
+
+### Advanced
+
+You can design safe, documented and secure automation systems.
+
+- **Functional safety and emergency stop** (3 h): Safety function, SIL, Diagnostic coverage
+- **Commissioning and documentation** (3 h): FAT, SAT, P&ID
+- **Cybersecurity of industrial plants** (3 h): Zone, Conduit, Least privilege
+
+### Expert
+
+You can plan robot cells, measure performance and migrate old systems.
+
+- **Robot cells and machine vision** (3 h): Takt time, Calibration, Cell
+- **OEE, return on investment and digital twins** (3 h): OEE, Digital twin, Bottleneck
+- **Migrating old systems and planning your career** (3 h): Migration, Rollback, Obsolescence
+- Project: **A line analysis with logic, OEE, safety and a migration plan** (12 h)
+
+Roles: Automation engineer, Controls engineer, Test systems engineer.
+
+Resources: [Design and Manufacturing II](https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/) (link found, page not opened); [Optimization Methods in Management Science](https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/) (link found, page not opened); [Textbook for Electrical Engineering & Electronics](https://www.allaboutcircuits.com/textbook/) (link found, page not opened); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Programmable Logic Controllers (PLC)](https://www.allaboutcircuits.com/textbook/digital/chpt-6/programmable-logic-controllers-plc/) (link found, page not opened); [OpenPLC](https://github.com/thiagoralves/OpenPLC_v3) (public source compared); [Think Python](https://allendowney.github.io/ThinkPython/) (public source compared); [Ignition SCADA Courses Online](https://inductiveuniversity.com/) (link found, page not opened); [Python Control Systems Library](https://python-control.org/) (public source compared); [Analysis and Design of Feedback Control Systems](https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/resources/laboratory-assignments/) (link found, page not opened); [Chemical Process Control notebooks](https://jckantor.github.io/CBE30338/) (public source compared); [Lecture Notes (Elements of Mechanical Design)](https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/pages/lecture-notes/) (link found, page not opened); [PyModbus documentation](https://pymodbus.readthedocs.io/) (public source compared); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [opcua-asyncio](https://github.com/FreeOpcUa/opcua-asyncio) (public source compared); [Node-RED documentation](https://nodered.org/) (public source compared); [Training and Reference Materials Library](https://www.osha.gov/training/library/materials) (link found, page not opened); [Industrial Safety Engineering](https://nptel.ac.in/courses/110105094) (link found, page not opened); [Fundamentals of Engineering (FE) (industrial exam specification)](https://ncees.org/wp-content/uploads/FE-Ind-CBT-specs.pdf) (link found, page not opened); [Introduction to Robotics](https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/) (link found, page not opened); [ROS 2 documentation](https://docs.ros.org/) (public source compared); [Webots](https://cyberbotics.com/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Biomedical Engineering
+
+Biomedical engineering applies engineering methods to medicine and biology: devices, signals, images, materials and data. The work is bound by one rule above all, which is that people may be harmed by mistakes, so safety, evidence and honesty come first.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can describe the body in engineering terms and work safely with circuits and signals.
+
+- **The body as an engineering system** (3 h): Cardiac output, Stroke volume, Mean arterial pressure
+- **Circuits and electrical safety** (3 h): Leakage current, Isolation, Impedance
+- **Python for biosignals** (3 h): Sampling rate, Nyquist frequency, Synthetic signal
+
+### Beginner
+
+You can condition and process biosignals and find a heart rate.
+
+- **The ECG and heart rate detection** (3 h): R peak, RR interval, Heart rate variability
+- **Electrodes, amplifiers and noise** (3 h): Instrumentation amplifier, CMRR, LSB
+- **Filtering biosignals** (3 h): Band-pass filter, Notch filter, Phase distortion
+
+### Foundation
+
+You can prototype sensors and describe the mechanics and flow of the body.
+
+- **Biosensor prototyping with synthetic data** (3 h): Photoplethysmography, Ratio of ratios, Calibration
+- **Biomechanics and joint forces** (3 h): Moment, Lever arm, Joint reaction force
+- **Fluid flow in blood vessels** (3 h): Viscosity, Poiseuille law, Stenosis
+- Project: **A synthetic ECG pipeline with filters, detection and error analysis** (12 h)
+
+### Intermediate
+
+You can describe medical imaging and process images, and choose biomaterials.
+
+- **Medical imaging principles** (3 h): Attenuation, Ionising radiation, Echo
+- **Image processing for medical images** (3 h): Threshold, Convolution, Segmentation
+- **Biomaterials and prosthetics** (3 h): Biocompatibility, Stress shielding, Fatigue
+
+### Advanced
+
+You can judge diagnostic tests, trials and machine learning with care.
+
+- **Diagnostic test statistics** (3 h): Sensitivity, Specificity, Positive predictive value
+- **Clinical studies and sample size** (3 h): Randomisation, Power, Informed consent
+- **Machine learning for health data with care** (3 h): Leakage, Group split, Generalisation
+- Project: **An honest evaluation of a diagnostic model on synthetic data** (12 h)
+
+### Expert
+
+You can plan a device with risk, usability, regulation and privacy in mind.
+
+- **Medical device development and risk management** (3 h): Design controls, Verification, Validation
+- **Usability, regulation and data privacy** (3 h): Usability, Pseudonymisation, k-anonymity
+- **The complete study and your career path** (3 h): Traceability, Claim, Portfolio
+- Project: **A device and data study with synthetic signals, risk file and privacy plan** (12 h)
+
+Roles: Biomedical engineer, Clinical systems engineer, Medical device R&D engineer.
+
+Resources: [Anatomy and Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e) (public source compared); [Biology 2e](https://openstax.org/details/books/biology-2e) (public source compared); [Fundamentals of Biology](https://ocw.mit.edu/courses/7-01sc-fundamentals-of-biology-fall-2011/) (link found, page not opened); [Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/) (link found, page not opened); [Getting Started in KiCad](https://docs.kicad.org/) (public source compared); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [MNE-Python documentation](https://mne.tools/) (public source compared); [Think DSP](https://github.com/AllenDowney/ThinkDSP) (public source compared); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [SciPy documentation](https://scipy.org/) (public source compared); [NeuroKit2 documentation](https://neuropsychology.github.io/NeuroKit/) (public source compared); [Signals and Systems](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/) (link found, page not opened); [Classical Mechanics](https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/) (link found, page not opened); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [LearnChemE - Educational resources for Chemical Engineering](https://learncheme.com/) (link found, page not opened); [3D Slicer](https://www.slicer.org/) (public source compared); [pydicom documentation](https://pydicom.github.io/) (public source compared); [SimpleITK Notebooks](https://simpleitk.org/) (public source compared); [MONAI Tutorials](https://monai.io/) (public source compared); [Introduction to Solid-State Chemistry](https://ocw.mit.edu/courses/3-091-introduction-to-solid-state-chemistry-fall-2018/) (link found, page not opened); [How to CAD Almost Anything](https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/) (link found, page not opened); [Introductory Statistics 2e](https://openstax.org/details/books/introductory-statistics-2e) (public source compared); [OpenIntro Statistics](https://www.openintro.org/book/os/) (page opened); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Biopython](https://biopython.org/) (public source compared); [Fundamentals of Engineering (FE) OTHER DISCIPLINES CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Other-Disciplines-CBT-specs.pdf) (link found, page not opened); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [Readings (Biomolecular Kinetics and Cellular Dynamics)](https://ocw.mit.edu/courses/20-420j-biomolecular-kinetics-and-cellular-dynamics-be-420j-fall-2004/pages/readings/) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Chemical Engineering
+
+Chemical engineering turns raw materials into useful products at a large scale, safely and at a fair cost. Its core is the balance: of mass, of energy and of money.
+
+Study time: about 78 hours with all projects.
+
+### Orientation
+
+You can use units, mole and material balances and basic numerical tools.
+
+- **Units and mole balances** (3 h): Mole, Basis, Closure
+- **Material balances with recycle and purge** (3 h): Single-pass conversion, Overall conversion, Purge
+- **Numerical tools for process calculations** (3 h): Root, ODE, Tolerance
+
+### Beginner
+
+You can balance energy and use thermodynamics for gases and phases.
+
+- **Energy balances** (3 h): Heat capacity, Latent heat, Duty
+- **Gases and vapour pressure** (3 h): Ideal gas law, Vapour pressure, Antoine equation
+- **Phase equilibrium and flash calculations** (3 h): K value, Flash, Azeotrope
+
+### Foundation
+
+You can size pumps, heat exchangers and mass transfer equipment.
+
+- **Fluid flow and pumps** (3 h): Reynolds number, Head, Efficiency
+- **Heat exchangers and the log mean temperature difference** (3 h): LMTD, Overall coefficient, Fouling
+- **Mass transfer and absorption** (3 h): Flux, Absorption factor, Stage
+- Project: **A tested process model with recycle, heat duty and exchanger sizing** (12 h)
+
+### Intermediate
+
+You can design a column and reactors and tune a loop.
+
+- **Distillation and the McCabe-Thiele method** (3 h): Reflux, Relative volatility, Theoretical stage
+- **Reactors and rate laws** (3 h): Rate law, CSTR, PFR
+- **Process control** (3 h): Dead time, Feedforward, Cascade
+
+### Advanced
+
+You can read flow diagrams, simulate processes and judge cost and safety.
+
+- **Flow diagrams and process simulation** (3 h): PFD, P&ID, Property package
+- **Process economics** (3 h): CAPEX, OPEX, NPV
+- **Process safety and HAZOP** (3 h): HAZOP, Flammability limit, Layers of protection
+
+### Expert
+
+You can save energy, scale a process up and plan the next step.
+
+- **Energy integration and the pinch** (3 h): Pinch, Utility, Minimum approach temperature
+- **Scale-up, environmental protection and biochemical processes** (3 h): Scale-up, Monod model, Tip speed
+- **Putting it together and planning your career** (3 h): Process study, Sensitivity, Portfolio
+- Project: **A process study: balances, equipment, safety and cost for a separation or heating task** (12 h)
+
+Roles: Process engineer, Chemical engineer, Simulation specialist.
+
+Resources: [Chemistry 2e](https://openstax.org/details/books/chemistry-2e) (public source compared); [LearnChemE - Educational resources for Chemical Engineering](https://learncheme.com/) (link found, page not opened); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Thermodynamics and Propulsion (Unified Engineering)](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/thermo-propulsion/) (link found, page not opened); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [SciPy documentation](https://scipy.org/) (public source compared); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [CoolProp](https://www.coolprop.org) (public source compared); [thermo](https://thermo.readthedocs.io/) (public source compared); [Separation Processes](https://ocw.mit.edu/courses/10-32-separation-processes-spring-2005/) (link found, page not opened); [Fluid Mechanics (Unified Engineering)](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/fluid-mechanics/) (link found, page not opened); [Transport Processes](https://ocw.mit.edu/courses/10-302-transport-processes-fall-2004/resources/recitations/) (link found, page not opened); [Chemical Process Control notebooks](https://jckantor.github.io/CBE30338/) (public source compared); [Introduction to Heat Transfer](https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/) (link found, page not opened); [Intermediate Heat and Mass Transfer](https://ocw.mit.edu/courses/2-51-intermediate-heat-and-mass-transfer-fall-2008/) (link found, page not opened); [DWSIM](https://github.com/DanWBR/dwsim) (public source compared); [Chemical and Biological Reaction Engineering](https://ocw.mit.edu/courses/10-37-chemical-and-biological-reaction-engineering-spring-2007/) (link found, page not opened); [Cantera documentation](https://cantera.org/) (public source compared); [Python Control Systems Library](https://python-control.org/) (public source compared); [BioSTEAM](https://biosteam.readthedocs.io/) (public source compared); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Introduction to Sustainable Energy](https://ocw.mit.edu/courses/22-081j-introduction-to-sustainable-energy-fall-2010/) (link found, page not opened); [Industrial Safety Engineering](https://nptel.ac.in/courses/110105094) (link found, page not opened); [Training and Reference Materials Library](https://www.osha.gov/training/library/materials) (link found, page not opened); [Fundamentals of Engineering (FE) CHEMICAL CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Che-CBT-specs.pdf) (link found, page not opened); [Separation Processes for Biochemical Products](https://ocw.mit.edu/courses/10-445-separation-processes-for-biochemical-products-summer-2005/) (link found, page not opened); [Readings (Biomolecular Kinetics and Cellular Dynamics)](https://ocw.mit.edu/courses/20-420j-biomolecular-kinetics-and-cellular-dynamics-be-420j-fall-2004/pages/readings/) (link found, page not opened); [Fundamentals of Biology](https://ocw.mit.edu/courses/7-01sc-fundamentals-of-biology-fall-2011/) (link found, page not opened); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [Introduction to Solid-State Chemistry](https://ocw.mit.edu/courses/3-091-introduction-to-solid-state-chemistry-fall-2018/) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
 ## Civil Engineering
 
 Civil engineers plan, design and look after the structures and networks that society uses: buildings, bridges, roads, water supply, drainage and flood protection. The work joins mathematics, materials, the ground and the local rules.
@@ -1843,9 +2350,72 @@ You can explain how structures respond to earthquakes, how inspection and site s
 
 Roles: Junior civil engineer, GIS or survey technician, Structural or geotechnical engineer, Project engineer.
 
-Resources: [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Think Python](https://allendowney.github.io/ThinkPython/) (public source compared); [Engineering Statics: Open and Interactive](https://engineeringstatics.org/) (public source compared); [QGIS Documentation](https://docs.qgis.org/) (public source compared); [FreeCAD documentation](https://wiki.freecad.org/) (public source compared); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Engineering Mechanics I](https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/pages/) (link found, page not opened); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [Resource Center Structures, Geotechnical, and Hydraulics Training](https://www.fhwa.dot.gov/resourcecenter/teams/structures-geotechnical-hydraulics/courses.cfm) (link found, page not opened); [Groundwater Hydrology](https://ocw.mit.edu/courses/1-72-groundwater-hydrology-fall-2005/) (link found, page not opened); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [Fluid Mechanics (Unified Engineering)](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/fluid-mechanics/) (link found, page not opened); [Storm Water Management Model](https://www.epa.gov/water-research/storm-water-management-model-swmm) (public source compared); [BASINS Tutorials and Training](https://epa.gov/ceam/basins-tutorials-and-training) (link found, page not opened); [concreteproperties](https://concrete-properties.readthedocs.io/) (public source compared); [Mechanics and Materials II](https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/) (link found, page not opened); [PyNite](https://github.com/JWock82/Pynite) (public source compared).
+Resources: [OpenSees documentation](https://opensees.github.io/OpenSeesDocumentation/) (public source compared); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Think Python](https://allendowney.github.io/ThinkPython/) (public source compared); [Engineering Statics: Open and Interactive](https://engineeringstatics.org/) (public source compared); [Center for Local Aid Support training catalog (July 2025)](https://www.fhwa.dot.gov/clas/pdfs/clas-training-catalog_jul2025_508.pdf) (link found, page not opened); [QGIS Documentation](https://docs.qgis.org/) (public source compared); [IfcOpenShell and Bonsai](https://ifcopenshell.org/) (public source compared); [FreeCAD documentation](https://wiki.freecad.org/) (public source compared); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Engineering Mechanics I](https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/pages/) (link found, page not opened); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [Resource Center Structures, Geotechnical, and Hydraulics Training](https://www.fhwa.dot.gov/resourcecenter/teams/structures-geotechnical-hydraulics/courses.cfm) (link found, page not opened); [Groundwater Hydrology](https://ocw.mit.edu/courses/1-72-groundwater-hydrology-fall-2005/) (link found, page not opened); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [Fluid Mechanics (Unified Engineering)](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/fluid-mechanics/) (link found, page not opened); [Storm Water Management Model](https://www.epa.gov/water-research/storm-water-management-model-swmm) (public source compared); [BASINS Tutorials and Training](https://epa.gov/ceam/basins-tutorials-and-training) (link found, page not opened); [concreteproperties](https://concrete-properties.readthedocs.io/) (public source compared); [Mechanics and Materials II](https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/) (link found, page not opened); [PyNite](https://github.com/JWock82/Pynite) (public source compared).
 
 Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Computer Engineering
+
+Computer engineering sits between hardware and software. You learn how bits become gates, gates become processors, and processors run the operating systems and programs that people use. The field rewards people who can move between a transistor-level idea and a line of C, and who measure instead of guess.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can work with binary numbers and Boolean logic.
+
+- **Number systems and two-complement** (3 h): Bit, Two-complement, Overflow
+- **Boolean algebra and logic gates** (3 h): Truth table, Gate, Universal gate
+- **Your first Verilog modules and tests** (3 h): Module, Testbench, Simulation
+
+### Beginner
+
+You can design arithmetic circuits, memory elements and state machines.
+
+- **Arithmetic circuits and delay** (3 h): Ripple carry, Critical path, Carry lookahead
+- **Registers, flip-flops and state machines** (3 h): Flip-flop, FSM, Reset
+- **Memory: registers, RAM and ROM** (3 h): Address, Register file, Hierarchy
+- Project: **A small ALU with a testbench and a timing report** (12 h)
+
+### Foundation
+
+You can describe a processor and its instruction set.
+
+- **Instruction sets and RISC-V** (3 h): ISA, Register, Opcode
+- **A simple processor datapath** (3 h): Program counter, Datapath, Control unit
+- **From C to assembly** (3 h): Assembly, Stack frame, Optimisation
+
+### Intermediate
+
+You can model pipelines, caches and performance with numbers.
+
+- **Pipelining and hazards** (3 h): Pipeline, Hazard, CPI
+- **Caches and memory performance** (3 h): Hit rate, Miss penalty, Locality
+- **Input and output, interrupts and DMA** (3 h): Polling, Interrupt, DMA
+- Project: **A processor simulator with a cache and a performance report** (12 h)
+
+### Advanced
+
+You can explain operating systems and write systems programs in C.
+
+- **Operating systems: processes and scheduling** (3 h): Process, Context switch, Virtual memory
+- **Systems programming in C on Linux** (3 h): System call, File descriptor, Fork
+- **Parallelism, Amdahl law and GPUs** (3 h): Speed-up, Race condition, Lock
+
+### Expert
+
+You can take a design through FPGA flow, verification and review the limits of hardware.
+
+- **FPGA flow and verification** (3 h): Synthesis, Timing closure, Coverage
+- **Power, thermal limits and hardware security** (3 h): Dynamic power, Throttling, Side channel
+- **Boards, embedded systems and the next step** (3 h): SoC, Bootloader, Portfolio
+- Project: **A small processor in Verilog with software and a performance report** (12 h)
+
+Roles: Computer engineer, Hardware and software engineer, Systems architect.
+
+Resources: [Nand2Tetris (Home)](https://www.nand2tetris.org/) (link found, page not opened); [Computation Structures](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2009/pages/) (link found, page not opened); [HDLBits](https://hdlbits.01xz.net/wiki/Main_Page) (link found, page not opened); [cocotb documentation](https://www.cocotb.org/) (public source compared); [Project F, FPGA tutorials](https://projectf.io/) (public source compared); [RISC-V Instruction Set Manual](https://github.com/riscv/riscv-isa-manual) (public source compared); [Compiler Explorer](https://godbolt.org/) (public source compared); [Projects (Nand2Tetris)](https://www.nand2tetris.org/course) (link found, page not opened); [gem5](https://www.gem5.org/) (public source compared); [Projects for Operating Systems: Three Easy Pieces](https://github.com/remzi-arpacidusseau/ostep-projects) (public source compared); [Mastering the FreeRTOS Real Time Kernel](https://github.com/FreeRTOS/FreeRTOS-Kernel-Book) (public source compared); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [Introduction to Algorithms (SMA 5503)](https://ocw.mit.edu/courses/6-046j-introduction-to-algorithms-sma-5503-fall-2005/) (link found, page not opened); [Yosys](https://yosyshq.net/yosys/) (public source compared); [OpenROAD](https://theopenroadproject.org/) (public source compared); [Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/) (link found, page not opened); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [Fundamentals of Engineering (FE) ELECTRICAL AND COMPUTER CBT Exam](https://ncees.org/wp-content/uploads/FE-Ele-CBT-specs.pdf) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
 
 ## Electrical Engineering
 
@@ -1924,6 +2494,324 @@ Resources: [College Physics 2e](https://openstax.org/details/books/college-physi
 
 Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
 
+## Electronics Engineering
+
+Electronics engineers design circuits that sense, compute and control: from a single LED to the boards inside phones and machines. The work joins theory, calculation, simulation and measurement, and a design is not finished until it has been built and tested.
+
+Study time: about 105 hours with all projects.
+
+### Orientation
+
+You can use voltage, current and resistance safely and measure them.
+
+- **Voltage, current and resistance** (3 h): Voltage, Current, Resistance
+- **Components, breadboards and the multimeter** (3 h): Breadboard, Multimeter, Polarity
+- **Resistor codes, series and parallel** (3 h): Tolerance, Series, Voltage divider
+
+### Beginner
+
+You can use diodes, transistors and filters in basic circuits.
+
+- **Diodes and LEDs** (3 h): Forward voltage, Reverse polarity, Flyback diode
+- **The transistor as a switch** (3 h): Transistor, Saturation, Gain (beta)
+- **RC circuits, time constants and filters** (3 h): Time constant, Cutoff frequency, Low-pass filter
+- Project: **A sensor front end with a divider, a filter and a switch** (12 h)
+
+### Foundation
+
+You can use op-amps, power supplies and digital logic in designs.
+
+- **Operational amplifiers** (3 h): Feedback, Gain, Rail
+- **Power supplies: linear and switching** (3 h): Linear regulator, Switching regulator, Efficiency
+- **Digital logic and timing** (3 h): Gate, Flip-flop, Setup time
+- Project: **A regulated analog sensor board with a power budget** (12 h)
+
+### Intermediate
+
+You can convert signals, bring up microcontrollers, simulate and measure circuits.
+
+- **Converters and sensors** (3 h): ADC, Resolution, Quantisation error
+- **Microcontroller bring-up** (3 h): Bring-up, Reset, Debug interface
+- **Circuit simulation with SPICE ideas** (3 h): Node, Nodal analysis, Transient analysis
+
+### Advanced
+
+You can turn a schematic into a board and control noise, heat and test quality.
+
+- **KiCad: from schematic to board** (3 h): Schematic, Footprint, Design rule check
+- **Noise, signal integrity and EMC** (3 h): Signal integrity, Ground plane, EMC
+- **Heat and reliability** (3 h): Thermal resistance, Junction temperature, Derating
+- **Soldering safety, testing and the oscilloscope** (3 h): Probe, Trigger, Bandwidth
+- Project: **A first board from schematic to test report** (12 h)
+
+### Expert
+
+You can describe digital hardware, design for manufacture and read the wider field.
+
+- **Introduction to hardware description and FPGAs** (3 h): HDL, FPGA, Testbench
+- **Data sheets and design for manufacture** (3 h): Absolute maximum rating, BOM, Design for manufacture
+- **RF overview and the wider field** (3 h): Wavelength, Antenna, Software-defined radio
+- Project: **A complete small product design with calculations and a reviewable file set** (12 h)
+
+Roles: Electronics engineer, PCB layout engineer, Hardware test engineer.
+
+Resources: [Textbook for Electrical Engineering & Electronics](https://www.allaboutcircuits.com/textbook/) (link found, page not opened); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Arduino Docs](https://docs.arduino.cc/) (public source compared); [Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/) (link found, page not opened); [SkyWater open source PDK](https://github.com/google/skywater-pdk) (public source compared); [Signals and Systems](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/) (link found, page not opened); [Labs (Circuits and Electronics)](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/labs/) (link found, page not opened); [Introduction to Heat Transfer](https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/) (link found, page not opened); [Nand2Tetris (Home)](https://www.nand2tetris.org/) (link found, page not opened); [HDLBits](https://hdlbits.01xz.net/wiki/Main_Page) (link found, page not opened); [Computation Structures](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2009/pages/) (link found, page not opened); [Qucs-S](https://ra3xdh.github.io/) (public source compared); [Getting Started in KiCad](https://docs.kicad.org/) (public source compared); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Project F, FPGA tutorials](https://projectf.io/) (public source compared); [cocotb documentation](https://www.cocotb.org/) (public source compared); [PySDR: A Guide to SDR and DSP using Python](https://pysdr.org/) (public source compared); [GNU Radio](https://www.gnuradio.org/) (public source compared); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Embedded Systems
+
+Embedded software runs inside devices: thermostats, medical pumps, cars, sensors and toys. It has little memory, no operating system to hide behind, and it must often react within a fixed time, so careful, measured code matters more than clever code.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You know what is inside a microcontroller and can use C for bits and registers.
+
+- **What is inside a microcontroller** (3 h): Flash, RAM, Peripheral
+- **Bit operations in C** (3 h): Mask, Shift, Register
+- **Volatile, pointers and fixed-width types** (3 h): volatile, Memory-mapped register, Fixed-width type
+
+### Beginner
+
+You can use timers, interrupts and serial ports with correct calculations.
+
+- **GPIO, timers and PWM** (3 h): GPIO, Prescaler, Duty cycle
+- **Interrupts and rules for service routines** (3 h): ISR, Latency, Race condition
+- **Serial communication with UART** (3 h): Baud rate, Frame, Buffer overflow
+- Project: **A timer-driven LED controller with host tests** (12 h)
+
+### Foundation
+
+You can read sensors over buses and structure code with state machines.
+
+- **ADC readings and sensor scaling** (3 h): Count, Calibration, Moving average
+- **I2C and SPI drivers** (3 h): I2C, SPI, Bus abstraction
+- **State machines** (3 h): State, Event, Transition
+- Project: **A sensor node firmware core with drivers and a state machine, tested on a PC** (12 h)
+
+### Intermediate
+
+You can debug, budget memory and power, and read hardware documents.
+
+- **Debugging and reading schematics** (3 h): Assertion, Test pin, Debug probe
+- **The memory map and the linker** (3 h): Section, Stack, Heap
+- **Power consumption and battery life** (3 h): Duty cycle (power), Sleep current, Capacity
+
+### Advanced
+
+You can schedule tasks in real time, protect devices and update them safely.
+
+- **RTOS tasks, queues and priorities** (3 h): Task, Queue, Priority inversion
+- **Real-time analysis with rate monotonic scheduling** (3 h): Utilisation, Deadline, Worst-case execution time
+- **Watchdogs, bootloaders and safe updates** (3 h): Watchdog, Bootloader, Image signature
+- Project: **A reliable device design with timing, power and update analysis** (12 h)
+
+### Expert
+
+You can test, secure and ship firmware, and understand the wider ecosystem.
+
+- **Testing on the host and coding standards** (3 h): Hardware abstraction, Unit test, Static analysis
+- **Security and the step to embedded Linux** (3 h): Secure boot, Attack surface, Embedded Linux
+- **Product development workflow** (3 h): Requirement, Continuous integration, Release candidate
+- Project: **A complete firmware design package with host tests** (12 h)
+
+Roles: Embedded software engineer, Firmware engineer, IoT firmware developer.
+
+Resources: [Arduino Docs](https://docs.arduino.cc/) (public source compared); [Textbook for Electrical Engineering & Electronics](https://www.allaboutcircuits.com/textbook/) (link found, page not opened); [Compiler Explorer](https://godbolt.org/) (public source compared); [Computation Structures](https://ocw.mit.edu/courses/6-004-computation-structures-spring-2009/pages/) (link found, page not opened); [The Embedded Rust Book](https://docs.rust-embedded.org/book/) (public source compared); [PlatformIO](https://github.com/platformio/platformio-core) (public source compared); [Modern Embedded Systems Programming Course](https://www.state-machine.com/video-course) (public source compared); [Mastering the FreeRTOS Real Time Kernel](https://github.com/FreeRTOS/FreeRTOS-Kernel-Book) (public source compared); [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/) (public source compared); [Embedded machine learning courseware](https://github.com/edgeimpulse/courseware-embedded-machine-learning) (public source compared); [Zephyr Project documentation](https://docs.zephyrproject.org/) (public source compared); [Nand2Tetris (Home)](https://www.nand2tetris.org/) (link found, page not opened); [Getting Started in KiCad](https://docs.kicad.org/) (public source compared); [Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/) (link found, page not opened); [Bootlin training materials](https://github.com/bootlin/training-materials) (public source compared); [Raspberry Pi documentation](https://www.raspberrypi.com/documentation/) (public source compared); [TinyUSB](https://docs.tinyusb.org/) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [MicroPython documentation](https://docs.micropython.org/) (public source compared); [F Prime](https://fprime.jpl.nasa.gov/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Environmental Engineering
+
+Environmental engineering protects water, air, soil and health while people still get the services they need. It rests on mass balances, chemistry and statistics, and on a clear view of what is measured and what is only modelled.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can use mass balances, units and Python to describe environmental systems.
+
+- **Mass balances and units** (3 h): Mass balance, Concentration, ppm
+- **Python for environmental data** (3 h): DataFrame, Detection limit, Resample
+- **Chemistry for the environment** (3 h): pH, Alkalinity, Half-life
+
+### Beginner
+
+You can model rivers, runoff and groundwater.
+
+- **River water quality and the oxygen sag** (3 h): BOD, Reaeration, Oxygen deficit
+- **Hydrology and storm water** (3 h): Runoff coefficient, Catchment, Detention
+- **Groundwater and Darcy law** (3 h): Hydraulic conductivity, Hydraulic gradient, Aquifer
+- Project: **A river quality and runoff study** (12 h)
+
+### Foundation
+
+You can design the main treatment processes and estimate air pollution.
+
+- **Drinking water treatment** (3 h): Coagulation, Surface overflow rate, CT
+- **Wastewater treatment and activated sludge** (3 h): MLSS, F/M, SRT
+- **Air pollution and the Gaussian plume** (3 h): Plume, Dispersion coefficient, Stability class
+
+### Intermediate
+
+You can handle waste, maps, sampling and statistics.
+
+- **Solid waste, hazardous waste and noise** (3 h): Waste hierarchy, Leachate, Decibel
+- **GIS and spatial analysis with QGIS** (3 h): Layer, CRS, Buffer
+- **Sampling, statistics and monitoring** (3 h): Replicate, Confidence interval, Blank
+- Project: **A monitoring data analysis with maps and statistics** (12 h)
+
+### Advanced
+
+You can account for carbon, compare options and model processes.
+
+- **Climate and the carbon footprint** (3 h): Emission factor, Scope, CO2e
+- **Life cycle assessment and environmental impact** (3 h): Functional unit, Life cycle assessment, Impact assessment
+- **Process models: reactors and dynamics** (3 h): CSTR, Residence time, Steady state
+
+### Expert
+
+You can assess health risk, plan energy and sanitation and communicate with the public.
+
+- **Health risk assessment, standards and permits** (3 h): Exposure dose, Hazard quotient, Permit
+- **Renewable energy and sanitation** (3 h): Performance ratio, Capacity factor, On-site sanitation
+- **Communicating with the public and planning your career** (3 h): Plain language, Uncertainty statement, Portfolio
+- Project: **A water, carbon and life cycle study for a community or site** (12 h)
+
+Roles: Environmental engineer, Hydrology analyst, Sustainability systems engineer.
+
+Resources: [Chemistry 2e](https://openstax.org/details/books/chemistry-2e) (public source compared); [Transport Processes in the Environment](https://ocw.mit.edu/courses/1-061-transport-processes-in-the-environment-fall-2008/resources/lecture-notes/) (link found, page not opened); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [OpenAQ documentation](https://docs.openaq.org/) (public source compared); [Biology 2e](https://openstax.org/details/books/biology-2e) (public source compared); [Climate Action Hands-On: Harnessing Science with Communities to Cut Carbon](https://ocw.mit.edu/courses/res-env-001-climate-action-hands-on-harnessing-science-with-communities-to-cut-carbon-january-iap-2017/) (link found, page not opened); [EPANET](https://github.com/OpenWaterAnalytics/EPANET) (public source compared); [Water Quality Control](https://ocw.mit.edu/courses/1-77-water-quality-control-spring-2006/) (link found, page not opened); [SciPy documentation](https://scipy.org/) (public source compared); [Storm Water Management Model](https://www.epa.gov/water-research/storm-water-management-model-swmm) (public source compared); [BASINS Tutorials and Training](https://epa.gov/ceam/basins-tutorials-and-training) (link found, page not opened); [Water Resource Systems](https://ocw.mit.edu/courses/1-731-water-resource-systems-fall-2006/) (link found, page not opened); [Groundwater Hydrology](https://ocw.mit.edu/courses/1-72-groundwater-hydrology-fall-2005/) (link found, page not opened); [MODFLOW 6](https://www.usgs.gov/software/modflow-6-usgs-modular-hydrologic-model) (public source compared); [Fluid Mechanics (Unified Engineering)](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/fluid-mechanics/) (link found, page not opened); [Separation Processes](https://ocw.mit.edu/courses/10-32-separation-processes-spring-2005/) (link found, page not opened); [WaterTAP](https://watertap.readthedocs.io/) (public source compared); [Chemical and Biological Reaction Engineering](https://ocw.mit.edu/courses/10-37-chemical-and-biological-reaction-engineering-spring-2007/) (link found, page not opened); [Microbiology](https://openstax.org/details/books/microbiology) (public source compared); [LearnChemE - Educational resources for Chemical Engineering](https://learncheme.com/) (link found, page not opened); [OpenFOAM Foundation repository](https://openfoam.org/) (public source compared); [Introduction to Sustainable Energy](https://ocw.mit.edu/courses/22-081j-introduction-to-sustainable-energy-fall-2010/) (link found, page not opened); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [QGIS Documentation](https://docs.qgis.org/) (public source compared); [Introductory Statistics 2e](https://openstax.org/details/books/introductory-statistics-2e) (public source compared); [OpenIntro Statistics](https://www.openintro.org/book/os/) (page opened); [Brightway](https://docs.brightway.dev/) (public source compared); [System Dynamics Self Study](https://ocw.mit.edu/courses/15-988-system-dynamics-self-study-fall-1998-spring-1999/) (link found, page not opened); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Resource Center Structures, Geotechnical, and Hydraulics Training](https://www.fhwa.dot.gov/resourcecenter/teams/structures-geotechnical-hydraulics/courses.cfm) (link found, page not opened); [pvlib python documentation](https://pvlib-python.readthedocs.io/) (public source compared); [PyPSA documentation](https://pypsa.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Industrial Engineering
+
+Industrial engineering makes systems of people, machines, materials and information work better. It uses statistics, optimisation and simulation, and it never forgets that the people inside the system must be safe and willing to change.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can map a process, measure work and handle data with statistics, spreadsheets and SQL.
+
+- **Process maps and time study** (3 h): Process map, Standard time, Value-adding step
+- **Probability and statistics for operations** (3 h): Standard deviation, Confidence interval, p-value
+- **Spreadsheets and SQL for operations data** (3 h): Primary key, Join, KPI
+
+### Beginner
+
+You can find waste, balance lines and forecast demand.
+
+- **Lean thinking, waste and 5S** (3 h): Waste, 5S, Work in process
+- **Line balancing and layout** (3 h): Takt time, Cycle time, Balance delay
+- **Forecasting demand** (3 h): Exponential smoothing, MAPE, Seasonality
+
+### Foundation
+
+You can plan inventory, model queues and control quality.
+
+- **Inventory: EOQ and safety stock** (3 h): EOQ, Safety stock, Reorder point
+- **Queueing theory and simulation of a queue** (3 h): Utilisation, M/M/1, Discrete-event simulation
+- **Quality control charts and process capability** (3 h): Control limit, Special cause, Cpk
+- Project: **An operations analysis: inventory, queue and quality** (12 h)
+
+### Intermediate
+
+You can optimise decisions with linear and integer programming and plan projects.
+
+- **Linear programming** (3 h): Objective, Constraint, Shadow price
+- **Integer programming and scheduling** (3 h): Binary variable, Makespan, Branch and bound
+- **Project planning and the critical path** (3 h): Critical path, Slack, Precedence
+
+### Advanced
+
+You can simulate systems, design experiments and keep equipment reliable.
+
+- **Simulation and dashboards** (3 h): Replication, Warm-up, Dashboard
+- **Designed experiments and six sigma** (3 h): Factorial design, DPMO, DMAIC
+- **Reliability and maintenance** (3 h): MTBF, MTTR, Availability
+- Project: **A simulated improvement project with before and after evidence** (12 h)
+
+### Expert
+
+You can design for people, plan supply chains and locations and lead change.
+
+- **Ergonomics, human factors and safety** (3 h): Recommended weight limit, Lifting index, Hierarchy of controls
+- **Supply chains, facility location and engineering economics** (3 h): Bullwhip effect, Centre of gravity method, Equivalent annual cost
+- **Leading change and planning your career** (3 h): Stakeholder, Standard work, Portfolio
+- Project: **An end-to-end operations improvement study with optimisation and simulation** (12 h)
+
+Roles: Industrial engineer, Operations research analyst, Process improvement engineer.
+
+Resources: [Design and Manufacturing II](https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/) (link found, page not opened); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Workplace Software and Skills](https://openstax.org/details/books/workplace-software-skills) (public source compared); [Introductory Statistics 2e](https://openstax.org/details/books/introductory-statistics-2e) (public source compared); [OpenIntro Statistics](https://www.openintro.org/book/os/) (page opened); [SciPy documentation](https://scipy.org/) (public source compared); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [System Dynamics Self Study](https://ocw.mit.edu/courses/15-988-system-dynamics-self-study-fall-1998-spring-1999/) (link found, page not opened); [Training and Reference Materials Library](https://www.osha.gov/training/library/materials) (link found, page not opened); [Optimization Methods in Management Science](https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/) (link found, page not opened); [OR-Tools](https://developers.google.com/optimization) (public source compared); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened); [The Analytics Edge](https://ocw.mit.edu/courses/15-071-the-analytics-edge-spring-2017/) (link found, page not opened); [Ciw documentation](https://ciw.readthedocs.io/) (public source compared); [Fundamentals of Engineering (FE) (industrial exam specification)](https://ncees.org/wp-content/uploads/FE-Ind-CBT-specs.pdf) (link found, page not opened); [PuLP documentation](https://coin-or.github.io/pulp/) (public source compared); [Hands-On Mathematical Optimization with Python](https://mobook.github.io/MO-book/) (public source compared); [ND Pyomo Cookbook](https://github.com/jckantor/ND-Pyomo-Cookbook) (public source compared); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Building Serious System Dynamics Models from Scratch](https://ocw.mit.edu/courses/15-879-building-serious-system-dynamics-models-from-scratch-spring-2025/) (link found, page not opened); [Industrial Safety Engineering](https://nptel.ac.in/courses/110105094) (link found, page not opened); [Safety in Construction](https://onlinecourses.nptel.ac.in/noc21_ce16/preview) (link found, page not opened); [Other OSHA Presentations for Outreach (construction)](https://www.osha.gov/construction/training/outreach-presentations) (link found, page not opened); [Optimization Methods](https://ocw.mit.edu/courses/15-093j-optimization-methods-fall-2009/) (link found, page not opened); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Internet of Things
+
+The Internet of Things connects physical devices to software: a soil sensor in a field, a meter in a building, a pump in a factory. The value comes from the whole chain, which runs from sensor to network, to a backend, to a dashboard or an alarm, and each link has limits in power, range, cost and security.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can describe the chain from sensor to user and its main limits.
+
+- **From sensor to user** (3 h): Telemetry, Gateway, Backend
+- **Sensors and small computers** (3 h): Accuracy, Resolution, Microcontroller
+- **Networks for devices** (3 h): Range, Air time, Duty cycle (radio)
+
+### Beginner
+
+You can use MQTT and data formats to move device data reliably.
+
+- **MQTT: topics, quality of service and retained messages** (3 h): Broker, Topic, QoS
+- **Payloads, time and units** (3 h): Payload, Timestamp, Schema
+- **Reliability, offline devices and retries** (3 h): Backoff, Idempotent, Heartbeat
+- Project: **A simulated sensor fleet with a broker and validation** (12 h)
+
+### Foundation
+
+You can store time series, process at the edge and show alarms on dashboards.
+
+- **Storing and querying time series** (3 h): Time series, Downsampling, Retention
+- **Processing at the edge** (3 h): Edge, Threshold, Dead band
+- **Dashboards and alarms** (3 h): Dashboard, Alarm, Alarm fatigue
+- Project: **A farm monitoring system with edge rules, storage and a dashboard** (12 h)
+
+### Intermediate
+
+You can secure devices, manage identities and plan power and updates.
+
+- **Device identity, security and privacy** (3 h): Certificate, Least privilege, Personal data
+- **Power and battery budgets** (3 h): Average current, mAh, Self-discharge
+- **Fleet management and safe updates** (3 h): Fleet, Staged rollout, Rollback
+
+### Advanced
+
+You can plan industrial and machine learning uses and judge the business case.
+
+- **Industrial IoT and legacy protocols** (3 h): Modbus, PLC, Network segmentation
+- **Machine learning on devices** (3 h): Quantisation, Inference, False positive
+- **Cloud and local platforms** (3 h): Platform, Lock-in, Self-hosted
+
+### Expert
+
+You can plan real deployments and judge their business value.
+
+- **Cost, business case and law** (3 h): Total cost of ownership, Data protection, Pilot
+- **Agriculture and smart buildings** (3 h): Evapotranspiration, Occupancy, Setpoint
+- **Maintenance, support and the end of life** (3 h): Mean time between failures, Support period, End of life
+- Project: **A complete IoT design package with a simulated pilot** (12 h)
+
+Roles: IoT engineer, Edge systems developer, Connected devices engineer.
+
+Resources: [IoT for Beginners](https://github.com/microsoft/IoT-For-Beginners) (public source compared); [Raspberry Pi documentation](https://www.raspberrypi.com/documentation/) (public source compared); [Arduino Docs](https://docs.arduino.cc/) (public source compared); [MicroPython documentation](https://docs.micropython.org/) (public source compared); [Free Computer Networking Course by Cisco: Start Learning Now](https://www.netacad.com/courses/networking-basics?courseLang=en-US) (link found, page not opened); [Lecture 20: Introduction of Wireless Communication](https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/resources/lecture-20-introduction-of-wireless-communication/) (link found, page not opened); [MQTT](https://mqtt.org/) (public source compared); [Eclipse Mosquitto](https://mosquitto.org/) (public source compared); [Node-RED documentation](https://nodered.org/) (public source compared); [PyModbus documentation](https://pymodbus.readthedocs.io/) (public source compared); [ESP-IDF Programming Guide](https://docs.espressif.com/projects/esp-idf/) (public source compared); [Grafana](https://grafana.com/docs/) (public source compared); [K3s](https://k3s.io/) (public source compared); [Home Assistant documentation](https://www.home-assistant.io/) (public source compared); [Ignition SCADA Courses Online](https://inductiveuniversity.com/) (link found, page not opened); [Wireshark](https://www.wireshark.org/) (public source compared); [Zephyr Project documentation](https://docs.zephyrproject.org/) (public source compared); [Bootlin training materials](https://github.com/bootlin/training-materials) (public source compared); [LiteRT for Microcontrollers](https://github.com/tensorflow/tflite-micro) (public source compared); [Embedded machine learning courseware](https://github.com/edgeimpulse/courseware-embedded-machine-learning) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
 ## Mechanical Engineering
 
 Mechanical engineers design everything that moves, carries a load, or heats and cools: machines, vehicles, pumps, tools and the factories that make them. They decide shape, material and process, and they prove with numbers and tests that the result works and does not hurt anybody.
@@ -1998,6 +2886,195 @@ You can defend a simulation, lead a design from an unclear request to a safe rel
 
 Roles: CAD Engineer, Junior Mechanical Design Engineer, Manufacturing Engineer, Building Services or Cooling Engineer, Simulation Engineer, Lead Mechanical Engineer.
 
-Resources: [Mechanical Engineering (LL EDUCATE: Introduction to Engineering Concepts)](https://ocw.mit.edu/courses/res.ll-004-ll-educate-introduction-to-engineering-concepts-spring-2022/pages/mechanical-engineering/) (link found, page not opened); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [Engineering Statics: Open and Interactive](https://engineeringstatics.org/) (public source compared); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [FreeCAD documentation](https://wiki.freecad.org/) (public source compared); [How to CAD Almost Anything](https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/) (link found, page not opened); [Design and Manufacturing II](https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/) (link found, page not opened); [Lecture Notes (Elements of Mechanical Design)](https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/pages/lecture-notes/) (link found, page not opened); [CoolProp](https://www.coolprop.org) (public source compared); [Introduction to Heat Transfer](https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/) (link found, page not opened); [Training and Reference Materials Library](https://www.osha.gov/training/library/materials) (link found, page not opened); [SciPy documentation](https://scipy.org/) (public source compared); [Mechanics and Materials II](https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/) (link found, page not opened); [PyNite](https://github.com/JWock82/Pynite) (public source compared); [PrePoMax and CalculiX, solver mirror](https://github.com/Dhondtguido/CalculiX) (public source compared); [Python Control Systems Library](https://python-control.org/) (public source compared); [Fundamentals of Engineering (FE) MECHANICAL CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Mec-CBT-specs.pdf) (link found, page not opened).
+Resources: [Mechanical Engineering (LL EDUCATE: Introduction to Engineering Concepts)](https://ocw.mit.edu/courses/res.ll-004-ll-educate-introduction-to-engineering-concepts-spring-2022/pages/mechanical-engineering/) (link found, page not opened); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [Engineering Statics: Open and Interactive](https://engineeringstatics.org/) (public source compared); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [FreeCAD documentation](https://wiki.freecad.org/) (public source compared); [How to CAD Almost Anything](https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/) (link found, page not opened); [Design and Manufacturing II](https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/) (link found, page not opened); [Lecture Notes (Elements of Mechanical Design)](https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/pages/lecture-notes/) (link found, page not opened); [CoolProp](https://www.coolprop.org) (public source compared); [Introduction to Heat Transfer](https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/) (link found, page not opened); [Training and Reference Materials Library](https://www.osha.gov/training/library/materials) (link found, page not opened); [SciPy documentation](https://scipy.org/) (public source compared); [Mechanics and Materials II](https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/) (link found, page not opened); [PyNite](https://github.com/JWock82/Pynite) (public source compared); [PrePoMax and CalculiX, solver mirror](https://github.com/Dhondtguido/CalculiX) (public source compared); [Python Control Systems Library](https://python-control.org/) (public source compared); [The FEniCSx tutorial](https://jorgensd.github.io/dolfinx-tutorial/) (public source compared); [Fundamentals of Engineering (FE) MECHANICAL CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Mec-CBT-specs.pdf) (link found, page not opened).
 
 Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Mechatronics
+
+Mechatronics joins mechanics, electronics, control and software in one machine: a robot arm, a 3D printer, a washing machine, a drone. The skill is not any single part but making them work together, which means calculating torques, choosing sensors, tuning feedback and writing software that keeps the machine safe.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can describe a mechatronic system and choose basic sensors and motors.
+
+- **The mechatronic system** (3 h): Actuator, Sensor, Feedback
+- **Sensors and signal conditioning** (3 h): Encoder, Signal conditioning, Resolution
+- **Motors, torque and gears** (3 h): Torque, Gear ratio, Stall
+
+### Beginner
+
+You can drive motors and program microcontrollers.
+
+- **DC motors, H-bridges and PWM** (3 h): H-bridge, PWM, Back EMF
+- **Stepper motors and servos** (3 h): Step angle, Microstepping, Lost steps
+- **Microcontroller programming for machines** (3 h): Control loop, Timer interrupt, Fixed point
+- Project: **A simulated motor position system with a driver and a fixed-point controller** (12 h)
+
+### Foundation
+
+You can model machines, compute kinematics and tune feedback.
+
+- **Modelling machines with differential equations** (3 h): Differential equation, Time constant, Euler method
+- **Kinematics of arms and mechanisms** (3 h): Forward kinematics, Inverse kinematics, Workspace
+- **PID control** (3 h): Setpoint, Overshoot, Settling time
+
+### Intermediate
+
+You can handle limits, estimation and the software structure of a machine.
+
+- **Tuning, saturation and windup** (3 h): Saturation, Windup, Ziegler-Nichols
+- **State space and estimation** (3 h): State, Kalman filter, Innovation
+- **Software structure and buses** (3 h): State machine, CAN bus, Safe state
+- Project: **A simulated two-link arm with kinematics, PID and a state machine** (12 h)
+
+### Advanced
+
+You can design the mechanics, power and test of a complete machine.
+
+- **Mechanical design for motion and CAD** (3 h): Lead screw, Backlash, Parametric CAD
+- **System identification** (3 h): System identification, Least squares, Validation
+- **Power and thermal budget** (3 h): RMS current, Duty cycle (motor), Thermal resistance
+
+### Expert
+
+You can make a machine safe, test it with a digital twin and manage the project.
+
+- **Machine safety and risk assessment** (3 h): Hazard, Risk, Interlock
+- **Digital twins and testing** (3 h): Digital twin, Fault injection, Hardware in the loop
+- **Integration and project management** (3 h): Interface, Integration, Bill of materials
+- Project: **A complete mechatronic machine design with simulation and a safety case** (12 h)
+
+Roles: Mechatronics engineer, Automation engineer, Electromechanical designer.
+
+Resources: [Mechanical Engineering (LL EDUCATE: Introduction to Engineering Concepts)](https://ocw.mit.edu/courses/res.ll-004-ll-educate-introduction-to-engineering-concepts-spring-2022/pages/mechanical-engineering/) (link found, page not opened); [Textbook for Electrical Engineering & Electronics](https://www.allaboutcircuits.com/textbook/) (link found, page not opened); [Arduino Docs](https://docs.arduino.cc/) (public source compared); [Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/) (link found, page not opened); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [Engineering Statics: Open and Interactive](https://engineeringstatics.org/) (public source compared); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Labs (Circuits and Electronics)](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/labs/) (link found, page not opened); [PlatformIO](https://github.com/platformio/platformio-core) (public source compared); [Mastering the FreeRTOS Real Time Kernel](https://github.com/FreeRTOS/FreeRTOS-Kernel-Book) (public source compared); [Dynamics](https://ocw.mit.edu/courses/16-07-dynamics-fall-2009/) (link found, page not opened); [OpenModelica](https://openmodelica.org/) (public source compared); [SciPy documentation](https://scipy.org/) (public source compared); [Modern Robotics, code library](https://github.com/NxRLab/ModernRobotics) (public source compared); [PythonRobotics](https://atsushisakai.github.io/PythonRobotics/) (public source compared); [Introduction to Robotics](https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/) (link found, page not opened); [Python Control Systems Library](https://python-control.org/) (public source compared); [Analysis and Design of Feedback Control Systems](https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/resources/laboratory-assignments/) (link found, page not opened); [Kalman and Bayesian Filters in Python](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python) (public source compared); [Programmable Logic Controllers (PLC)](https://www.allaboutcircuits.com/textbook/digital/chpt-6/programmable-logic-controllers-plc/) (link found, page not opened); [OpenPLC](https://github.com/thiagoralves/OpenPLC_v3) (public source compared); [FreeCAD documentation](https://wiki.freecad.org/) (public source compared); [CadQuery documentation](https://cadquery.readthedocs.io/) (public source compared); [OpenSCAD](https://openscad.org/) (public source compared); [Lecture Notes (Elements of Mechanical Design)](https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/pages/lecture-notes/) (link found, page not opened); [How to CAD Almost Anything](https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/) (link found, page not opened); [Ignition SCADA Courses Online](https://inductiveuniversity.com/) (link found, page not opened); [Webots](https://cyberbotics.com/) (public source compared); [PX4 documentation](https://docs.px4.io/) (public source compared); [ROS 2 documentation](https://docs.ros.org/) (public source compared); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Fundamentals of Engineering (FE) MECHANICAL CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Mec-CBT-specs.pdf) (link found, page not opened); [Fundamentals of Engineering (FE) OTHER DISCIPLINES CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Other-Disciplines-CBT-specs.pdf) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Robotics
+
+A robot is a machine that senses, decides and acts in the physical world. The hard part is that sensors are noisy, motors are imperfect and the world changes, so every robot needs numbers, models and tests, not only code.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You know what a robot is and can work with code, Linux and Git.
+
+- **What is a robot** (3 h): Sensor, Actuator, Autonomy
+- **Python and C++ for robots** (3 h): Unit test, Type, Hot loop
+- **Linux, Git and a robot workflow** (3 h): Shell, Commit, Log
+
+### Beginner
+
+You can describe positions with frames and work with sensors and wheels.
+
+- **Coordinate frames and transformations** (3 h): Frame, Rotation matrix, Homogeneous transform
+- **Sensors and motors on a robot** (3 h): Noise, IMU, Bias
+- **Wheeled robots and odometry** (3 h): Odometry, Differential drive, Dead reckoning
+
+### Foundation
+
+You can compute arm motions, control joints and structure behaviours.
+
+- **Forward and inverse kinematics of an arm** (3 h): Joint, End effector, Reachable workspace
+- **Control of robot joints and wheels** (3 h): PID, Saturation, Overshoot
+- **State machines and behaviour trees** (3 h): State machine, Behaviour tree, Timeout
+- Project: **A simulated mobile robot with odometry, control and behaviours** (12 h)
+
+### Intermediate
+
+You can estimate where a robot is and plan where it should go.
+
+- **Probability and the Kalman filter** (3 h): Gaussian, Kalman gain, Covariance
+- **Mapping with occupancy grids** (3 h): Occupancy grid, Log odds, Ray casting
+- **Path planning with A star and RRT** (3 h): Heuristic, Optimal, RRT
+- Project: **A localisation, mapping and planning pipeline in simulation** (12 h)
+
+### Advanced
+
+You can use ROS 2, simulation and vision to build a robot system.
+
+- **ROS 2 concepts and code** (3 h): Node, Topic, Message
+- **Simulation with Webots and Gazebo** (3 h): Simulator, Reality gap, Scenario
+- **Vision for robots** (3 h): Pixel, Focal length, Calibration
+
+### Expert
+
+You can integrate sensors, keep people safe and test a complete robot.
+
+- **Sensor fusion and obstacle avoidance** (3 h): Fusion, Reactive, Safety margin
+- **Safety with people and field testing** (3 h): Hazard, Emergency stop, Test plan
+- **The integrated robot and your next step** (3 h): Integration, Regression test, Portfolio
+- Project: **An integrated robot in simulation with arm, navigation and a safety case** (12 h)
+
+Roles: Robotics engineer, Control systems engineer, Perception engineer.
+
+Resources: [Introduction to Autonomous Robots](https://github.com/Introduction-to-Autonomous-Robots/Introduction-to-Autonomous-Robots) (public source compared); [Introduction to Robotics](https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/) (link found, page not opened); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [PythonRobotics](https://atsushisakai.github.io/PythonRobotics/) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [Raspberry Pi documentation](https://www.raspberrypi.com/documentation/) (public source compared); [Modern Robotics, code library](https://github.com/NxRLab/ModernRobotics) (public source compared); [Arduino Docs](https://docs.arduino.cc/) (public source compared); [Signals and Systems](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/) (link found, page not opened); [Dynamics](https://ocw.mit.edu/courses/16-07-dynamics-fall-2009/) (link found, page not opened); [Stable-Baselines3 documentation](https://stable-baselines3.readthedocs.io/) (public source compared); [Python Control Systems Library](https://python-control.org/) (public source compared); [Analysis and Design of Feedback Control Systems](https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/resources/laboratory-assignments/) (link found, page not opened); [ROS 2 documentation](https://docs.ros.org/) (public source compared); [Kalman and Bayesian Filters in Python](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python) (public source compared); [Nav2 documentation](https://docs.nav2.org/) (public source compared); [Planning tutorial and Fast Downward](https://www.fast-downward.org/) (public source compared); [MoveIt 2 Tutorials](https://moveit.picknik.ai/) (public source compared); [Webots](https://cyberbotics.com/) (public source compared); [Gazebo documentation](https://gazebosim.org/docs) (public source compared); [OpenCV-Python Tutorials](https://docs.opencv.org/) (public source compared); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Fundamentals of Engineering (FE) OTHER DISCIPLINES CBT Exam Specifications](https://ncees.org/wp-content/uploads/FE-Other-Disciplines-CBT-specs.pdf) (link found, page not opened); [Underactuated Robotics](https://underactuated.csail.mit.edu/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Telecommunications
+
+Telecommunications engineering is about moving information over distance: through copper, glass fibre, radio waves and IP networks. Every system has the same questions: how much signal arrives, how much noise comes with it, how many bits can be sent per second, and how many users the network can serve at once.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You can describe signals, decibels and noise in numbers.
+
+- **Signals, frequency and bandwidth** (3 h): Frequency, Bandwidth, Spectrum
+- **Decibels, noise and signal-to-noise ratio** (3 h): Decibel, dBm, SNR
+- **The Shannon limit** (3 h): Capacity, Spectral efficiency, Eb/N0
+
+### Beginner
+
+You can modulate, sample and protect data against errors.
+
+- **Modulation and bit error rate** (3 h): Carrier, Symbol, BER
+- **Sampling and quantisation** (3 h): Sampling rate, Aliasing, Quantisation
+- **Error detection and correction** (3 h): Parity bit, Hamming code, Code rate
+- Project: **A digital link simulator with modulation, noise and error correction** (12 h)
+
+### Foundation
+
+You can plan radio links with antennas and propagation.
+
+- **Antennas and propagation** (3 h): Path loss, Antenna gain, Fading
+- **Link budgets** (3 h): EIRP, Sensitivity, Fade margin
+- **Optical fibre and the loss budget** (3 h): Attenuation, Splice, WDM
+
+### Intermediate
+
+You can analyse IP traffic, voice and mobile networks.
+
+- **IP networks and packet analysis** (3 h): Packet, Latency, Throughput
+- **Voice over IP and call quality** (3 h): Codec, Jitter, SIP
+- **Cellular networks from 2G to 5G** (3 h): Cell, Handover, Core network
+- Project: **A network and link analysis report with measurements** (12 h)
+
+### Advanced
+
+You can plan capacity, satellites and software radios and respect the rules.
+
+- **Traffic engineering with Erlang B** (3 h): Erlang, Blocking probability, Busy hour
+- **Satellite links and software-defined radio** (3 h): Geostationary orbit, Round-trip delay, SDR
+- **Wi-Fi, OFDM and MIMO** (3 h): OFDM, Cyclic prefix, MIMO
+
+### Expert
+
+You can run networks reliably, securely and with quality in mind.
+
+- **Spectrum rules, safety and your next step** (3 h): Licence, Exposure limit, ISM band
+- **Security of communication systems** (3 h): Encryption, Authentication, Signalling attack
+- **Network planning, quality and operations** (3 h): Availability, SLA, Redundancy
+- Project: **A complete communication system design with simulation and planning** (12 h)
+
+Roles: Telecommunications engineer, RF engineer, Network architect.
+
+Resources: [Think DSP](https://github.com/AllenDowney/ThinkDSP) (public source compared); [Signals and Systems](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/) (link found, page not opened); [Signals and Systems (lecture videos)](https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/resources/lecture-videos/) (link found, page not opened); [Textbook for Electrical Engineering & Electronics](https://www.allaboutcircuits.com/textbook/) (link found, page not opened); [Principles of Digital Communications I](https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/) (link found, page not opened); [Principles of Wireless Communications](https://ocw.mit.edu/courses/6-452-principles-of-wireless-communications-spring-2006/) (link found, page not opened); [PySDR: A Guide to SDR and DSP using Python](https://pysdr.org/) (public source compared); [GNU Radio](https://www.gnuradio.org/) (public source compared); [Lecture 20: Introduction of Wireless Communication](https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/resources/lecture-20-introduction-of-wireless-communication/) (link found, page not opened); [Sionna](https://nvlabs.github.io/sionna/) (public source compared); [Free Computer Networking Course by Cisco: Start Learning Now](https://www.netacad.com/courses/networking-basics?courseLang=en-US) (link found, page not opened); [Wireshark](https://www.wireshark.org/) (public source compared); [iPerf3](https://software.es.net/iperf/) (public source compared); [Computer Networking: Principles, Protocols and Practice](https://www.computer-networking.info/) (public source compared); [Mininet](https://mininet.org/) (public source compared); [Asterisk documentation](https://docs.asterisk.org/) (public source compared); [Kamailio SIP Server](https://www.kamailio.org/) (public source compared); [Open5GS documentation](https://open5gs.org/) (public source compared); [ns-3 network simulator](https://www.nsnam.org/) (public source compared); [The Engineering Student's Guide to Effective Technical Communication](https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/) (link found, page not opened); [Fundamentals of Engineering (FE) ELECTRICAL AND COMPUTER CBT Exam](https://ncees.org/wp-content/uploads/FE-Ele-CBT-specs.pdf) (link found, page not opened); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [FRRouting](https://frrouting.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.

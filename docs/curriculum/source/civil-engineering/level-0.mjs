@@ -41,7 +41,7 @@ export default {
         ]],
       ],
       example: 'A shop owner wants to store cement bags on the upper floor of a house. The engineer first asks where the walls below stand, because without a wall or beam under it the load has no path to the ground.',
-      resources: {
+      resources: { opensees: 'See structural and earthquake simulation.',
         'openstax-college-physics': 'Read the parts about force, mass and weight if 60 kg and 0.59 kN still feel like the same thing.',
       },
       exercises: [

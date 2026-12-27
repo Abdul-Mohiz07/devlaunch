@@ -64,6 +64,10 @@
      "example": "A laptop is left on a desk for a day, and the defence argues that anyone could have changed it, so the evidence is rejected.",
      "resources": [
       {
+       "id": "ghidra",
+       "use": "Read how analysts inspect programs in a lab"
+      },
+      {
        "id": "security-101",
        "use": "Read the basics of security and privacy"
       },

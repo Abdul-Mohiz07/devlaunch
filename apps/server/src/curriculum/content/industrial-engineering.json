@@ -1,0 +1,2529 @@
+{
+ "fieldId": "industrial-engineering",
+ "edition": "compact",
+ "introduction": [
+  "Industrial engineering makes systems of people, machines, materials and information work better. It uses statistics, optimisation and simulation, and it never forgets that the people inside the system must be safe and willing to change.",
+  "You begin with process maps, time study, probability and data handling with spreadsheets and SQL. Then come lean ideas, line balancing, forecasting, inventory, queues and quality control. Later levels cover linear and integer programming, scheduling, project planning, simulation, designed experiments, six sigma, reliability, ergonomics, supply chains, location and engineering economics. Every lesson includes a calculation that you can run, and every project works with simulated data."
+ ],
+ "whoFor": "Learners who want to improve factories, warehouses, hospitals, services and supply chains, students of engineering, business or data science, and professionals who move into operations.",
+ "prerequisites": "School mathematics. Python and statistics are taught from the start.",
+ "start": "Begin with \"Process maps and time study\". If you know statistics, take the placement check and start at lean and flow.",
+ "equipment": "A computer with 8 to 16 GB of memory is enough, and no graphics card is needed. Python and a spreadsheet are enough for all lessons. Work on a real shop floor or in a warehouse needs training, protective equipment and permission.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can map a process, measure work and handle data with statistics, spreadsheets and SQL.",
+   "modules": [
+    {
+     "id": "ind-0-process-maps-time-study",
+     "title": "Process maps and time study",
+     "why": "Improvement starts with seeing the process as it is and measuring how long each step takes.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Draw a process map with steps and delays",
+      "Compute a standard time from observations",
+      "Separate value-adding from other time"
+     ],
+     "topics": [
+      "Process map",
+      "Standard time",
+      "Value-adding step"
+     ],
+     "terms": [
+      {
+       "term": "Process map",
+       "meaning": "A diagram of the steps, decisions and flows of a process."
+      },
+      {
+       "term": "Standard time",
+       "meaning": "The time that a trained worker needs at a normal pace, including allowances."
+      },
+      {
+       "term": "Value-adding step",
+       "meaning": "A step that the customer is willing to pay for."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A process map shows each step, the waiting between steps and the decisions. Time study records the time of a step over several cycles, multiplies the average by a rating factor for the pace of the worker and adds an allowance for rest and needs. Most of the elapsed time in many processes is waiting, so the share of value-adding time is often small. Observe the real work, ask the people who do it and do not judge them on one reading."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a standard time and the value-adding share. Change the values in the process maps and time study sample and run it again to see how the result moves."
+       ],
+       "code": "import statistics as st\nobs = [1.18, 1.22, 1.20, 1.25, 1.17, 1.21]            # minutes per cycle\nmean = st.mean(obs); rating, allow = 1.10, 0.15\nstd_time = mean * rating * (1 + allow); print(\"mean:\", round(mean, 3), \"min | standard time:\", round(std_time, 3), \"min | units per hour:\", round(60 / std_time, 1))\nsteps = {\"cut\": (3, True), \"wait for inspection\": (45, False), \"drill\": (4, True), \"move to next area\": (10, False), \"paint\": (6, True)}\nva = sum(t for t, v in steps.values() if v); total = sum(t for t, _ in steps.values()); print(\"value-adding share:\", round(va / total * 100, 1), \"%\")",
+       "lang": "python",
+       "output": "mean: 1.205 min | standard time: 1.524 min | units per hour: 39.4\nvalue-adding share: 19.1 %"
+      }
+     ],
+     "example": "An order takes six days from request to delivery, and only forty minutes of that is real work.",
+     "resources": [
+      {
+       "id": "ocw-manufacturing",
+       "use": "See manufacturing process analysis"
+      },
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise clear process descriptions"
+      },
+      {
+       "id": "openstax-workplace",
+       "use": "Review workplace tools"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-0-1-e1",
+       "task": "Draw a process map of making a cup of tea or of an order in a shop, mark waits and compute the value-adding share.",
+       "check": "You list three improvement ideas."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Process mapping",
+      "Time study"
+     ],
+     "assessment": [
+      {
+       "id": "ind-0-1-q1",
+       "kind": "number",
+       "prompt": "A mean of 1.20 min, a rating of 1.10 and 15 percent allowance give a standard time of how many min (3 decimals)?",
+       "answer": 1.518,
+       "tolerance": 0.001,
+       "why": "Multiply the factors."
+      },
+      {
+       "id": "ind-0-1-q2",
+       "kind": "number",
+       "prompt": "13 minutes of value-adding work in 68 minutes is how many percent (1 decimal)?",
+       "answer": 19.1,
+       "tolerance": 0.1,
+       "why": "Share of the total."
+      },
+      {
+       "id": "ind-0-1-q3",
+       "kind": "choice",
+       "prompt": "Where is most of the time in many processes?",
+       "options": [
+        "Waiting between the steps",
+        "In the machines only",
+        "In the value-adding work in most cases"
+       ],
+       "answer": 0,
+       "why": "Waits dominate elapsed time."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Probability and statistics for operations."
+    },
+    {
+     "id": "ind-0-probability-statistics-basics",
+     "title": "Probability and statistics for operations",
+     "why": "Operations are full of variation, and a few distributions and tests explain most of it.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-0-process-maps-time-study"
+     ],
+     "objectives": [
+      "Use mean, spread and the normal distribution",
+      "Compute a confidence interval",
+      "Compare two groups with a test"
+     ],
+     "topics": [
+      "Standard deviation",
+      "Confidence interval",
+      "p-value"
+     ],
+     "terms": [
+      {
+       "term": "Standard deviation",
+       "meaning": "A measure of how spread out the values are."
+      },
+      {
+       "term": "Confidence interval",
+       "meaning": "A range that likely holds the true value."
+      },
+      {
+       "term": "p-value",
+       "meaning": "The probability of a result at least this extreme if there were no real effect."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The mean says where the values lie, and the standard deviation says how far they spread. In a normal distribution about 95 percent of values lie within two standard deviations of the mean. A confidence interval of the mean narrows with the square root of the sample size. A test compares two groups, and a small p-value means that the difference is unlikely to be chance, but it does not say how large or important the difference is. Always show the data."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares two methods and reports an interval. Change the values in the probability and statistics for operations sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom scipy import stats\nrng = np.random.default_rng(1)\nold = rng.normal(12.0, 1.5, 25); new = rng.normal(11.0, 1.5, 25)\nt = stats.ttest_ind(old, new, equal_var=False); ci = stats.t.interval(0.95, 24, loc=new.mean(), scale=stats.sem(new))\nprint(\"old mean:\", round(old.mean(), 2), \"| new mean:\", round(new.mean(), 2), \"| p-value:\", round(float(t.pvalue), 4), \"| 95% interval of the new mean:\", [round(float(v), 2) for v in ci])\nprint(\"within 2 sd of 12 with sd 1.5:\", [12 - 3.0, 12 + 3.0])",
+       "lang": "python",
+       "output": "old mean: 12.0 | new mean: 10.89 | p-value: 0.0052 | 95% interval of the new mean: [10.3, 11.48]\nwithin 2 sd of 12 with sd 1.5: [9.0, 15.0]"
+      }
+     ],
+     "example": "A trial of a new method shows a faster time on three runs, and a proper test shows that the difference is within normal variation.",
+     "resources": [
+      {
+       "id": "openstax-statistics",
+       "use": "Review the basics of statistics"
+      },
+      {
+       "id": "openintro-stats",
+       "use": "Study inference with data"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use statistics functions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-0-2-e1",
+       "task": "Collect ten times of a task, compute the mean and a 95 percent interval and say how many more times you need to halve the interval.",
+       "check": "You use the root rule."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Descriptive statistics",
+      "Hypothesis tests"
+     ],
+     "assessment": [
+      {
+       "id": "ind-0-2-q1",
+       "kind": "number",
+       "prompt": "Sample size 4 times as large changes the interval width by what factor?",
+       "answer": 0.5,
+       "tolerance": 0.001,
+       "why": "Width falls with the square root."
+      },
+      {
+       "id": "ind-0-2-q2",
+       "kind": "number",
+       "prompt": "About what share of normal values lies within 2 sd?",
+       "answer": 95,
+       "tolerance": 0.5,
+       "why": "The usual rule of thumb."
+      },
+      {
+       "id": "ind-0-2-q3",
+       "kind": "choice",
+       "prompt": "Does a small p-value show that a difference is large?",
+       "options": [
+        "No, only that it is unlikely to be chance",
+        "Yes always in most cases under normal conditions",
+        "Only for means"
+       ],
+       "answer": 0,
+       "why": "Size and significance differ."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Spreadsheets and SQL for operations data.",
+     "replaces": [
+      "industrial-engineering-m1"
+     ]
+    },
+    {
+     "id": "ind-0-spreadsheets-sql",
+     "title": "Spreadsheets and SQL for operations data",
+     "why": "Most operations data lives in tables, and a few queries answer most questions.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-0-probability-statistics-basics"
+     ],
+     "objectives": [
+      "Aggregate data with group by",
+      "Join two tables",
+      "Build a simple KPI table"
+     ],
+     "topics": [
+      "Primary key",
+      "Join",
+      "KPI"
+     ],
+     "terms": [
+      {
+       "term": "Primary key",
+       "meaning": "A column that identifies each row."
+      },
+      {
+       "term": "Join",
+       "meaning": "A way to combine rows of two tables by a shared key."
+      },
+      {
+       "term": "KPI",
+       "meaning": "A key performance indicator, a number that tracks a goal."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A table of orders can be summed by product and by week with a group by query. A join adds the product name or cost from another table. Keep raw data unchanged, write the query in a file and check a total against a known number. A spreadsheet pivot table does the same job for small data, and SQL does it for large data and repeats the job automatically. Write the definition of every KPI, such as on-time delivery, so that everyone calculates it the same way."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs SQL on an in-memory database. Change the values in the spreadsheets and sql for operations data sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); c = db.cursor()\nc.execute(\"create table orders (id integer primary key, product text, qty integer, promised text, delivered text)\")\nc.executemany(\"insert into orders values (?,?,?,?,?)\", [(1, \"A\", 10, \"2026-01-05\", \"2026-01-05\"), (2, \"B\", 5, \"2026-01-06\", \"2026-01-08\"), (3, \"A\", 7, \"2026-01-07\", \"2026-01-07\"), (4, \"B\", 12, \"2026-01-08\", \"2026-01-08\")])\nc.execute(\"create table products (product text primary key, price real)\"); c.executemany(\"insert into products values (?,?)\", [(\"A\", 4.0), (\"B\", 9.5)])\nfor row in c.execute(\"select o.product, sum(o.qty), sum(o.qty * p.price) from orders o join products p using (product) group by o.product\"): print(row)\nprint(\"on-time delivery:\", c.execute(\"select avg(delivered <= promised) from orders\").fetchone()[0])",
+       "lang": "python",
+       "output": "('A', 17, 68.0)\n('B', 17, 161.5)\non-time delivery: 0.75"
+      }
+     ],
+     "example": "Two reports show different on-time rates for the same week, because one counts the promised date and the other the requested date.",
+     "resources": [
+      {
+       "id": "mckinney-pandas",
+       "use": "Work with tables in Python"
+      },
+      {
+       "id": "openstax-workplace",
+       "use": "Review spreadsheet skills"
+      },
+      {
+       "id": "openstax-python",
+       "use": "Practise Python"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-0-3-e1",
+       "task": "Write the SQL for the on-time rate by product and check one value by hand.",
+       "check": "You show the join."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "SQL",
+      "KPIs"
+     ],
+     "assessment": [
+      {
+       "id": "ind-0-3-q1",
+       "kind": "number",
+       "prompt": "10 units at 4.0 and 7 units at 4.0 sum to how much?",
+       "answer": 68,
+       "tolerance": 0,
+       "why": "Quantity times price."
+      },
+      {
+       "id": "ind-0-3-q2",
+       "kind": "number",
+       "prompt": "3 of 4 orders on time give what rate?",
+       "answer": 0.75,
+       "tolerance": 0.001,
+       "why": "On time over all."
+      },
+      {
+       "id": "ind-0-3-q3",
+       "kind": "choice",
+       "prompt": "Why define a KPI in writing?",
+       "options": [
+        "To change the data",
+        "So everyone calculates it the same way",
+        "To make it longer in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Definitions prevent disputes."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Lean thinking, waste and 5S.",
+     "replaces": [
+      "industrial-engineering-m2"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can find waste, balance lines and forecast demand.",
+   "modules": [
+    {
+     "id": "ind-1-lean-waste-5s",
+     "title": "Lean thinking, waste and 5S",
+     "why": "Lean removes work that adds no value and makes problems visible quickly.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-0-spreadsheets-sql"
+     ],
+     "objectives": [
+      "Name the seven wastes",
+      "Describe 5S and visual management",
+      "Use Little law to link flow and time"
+     ],
+     "topics": [
+      "Waste",
+      "5S",
+      "Work in process"
+     ],
+     "terms": [
+      {
+       "term": "Waste",
+       "meaning": "Work or delay that the customer does not value."
+      },
+      {
+       "term": "5S",
+       "meaning": "A method to sort, set in order, shine, standardise and sustain a workplace."
+      },
+      {
+       "term": "Work in process",
+       "meaning": "Items that have started but are not finished."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The seven wastes are overproduction, waiting, transport, over-processing, inventory, motion and defects. 5S organises a workplace so that problems and tools are visible. Little law says that the average work in process equals the throughput times the time that an item spends in the system, so to cut the lead time without changing throughput you must reduce work in process. Lean works only when people are involved, because they know where the waste hides."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample applies Little law and ranks wastes by time. Change the values in the lean thinking, waste and 5s sample and run it again to see how the result moves."
+       ],
+       "code": "throughput, lead = 20.0, 6.0                        # items per day, days in the system\nprint(\"work in process:\", throughput * lead, \"items\")\nprint(\"lead time if WIP is cut to 60 at the same throughput:\", 60 / throughput, \"days\")\nwaste = {\"waiting\": 38, \"transport\": 12, \"defects\": 9, \"motion\": 6, \"overproduction\": 15}\nfor k, v in sorted(waste.items(), key=lambda kv: -kv[1]): print(f\"{k:15} {v:3} h/week\")",
+       "lang": "python",
+       "output": "work in process: 120.0 items\nlead time if WIP is cut to 60 at the same throughput: 3.0 days\nwaiting          38 h/week\noverproduction   15 h/week\ntransport        12 h/week\ndefects           9 h/week\nmotion            6 h/week"
+      }
+     ],
+     "example": "A workshop has stacks of half-finished parts everywhere, and each part waits two weeks for the next step.",
+     "resources": [
+      {
+       "id": "ocw-manufacturing",
+       "use": "See lean and flow ideas"
+      },
+      {
+       "id": "ocw-system-dynamics",
+       "use": "See feedback in systems"
+      },
+      {
+       "id": "osha-library",
+       "use": "Read about safe workplace organisation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-1-1-e1",
+       "task": "Walk through a workplace and list ten wastes, then rank them by the time they cost.",
+       "check": "You propose one 5S action."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Lean",
+      "Little law"
+     ],
+     "assessment": [
+      {
+       "id": "ind-1-1-q1",
+       "kind": "number",
+       "prompt": "Throughput 20 per day and lead time 6 days give WIP of how many items?",
+       "answer": 120,
+       "tolerance": 0,
+       "why": "Little law. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "ind-1-1-q2",
+       "kind": "number",
+       "prompt": "WIP 60 at 20 per day gives a lead time of how many days?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "WIP over throughput."
+      },
+      {
+       "id": "ind-1-1-q3",
+       "kind": "choice",
+       "prompt": "Which is one of the seven wastes?",
+       "options": [
+        "Selling",
+        "Waiting",
+        "Hiring"
+       ],
+       "answer": 1,
+       "why": "Waiting adds no value."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Line balancing and layout."
+    },
+    {
+     "id": "ind-1-line-balancing-layout",
+     "title": "Line balancing and layout",
+     "why": "A line moves at the speed of its slowest station, so balancing the work between stations raises output.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-1-lean-waste-5s"
+     ],
+     "objectives": [
+      "Compute takt time",
+      "Find the minimum number of stations",
+      "Compute line efficiency"
+     ],
+     "topics": [
+      "Takt time",
+      "Cycle time",
+      "Balance delay"
+     ],
+     "terms": [
+      {
+       "term": "Takt time",
+       "meaning": "The time available per unit to meet demand."
+      },
+      {
+       "term": "Cycle time",
+       "meaning": "The time that a station needs to finish its work on one unit."
+      },
+      {
+       "term": "Balance delay",
+       "meaning": "The share of the line capacity that is idle."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The takt time is the available time divided by the demand. The minimum number of stations is the sum of all task times divided by the takt time, rounded up. The efficiency of the line is the sum of the task times divided by the number of stations times the actual cycle time. The longest station sets the output, so you assign tasks in order of precedence to fill each station without passing the takt time. Layout then places stations to cut moves."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample balances a six-task line with a greedy rule. Change the values in the line balancing and layout sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ntasks = {\"A\": (4.0, []), \"B\": (3.0, [\"A\"]), \"C\": (5.0, [\"A\"]), \"D\": (2.0, [\"B\"]), \"E\": (6.0, [\"C\", \"D\"]), \"F\": (3.0, [\"E\"])}      # minutes, predecessors\navail, demand = 8 * 60 * 60, 480; takt = avail / demand / 60 * 60 / 60\ntakt = avail / demand; print(\"takt:\", takt, \"s =\", round(takt / 60, 2), \"min\")\ncap = 8.0; done, stations = set(), []\nwhile len(done) < len(tasks):\n    load, st = 0.0, []\n    for k in sorted(tasks, key=lambda k: -tasks[k][0]):\n        if k not in done and all(p in done for p in tasks[k][1]) and load + tasks[k][0] <= cap: st.append(k); load += tasks[k][0]; done.add(k)\n    stations.append((st, load))\nprint(\"stations:\", stations); tot = sum(v[0] for v in tasks.values())\nprint(\"minimum stations:\", math.ceil(tot / cap), \"| efficiency:\", round(tot / (len(stations) * cap) * 100, 1), \"%\")",
+       "lang": "python",
+       "output": "takt: 60.0 s = 1.0 min\nstations: [(['A', 'B'], 7.0), (['C', 'D'], 7.0), (['E'], 6.0), (['F'], 3.0)]\nminimum stations: 3 | efficiency: 71.9 %"
+      }
+     ],
+     "example": "A line is staffed for the average station time and the slowest station makes a pile of parts in front of it all day.",
+     "resources": [
+      {
+       "id": "ocw-manufacturing",
+       "use": "See assembly line design"
+      },
+      {
+       "id": "ocw-optimization-management",
+       "use": "See optimisation methods"
+      },
+      {
+       "id": "ortools",
+       "use": "See solvers for harder balancing"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-1-2-e1",
+       "task": "Rebalance the line for a takt of 6 minutes and compare the efficiency.",
+       "check": "You list the stations."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Line balancing",
+      "Takt time"
+     ],
+     "assessment": [
+      {
+       "id": "ind-1-2-q1",
+       "kind": "number",
+       "prompt": "8 hours at a demand of 480 give a takt of how many seconds?",
+       "answer": 60,
+       "tolerance": 0,
+       "why": "Time over demand."
+      },
+      {
+       "id": "ind-1-2-q2",
+       "kind": "number",
+       "prompt": "Task times totalling 23 min with a takt of 8 min need at least how many stations?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Round up. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "ind-1-2-q3",
+       "kind": "choice",
+       "prompt": "What sets the output of a line?",
+       "options": [
+        "The fastest station in most cases",
+        "The average station",
+        "The slowest single station"
+       ],
+       "answer": 2,
+       "why": "Flow follows the bottleneck."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Forecasting demand."
+    },
+    {
+     "id": "ind-1-forecasting-demand",
+     "title": "Forecasting demand",
+     "why": "Plans depend on forecasts, and the simplest methods are often hard to beat.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-1-line-balancing-layout"
+     ],
+     "objectives": [
+      "Use a moving average and exponential smoothing",
+      "Measure the forecast error",
+      "Explain trend and seasonality"
+     ],
+     "topics": [
+      "Exponential smoothing",
+      "MAPE",
+      "Seasonality"
+     ],
+     "terms": [
+      {
+       "term": "Exponential smoothing",
+       "meaning": "A forecast that weights recent data more than old data."
+      },
+      {
+       "term": "MAPE",
+       "meaning": "Mean absolute percentage error, the average size of the error as a percent of the actual value."
+      },
+      {
+       "term": "Seasonality",
+       "meaning": "A pattern that repeats each year, week or day."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A moving average forecasts the next value as the mean of the last few values, and exponential smoothing gives more weight to recent values with a smoothing factor between zero and one. Compare methods by their error on data that the method has not seen, such as the last weeks of a series. A pattern that repeats, such as higher sales in December, needs a seasonal method. Forecasts are always wrong, so plans should state the uncertainty and keep a buffer."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares two simple forecasts on a series. Change the values in the forecasting demand sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nrng = np.random.default_rng(3)\nd = 100 + 10 * np.sin(np.arange(60) / 52 * 2 * np.pi * 4) + np.arange(60) * 0.3 + rng.normal(0, 4, 60)\ndef ses(x, a): f = [x[0]]; [f.append(a * v + (1 - a) * f[-1]) for v in x[:-1]]; return np.array(f)\nma = lambda x, n: np.array([x[max(0, i - n):i].mean() if i else x[0] for i in range(len(x))])\nmape = lambda a, f: float(np.mean(np.abs((a - f) / a)) * 100)\nfor name, f in ((\"moving average 4\", ma(d, 4)), (\"smoothing 0.3\", ses(d, 0.3)), (\"smoothing 0.7\", ses(d, 0.7))): print(f\"{name:18} MAPE on last 20 weeks: {mape(d[-20:], f[-20:]):.2f} %\")",
+       "lang": "python",
+       "output": "moving average 4   MAPE on last 20 weeks: 5.69 %\nsmoothing 0.3      MAPE on last 20 weeks: 5.46 %\nsmoothing 0.7      MAPE on last 20 weeks: 4.14 %"
+      }
+     ],
+     "example": "A planner trusts a smooth forecast that fits the past exactly, and it fails in the first month because it was tuned on the same data.",
+     "resources": [
+      {
+       "id": "fpp-python",
+       "use": "Study forecasting methods"
+      },
+      {
+       "id": "mckinney-pandas",
+       "use": "Work with time series"
+      },
+      {
+       "id": "ocw-analytics-edge",
+       "use": "See data analysis for decisions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-1-3-e1",
+       "task": "Forecast a series from your own data for the next four periods and measure the error on the last periods.",
+       "check": "You pick the method by error."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Forecasting",
+      "Error measures"
+     ],
+     "assessment": [
+      {
+       "id": "ind-1-3-q1",
+       "kind": "number",
+       "prompt": "An actual of 100 and a forecast of 92 give a percent error of how much?",
+       "answer": 8,
+       "tolerance": 0.001,
+       "why": "Error over actual."
+      },
+      {
+       "id": "ind-1-3-q2",
+       "kind": "number",
+       "prompt": "A smoothing factor of 0.3 on a last actual of 110 and last forecast of 100 gives what next forecast?",
+       "answer": 103,
+       "tolerance": 0.001,
+       "why": "Weighted average."
+      },
+      {
+       "id": "ind-1-3-q3",
+       "kind": "choice",
+       "prompt": "How should forecast methods be compared?",
+       "options": [
+        "On data that the method never saw",
+        "On the same data used to fit in most cases",
+        "By price"
+       ],
+       "answer": 0,
+       "why": "Fit error can mislead."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Inventory: EOQ and safety stock."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can plan inventory, model queues and control quality.",
+   "modules": [
+    {
+     "id": "ind-2-inventory-eoq",
+     "title": "Inventory: EOQ and safety stock",
+     "why": "Inventory balances ordering cost, holding cost and the risk of running out.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-1-forecasting-demand"
+     ],
+     "objectives": [
+      "Compute the economic order quantity",
+      "Compute a safety stock",
+      "Compute a reorder point"
+     ],
+     "topics": [
+      "EOQ",
+      "Safety stock",
+      "Reorder point"
+     ],
+     "terms": [
+      {
+       "term": "EOQ",
+       "meaning": "The order size that minimises the sum of ordering and holding cost."
+      },
+      {
+       "term": "Safety stock",
+       "meaning": "Extra stock that covers variation in demand and lead time."
+      },
+      {
+       "term": "Reorder point",
+       "meaning": "The stock level at which a new order is placed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The economic order quantity is the square root of two times the yearly demand times the ordering cost divided by the holding cost per unit per year. Total cost is flat near the optimum, so rounding is fine. Safety stock is the service level factor times the standard deviation of demand over the lead time, and the reorder point is the average demand over the lead time plus the safety stock. A higher service level needs more stock at a growing cost."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes EOQ, safety stock and the reorder point. Change the values in the inventory: eoq and safety stock sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nD, S, H = 12000, 50.0, 2.0\nQ = math.sqrt(2 * D * S / H); cost = lambda q: D / q * S + q / 2 * H\nprint(\"EOQ:\", round(Q, 1), \"| cost at EOQ:\", round(cost(Q)), \"| cost at 500:\", round(cost(500)), \"| at 1200:\", round(cost(1200)))\nz, sd_day, L, d_day = 1.645, 20.0, 9, 12000 / 365\nss = z * sd_day * math.sqrt(L); print(\"safety stock:\", round(ss, 1), \"| reorder point:\", round(d_day * L + ss, 1))",
+       "lang": "python",
+       "output": "EOQ: 774.6 | cost at EOQ: 1549 | cost at 500: 1700 | at 1200: 1700\nsafety stock: 98.7 | reorder point: 394.6"
+      }
+     ],
+     "example": "A shop orders once a year to save paperwork, and the money tied up in stock costs more than many small orders.",
+     "resources": [
+      {
+       "id": "ocw-optimization-management",
+       "use": "See inventory models"
+      },
+      {
+       "id": "ocw-manufacturing",
+       "use": "See inventory in production"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use distributions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-2-1-e1",
+       "task": "Compute the effect of cutting the ordering cost to 25 and of raising the service level to 99 percent.",
+       "check": "You compare costs."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "EOQ",
+      "Safety stock"
+     ],
+     "assessment": [
+      {
+       "id": "ind-2-1-q1",
+       "kind": "number",
+       "prompt": "EOQ for D 12000, S 50 and H 2 is how many units (1 decimal)?",
+       "answer": 774.6,
+       "tolerance": 0.1,
+       "why": "Use the EOQ formula."
+      },
+      {
+       "id": "ind-2-1-q2",
+       "kind": "number",
+       "prompt": "Safety stock for z 1.645, sd 20 per day and 9 days is how many (1 decimal)?",
+       "answer": 98.7,
+       "tolerance": 0.1,
+       "why": "z times sd times root L."
+      },
+      {
+       "id": "ind-2-1-q3",
+       "kind": "choice",
+       "prompt": "A higher service level needs what?",
+       "options": [
+        "No change",
+        "Less stock in most cases",
+        "More safety stock held"
+       ],
+       "answer": 2,
+       "why": "Cover for rarer events costs more."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Queueing theory and simulation of a queue."
+    },
+    {
+     "id": "ind-2-queueing-little",
+     "title": "Queueing theory and simulation of a queue",
+     "why": "Queues form wherever arrivals are random, and a few formulas show how fast they grow with utilisation.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-2-inventory-eoq"
+     ],
+     "objectives": [
+      "Compute utilisation and queue length for M/M/1",
+      "Simulate a queue with SimPy",
+      "Explain why high utilisation is dangerous"
+     ],
+     "topics": [
+      "Utilisation",
+      "M/M/1",
+      "Discrete-event simulation"
+     ],
+     "terms": [
+      {
+       "term": "Utilisation",
+       "meaning": "The share of time a server is busy."
+      },
+      {
+       "term": "M/M/1",
+       "meaning": "A queue with random arrivals, random service times and one server."
+      },
+      {
+       "term": "Discrete-event simulation",
+       "meaning": "A model in which the system changes at separate events in time."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In an M/M/1 queue the utilisation is the arrival rate over the service rate, and the average number waiting is the utilisation squared over one minus the utilisation. When the utilisation is 0.8 the average queue is 3.2, and at 0.95 it is about 18, so waits explode as the server fills. A simulation with SimPy lets you test a rule that formulas cannot handle, such as two servers or priorities, and the average of many runs is compared with the formula as a check."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares the formula with a SimPy simulation. Change the values in the queueing theory and simulation of a queue sample and run it again to see how the result moves."
+       ],
+       "code": "import simpy, random, statistics as st\nlam, mu = 0.8, 1.0; rho = lam / mu; print(\"formula: Lq =\", round(rho ** 2 / (1 - rho), 2), \"| Wq =\", round(rho ** 2 / (1 - rho) / lam, 2))\ndef run(seed, n=30000):\n    random.seed(seed); env = simpy.Environment(); server = simpy.Resource(env, 1); waits = []\n    def cust(env):\n        t0 = env.now\n        with server.request() as r:\n            yield r; waits.append(env.now - t0); yield env.timeout(random.expovariate(mu))\n    def gen(env):\n        for _ in range(n): yield env.timeout(random.expovariate(lam)); env.process(cust(env))\n    env.process(gen(env)); env.run(); return st.mean(waits)\nprint(\"simulated Wq over 5 runs:\", [round(run(s), 2) for s in range(5)])\nfor r in (0.5, 0.8, 0.9, 0.95): print(\"utilisation\", r, \"-> Lq\", round(r ** 2 / (1 - r), 1))",
+       "lang": "python",
+       "output": "formula: Lq = 3.2 | Wq = 4.0\nsimulated Wq over 5 runs: [3.9, 3.72, 3.89, 3.84, 4.33]\nutilisation 0.5 -> Lq 0.5\nutilisation 0.8 -> Lq 3.2\nutilisation 0.9 -> Lq 8.1\nutilisation 0.95 -> Lq 18.0"
+      }
+     ],
+     "example": "A clinic books doctors at 98 percent to avoid idle time, and patients wait for hours when a few arrive at once.",
+     "resources": [
+      {
+       "id": "ciw",
+       "use": "Simulate queueing networks"
+      },
+      {
+       "id": "ocw-optimization-management",
+       "use": "See queueing models"
+      },
+      {
+       "id": "openintro-stats",
+       "use": "Review random variables"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-2-2-e1",
+       "task": "Add a second server and compare the simulated waiting time with one server at the same arrival rate.",
+       "check": "You report both."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Queueing",
+      "Discrete-event simulation"
+     ],
+     "assessment": [
+      {
+       "id": "ind-2-2-q1",
+       "kind": "number",
+       "prompt": "An arrival rate of 0.8 and a service rate of 1.0 give a queue length of how many (2 decimals)?",
+       "answer": 3.2,
+       "tolerance": 0.001,
+       "why": "Utilisation squared over one minus it."
+      },
+      {
+       "id": "ind-2-2-q2",
+       "kind": "number",
+       "prompt": "A utilisation of 0.95 gives a queue length of about how many (1 decimal)?",
+       "answer": 18,
+       "tolerance": 0.1,
+       "why": "It grows steeply."
+      },
+      {
+       "id": "ind-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why avoid 100 percent utilisation?",
+       "options": [
+        "The machine is too cheap in most cases",
+        "Waiting times grow without any limit",
+        "Workers are bored"
+       ],
+       "answer": 1,
+       "why": "Variation builds queues."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Quality control charts and process capability."
+    },
+    {
+     "id": "ind-2-quality-control-charts",
+     "title": "Quality control charts and process capability",
+     "why": "A control chart tells common variation from special causes, and capability tells whether the process fits the specification.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-2-queueing-little"
+     ],
+     "objectives": [
+      "Compute control limits",
+      "Interpret signals on a chart",
+      "Compute Cp and Cpk"
+     ],
+     "topics": [
+      "Control limit",
+      "Special cause",
+      "Cpk"
+     ],
+     "terms": [
+      {
+       "term": "Control limit",
+       "meaning": "A limit set from the process data that marks unusual variation."
+      },
+      {
+       "term": "Special cause",
+       "meaning": "A change in the process that is not part of its normal variation."
+      },
+      {
+       "term": "Cpk",
+       "meaning": "A capability index that includes how well the process is centred."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A control chart plots a statistic over time with limits at three standard deviations from the centre line. A point outside the limits, or a long run on one side, signals a special cause that should be found and fixed. Specification limits belong to the customer, and control limits belong to the process, so they are different things. Cp compares the specification width with six standard deviations, and Cpk subtracts the off-centre error, so a value of 1.33 or more is often asked for."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a chart with a shift and computes capability. Change the values in the quality control charts and process capability sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nrng = np.random.default_rng(7)\nx = np.r_[rng.normal(50.0, 0.5, 40), rng.normal(50.9, 0.5, 15)]            # a shift at sample 40\ncl, sd = x[:40].mean(), x[:40].std(ddof=1); ucl, lcl = cl + 3 * sd, cl - 3 * sd\nprint(\"limits:\", round(lcl, 2), round(ucl, 2), \"| out of control points:\", [int(i) for i in np.where((x > ucl) | (x < lcl))[0]][:5])\nUSL, LSL, mean, s = 52.0, 48.0, 50.2, 0.5\nCp = (USL - LSL) / (6 * s); Cpk = min(USL - mean, mean - LSL) / (3 * s); print(\"Cp:\", round(Cp, 3), \"| Cpk:\", round(Cpk, 3))",
+       "lang": "python",
+       "output": "limits: 48.57 51.03 | out of control points: [44, 46, 49, 50, 53]\nCp: 1.333 | Cpk: 1.2"
+      }
+     ],
+     "example": "A line is adjusted after every point outside the specification, and the adjustments make the variation larger.",
+     "resources": [
+      {
+       "id": "openintro-stats",
+       "use": "Review variation and distributions"
+      },
+      {
+       "id": "ocw-manufacturing",
+       "use": "See quality in manufacturing"
+      },
+      {
+       "id": "fe-industrial-spec",
+       "use": "See the topics of the engineering exam"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-2-3-e1",
+       "task": "Plot a chart of data with a drift and apply two run rules and say when each rule first fires.",
+       "check": "You note the false alarm rate."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Control charts",
+      "Capability"
+     ],
+     "assessment": [
+      {
+       "id": "ind-2-3-q1",
+       "kind": "number",
+       "prompt": "A spec of 48 to 52 and sd 0.5 give a Cp of how much (3 decimals)?",
+       "answer": 1.333,
+       "tolerance": 0.001,
+       "why": "Width over six sigma."
+      },
+      {
+       "id": "ind-2-3-q2",
+       "kind": "number",
+       "prompt": "A mean 50.2 with limits 48 and 52 and sd 0.5 gives a Cpk of how much?",
+       "answer": 1.2,
+       "tolerance": 0.001,
+       "why": "The nearer limit decides."
+      },
+      {
+       "id": "ind-2-3-q3",
+       "kind": "choice",
+       "prompt": "Who sets specification limits?",
+       "options": [
+        "The customer or the design",
+        "The control chart in most cases",
+        "The operator at random"
+       ],
+       "answer": 0,
+       "why": "Control limits come from the process."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Linear programming."
+    }
+   ],
+   "projects": [
+    {
+     "id": "ind-p2-inventory-queue-quality-study",
+     "title": "An operations analysis: inventory, queue and quality",
+     "hours": 12,
+     "problem": "Using synthetic data for an imagined workshop, compute an EOQ and reorder point, simulate a service queue and compare it with the formula, build control charts for a quality measure with a planted shift and compute capability. Write a short report that ranks the three problems by cost and says what to do first.",
+     "useCase": "It practises measuring a process before changing it.",
+     "skills": [
+      "Inventory",
+      "Queueing",
+      "Quality"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "ind-2-quality-control-charts"
+     ],
+     "steps": [
+      {
+       "title": "Define the workshop and data",
+       "detail": "Demand, costs, arrival and service rates and a quality measure with specifications."
+      },
+      {
+       "title": "Compute inventory policy",
+       "detail": "EOQ, safety stock and the cost against two simple alternatives."
+      },
+      {
+       "title": "Model the queue",
+       "detail": "Formula and simulation with several runs and the difference between them."
+      },
+      {
+       "title": "Build the control charts",
+       "detail": "Limits from clean data, the shift and the run rules."
+      },
+      {
+       "title": "Compute capability",
+       "detail": "Cp and Cpk before and after fixing the shift."
+      },
+      {
+       "title": "Rank and report",
+       "detail": "Cost of each problem, the first action and the limits of the data."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The charts and tables",
+      "The report"
+     ],
+     "expected": "The formulas and simulations agree within a stated tolerance, the shift is found and the report ranks the actions honestly.",
+     "rubric": [
+      {
+       "criterion": "Calculations are right",
+       "weight": 25,
+       "full": "Hand checks."
+      },
+      {
+       "criterion": "Simulation agrees",
+       "weight": 25,
+       "full": "Several runs."
+      },
+      {
+       "criterion": "Charts are correct",
+       "weight": 25,
+       "full": "Rules applied."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Limits listed."
+      }
+     ],
+     "mistakes": [
+      "Using one simulation run",
+      "Mixing control and specification limits"
+     ],
+     "extensions": [
+      "Add a cost of poor quality"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the report.",
+     "interview": "Explain how you checked the simulation against the formula."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can optimise decisions with linear and integer programming and plan projects.",
+   "modules": [
+    {
+     "id": "ind-3-linear-programming",
+     "title": "Linear programming",
+     "why": "Linear programming finds the best use of limited resources, and the dual values show what an extra unit of a resource is worth.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-2-quality-control-charts"
+     ],
+     "objectives": [
+      "Formulate a product mix model",
+      "Solve it with a library",
+      "Read the shadow prices"
+     ],
+     "topics": [
+      "Objective",
+      "Constraint",
+      "Shadow price"
+     ],
+     "terms": [
+      {
+       "term": "Objective",
+       "meaning": "The quantity to maximise or minimise."
+      },
+      {
+       "term": "Constraint",
+       "meaning": "A limit that the solution must respect."
+      },
+      {
+       "term": "Shadow price",
+       "meaning": "The change in the objective from one more unit of a constraint resource."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A linear program has decision variables, a linear objective and linear constraints. For a product mix, the variables are the quantities to make, the objective is the profit and the constraints are the hours of each machine and the demand. The solver returns the best plan and the shadow price of each binding constraint, which shows where an extra hour is worth the most. Check the result against a vertex that you compute by hand, and test how the answer changes when a number changes."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample solves a product mix and reads the dual values. Change the values in the linear programming sample and run it again to see how the result moves."
+       ],
+       "code": "from scipy.optimize import linprog\nc = [-40, -30]                                              # maximise 40 x + 30 y\nA = [[2, 1], [1, 1], [1, 0]]; b = [100, 80, 40]\nres = linprog(c, A_ub=A, b_ub=b, bounds=[(0, None), (0, None)], method=\"highs\")\nprint(\"plan:\", [round(v, 2) for v in res.x], \"| profit:\", round(-res.fun, 1), \"| shadow prices (machine hours, labour hours, demand cap):\", [round(-v, 2) for v in res.ineqlin.marginals])\nres2 = linprog(c, A_ub=A, b_ub=[101, 80, 40], bounds=[(0, None), (0, None)], method=\"highs\"); print(\"profit with one more machine hour:\", round(-res2.fun, 1))",
+       "lang": "python",
+       "output": "plan: [np.float64(20.0), np.float64(60.0)] | profit: 2600.0 | shadow prices (machine hours, labour hours, demand cap): [np.float64(10.0), np.float64(20.0), np.float64(0.0)]\nprofit with one more machine hour: 2610.0"
+      }
+     ],
+     "example": "A factory buys more of a machine that was not the bottleneck, and the profit does not change because another constraint was binding.",
+     "resources": [
+      {
+       "id": "pulp",
+       "use": "Write models with PuLP"
+      },
+      {
+       "id": "mo-book",
+       "use": "Study optimisation with Python"
+      },
+      {
+       "id": "ortools",
+       "use": "Use a powerful solver library"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-3-1-e1",
+       "task": "Add a third product and a new constraint, then solve and compare the shadow prices.",
+       "check": "You explain what changed."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Linear programming",
+      "Sensitivity"
+     ],
+     "assessment": [
+      {
+       "id": "ind-3-1-q1",
+       "kind": "number",
+       "prompt": "A plan of 20 and 60 units with profits of 40 and 30 gives how much profit?",
+       "answer": 2600,
+       "tolerance": 0,
+       "why": "Profit of each times units."
+      },
+      {
+       "id": "ind-3-1-q2",
+       "kind": "choice",
+       "prompt": "What does a shadow price show?",
+       "options": [
+        "The cost of a mistake in most cases under normal conditions",
+        "The worth of one more unit of a resource",
+        "The speed of the solver"
+       ],
+       "answer": 1,
+       "why": "It is the marginal value."
+      },
+      {
+       "id": "ind-3-1-q3",
+       "kind": "choice",
+       "prompt": "What are constraints in a model?",
+       "options": [
+        "Limits that the plan must respect",
+        "The colours",
+        "The profit in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "They bound the feasible plans."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Integer programming and scheduling.",
+     "replaces": [
+      "industrial-engineering-m3"
+     ]
+    },
+    {
+     "id": "ind-3-integer-scheduling",
+     "title": "Integer programming and scheduling",
+     "why": "Many decisions are yes or no, and integer models handle assignment, selection and scheduling.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-3-linear-programming"
+     ],
+     "objectives": [
+      "Formulate a selection problem with binary variables",
+      "Solve a small scheduling problem",
+      "Explain why integer problems are harder"
+     ],
+     "topics": [
+      "Binary variable",
+      "Makespan",
+      "Branch and bound"
+     ],
+     "terms": [
+      {
+       "term": "Binary variable",
+       "meaning": "A decision variable that is either 0 or 1."
+      },
+      {
+       "term": "Makespan",
+       "meaning": "The time at which the last job finishes."
+      },
+      {
+       "term": "Branch and bound",
+       "meaning": "A search method that solves integer programs by splitting and bounding."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "When a decision is yes or no, such as to open a site or to use a machine, a binary variable models it. Integer problems can take much longer to solve than linear ones, because the solver must search among many combinations. A scheduling rule such as shortest job first minimises the average waiting time on one machine. For several machines, the makespan is minimised with heuristics or an integer model. Always compare the solver result with a simple rule."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample solves a project selection with MILP and compares schedule rules. Change the values in the integer programming and scheduling sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\nvalue = np.array([60, 100, 120, 80]); cost = np.array([10, 20, 30, 15]); budget = 50\nres = milp(-value, constraints=LinearConstraint(cost[None, :], 0, budget), integrality=np.ones(4), bounds=Bounds(0, 1))\nprint(\"selected projects:\", [int(round(v)) for v in res.x], \"| value:\", int(-res.fun), \"| cost:\", int(cost @ np.round(res.x)))\njobs = [7, 3, 9, 2, 5]\nfor name, order in ((\"given order\", jobs), (\"shortest first\", sorted(jobs))):\n    t, waits = 0, []\n    for j in order: waits.append(t); t += j\n    print(f\"{name:15} average wait {sum(waits) / len(waits):.1f}\")",
+       "lang": "python",
+       "output": "selected projects: [1, 1, 0, 1] | value: 240 | cost: 45\ngiven order     average wait 11.4\nshortest first  average wait 6.8"
+      }
+     ],
+     "example": "A planner rounds an LP solution to whole machines, and the rounded plan breaks the budget.",
+     "resources": [
+      {
+       "id": "ortools",
+       "use": "Use scheduling and routing solvers"
+      },
+      {
+       "id": "mo-book",
+       "use": "Study mixed integer models"
+      },
+      {
+       "id": "pyomo-cookbook",
+       "use": "See algebraic modelling"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-3-2-e1",
+       "task": "Select projects with a budget and a rule that two of them cannot both be chosen and solve it.",
+       "check": "You check by hand."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Integer programming",
+      "Scheduling"
+     ],
+     "assessment": [
+      {
+       "id": "ind-3-2-q1",
+       "kind": "number",
+       "prompt": "Five jobs of 2, 3, 5, 7 and 9 in order wait on average how many (1 decimal)?",
+       "answer": 6.8,
+       "tolerance": 0.01,
+       "why": "Sum the start times."
+      },
+      {
+       "id": "ind-3-2-q2",
+       "kind": "choice",
+       "prompt": "A binary variable takes which values?",
+       "options": [
+        "Any real number",
+        "Either 0 or 1",
+        "Only positive numbers"
+       ],
+       "answer": 1,
+       "why": "It models a yes or no choice."
+      },
+      {
+       "id": "ind-3-2-q3",
+       "kind": "choice",
+       "prompt": "Why are integer problems harder?",
+       "options": [
+        "They use fewer numbers",
+        "The solver must search many combinations",
+        "They have fewer rules in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Combinatorial growth."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Project planning and the critical path."
+    },
+    {
+     "id": "ind-3-project-planning-cpm",
+     "title": "Project planning and the critical path",
+     "why": "The critical path is the chain of tasks that sets the length of a project, and delays on it delay everything.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-3-integer-scheduling"
+     ],
+     "objectives": [
+      "Build a task network",
+      "Compute earliest and latest times",
+      "Find the critical path and slack"
+     ],
+     "topics": [
+      "Critical path",
+      "Slack",
+      "Precedence"
+     ],
+     "terms": [
+      {
+       "term": "Critical path",
+       "meaning": "The longest chain of dependent tasks, which sets the project duration."
+      },
+      {
+       "term": "Slack",
+       "meaning": "The time that a task can slip without delaying the project."
+      },
+      {
+       "term": "Precedence",
+       "meaning": "A rule that a task cannot start before another has finished."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "List the tasks with durations and predecessors. A forward pass gives the earliest start and finish of each task, and the largest finish is the project length. A backward pass from that length gives the latest times, and slack is the difference between the latest and earliest start. Tasks with zero slack lie on the critical path, so watch them closely. Crashing a task that is not on the critical path does not shorten the project."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the critical path of a small project. Change the values in the project planning and the critical path sample and run it again to see how the result moves."
+       ],
+       "code": "tasks = {\"A\": (3, []), \"B\": (4, [\"A\"]), \"C\": (2, [\"A\"]), \"D\": (5, [\"B\", \"C\"]), \"E\": (3, [\"C\"]), \"F\": (2, [\"D\", \"E\"])}\nES, EF = {}, {}\nfor k in tasks:                                   # tasks are listed in a valid order\n    ES[k] = max([EF[p] for p in tasks[k][1]], default=0); EF[k] = ES[k] + tasks[k][0]\nT = max(EF.values()); LF, LS = {}, {}\nfor k in reversed(list(tasks)):\n    succ = [s for s in tasks if k in tasks[s][1]]; LF[k] = min([LS[s] for s in succ], default=T); LS[k] = LF[k] - tasks[k][0]\nprint(\"project length:\", T, \"| slack:\", {k: LS[k] - ES[k] for k in tasks}); print(\"critical path:\", [k for k in tasks if LS[k] == ES[k]])",
+       "lang": "python",
+       "output": "project length: 14 | slack: {'A': 0, 'B': 0, 'C': 2, 'D': 0, 'E': 4, 'F': 0}\ncritical path: ['A', 'B', 'D', 'F']"
+      }
+     ],
+     "example": "A team speeds up a task with slack and the launch date does not move, while the real critical task is understaffed.",
+     "resources": [
+      {
+       "id": "ocw-optimization-management",
+       "use": "See project planning methods"
+      },
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write clear project plans"
+      },
+      {
+       "id": "openstax-algebra",
+       "use": "Review the maths"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-3-3-e1",
+       "task": "Plan a small project of your own with eight tasks and find the critical path and the slack.",
+       "check": "You mark which task to protect."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Critical path",
+      "Project planning"
+     ],
+     "assessment": [
+      {
+       "id": "ind-3-3-q1",
+       "kind": "number",
+       "prompt": "A chain of 3, 4, 5 and 2 days has what length?",
+       "answer": 14,
+       "tolerance": 0,
+       "why": "Sum the chain. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "ind-3-3-q2",
+       "kind": "number",
+       "prompt": "What is the slack of a critical task?",
+       "answer": 0,
+       "tolerance": 0,
+       "why": "It cannot slip. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "ind-3-3-q3",
+       "kind": "choice",
+       "prompt": "Does shortening a non-critical task shorten the project?",
+       "options": [
+        "Sometimes always",
+        "Yes",
+        "No"
+       ],
+       "answer": 2,
+       "why": "The critical path is unchanged."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Simulation and dashboards."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "advanced",
+   "goal": "You can simulate systems, design experiments and keep equipment reliable.",
+   "modules": [
+    {
+     "id": "ind-4-simulation-dashboards",
+     "title": "Simulation and dashboards",
+     "why": "Simulation lets you test changes before they are made, and a dashboard shows the results to the people who decide.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-3-project-planning-cpm"
+     ],
+     "objectives": [
+      "Build a simulation of a small production line",
+      "Run replications and report intervals",
+      "Design a simple KPI dashboard"
+     ],
+     "topics": [
+      "Replication",
+      "Warm-up",
+      "Dashboard"
+     ],
+     "terms": [
+      {
+       "term": "Replication",
+       "meaning": "One independent run of a stochastic simulation."
+      },
+      {
+       "term": "Warm-up",
+       "meaning": "The start period that is discarded because the system is not yet in a typical state."
+      },
+      {
+       "term": "Dashboard",
+       "meaning": "A display of the main KPIs with their targets."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A line simulation has random arrival and process times, and the output varies from run to run, so you run many replications and report an average with an interval. Discard a warm-up period so that the empty start does not bias the results. A dashboard should show a few KPIs with targets and the trend, not every number. The simulation here is checked against a formula for a simple case before any change is tested."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a two-station line and compares two buffer sizes. Change the values in the simulation and dashboards sample and run it again to see how the result moves."
+       ],
+       "code": "import simpy, random, statistics as st\ndef line(seed, buffer, hours=200):\n    random.seed(seed); env = simpy.Environment(); s1 = simpy.Resource(env, 1); s2 = simpy.Resource(env, 1); buf = simpy.Container(env, capacity=buffer); done = [0]\n    def a(env):\n        while True:\n            with s1.request() as r: yield r; yield env.timeout(random.expovariate(1 / 1.0))\n            yield buf.put(1)\n    def b(env):\n        while True:\n            yield buf.get(1)\n            with s2.request() as r: yield r; yield env.timeout(random.expovariate(1 / 1.0))\n            if env.now > 20: done[0] += 1\n    env.process(a(env)); env.process(b(env)); env.run(until=hours); return done[0] / (hours - 20)\nfor buf in (1, 5, 20): runs = [line(s, buf) for s in range(8)]; print(f\"buffer {buf:2}: throughput {st.mean(runs):.3f} per hour (sd {st.stdev(runs):.3f})\")",
+       "lang": "python",
+       "output": "buffer  1: throughput 0.724 per hour (sd 0.035)\nbuffer  5: throughput 0.863 per hour (sd 0.044)\nbuffer 20: throughput 0.914 per hour (sd 0.068)"
+      }
+     ],
+     "example": "A manager buys a faster machine, and the simulation shows that the throughput would not change, because the buffer between the stations limits the flow.",
+     "resources": [
+      {
+       "id": "ciw",
+       "use": "Simulate networks of queues"
+      },
+      {
+       "id": "ocw-system-dynamics-build",
+       "use": "See system dynamics models"
+      },
+      {
+       "id": "mckinney-pandas",
+       "use": "Prepare data for dashboards"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-4-1-e1",
+       "task": "Test a faster second station and a larger buffer and say which change gives more throughput per cost.",
+       "check": "You use intervals."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "powerbi"
+     ],
+     "skills": [
+      "Simulation",
+      "Dashboards"
+     ],
+     "assessment": [
+      {
+       "id": "ind-4-1-q1",
+       "kind": "number",
+       "prompt": "Eight replications with a standard deviation of 0.04 give a standard error of how much (4 decimals)?",
+       "answer": 0.0141,
+       "tolerance": 0.0001,
+       "why": "Sd over root n. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "ind-4-1-q2",
+       "kind": "choice",
+       "prompt": "Why discard a warm-up period?",
+       "options": [
+        "It makes the run longer in most cases",
+        "The empty start biases the results",
+        "It adds noise"
+       ],
+       "answer": 1,
+       "why": "Early values are not typical."
+      },
+      {
+       "id": "ind-4-1-q3",
+       "kind": "choice",
+       "prompt": "A dashboard should show what?",
+       "options": [
+        "Only colours",
+        "Every number in most cases",
+        "A few KPIs with targets"
+       ],
+       "answer": 2,
+       "why": "Focus helps decisions."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Designed experiments and six sigma.",
+     "replaces": [
+      "industrial-engineering-m4"
+     ]
+    },
+    {
+     "id": "ind-4-doe-six-sigma",
+     "title": "Designed experiments and six sigma",
+     "why": "Designed experiments change several factors together to learn their effects efficiently, and six sigma organises improvement into steps.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-4-simulation-dashboards"
+     ],
+     "objectives": [
+      "Compute main effects and interaction in a factorial design",
+      "Compute DPMO and a sigma level",
+      "Describe the DMAIC steps"
+     ],
+     "topics": [
+      "Factorial design",
+      "DPMO",
+      "DMAIC"
+     ],
+     "terms": [
+      {
+       "term": "Factorial design",
+       "meaning": "An experiment that tests all combinations of factor levels."
+      },
+      {
+       "term": "DPMO",
+       "meaning": "Defects per million opportunities."
+      },
+      {
+       "term": "DMAIC",
+       "meaning": "Define, measure, analyse, improve, control: the steps of six sigma improvement."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In a two-factor, two-level experiment, the main effect of a factor is the average response at its high level minus at its low level, and the interaction shows whether one factor changes the effect of the other. Changing factors one at a time misses interactions and needs more runs. Six sigma counts defects per million opportunities and expresses the process quality as a sigma level, with the usual shift of 1.5 sigma. DMAIC guides a project from the problem definition to controlling the gain."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes effects and a sigma level. Change the values in the designed experiments and six sigma sample and run it again to see how the result moves."
+       ],
+       "code": "from scipy.stats import norm\ny = {(\"-\", \"-\"): 20, (\"+\", \"-\"): 30, (\"-\", \"+\"): 24, (\"+\", \"+\"): 38}\nA = ((y[\"+\", \"-\"] + y[\"+\", \"+\"]) - (y[\"-\", \"-\"] + y[\"-\", \"+\"])) / 2; B = ((y[\"-\", \"+\"] + y[\"+\", \"+\"]) - (y[\"-\", \"-\"] + y[\"+\", \"-\"])) / 2; AB = ((y[\"-\", \"-\"] + y[\"+\", \"+\"]) - (y[\"+\", \"-\"] + y[\"-\", \"+\"])) / 2\nprint(\"effect A:\", A, \"| effect B:\", B, \"| interaction AB:\", AB)\ndefects, units, opp = 62, 1000, 10; dpmo = defects / (units * opp) * 1e6; print(\"DPMO:\", dpmo, \"| sigma level with 1.5 shift:\", round(float(norm.ppf(1 - dpmo / 1e6) + 1.5), 2))",
+       "lang": "python",
+       "output": "effect A: 12.0 | effect B: 6.0 | interaction AB: 2.0\nDPMO: 6200.0 | sigma level with 1.5 shift: 4.0"
+      }
+     ],
+     "example": "A team changes one setting at a time for weeks and never sees that two settings only work well together.",
+     "resources": [
+      {
+       "id": "ocw-analytics-edge",
+       "use": "See data-driven improvement"
+      },
+      {
+       "id": "openintro-stats",
+       "use": "Review regression and inference"
+      },
+      {
+       "id": "fe-industrial-spec",
+       "use": "See the topics of the engineering exam"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-4-2-e1",
+       "task": "Design a four-run experiment for a baking, printing or cleaning process of your own and say how you would analyse it.",
+       "check": "You randomise the run order."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Factorial experiments",
+      "Six sigma"
+     ],
+     "assessment": [
+      {
+       "id": "ind-4-2-q1",
+       "kind": "number",
+       "prompt": "Runs of 30 and 38 against 20 and 24 give a main effect of A of how much?",
+       "answer": 12,
+       "tolerance": 0,
+       "why": "High average minus low average."
+      },
+      {
+       "id": "ind-4-2-q2",
+       "kind": "number",
+       "prompt": "62 defects in 1000 units with 10 opportunities give how many DPMO?",
+       "answer": 6200,
+       "tolerance": 0,
+       "why": "Per million opportunities."
+      },
+      {
+       "id": "ind-4-2-q3",
+       "kind": "choice",
+       "prompt": "What does DMAIC stand for?",
+       "options": [
+        "Define, measure, analyse, improve and control",
+        "Design, make, ask, ignore, close in most cases",
+        "Draw, mix, add, inspect, clean"
+       ],
+       "answer": 0,
+       "why": "These are the six sigma steps."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Reliability and maintenance."
+    },
+    {
+     "id": "ind-4-reliability-maintenance",
+     "title": "Reliability and maintenance",
+     "why": "Machines fail, and a good maintenance plan balances repair cost, downtime and safety.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-4-doe-six-sigma"
+     ],
+     "objectives": [
+      "Compute availability from MTBF and MTTR",
+      "Compare preventive and corrective maintenance",
+      "Use the exponential reliability model"
+     ],
+     "topics": [
+      "MTBF",
+      "MTTR",
+      "Availability"
+     ],
+     "terms": [
+      {
+       "term": "MTBF",
+       "meaning": "Mean time between failures."
+      },
+      {
+       "term": "MTTR",
+       "meaning": "Mean time to repair."
+      },
+      {
+       "term": "Availability",
+       "meaning": "The share of time that equipment is ready to work."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Availability is the mean time between failures divided by the sum of that time and the mean time to repair. Cutting the repair time raises availability just as raising the time between failures does, and the cheaper of the two is chosen. Preventive maintenance replaces parts at set times, which pays when failures are costly and the failure rate rises with age. With a constant failure rate, the reliability over a time t is the exponential of minus the rate times t, and replacing a part early gains nothing."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes availability and a replacement interval. Change the values in the reliability and maintenance sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nmtbf, mttr = 400.0, 8.0; print(\"availability:\", round(mtbf / (mtbf + mttr), 4), \"| with MTTR halved:\", round(mtbf / (mtbf + mttr / 2), 4))\nlam = 1 / mtbf; print(\"reliability over 100 h:\", round(math.exp(-lam * 100), 3))\ncp, cf = 200.0, 2500.0                                               # preventive and failure replacement cost\nfor T in (200, 400, 600, 800): print(f\"replace every {T} h (wear-out part, Weibull shape 3): cost per hour ~\", round((cp + cf * (1 - math.exp(-(T / 700) ** 3))) / T, 3))",
+       "lang": "python",
+       "output": "availability: 0.9804 | with MTTR halved: 0.9901\nreliability over 100 h: 0.779\nreplace every 200 h (wear-out part, Weibull shape 3): cost per hour ~ 1.288\nreplace every 400 h (wear-out part, Weibull shape 3): cost per hour ~ 1.564\nreplace every 600 h (wear-out part, Weibull shape 3): cost per hour ~ 2.28\nreplace every 800 h (wear-out part, Weibull shape 3): cost per hour ~ 2.673"
+      }
+     ],
+     "example": "A plant replaces parts on a calendar although they fail at random, and the replacements add cost with no reduction in failures.",
+     "resources": [
+      {
+       "id": "ocw-manufacturing",
+       "use": "See equipment and maintenance in production"
+      },
+      {
+       "id": "nptel-industrial-safety",
+       "use": "Study safety in maintenance"
+      },
+      {
+       "id": "osha-library",
+       "use": "Read about lock-out and safe maintenance"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-4-3-e1",
+       "task": "Compute the availability of two machines in series and in parallel from their individual values.",
+       "check": "You show the formulas."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Availability",
+      "Maintenance planning"
+     ],
+     "assessment": [
+      {
+       "id": "ind-4-3-q1",
+       "kind": "number",
+       "prompt": "An MTBF of 400 h and an MTTR of 8 h give an availability of how much (4 decimals)?",
+       "answer": 0.9804,
+       "tolerance": 0.0002,
+       "why": "Up time over total."
+      },
+      {
+       "id": "ind-4-3-q2",
+       "kind": "number",
+       "prompt": "A rate of 1/400 per hour gives a reliability over 100 h of how much (3 decimals)?",
+       "answer": 0.779,
+       "tolerance": 0.001,
+       "why": "Exponential of minus lambda t."
+      },
+      {
+       "id": "ind-4-3-q3",
+       "kind": "number",
+       "prompt": "Two machines in series with availability 0.95 each give what?",
+       "answer": 0.9025,
+       "tolerance": 0.0001,
+       "why": "Both must be up."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Ergonomics, human factors and safety."
+    }
+   ],
+   "projects": [
+    {
+     "id": "ind-p4-line-improvement-simulation",
+     "title": "A simulated improvement project with before and after evidence",
+     "hours": 12,
+     "problem": "Build a SimPy model of a small line with random times, compute its throughput and waiting with intervals, plant a quality problem and a reliability problem, test two improvement options with replications and a small designed experiment, apply control charts after the change and write a DMAIC style report with the evidence.",
+     "useCase": "It joins simulation, experiments, quality and reliability in one improvement story.",
+     "skills": [
+      "Simulation",
+      "Experiments",
+      "Reporting"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "ind-4-reliability-maintenance"
+     ],
+     "steps": [
+      {
+       "title": "Define the problem and baseline",
+       "detail": "Throughput, defects and downtime with the data source and units."
+      },
+      {
+       "title": "Build and check the model",
+       "detail": "Compare a simple case with a formula before testing changes."
+      },
+      {
+       "title": "Plan the experiments",
+       "detail": "A two-factor design for two improvement options with a fixed seed set."
+      },
+      {
+       "title": "Run and analyse",
+       "detail": "Replications, intervals and the main effects and interaction."
+      },
+      {
+       "title": "Control the gain",
+       "detail": "Control charts after the change and capability for the quality measure."
+      },
+      {
+       "title": "Report the project",
+       "detail": "DMAIC steps, the evidence for the chosen option and the limits of the model."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The experiment tables",
+      "The DMAIC report"
+     ],
+     "expected": "The model is checked, the effects are reported with intervals and the report shows the gain and its limits honestly.",
+     "rubric": [
+      {
+       "criterion": "Model is checked",
+       "weight": 25,
+       "full": "Formula match."
+      },
+      {
+       "criterion": "Experiments are valid",
+       "weight": 25,
+       "full": "Design and intervals."
+      },
+      {
+       "criterion": "Control evidence",
+       "weight": 25,
+       "full": "Charts."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Limits."
+      }
+     ],
+     "mistakes": [
+      "One replication",
+      "Changing several things without a design"
+     ],
+     "extensions": [
+      "Add a cost comparison"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the report.",
+     "interview": "Explain how you know the improvement is real."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can design for people, plan supply chains and locations and lead change.",
+   "modules": [
+    {
+     "id": "ind-5-ergonomics-human-factors-safety",
+     "title": "Ergonomics, human factors and safety",
+     "why": "Work must fit the people who do it, and an ergonomic assessment prevents injuries before they happen.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-4-reliability-maintenance"
+     ],
+     "objectives": [
+      "Use a lifting index to assess a manual task",
+      "Describe human factors in design",
+      "Explain the hierarchy of controls"
+     ],
+     "topics": [
+      "Recommended weight limit",
+      "Lifting index",
+      "Hierarchy of controls"
+     ],
+     "terms": [
+      {
+       "term": "Recommended weight limit",
+       "meaning": "A load limit computed from task conditions in the lifting equation."
+      },
+      {
+       "term": "Lifting index",
+       "meaning": "The load divided by the recommended weight limit."
+      },
+      {
+       "term": "Hierarchy of controls",
+       "meaning": "The order of preference: eliminate, substitute, engineer, administer, protect."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A lifting equation starts from a base load and multiplies it by factors that reduce the limit when the load is far from the body, lifted from low or high positions, lifted often or twisted. The lifting index is the actual load divided by the limit, and a value above 1 means that the task needs a redesign. The best controls change the task, such as raising the shelf, and the weakest depend on workers being careful. The factors below are illustrative, and real assessments use the current standard."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a lifting index for two task designs. Change the values in the ergonomics, human factors and safety sample and run it again to see how the result moves."
+       ],
+       "code": "base = 23.0                                                          # kg\ndef rwl(h, v, d, a, f, c): return base * h * v * d * a * f * c\nbad = rwl(0.60, 0.80, 0.90, 0.80, 0.85, 0.90); good = rwl(0.90, 1.00, 0.95, 1.00, 0.95, 1.00); load = 15.0\nprint(\"limit (bad layout):\", round(bad, 1), \"kg -> lifting index\", round(load / bad, 2)); print(\"limit (redesigned):\", round(good, 1), \"kg -> lifting index\", round(load / good, 2))\nprint(\"controls in order: eliminate, substitute, engineer, administer, protect\")",
+       "lang": "python",
+       "output": "limit (bad layout): 6.1 kg -> lifting index 2.47\nlimit (redesigned): 18.7 kg -> lifting index 0.8\ncontrols in order: eliminate, substitute, engineer, administer, protect"
+      }
+     ],
+     "example": "A packing station requires lifting from the floor and twisting, and back injuries stop after the table is raised and the box position is changed.",
+     "resources": [
+      {
+       "id": "nptel-construction-safety",
+       "use": "Study construction and site safety."
+      },
+      {
+       "id": "osha-library",
+       "use": "Read about ergonomics and safe work"
+      },
+      {
+       "id": "nptel-industrial-safety",
+       "use": "Study industrial safety engineering"
+      },
+      {
+       "id": "osha-construction",
+       "use": "See safety outreach examples"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-5-1-e1",
+       "task": "Assess a task you know with the factors you can estimate and propose a redesign with the control level of each idea.",
+       "check": "You say who must check it."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Ergonomics",
+      "Hierarchy of controls"
+     ],
+     "assessment": [
+      {
+       "id": "ind-5-1-q1",
+       "kind": "number",
+       "prompt": "A load of 15 kg and a limit of 14.1 kg give a lifting index of how much (2 decimals)?",
+       "answer": 1.06,
+       "tolerance": 0.01,
+       "why": "Load over limit."
+      },
+      {
+       "id": "ind-5-1-q2",
+       "kind": "choice",
+       "prompt": "Which control is the most preferred?",
+       "options": [
+        "Eliminating the hazard",
+        "Wearing gloves in most cases",
+        "A warning sign"
+       ],
+       "answer": 0,
+       "why": "Remove the hazard first."
+      },
+      {
+       "id": "ind-5-1-q3",
+       "kind": "choice",
+       "prompt": "A lifting index above 1 means what?",
+       "options": [
+        "The load is zero",
+        "The task needs a redesign",
+        "The task is safe in most cases"
+       ],
+       "answer": 1,
+       "why": "The load exceeds the limit."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Supply chains, facility location and engineering economics."
+    },
+    {
+     "id": "ind-5-supply-chain-location-economics",
+     "title": "Supply chains, facility location and engineering economics",
+     "why": "Supply chains amplify variation, location decisions set transport cost for years, and every project must pay for itself.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-5-ergonomics-human-factors-safety"
+     ],
+     "objectives": [
+      "Show the bullwhip effect in a simulation",
+      "Find a centre of gravity location",
+      "Compare options with equivalent annual cost"
+     ],
+     "topics": [
+      "Bullwhip effect",
+      "Centre of gravity method",
+      "Equivalent annual cost"
+     ],
+     "terms": [
+      {
+       "term": "Bullwhip effect",
+       "meaning": "The growth of order variation as it moves up a supply chain."
+      },
+      {
+       "term": "Centre of gravity method",
+       "meaning": "A method that places a facility at the weighted centre of demand."
+      },
+      {
+       "term": "Equivalent annual cost",
+       "meaning": "The cost of an asset spread over its life as a yearly amount."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Each stage of a supply chain forecasts from the orders that it receives, and small changes in retail demand become larger swings upstream, which is the bullwhip effect. Sharing demand data and shortening lead times reduce it. A first location estimate weights the coordinates of demand points by their volume, and a model with real distances and costs then refines it. To compare machines with different lives, convert each cost to a yearly amount with the capital recovery factor and add the running cost."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a bullwhip simulation, a location estimate and an annual cost comparison. Change the values in the supply chains, facility location and engineering economics sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nrng = np.random.default_rng(2)\ndemand = 100 + rng.normal(0, 5, 400)\ndef stage(inp, n=4, L=2):\n    out, hist, S_prev = [], [], None\n    for d in inp:\n        hist.append(d); S = (L + 1) * np.mean(hist[-n:])                  # order-up-to level from a moving average forecast\n        out.append(max(0.0, d + (S - S_prev if S_prev is not None else 0.0))); S_prev = S\n    return np.array(out)\ns1 = stage(demand); s2 = stage(s1); s3 = stage(s2)\nprint(\"order standard deviation by stage:\", [round(float(np.std(x)), 1) for x in (demand, s1, s2, s3)])\npts = np.array([(10, 20, 500), (40, 10, 300), (30, 50, 200)]); print(\"centre of gravity:\", (pts[:, :2] * pts[:, 2:3]).sum(0) / pts[:, 2].sum())\ncrf = lambda i, n: i * (1 + i) ** n / ((1 + i) ** n - 1)\nfor name, cap, life, run in ((\"machine X\", 80000, 8, 9000), (\"machine Y\", 120000, 12, 6000)): print(name, \"equivalent annual cost:\", round(cap * crf(0.1, life) + run))",
+       "lang": "python",
+       "output": "order standard deviation by stage: [5.0, 9.7, 20.7, 46.1]\ncentre of gravity: [23. 23.]\nmachine X equivalent annual cost: 23996\nmachine Y equivalent annual cost: 23612"
+      }
+     ],
+     "example": "A small drop in sales makes a factory cut its output by a quarter, because each link in the chain over-reacted to the order before it.",
+     "resources": [
+      {
+       "id": "ocw-system-dynamics-build",
+       "use": "See supply chain dynamics models"
+      },
+      {
+       "id": "ocw-optimization",
+       "use": "See location and network models"
+      },
+      {
+       "id": "ortools",
+       "use": "See routing and network solvers"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-5-2-e1",
+       "task": "Compare two ways to cut the swing of orders and say what each costs.",
+       "check": "You use the standard deviation by stage."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Supply chain",
+      "Location",
+      "Engineering economics"
+     ],
+     "assessment": [
+      {
+       "id": "ind-5-2-q1",
+       "kind": "number",
+       "prompt": "Volumes 500, 300 and 200 at x of 10, 40 and 30 give a centre x of how much?",
+       "answer": 23,
+       "tolerance": 0.001,
+       "why": "Weighted average."
+      },
+      {
+       "id": "ind-5-2-q2",
+       "kind": "number",
+       "prompt": "A capital recovery factor for 10 percent and 8 years is how much (4 decimals)?",
+       "answer": 0.1874,
+       "tolerance": 0.0002,
+       "why": "Use the formula."
+      },
+      {
+       "id": "ind-5-2-q3",
+       "kind": "choice",
+       "prompt": "What is the bullwhip effect?",
+       "options": [
+        "Order variation grows up the chain",
+        "Orders shrink in most cases under normal conditions",
+        "Prices fall"
+       ],
+       "answer": 0,
+       "why": "Each stage amplifies swings."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Leading change and planning your career."
+    },
+    {
+     "id": "ind-5-change-career-capstone",
+     "title": "Leading change and planning your career",
+     "why": "The best design fails if people do not use it, so change must be planned with those who are affected.",
+     "hours": 3,
+     "prerequisites": [
+      "ind-5-supply-chain-location-economics"
+     ],
+     "objectives": [
+      "Plan a change with the people involved",
+      "Measure the result and keep the gain",
+      "Plan study and a portfolio"
+     ],
+     "topics": [
+      "Stakeholder",
+      "Standard work",
+      "Portfolio"
+     ],
+     "terms": [
+      {
+       "term": "Stakeholder",
+       "meaning": "A person or group who is affected by a change or can influence it."
+      },
+      {
+       "term": "Standard work",
+       "meaning": "A written, agreed best way to do a task."
+      },
+      {
+       "term": "Portfolio",
+       "meaning": "A set of projects that show your skills."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A change starts with the people who do the work: ask them what goes wrong, test ideas with them and let them improve the plan. After a change, write the standard work, train people, measure the result with a control chart for several weeks and put the owner of the gain on a name. Without this, a process often slips back to the old way. For your own path, publish tested projects with data and a plain report and ask a practising engineer to review them."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks whether a gain was held after a change. Change the values in the leading change and planning your career sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nrng = np.random.default_rng(9)\nbefore = rng.normal(100, 6, 30); after = np.r_[rng.normal(88, 5, 15), rng.normal(96, 5, 15)]          # the gain fades after 15 weeks\nprint(\"mean before:\", round(before.mean(), 1), \"| first half after:\", round(after[:15].mean(), 1), \"| second half after:\", round(after[15:].mean(), 1))\nprint(\"gain held in the second half:\", round(before.mean() - after[15:].mean(), 1), \"of\", round(before.mean() - after[:15].mean(), 1), \"(a fading gain needs standard work and an owner)\")",
+       "lang": "python",
+       "output": "mean before: 100.6 | first half after: 86.5 | second half after: 94.6\ngain held in the second half: 6.0 of 14.1 (a fading gain needs standard work and an owner)"
+      }
+     ],
+     "example": "A team makes a large gain in a pilot, and six months later the old habits are back because nobody owned the new standard.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise clear plans and reports"
+      },
+      {
+       "id": "nptel-courses",
+       "use": "Find further courses"
+      },
+      {
+       "id": "fe-industrial-spec",
+       "use": "Plan exam study if you need registration"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ind-5-3-e1",
+       "task": "Write a one-page change plan for a workplace improvement with the people to involve, the training and the way to check the gain after 3 months.",
+       "check": "You name the owner."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "skills": [
+      "Change management",
+      "Portfolio"
+     ],
+     "assessment": [
+      {
+       "id": "ind-5-3-q1",
+       "kind": "number",
+       "prompt": "A fall from 100 to 88 and then a rise to 96 leaves what remaining gain?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Subtract the new mean."
+      },
+      {
+       "id": "ind-5-3-q2",
+       "kind": "choice",
+       "prompt": "Who should be asked first about a process problem?",
+       "options": [
+        "The people who do the work",
+        "The auditors only in most cases",
+        "Nobody"
+       ],
+       "answer": 0,
+       "why": "They know where the problems are."
+      },
+      {
+       "id": "ind-5-3-q3",
+       "kind": "choice",
+       "prompt": "What helps a gain to last?",
+       "options": [
+        "A poster only in most cases under normal conditions",
+        "A bigger machine",
+        "Standard work, training and an owner"
+       ],
+       "answer": 2,
+       "why": "Habits and responsibility keep it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "ind-p5-industrial-capstone",
+     "title": "An end-to-end operations improvement study with optimisation and simulation",
+     "hours": 12,
+     "problem": "Choose a workshop, a warehouse or a clinic and build a synthetic data set. Map the process, compute the baseline measures, forecast demand, set an inventory policy, optimise a plan with linear or integer programming, simulate two improvements, assess an ergonomic risk, compare options by equivalent annual cost and write a change plan, with tests and a report that says what the data cannot show.",
+     "useCase": "It is the capstone that joins measurement, optimisation, simulation, safety and change.",
+     "skills": [
+      "Integration",
+      "Optimisation",
+      "Reporting"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "ind-5-change-career-capstone"
+     ],
+     "steps": [
+      {
+       "title": "Define the system and the data",
+       "detail": "Map, KPIs, constraints and the sources of every number."
+      },
+      {
+       "title": "Measure the baseline",
+       "detail": "Times, flow, quality and a forecast with errors on unseen data."
+      },
+      {
+       "title": "Optimise a decision",
+       "detail": "A linear or integer model with a hand check and a sensitivity study."
+      },
+      {
+       "title": "Simulate improvements",
+       "detail": "Replications for two options with intervals and a formula check."
+      },
+      {
+       "title": "Assess people and cost",
+       "detail": "An ergonomic assessment and equivalent annual costs of the options."
+      },
+      {
+       "title": "Plan the change and report",
+       "detail": "Stakeholders, standard work, control charts to track and a list of limits."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The result tables",
+      "The study report"
+     ],
+     "expected": "Models are checked, the recommendation follows from the evidence, people and safety are part of the plan and limits are stated honestly.",
+     "rubric": [
+      {
+       "criterion": "Models are checked",
+       "weight": 25,
+       "full": "Hand checks."
+      },
+      {
+       "criterion": "Evidence supports choice",
+       "weight": 25,
+       "full": "Intervals."
+      },
+      {
+       "criterion": "People and safety",
+       "weight": 25,
+       "full": "Included."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Limits listed."
+      }
+     ],
+     "mistakes": [
+      "Ignoring the people",
+      "Optimising a model that was never checked"
+     ],
+     "extensions": [
+      "Add a cost of the transition"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the report.",
+     "interview": "Explain how you checked your optimisation model."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Industrial engineer",
+   "stage": "entry",
+   "does": "Studies and improves processes, layouts and flow with data. Reachable after the Advanced level.",
+   "skills": [
+    "Process analysis",
+    "Statistics",
+    "Lean methods",
+    "Python and SQL"
+   ],
+   "toolIds": [
+    "python",
+    "jupyterlab"
+   ],
+   "interview": [
+    "How would you reduce waiting time in a process?",
+    "How do you balance an assembly line?"
+   ]
+  },
+  {
+   "title": "Operations research analyst",
+   "stage": "middle",
+   "does": "Builds optimisation and simulation models to support decisions. Reachable after the Expert level.",
+   "skills": [
+    "Linear programming",
+    "Simulation",
+    "Forecasting",
+    "Communication"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you check that an optimisation model is right?",
+    "When would you use simulation instead of a formula?"
+   ]
+  },
+  {
+   "title": "Process improvement engineer",
+   "stage": "entry",
+   "does": "Leads improvement projects with six sigma and lean tools and measures the results. Reachable after the Advanced level.",
+   "skills": [
+    "Control charts",
+    "Root cause analysis",
+    "Designed experiments",
+    "Change management"
+   ],
+   "toolIds": [
+    "python",
+    "powerbi"
+   ],
+   "interview": [
+    "How do you show that an improvement is real and not chance?",
+    "How do you get workers to adopt a new method?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Industrial engineers work in manufacturing, logistics, healthcare, retail, consulting and the public sector. Employers value people who can measure a process, find the real constraint, test an idea before it is built and work well with the people who run the process. A portfolio with a queue and inventory analysis, an optimisation model with a sensitivity study and a simulated improvement project, each with data, code and a plain report, is strong evidence. Certificates and licences depend on your country. Content here is written by an author, and no qualified engineer has reviewed it yet. Constants and factors are illustrative.",
+  "entryRoutes": [
+   "Industrial or systems engineering degree",
+   "Business, mathematics or data science degree with operations courses",
+   "Supervisor or analyst roles in operations, then training",
+   "Graduate programmes in logistics and manufacturing companies"
+  ],
+  "portfolio": [
+   "An inventory and queue analysis with simulated data",
+   "A linear programming model with a sensitivity study",
+   "A simulated improvement project with control charts before and after"
+  ],
+  "certifications": [
+   {
+    "name": "Fundamentals of Engineering (FE) exam",
+    "issuer": "NCEES",
+    "url": "https://ncees.org/exams/fe-exam/",
+    "note": "The first step to licensing in the USA. The page named a 110-question computer exam at 225 US dollars; check the current price."
+   },
+   {
+    "name": "Six Sigma Green Belt Certification",
+    "issuer": "ASQ",
+    "url": "https://www.asq.org/cert/six-sigma-green-belt",
+    "note": "A six sigma green belt certificate from ASQ. The exam costs money and the price was not seen; check the issuer."
+   },
+   {
+    "name": "Six Sigma Certifications",
+    "issuer": "ASQ",
+    "url": "https://www.asq.org/cert/catalog/six-sigma",
+    "note": "The ASQ catalogue of six sigma certificates. Exams cost money; check the issuer for current terms."
+   }
+  ]
+ },
+ "readiness": [
+  "I can map a process and compute a standard time",
+  "I can balance a line for a takt time",
+  "I can compute an economic order quantity and a safety stock",
+  "I can use queue formulas and simulate a queue",
+  "I can build and read control charts and capability indices",
+  "I can formulate and solve a linear program",
+  "I can compute a critical path",
+  "I can design a simple experiment and read the effects"
+ ],
+ "specializations": [
+  "Operations research",
+  "Quality and six sigma",
+  "Supply chain and logistics",
+  "Human factors and safety"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 32
+ }
+}

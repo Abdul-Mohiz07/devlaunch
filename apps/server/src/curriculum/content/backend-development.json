@@ -64,6 +64,10 @@
      "example": "An app shows a vague error. Reading the raw response reveals a 415 status because the client sent the body without a JSON content type.",
      "resources": [
       {
+       "id": "graphql-docs",
+       "use": "Learn the query language for APIs."
+      },
+      {
        "id": "mdn-learn",
        "use": "Learn how the web and HTTP work"
       },
@@ -1468,6 +1472,14 @@
      ],
      "example": "A price page makes 2,000 database queries per minute. A cache with a 30-second expiry cuts them to 40 with almost no visible difference.",
      "resources": [
+      {
+       "id": "prisma-docs",
+       "use": "See a typed database toolkit."
+      },
+      {
+       "id": "nestjs-docs",
+       "use": "See a structured server framework."
+      },
       {
        "id": "redis-docs",
        "use": "Study caching patterns and expiry"

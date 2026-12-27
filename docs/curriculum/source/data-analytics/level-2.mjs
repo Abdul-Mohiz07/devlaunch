@@ -478,7 +478,7 @@ fig.savefig("bars.png")
         ]],
       ],
       example: 'A weekly report showed a bar chart of complaints with the axis starting at 480. A rise from 490 to 520 looked like a tripling, and the operations manager called an emergency meeting.',
-      resources: {
+      resources: { 'plotly-docs': 'Draw interactive charts.',
         'wilke-dataviz': 'Read the chapters on visualizing amounts, distributions and on the use of colour. Redraw one example with your own data.',
         'matplotlib-docs': 'Look at the gallery for a bar chart and a line chart, and copy one of them for your own numbers.',
       },

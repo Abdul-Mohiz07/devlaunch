@@ -299,6 +299,10 @@
      "example": "An UPDATE without WHERE changes every price in a table, and a backup restore costs the afternoon.",
      "resources": [
       {
+       "id": "dbeaver-docs",
+       "use": "Use a database client."
+      },
+      {
        "id": "pgexercises",
        "use": "Practise basic queries"
       },

@@ -52,7 +52,7 @@ print("corner:", judge(150, 206, 282))
         ]],
       ],
       example: 'Two analysts report 180 and 410 MPa for the same lug. The reviewer finds that both modelled a sharp corner, with different meshes. With the real 3 mm fillet both reach 236 MPa.',
-      resources: {
+      resources: { 'dolfinx-tutorial': 'Follow a finite element tutorial.',
         'calculix': 'Install the pre-processor, follow a static example and find where element type, contact and reactions are set.',
         'freecad-docs': 'Read about the FEM workbench, which can send your own model to a solver.',
       },
