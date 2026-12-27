@@ -244,6 +244,7 @@ export function getDiscipline(db: DatabaseSync, fieldId: string) {
     available: true as const,
     status: disciplineStatus(fieldId),
     steps: statusSteps(fieldId),
+    edition: (c.edition ?? 'full') as 'full' | 'compact',
     checks: c.checks ?? null,
     career: c.career,
     introduction: c.introduction, whoFor: c.whoFor, prerequisites: c.prerequisites, start: c.start, equipment: c.equipment,

@@ -3,7 +3,7 @@ import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
 import { MilestoneList } from './DisciplineView';
 import { LessonSearch } from './LibraryViews';
-import { LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, STATUS_TEXT, Section, Tabs, type Go } from './ui';
+import { EditionNote, LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, STATUS_TEXT, Section, Tabs, type Go } from './ui';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const STATUS: Record<string, string> = { active: 'Active', paused: 'Paused', completed: 'Completed' };
@@ -38,6 +38,7 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
     <div className="max-w-4xl space-y-8">
       <h1 className="text-2xl font-semibold text-slate-100">Learning Center</h1>
       <Tabs current="home" go={go} />
+      <EditionNote compact />
       <LessonSearch fieldName={(id) => data.disciplines.find((d: any) => d.id === id)?.name ?? id} go={go} />
       <Problem text={error} />
 

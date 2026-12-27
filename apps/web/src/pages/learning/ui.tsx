@@ -244,3 +244,23 @@ export const NextLessonTools: React.FC<{ onOpen: (view: View) => void }> = ({ on
     </section>
   );
 };
+
+/** Says honestly which edition a path is. Quiet on purpose: it informs, it does not warn. */
+export const EditionNote: React.FC<{ edition?: string; compact?: boolean }> = ({ edition, compact }) => {
+  const full = edition === 'full';
+  if (compact) {
+    return (
+      <p className="max-w-3xl text-sm text-slate-400">
+        <strong className="font-medium text-slate-200">Two editions.</strong> Data Science has the full-depth edition. The other 44 paths are a compact edition: six levels with shorter lessons, exercises, three questions per module, projects and checked resources. More depth will arrive in later updates.
+      </p>
+    );
+  }
+  return (
+    <aside aria-label="About this edition" className="max-w-2xl rounded-lg border border-slate-700 bg-slate-800/40 p-3 text-sm text-slate-300">
+      <strong className="font-medium text-slate-100">{full ? 'Full-depth edition.' : 'Compact edition.'}</strong>{' '}
+      {full
+        ? 'This is the most detailed path in DevLaunch, with long lessons, many projects and extensive resources.'
+        : 'This path has six levels with shorter lessons, exercises, three questions per module, at least two projects and checked resources. It is useful as it is, and more depth will arrive in later updates. Data Science is the only path with the full-depth edition today.'}
+    </aside>
+  );
+};

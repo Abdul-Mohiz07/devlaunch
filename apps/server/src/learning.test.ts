@@ -67,6 +67,11 @@ describe('Learning Center', () => {
     assert.equal(r.body.completed, true, 'a worse repeat does not take anything away');
   });
 
+  it('says which edition a discipline is', async () => {
+    assert.equal((await call('GET', '/api/learning/disciplines/data-science')).body.edition, 'full');
+    assert.equal((await call('GET', '/api/learning/disciplines/robotics')).body.edition, 'compact');
+  });
+
   it('opens a level after the modules and one scored project, but always shows its content', async () => {
     await complete('ds-0-setup');
     let d = (await call('GET', '/api/learning/disciplines/data-science')).body;

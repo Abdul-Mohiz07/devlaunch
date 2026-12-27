@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
 import { RoadmapsPage } from '../LearningPages';
-import { Bullets, COST, EvidenceMark, LEVEL_NAMES, LinkButton, Primary, Problem, SaveButton, Secondary, Section, StatusSteps, TYPES, type Go } from './ui';
+import { Bullets, COST, EvidenceMark, LEVEL_NAMES, EditionNote, LinkButton, Primary, Problem, SaveButton, Secondary, Section, StatusSteps, TYPES, type Go } from './ui';
 
 const STAGES = { entry: 'First job', middle: 'After some experience', senior: 'After several years' };
 
@@ -54,6 +54,7 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
         {d.introduction.map((p: string) => (
           <p key={p} className="max-w-2xl text-slate-300 leading-relaxed">{p}</p>
         ))}
+        <EditionNote edition={d.edition} />
         <StatusSteps status={d.status} steps={d.steps} />
         <div className="flex flex-wrap items-center gap-4">
           {d.next ? (
