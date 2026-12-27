@@ -159,9 +159,11 @@
   },
   "react-docs": {
    "url": "https://react.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free, with interactive examples"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"React\"",
+   "declaredAccess": "Free, with interactive examples",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "typescript-handbook": {
    "url": "https://www.typescriptlang.org/docs/",
@@ -189,9 +191,11 @@
   },
   "playwright-docs": {
    "url": "https://playwright.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Playwright: Fast and reliable end-to-end testing\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pytest-docs": {
    "url": "https://docs.pytest.org/",
@@ -227,9 +231,11 @@
   },
   "opentofu-docs": {
    "url": "https://opentofu.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenTofu\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ansible-docs": {
    "url": "https://docs.ansible.com/",
@@ -241,9 +247,11 @@
   },
   "prometheus-docs": {
    "url": "https://prometheus.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Prometheus - Monitoring system & time series database\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "grafana-docs": {
    "url": "https://grafana.com/docs/",
@@ -317,15 +325,19 @@
   },
   "owasp-top10": {
    "url": "https://owasp.org/www-project-top-ten/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://owasp.org/projects/top-ten titled \"OWASP Top 10 | OWASP Foundation\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "owasp-wstg": {
    "url": "https://owasp.org/www-project-web-security-testing-guide/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://owasp.org/projects/web-security-testing-guide titled \"OWASP Web Security Testing Guide\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "owasp-cheatsheets": {
    "url": "https://cheatsheetseries.owasp.org/",
@@ -367,15 +379,19 @@
   },
   "juice-shop": {
    "url": "https://owasp.org/www-project-juice-shop/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; runs on your own computer"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://owasp.org/projects/juice-shop titled \"OWASP Juice Shop\"",
+   "declaredAccess": "Free; runs on your own computer",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "webgoat": {
    "url": "https://owasp.org/www-project-webgoat/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; runs on your own computer only"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://owasp.org/projects/webgoat titled \"OWASP WebGoat\"",
+   "declaredAccess": "Free; runs on your own computer only",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "dvwa": {
    "url": "https://github.com/digininja/DVWA",
@@ -395,9 +411,11 @@
   },
   "sigma": {
    "url": "https://sigmahq.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Sigma - SIEM Detection Format\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "zeek": {
    "url": "https://zeek.org/",
@@ -407,9 +425,11 @@
   },
   "suricata": {
    "url": "https://suricata.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home - Suricata\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nmap-docs": {
    "url": "https://nmap.org/",
@@ -441,9 +461,11 @@
   },
   "osquery": {
    "url": "https://osquery.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"osquery\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "volatility": {
    "url": "https://volatilityfoundation.org/",
@@ -461,9 +483,11 @@
   },
   "plaso": {
    "url": "https://plaso.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://plaso.readthedocs.io/en/latest/ titled \"Welcome to the Plaso documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "yara": {
    "url": "https://virustotal.github.io/yara/",
@@ -489,9 +513,11 @@
   },
   "security-onion": {
    "url": "https://securityonionsolutions.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free platform; training and hardware are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Security Onion Solutions\"",
+   "declaredAccess": "Free platform; training and hardware are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "security-101": {
    "url": "https://github.com/microsoft/Security-101",
@@ -503,9 +529,11 @@
   },
   "trivy": {
    "url": "https://trivy.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Trivy\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "postgres-manual": {
    "url": "https://www.postgresql.org/docs/",
@@ -515,9 +543,11 @@
   },
   "pgexercises": {
    "url": "https://pgexercises.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free, in the browser"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PostgreSQL Exercises\"",
+   "declaredAccess": "Free, in the browser",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "sql-mystery": {
    "url": "https://mystery.knightlab.com/",
@@ -529,9 +559,11 @@
   },
   "pgbackrest": {
    "url": "https://pgbackrest.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"pgBackRest - Reliable PostgreSQL Backup & Restore\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "mongodb-docs": {
    "url": "https://www.mongodb.com/docs/",
@@ -541,9 +573,11 @@
   },
   "redis-docs": {
    "url": "https://redis.io/docs/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://redis.io/docs/latest/ titled \"Redis Docs\"",
+   "declaredAccess": "Free to read",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "airflow-docs": {
    "url": "https://airflow.apache.org/",
@@ -555,9 +589,11 @@
   },
   "spark-docs": {
    "url": "https://spark.apache.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Apache Spark\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "kafka-docs": {
    "url": "https://kafka.apache.org/",
@@ -601,9 +637,11 @@
   },
   "trino-docs": {
    "url": "https://trino.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Trino | Distributed SQL query engine\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "dbt-docs": {
    "url": "https://docs.getdbt.com/",
@@ -631,9 +669,11 @@
   },
   "superset": {
    "url": "https://superset.apache.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Welcome | Superset\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "metabase": {
    "url": "https://www.metabase.com/",
@@ -643,9 +683,11 @@
   },
   "openrefine": {
    "url": "https://openrefine.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenRefine\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "de-zoomcamp": {
    "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
@@ -773,15 +815,19 @@
   },
   "supervision": {
    "url": "https://supervision.roboflow.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Supervision documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "torchvision": {
    "url": "https://pytorch.org/vision/stable/index.html",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://docs.pytorch.org titled \"torchvision documentation (host moved to docs.pytorch.org)\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "spacy-course": {
    "url": "https://course.spacy.io/",
@@ -855,9 +901,11 @@
   },
   "spinningup": {
    "url": "https://spinningup.openai.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://spinningup.openai.com/en/latest/ titled \"Welcome to Spinning Up in Deep RL\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "gymnasium": {
    "url": "https://gymnasium.farama.org/",
@@ -971,9 +1019,11 @@
   },
   "numpy-tutorials": {
    "url": "https://numpy.org/numpy-tutorials/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Numpy Tutorials\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "matplotlib-docs": {
    "url": "https://matplotlib.org/",
@@ -985,15 +1035,19 @@
   },
   "seaborn-docs": {
    "url": "https://seaborn.pydata.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"seaborn: statistical data visualization\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "scipy-docs": {
    "url": "https://scipy.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"SciPy\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "swe-google": {
    "url": "https://abseil.io/resources/swe-book",
@@ -1021,9 +1075,11 @@
   },
   "ods": {
    "url": "https://opendatastructures.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Open Data Structures\"",
+   "declaredAccess": "Free to read online and to download",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ossu-cs": {
    "url": "https://github.com/ossu/computer-science",
@@ -1131,15 +1187,19 @@
   },
   "tailwind-docs": {
    "url": "https://tailwindcss.com/docs",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The framework is free; ready-made components are paid"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://tailwindcss.com/docs/installation/using-vite titled \"Installing Tailwind CSS with Vite\"",
+   "declaredAccess": "The framework is free; ready-made components are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "storybook-docs": {
    "url": "https://storybook.js.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Storybook: Frontend workshop for UI development\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "kotlin-docs": {
    "url": "https://kotlinlang.org/docs/",
@@ -1159,9 +1219,11 @@
   },
   "react-native-docs": {
    "url": "https://reactnative.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"React Native\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "expo-docs": {
    "url": "https://docs.expo.dev/",
@@ -1483,9 +1545,11 @@
   },
   "node-red": {
    "url": "https://nodered.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Node-RED\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "home-assistant": {
    "url": "https://www.home-assistant.io/",
@@ -1503,9 +1567,11 @@
   },
   "projf": {
    "url": "https://projectf.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; an FPGA board costs money"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Project F\"",
+   "declaredAccess": "Free; an FPGA board costs money",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "yosys": {
    "url": "https://yosyshq.net/yosys/",
@@ -1527,9 +1593,11 @@
   },
   "pysdr": {
    "url": "https://pysdr.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PySDR: A Guide to SDR and DSP using Python\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "gnuradio": {
    "url": "https://www.gnuradio.org/",
@@ -1539,21 +1607,27 @@
   },
   "open5gs": {
    "url": "https://open5gs.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Open5GS welcome page read: open-source 5G Core and EPC\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "sionna": {
    "url": "https://nvlabs.github.io/sionna/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Sionna Documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "python-control": {
    "url": "https://python-control.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://python-control.readthedocs.io titled \"Python Control Systems Library documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "kalman-book": {
    "url": "https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python",
@@ -1651,15 +1725,19 @@
   },
   "pymodbus": {
    "url": "https://pymodbus.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://pymodbus.readthedocs.io/en/latest/ titled \"PyModbus documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openmodelica": {
    "url": "https://openmodelica.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenModelica\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "freecad-docs": {
    "url": "https://wiki.freecad.org/",
@@ -1669,9 +1747,11 @@
   },
   "openscad": {
    "url": "https://openscad.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenSCAD - The Programmers Solid 3D CAD Modeller\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cadquery": {
    "url": "https://cadquery.readthedocs.io/",
@@ -1711,9 +1791,11 @@
   },
   "su2": {
    "url": "https://su2code.github.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"SU2 | Multiphysics Simulation and Design Software\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "aerosandbox": {
    "url": "https://github.com/peterdsharpe/AeroSandbox",
@@ -1725,15 +1807,19 @@
   },
   "openvsp": {
    "url": "https://openvsp.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenVSP\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openrocket": {
    "url": "https://openrocket.info/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenRocket Simulator\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "jsbsim": {
    "url": "https://github.com/JSBSim-Team/jsbsim",
@@ -1745,9 +1831,11 @@
   },
   "openmdao": {
    "url": "https://openmdao.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://openmdao.github.io titled \"OpenMDAO\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "px4": {
    "url": "https://docs.px4.io/",
@@ -1767,9 +1855,11 @@
   },
   "skyfield": {
    "url": "https://rhodesmill.org/skyfield/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Skyfield documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fprime": {
    "url": "https://fprime.jpl.nasa.gov/",
@@ -1781,9 +1871,11 @@
   },
   "opensees": {
    "url": "https://opensees.github.io/OpenSeesDocumentation/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free for research, education and internal use"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenSees Documentation\"",
+   "declaredAccess": "Free for research, education and internal use",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pynite": {
    "url": "https://github.com/JWock82/Pynite",
@@ -1869,9 +1961,11 @@
   },
   "thermo-py": {
    "url": "https://thermo.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Thermo documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cbe30338": {
    "url": "https://jckantor.github.io/CBE30338/",
@@ -1913,9 +2007,11 @@
   },
   "pydicom": {
    "url": "https://pydicom.github.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Pydicom\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "monai": {
    "url": "https://monai.io/",
@@ -1933,9 +2029,11 @@
   },
   "simpleitk": {
    "url": "https://simpleitk.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"SimpleITK - Home\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ortools": {
    "url": "https://developers.google.com/optimization",
@@ -1979,69 +2077,91 @@
   },
   "openstax-physics": {
    "url": "https://openstax.org/details/books/university-physics-volume-1",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free University Physics Volume 1 Book for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-college-physics": {
    "url": "https://openstax.org/details/books/college-physics-2e",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free College Physics Textbook Available for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-calculus": {
    "url": "https://openstax.org/details/books/calculus-volume-1",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free Calculus Volume 1 Textbook Available for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-chemistry": {
    "url": "https://openstax.org/details/books/chemistry-2e",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free Chemistry Textbook Available for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-anatomy": {
    "url": "https://openstax.org/details/books/anatomy-and-physiology-2e",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free Anatomy and Physiology 2e Textbook for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-statistics": {
    "url": "https://openstax.org/details/books/introductory-statistics-2e",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free Introductory Statistics 2e Textbook for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-algebra": {
    "url": "https://openstax.org/details/books/algebra-and-trigonometry-2e",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free Algebra and Trigonometry Book for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-biology": {
    "url": "https://openstax.org/details/books/biology-2e",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free Biology 2e Textbook Available for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-microbiology": {
    "url": "https://openstax.org/details/books/microbiology",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download; print copies are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Free Microbiology Book Available for Download - OpenStax\"",
+   "declaredAccess": "Free to read online and to download; print copies are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-python": {
    "url": "https://openstax.org/details/books/introduction-python-programming",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction to Python Programming | Free textbook | OpenStax\"",
+   "declaredAccess": "Free to read online and to download",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openstax-workplace": {
    "url": "https://openstax.org/details/books/workplace-software-skills",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online and to download"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Workplace Software and Skills | Free College Textbook | OpenStax\"",
+   "declaredAccess": "Free to read online and to download",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "langgraph": {
    "url": "https://docs.langchain.com/",
@@ -2053,9 +2173,11 @@
   },
   "opentelemetry": {
    "url": "https://opentelemetry.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenTelemetry\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "argocd": {
    "url": "https://argo-cd.readthedocs.io/",
@@ -2129,9 +2251,11 @@
   },
   "sqlite-docs": {
    "url": "https://sqlite.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and in the public domain"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"SQLite Home Page\"",
+   "declaredAccess": "Free and in the public domain",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "patroni": {
    "url": "https://github.com/patroni/patroni",
@@ -2217,9 +2341,11 @@
   },
   "book-of-shaders": {
    "url": "https://thebookofshaders.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"The Book of Shaders\"",
+   "declaredAccess": "Free to read online",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "tiled": {
    "url": "https://www.mapeditor.org/",
@@ -2243,9 +2369,11 @@
   },
   "p5js": {
    "url": "https://p5js.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"p5.js\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "hardhat": {
    "url": "https://hardhat.org/",
@@ -2273,9 +2401,11 @@
   },
   "secure-contracts": {
    "url": "https://secure-contracts.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction - Building Secure Contracts\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ethers-docs": {
    "url": "https://docs.ethers.org/",
@@ -2319,9 +2449,11 @@
   },
   "snipe-it": {
    "url": "https://snipeitapp.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source to host yourself; the hosted service is paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home - Snipe-IT Free open source IT asset management\"",
+   "declaredAccess": "Free and open source to host yourself; the hosted service is paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "glpi": {
    "url": "https://glpi-project.org/",
@@ -2355,9 +2487,11 @@
   },
   "rustdesk": {
    "url": "https://rustdesk.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source; hosted and professional plans are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"RustDesk: Open-Source Remote Desktop\"",
+   "declaredAccess": "Free and open source; hosted and professional plans are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "sleuthkit": {
    "url": "https://www.sleuthkit.org/sleuthkit/",
@@ -2367,9 +2501,11 @@
   },
   "timesketch": {
    "url": "https://timesketch.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"timesketch (page text read: collaborative forensic timeline analysis)\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "hayabusa": {
    "url": "https://github.com/Yamato-Security/hayabusa",
@@ -2425,15 +2561,19 @@
   },
   "gensim-docs": {
    "url": "https://radimrehurek.com/gensim/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Gensim: Topic modelling for humans\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "stanza": {
    "url": "https://stanfordnlp.github.io/stanza/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Overview - Stanza\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "faiss": {
    "url": "https://faiss.ai/",
@@ -2493,15 +2633,19 @@
   },
   "openwrt": {
    "url": "https://openwrt.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"[OpenWrt Wiki] Welcome to the OpenWrt Project (after an automatic wait page that cleared by itself)\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "iperf": {
    "url": "https://software.es.net/iperf/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"iperf3 documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ns3": {
    "url": "https://www.nsnam.org/",
@@ -2511,9 +2655,11 @@
   },
   "penpot": {
    "url": "https://penpot.app/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source; larger teams can choose paid plans"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Penpot: The open-source design platform\"",
+   "declaredAccess": "Free and open source; larger teams can choose paid plans",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "a11y-project": {
    "url": "https://www.a11yproject.com/",
@@ -2537,27 +2683,35 @@
   },
   "pypsa": {
    "url": "https://pypsa.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PyPSA - Python for Power System Analysis\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pvlib": {
    "url": "https://pvlib-python.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://pvlib-python.readthedocs.io/en/stable/ titled \"pvlib python documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "qucs-s": {
    "url": "https://ra3xdh.github.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Qucs-S: Qucs with SPICE\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openroad": {
    "url": "https://theopenroadproject.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://openroad.org titled \"OpenROAD project (old site shows a \"This site has moved\" notice, then goes to openroad.org after about 5 seconds)\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "skywater": {
    "url": "https://github.com/google/skywater-pdk",
@@ -2623,9 +2777,11 @@
   },
   "systemd-docs": {
    "url": "https://systemd.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"System and Service Manager\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "eslint-docs": {
    "url": "https://eslint.org/",
@@ -2667,15 +2823,19 @@
   },
   "openfoam": {
    "url": "https://openfoam.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"OpenFOAM | Free CFD Software\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "stable-baselines": {
    "url": "https://stable-baselines3.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://stable-baselines3.readthedocs.io/en/master/ titled \"Stable-Baselines3 Docs\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fast-downward": {
    "url": "https://www.fast-downward.org/",
@@ -2685,9 +2845,11 @@
   },
   "plotly-docs": {
    "url": "https://plotly.com/python/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The library is free; hosting services are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Open Source Python Graphing & Data Visualization Library | Plotly\"",
+   "declaredAccess": "The library is free; hosting services are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "streamlit": {
    "url": "https://docs.streamlit.io/",
@@ -2699,63 +2861,83 @@
   },
   "ocw-circuits": {
    "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Circuits and Electronics - MIT OpenCourseWare\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-circuits-labs": {
    "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/labs/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Labs, Circuits and Electronics - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-signals": {
    "url": "https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Signals and Systems - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-signals-video": {
    "url": "https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/resources/lecture-videos/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Lecture Videos page lists Lectures 1-25 (read text)\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-computation-structures": {
    "url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2009/pages/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Computation Structures - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-feedback-control": {
    "url": "https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/resources/laboratory-assignments/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Analysis and Design of Feedback Control Systems - MIT OCW (laboratory-assignments URL loaded without redirect)\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-ll-mechanical": {
    "url": "https://ocw.mit.edu/courses/res.ll-004-ll-educate-introduction-to-engineering-concepts-spring-2022/pages/mechanical-engineering/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Mechanical Engineering | LL EduCATE - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-machine-design": {
    "url": "https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/pages/lecture-notes/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Lecture Notes | Elements of Mechanical Design - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-heat-mass": {
    "url": "https://ocw.mit.edu/courses/2-51-intermediate-heat-and-mass-transfer-fall-2008/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Intermediate Heat and Mass Transfer - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-manufacturing": {
    "url": "https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Design and Manufacturing II - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-mechanics-materials": {
    "url": "https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/",
@@ -2765,141 +2947,187 @@
   },
   "ocw-mechanics-materials-2": {
    "url": "https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Mechanics and Materials II - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-heat-transfer": {
    "url": "https://ocw.mit.edu/courses/2-051-introduction-to-heat-transfer-fall-2015/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction to Heat Transfer - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-unified": {
    "url": "https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Unified Engineering I, II, III, & IV - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-unified-fluids": {
    "url": "https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/fluid-mechanics/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Fluid Mechanics | Unified Engineering - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-unified-thermo": {
    "url": "https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/thermo-propulsion/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Thermodynamics and Propulsion | Unified Engineering - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-aerodynamics": {
    "url": "https://ocw.mit.edu/courses/16-100-aerodynamics-fall-2005/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Aerodynamics - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-aerospace-dynamics": {
    "url": "https://ocw.mit.edu/courses/16-61-aerospace-dynamics-spring-2003/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Aerospace Dynamics - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-dynamics": {
    "url": "https://ocw.mit.edu/courses/16-07-dynamics-fall-2009/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Dynamics - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-environment-transport": {
    "url": "https://ocw.mit.edu/courses/1-061-transport-processes-in-the-environment-fall-2008/resources/lecture-notes/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Transport Processes in the Environment - MIT OCW (lecture-notes URL loaded without redirect)\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-engineering-mechanics": {
    "url": "https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/pages/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Engineering Mechanics I - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-groundwater": {
    "url": "https://ocw.mit.edu/courses/1-72-groundwater-hydrology-fall-2005/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Groundwater Hydrology - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-water-quality": {
    "url": "https://ocw.mit.edu/courses/1-77-water-quality-control-spring-2006/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Water Quality Control - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-water-systems": {
    "url": "https://ocw.mit.edu/courses/1-731-water-resource-systems-fall-2006/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Water Resource Systems - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-reaction-engineering": {
    "url": "https://ocw.mit.edu/courses/10-37-chemical-and-biological-reaction-engineering-spring-2007/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Chemical and Biological Reaction Engineering - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-separation": {
    "url": "https://ocw.mit.edu/courses/10-32-separation-processes-spring-2005/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Separation Processes - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-bio-separation": {
    "url": "https://ocw.mit.edu/courses/10-445-separation-processes-for-biochemical-products-summer-2005/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Separation Processes for Biochemical Products - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-chem-transport": {
    "url": "https://ocw.mit.edu/courses/10-302-transport-processes-fall-2004/resources/recitations/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Transport Processes - MIT OCW (recitations URL loaded without redirect)\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-biomolecular-kinetics": {
    "url": "https://ocw.mit.edu/courses/20-420j-biomolecular-kinetics-and-cellular-dynamics-be-420j-fall-2004/pages/readings/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Readings | Biomolecular Kinetics and Cellular Dynamics - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-algorithms": {
    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction to Algorithms - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-algorithms-2011": {
    "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction to Algorithms - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-algorithms-advanced": {
    "url": "https://ocw.mit.edu/courses/6-046j-introduction-to-algorithms-sma-5503-fall-2005/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction to Algorithms (SMA 5503) - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-optimization-management": {
    "url": "https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Optimization Methods in Management Science - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-optimization": {
    "url": "https://ocw.mit.edu/courses/15-093j-optimization-methods-fall-2009/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Optimization Methods - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nasa-bga": {
    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/",
@@ -3013,93 +3241,123 @@
   },
   "ocw-robotics": {
    "url": "https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction to Robotics - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-digital-communications": {
    "url": "https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Principles of Digital Communications I - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-wireless-intro": {
    "url": "https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/resources/lecture-20-introduction-of-wireless-communication/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Lecture 20: Introduction of Wireless Communication - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-wireless": {
    "url": "https://ocw.mit.edu/courses/6-452-principles-of-wireless-communications-spring-2006/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Principles of Wireless Communications - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-system-dynamics": {
    "url": "https://ocw.mit.edu/courses/15-988-system-dynamics-self-study-fall-1998-spring-1999/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"System Dynamics Self Study - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-system-dynamics-build": {
    "url": "https://ocw.mit.edu/courses/15-879-building-serious-system-dynamics-models-from-scratch-spring-2025/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Building Serious System Dynamics Models from Scratch - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-ai-101": {
    "url": "https://ocw.mit.edu/courses/res-6-013-ai-101-fall-2021/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"AI 101 - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-analytics-edge": {
    "url": "https://ocw.mit.edu/courses/15-071-the-analytics-edge-spring-2017/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"The Analytics Edge - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-cad": {
    "url": "https://ocw.mit.edu/courses/res-16-002-how-to-cad-almost-anything-january-iap-2024/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"How to CAD Almost Anything - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-classical-mechanics": {
    "url": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Classical Mechanics - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-calculus": {
    "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Single Variable Calculus - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-biology": {
    "url": "https://ocw.mit.edu/courses/7-01sc-fundamentals-of-biology-fall-2011/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Fundamentals of Biology - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-solid-state-chemistry": {
    "url": "https://ocw.mit.edu/courses/3-091-introduction-to-solid-state-chemistry-fall-2018/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction to Solid-State Chemistry - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-sustainable-energy": {
    "url": "https://ocw.mit.edu/courses/22-081j-introduction-to-sustainable-energy-fall-2010/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Introduction to Sustainable Energy - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-climate-action": {
    "url": "https://ocw.mit.edu/courses/res-env-001-climate-action-hands-on-harnessing-science-with-communities-to-cut-carbon-january-iap-2017/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Climate Action Hands-On - MIT OCW\"",
+   "declaredAccess": "Free, no registration, as stated on the MIT OpenCourseWare home page",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-technical-communication": {
    "url": "https://ocw.mit.edu/courses/res-16-9960-the-engineering-students-guide-to-effective-technical-communication-spring-2026/",
@@ -3139,27 +3397,35 @@
   },
   "portswigger-paths": {
    "url": "https://portswigger.net/web-security/learning-paths",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Learning paths | Web Security Academy - PortSwigger\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "google-sre-book": {
    "url": "https://sre.google/sre-book/table-of-contents/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Google SRE - Site reliability engineering book index\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "google-sre-workbook": {
    "url": "https://sre.google/workbook/table-of-contents/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Google SRE - SRE workbook table of content\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "google-sre-emergency": {
    "url": "https://sre.google/sre-book/emergency-response/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Google SRE - Incident Response\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "android-basics-compose": {
    "url": "https://developer.android.com/courses/android-basics-compose/course",
@@ -3205,21 +3471,27 @@
   },
   "nptel-industrial-safety": {
    "url": "https://nptel.ac.in/courses/110105094",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Industrial Safety Engineering - NPTEL\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nptel-construction-safety": {
    "url": "https://onlinecourses.nptel.ac.in/noc21_ce16/preview",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://onlinecourses.nptel.ac.in/e-learning/preview/noc21_ce16 titled \"Preview: Safety in Construction | SWAYAM (course information read)\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nptel-courses": {
    "url": "https://nptel.ac.in/courses",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Courses - NPTEL\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fhwa-structures-training": {
    "url": "https://www.fhwa.dot.gov/resourcecenter/teams/structures-geotechnical-hydraulics/courses.cfm",
@@ -3240,14 +3512,14 @@
   "totalDisciplineUses": 976,
   "byStatus": {
    "VERIFIED_OPEN": {
-    "resources": 197,
-    "lessonLinks": 902,
-    "disciplineUses": 434
+    "resources": 317,
+    "lessonLinks": 1400,
+    "disciplineUses": 708
    },
    "VERIFIED_REDIRECT": {
-    "resources": 51,
-    "lessonLinks": 177,
-    "disciplineUses": 81
+    "resources": 67,
+    "lessonLinks": 229,
+    "disciplineUses": 112
    },
    "ACCESS_RESTRICTED": {
     "resources": 0,
@@ -3270,9 +3542,9 @@
     "disciplineUses": 0
    },
    "UNVERIFIED": {
-    "resources": 215,
-    "lessonLinks": 841,
-    "disciplineUses": 461
+    "resources": 79,
+    "lessonLinks": 291,
+    "disciplineUses": 156
    }
   },
   "automatedChecks": {
