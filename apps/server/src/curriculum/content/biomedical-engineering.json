@@ -1,0 +1,2545 @@
+{
+ "fieldId": "biomedical-engineering",
+ "edition": "compact",
+ "introduction": [
+  "Biomedical engineering applies engineering methods to medicine and biology: devices, signals, images, materials and data. The work is bound by one rule above all, which is that people may be harmed by mistakes, so safety, evidence and honesty come first.",
+  "You begin with the body as an engineer sees it, circuits and electrical safety, and Python for signals. Then come biosignals such as the ECG, electrodes, amplifiers and filters, sensors, biomechanics and blood flow. Later levels cover medical imaging and image processing, biomaterials and prosthetics, diagnostic statistics, trials and machine learning with care, and finally device development, risk, regulation, usability and data privacy. All signals are synthetic or harmless, and nothing here is a medical device or gives a diagnosis."
+ ],
+ "whoFor": "Learners who want to work with medical devices, health data or imaging, students of engineering, physics or life science, and engineers who want to move into healthcare technology.",
+ "prerequisites": "School biology, physics and algebra. Python is taught from the start.",
+ "start": "Begin with \"The body as an engineering system\". If you know the physiology, take the placement check and start at biosignals.",
+ "equipment": "A computer with 8 to 16 GB of memory is enough and no graphics card is needed. A low-cost sensor kit is optional. Do not use anything you build on yourself or others except for harmless measurements with informed consent and a safe, battery-powered, isolated circuit. Nothing in this path is a medical device.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can describe the body in engineering terms and work safely with circuits and signals.",
+   "modules": [
+    {
+     "id": "bme-0-body-as-system",
+     "title": "The body as an engineering system",
+     "why": "The heart, the lungs and the blood vessels form a pump and pipe system, and a few numbers describe it.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Describe the cardiovascular system as a pump",
+      "Compute cardiac output and mean arterial pressure",
+      "Name the body systems that devices support"
+     ],
+     "topics": [
+      "Cardiac output",
+      "Stroke volume",
+      "Mean arterial pressure"
+     ],
+     "terms": [
+      {
+       "term": "Cardiac output",
+       "meaning": "The volume of blood that the heart pumps per minute."
+      },
+      {
+       "term": "Stroke volume",
+       "meaning": "The volume of blood pumped in one beat."
+      },
+      {
+       "term": "Mean arterial pressure",
+       "meaning": "The average pressure in the arteries during a heartbeat."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The heart is a pump with a rate and a volume per beat, and the product is the cardiac output. The vessels are pipes with resistance, and the pressure falls along them. The mean arterial pressure is about the diastolic pressure plus one third of the difference between systolic and diastolic. The lungs exchange gases and the kidneys filter blood, and each has devices that support or replace it. The values below are typical textbook figures for a resting adult and are for learning only."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes cardiac output and mean pressure. Change the values in the the body as an engineering system sample and run it again to see how the result moves."
+       ],
+       "code": "hr, sv_ml = 70, 70\nco = hr * sv_ml / 1000; print(\"cardiac output:\", round(co, 2), \"L/min\")\nsys_p, dia_p = 120, 80; print(\"mean arterial pressure:\", round(dia_p + (sys_p - dia_p) / 3, 1), \"mmHg\")\nR = (dia_p + (sys_p - dia_p) / 3 - 5) / co; print(\"approximate vascular resistance:\", round(R, 1), \"mmHg min/L (right atrial pressure 5)\")",
+       "lang": "python",
+       "output": "cardiac output: 4.9 L/min\nmean arterial pressure: 93.3 mmHg\napproximate vascular resistance: 18.0 mmHg min/L (right atrial pressure 5)"
+      }
+     ],
+     "example": "A student confuses stroke volume with cardiac output and is off by a factor of 70.",
+     "resources": [
+      {
+       "id": "openstax-anatomy",
+       "use": "Read the cardiovascular chapters"
+      },
+      {
+       "id": "openstax-biology",
+       "use": "Review biology basics"
+      },
+      {
+       "id": "ocw-biology",
+       "use": "See fundamentals of biology"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-0-1-e1",
+       "task": "Compute how cardiac output changes if the heart rate rises to 120 and the stroke volume stays the same.",
+       "check": "You note the units."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Physiology basics",
+      "Units"
+     ],
+     "assessment": [
+      {
+       "id": "bme-0-1-q1",
+       "kind": "number",
+       "prompt": "A rate of 70 and a stroke volume of 70 mL give a cardiac output of how many L/min?",
+       "answer": 4.9,
+       "tolerance": 0.01,
+       "why": "Rate times volume."
+      },
+      {
+       "id": "bme-0-1-q2",
+       "kind": "number",
+       "prompt": "A pressure of 120 over 80 gives a mean of how many mmHg (1 decimal)?",
+       "answer": 93.3,
+       "tolerance": 0.1,
+       "why": "Diastolic plus a third of the difference."
+      },
+      {
+       "id": "bme-0-1-q3",
+       "kind": "choice",
+       "prompt": "The heart is best described as what?",
+       "options": [
+        "A pump",
+        "A filter",
+        "A battery"
+       ],
+       "answer": 0,
+       "why": "It moves blood. Compare it with the other options."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Circuits and electrical safety.",
+     "replaces": [
+      "biomedical-engineering-m1"
+     ]
+    },
+    {
+     "id": "bme-0-circuits-electrical-safety",
+     "title": "Circuits and electrical safety",
+     "why": "Medical devices touch people, so a few circuit ideas and safety rules matter from the first day.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-0-body-as-system"
+     ],
+     "objectives": [
+      "Apply Ohm law and a voltage divider",
+      "Explain why patient leakage current must be tiny",
+      "Describe isolation and battery operation"
+     ],
+     "topics": [
+      "Leakage current",
+      "Isolation",
+      "Impedance"
+     ],
+     "terms": [
+      {
+       "term": "Leakage current",
+       "meaning": "A small unwanted current that flows through insulation or to the patient."
+      },
+      {
+       "term": "Isolation",
+       "meaning": "A barrier that stops current from the mains from reaching the patient."
+      },
+      {
+       "term": "Impedance",
+       "meaning": "The opposition to alternating current."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A voltage divider gives a fraction of a voltage and is the basis of many sensors. The skin has a high resistance at the surface but the heart is sensitive to very small currents when a conductor reaches it, so standards limit patient leakage to microamps for such devices. The rule for learners is simple: use batteries only, never connect homemade circuits to mains or to a person in any way, and use certified equipment for anything that touches patients. The numbers in standards must be read from the current standard itself."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a divider and the current through a body path. Change the values in the circuits and electrical safety sample and run it again to see how the result moves."
+       ],
+       "code": "Vin, R1, R2 = 3.3, 10e3, 4.7e3\nprint(\"divider output:\", round(Vin * R2 / (R1 + R2), 3), \"V\")\nfor name, R in ((\"dry skin 100 kohm\", 100e3), (\"wet skin 1 kohm\", 1e3)): print(f\"{name:18} current from a 3 V battery: {3 / R * 1e6:8.1f} microamps\")\nprint(\"a battery of 3 V can move only\", 3 / 1e3 * 1e3, \"mA through the lowest path here, which is why batteries and isolation are required\")",
+       "lang": "python",
+       "output": "divider output: 1.055 V\ndry skin 100 kohm  current from a 3 V battery:     30.0 microamps\nwet skin 1 kohm    current from a 3 V battery:   3000.0 microamps\na battery of 3 V can move only 3.0 mA through the lowest path here, which is why batteries and isolation are required"
+      }
+     ],
+     "example": "A student powers a sensor from a laptop that is also on mains and charging, and creates a path that a certified device would have isolated.",
+     "resources": [
+      {
+       "id": "ocw-circuits",
+       "use": "Study circuits"
+      },
+      {
+       "id": "kicad-docs",
+       "use": "Draw schematics"
+      },
+      {
+       "id": "openstax-physics",
+       "use": "Review electricity"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-0-2-e1",
+       "task": "Write a list of five rules for safe hobby experiments with a biosignal sensor and say which rule each prevents.",
+       "check": "You mention consent."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "kicad"
+     ],
+     "skills": [
+      "Ohm law",
+      "Electrical safety"
+     ],
+     "assessment": [
+      {
+       "id": "bme-0-2-q1",
+       "kind": "number",
+       "prompt": "A divider of 10 kohm and 4.7 kohm on 3.3 V gives how many V (3 decimals)?",
+       "answer": 1.055,
+       "tolerance": 0.001,
+       "why": "Fraction of the input."
+      },
+      {
+       "id": "bme-0-2-q2",
+       "kind": "number",
+       "prompt": "3 V across 1 kohm drives how many mA?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Ohm law. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "bme-0-2-q3",
+       "kind": "choice",
+       "prompt": "Which power source is safest for a homemade sensor?",
+       "options": [
+        "A car",
+        "A battery",
+        "The mains outlet"
+       ],
+       "answer": 1,
+       "why": "It limits fault current."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Python for biosignals."
+    },
+    {
+     "id": "bme-0-python-biosignals",
+     "title": "Python for biosignals",
+     "why": "Signals are arrays of samples, and a few Python habits make analysis clear and repeatable.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-0-circuits-electrical-safety"
+     ],
+     "objectives": [
+      "Create and plot a synthetic signal",
+      "Use sampling rate and time axes correctly",
+      "Write a function with a test"
+     ],
+     "topics": [
+      "Sampling rate",
+      "Nyquist frequency",
+      "Synthetic signal"
+     ],
+     "terms": [
+      {
+       "term": "Sampling rate",
+       "meaning": "The number of samples per second."
+      },
+      {
+       "term": "Nyquist frequency",
+       "meaning": "Half the sampling rate, the highest frequency that can be seen."
+      },
+      {
+       "term": "Synthetic signal",
+       "meaning": "A signal made by code with known content, used for testing."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A sampled signal has a rate in hertz, and the time of sample n is n divided by the rate. The highest frequency you can represent is half the rate, so a 100 hertz rate cannot show a 70 hertz component correctly. Synthetic signals with a known heart rate are the best way to test code, because the right answer is known. Keep real recordings out of your repository unless you have the rights and consent, and remove names from any data."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a synthetic signal and checks its frequency. Change the values in the python for biosignals sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfs = 250; t = np.arange(0, 10, 1 / fs)\nx = np.sin(2 * np.pi * 1.2 * t) + 0.3 * np.sin(2 * np.pi * 50 * t)       # 72 beats per minute rhythm and 50 Hz interference\nX = np.abs(np.fft.rfft(x)); f = np.fft.rfftfreq(len(x), 1 / fs)\ntop = f[np.argsort(X)[-2:]]; print(\"samples:\", len(x), \"| Nyquist:\", fs / 2, \"Hz | strongest frequencies:\", sorted(np.round(top, 2)))\nprint(\"1.2 Hz is\", 1.2 * 60, \"per minute\")",
+       "lang": "python",
+       "output": "samples: 2500 | Nyquist: 125.0 Hz | strongest frequencies: [np.float64(1.2), np.float64(50.0)]\n1.2 Hz is 72.0 per minute"
+      }
+     ],
+     "example": "A recording sampled too slowly shows a false slow rhythm, because a fast component was aliased.",
+     "resources": [
+      {
+       "id": "think-dsp",
+       "use": "Learn signals with code"
+      },
+      {
+       "id": "openstax-python",
+       "use": "Practise Python"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use signal functions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-0-3-e1",
+       "task": "Make a 1 Hz and a 60 Hz sum, sample it at 100 Hz and say what the FFT shows and why.",
+       "check": "You mention aliasing."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Sampling",
+      "FFT"
+     ],
+     "assessment": [
+      {
+       "id": "bme-0-3-q1",
+       "kind": "number",
+       "prompt": "A rate of 250 Hz has a Nyquist frequency of how many Hz?",
+       "answer": 125,
+       "tolerance": 0,
+       "why": "Half the rate. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "bme-0-3-q2",
+       "kind": "number",
+       "prompt": "A frequency of 1.2 Hz is how many beats per minute?",
+       "answer": 72,
+       "tolerance": 0,
+       "why": "Per second times 60."
+      },
+      {
+       "id": "bme-0-3-q3",
+       "kind": "choice",
+       "prompt": "Why test with synthetic signals?",
+       "options": [
+        "The right answer is known",
+        "They are noisy in most cases",
+        "They are real patients"
+       ],
+       "answer": 0,
+       "why": "You can check the code."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The ECG and heart rate detection.",
+     "replaces": [
+      "biomedical-engineering-m2"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can condition and process biosignals and find a heart rate.",
+   "modules": [
+    {
+     "id": "bme-1-ecg-heart-rate",
+     "title": "The ECG and heart rate detection",
+     "why": "The ECG records the electrical activity of the heart, and the R peak is the easiest feature to detect.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-0-python-biosignals"
+     ],
+     "objectives": [
+      "Describe the main waves of an ECG",
+      "Detect R peaks in a synthetic ECG",
+      "Compute heart rate and its variability"
+     ],
+     "topics": [
+      "R peak",
+      "RR interval",
+      "Heart rate variability"
+     ],
+     "terms": [
+      {
+       "term": "R peak",
+       "meaning": "The sharp upward wave of each heartbeat in an ECG."
+      },
+      {
+       "term": "RR interval",
+       "meaning": "The time between two R peaks."
+      },
+      {
+       "term": "Heart rate variability",
+       "meaning": "The variation of the RR intervals."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An ECG trace shows the P wave, the QRS complex and the T wave, and the R peak is the tallest sharp point. To find heart rate, filter the signal, find the peaks with a minimum distance and height, and compute 60 divided by the average RR interval. Heart rate variability is the spread of the intervals. This lesson uses a synthetic signal only. A real ECG for a diagnosis needs approved equipment and a clinician, and nothing here is a medical device."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a synthetic ECG and finds the rate. Change the values in the the ecg and heart rate detection sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom scipy.signal import find_peaks\nfs = 250; t = np.arange(0, 20, 1 / fs); rng = np.random.default_rng(1)\nbeat = lambda tt, c: np.exp(-((tt - c) / 0.012) ** 2) - 0.15 * np.exp(-((tt - c + 0.04) / 0.02) ** 2) + 0.25 * np.exp(-((tt - c - 0.2) / 0.05) ** 2)\nrr = rng.normal(0.8, 0.03, 40); beats = np.cumsum(rr); ecg = sum(beat(t, c) for c in beats if c < 20) + rng.normal(0, 0.03, len(t))\npk, _ = find_peaks(ecg, height=0.5, distance=int(0.4 * fs)); rr_est = np.diff(pk) / fs\nprint(\"true mean rate:\", round(60 / rr[:len(pk)].mean(), 1), \"bpm | estimated:\", round(60 / rr_est.mean(), 1), \"bpm | SDNN:\", round(float(rr_est.std() * 1000), 1), \"ms\")",
+       "lang": "python",
+       "output": "true mean rate: 74.7 bpm | estimated: 74.7 bpm | SDNN: 19.4 ms"
+      }
+     ],
+     "example": "A peak detector counts the large T waves as beats, because the height threshold was set too low.",
+     "resources": [
+      {
+       "id": "neurokit",
+       "use": "Use a biosignal library"
+      },
+      {
+       "id": "think-dsp",
+       "use": "Study signal analysis"
+      },
+      {
+       "id": "openstax-anatomy",
+       "use": "Read about the cardiac cycle"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-1-1-e1",
+       "task": "Add baseline wander and test how the detection changes without and with a high-pass filter.",
+       "check": "You count the missed beats."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "ECG basics",
+      "Peak detection"
+     ],
+     "assessment": [
+      {
+       "id": "bme-1-1-q1",
+       "kind": "number",
+       "prompt": "An average RR interval of 0.8 s gives how many beats per minute?",
+       "answer": 75,
+       "tolerance": 0,
+       "why": "60 over the interval."
+      },
+      {
+       "id": "bme-1-1-q2",
+       "kind": "choice",
+       "prompt": "What is the R peak?",
+       "options": [
+        "A battery",
+        "The T wave in most cases under normal conditions",
+        "The sharp upward wave of the heartbeat"
+       ],
+       "answer": 2,
+       "why": "It is the most prominent peak."
+      },
+      {
+       "id": "bme-1-1-q3",
+       "kind": "choice",
+       "prompt": "Is the synthetic ECG a medical device?",
+       "options": [
+        "Yes",
+        "Only in hospitals",
+        "No"
+       ],
+       "answer": 2,
+       "why": "It is a teaching tool."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Electrodes, amplifiers and noise."
+    },
+    {
+     "id": "bme-1-electrodes-amplifiers",
+     "title": "Electrodes, amplifiers and noise",
+     "why": "Biosignals are tiny, so electrodes and amplifiers must raise them above noise without adding interference.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-1-ecg-heart-rate"
+     ],
+     "objectives": [
+      "Explain the electrode-skin interface",
+      "Compute gain and the effect of ADC resolution",
+      "Explain common-mode rejection"
+     ],
+     "topics": [
+      "Instrumentation amplifier",
+      "CMRR",
+      "LSB"
+     ],
+     "terms": [
+      {
+       "term": "Instrumentation amplifier",
+       "meaning": "An amplifier that amplifies the difference of two inputs and rejects what is common to both."
+      },
+      {
+       "term": "CMRR",
+       "meaning": "Common-mode rejection ratio, the ability to reject common signals."
+      },
+      {
+       "term": "LSB",
+       "meaning": "The smallest step of an analogue to digital converter."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An ECG has an amplitude near one millivolt, while interference from mains can be hundreds of times larger and appears at both electrodes. An instrumentation amplifier amplifies the difference and rejects the common part, and the common-mode rejection ratio in decibels tells how well. After the gain the signal goes to a converter whose smallest step, the LSB, sets the resolution. Divide the LSB by the gain to find the smallest input change that can be seen."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes resolution and the effect of common-mode noise. Change the values in the electrodes, amplifiers and noise sample and run it again to see how the result moves."
+       ],
+       "code": "Vref, bits, gain = 3.3, 12, 1000\nlsb = Vref / 2 ** bits; print(\"LSB:\", round(lsb * 1000, 3), \"mV | input resolution:\", round(lsb / gain * 1e6, 3), \"microvolts\")\ncm, cmrr_db = 50e-3, 100; print(\"50 mV common-mode with 100 dB CMRR appears as\", round(cm / 10 ** (cmrr_db / 20) * 1e6, 2), \"microvolts at the input\")\nprint(\"1 mV ECG after gain 1000:\", 1.0, \"V -> uses\", round(1.0 / Vref * 100, 1), \"% of the converter range\")",
+       "lang": "python",
+       "output": "LSB: 0.806 mV | input resolution: 0.806 microvolts\n50 mV common-mode with 100 dB CMRR appears as 0.5 microvolts at the input\n1 mV ECG after gain 1000: 1.0 V -> uses 30.3 % of the converter range"
+      }
+     ],
+     "example": "A sensor shows a flat line, because the gain was so high that the baseline drift saturated the converter.",
+     "resources": [
+      {
+       "id": "ocw-circuits",
+       "use": "Study amplifiers"
+      },
+      {
+       "id": "ocw-signals",
+       "use": "See signals and noise"
+      },
+      {
+       "id": "kicad-docs",
+       "use": "Draw the front end"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-1-2-e1",
+       "task": "Choose a gain and a converter that can show a 1 mV signal with 100 microvolt noise and at least 100 steps across the signal.",
+       "check": "You check the range."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "kicad"
+     ],
+     "skills": [
+      "Amplifiers",
+      "Resolution"
+     ],
+     "assessment": [
+      {
+       "id": "bme-1-2-q1",
+       "kind": "number",
+       "prompt": "A 12 bit converter on 3.3 V has an LSB of how many mV (3 decimals)?",
+       "answer": 0.806,
+       "tolerance": 0.001,
+       "why": "Range over 2 to the 12."
+      },
+      {
+       "id": "bme-1-2-q2",
+       "kind": "number",
+       "prompt": "A common mode of 50 mV and 100 dB CMRR leaves how many microvolts (2 decimals)?",
+       "answer": 0.5,
+       "tolerance": 0.01,
+       "why": "Divide by 10 to the 5."
+      },
+      {
+       "id": "bme-1-2-q3",
+       "kind": "choice",
+       "prompt": "Why use a differential amplifier?",
+       "options": [
+        "It is cheaper in most cases under normal conditions",
+        "It rejects interference common to both inputs",
+        "It makes the signal larger only"
+       ],
+       "answer": 1,
+       "why": "Mains hum reaches both electrodes."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Filtering biosignals."
+    },
+    {
+     "id": "bme-1-filters-biosignals",
+     "title": "Filtering biosignals",
+     "why": "Filters remove noise and drift, and each choice has a cost in distortion.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-1-electrodes-amplifiers"
+     ],
+     "objectives": [
+      "Design a band-pass and a notch filter",
+      "Compare causal and zero-phase filtering",
+      "Measure the improvement"
+     ],
+     "topics": [
+      "Band-pass filter",
+      "Notch filter",
+      "Phase distortion"
+     ],
+     "terms": [
+      {
+       "term": "Band-pass filter",
+       "meaning": "A filter that passes a range of frequencies and blocks others."
+      },
+      {
+       "term": "Notch filter",
+       "meaning": "A filter that blocks a narrow band, such as 50 or 60 hertz hum."
+      },
+      {
+       "term": "Phase distortion",
+       "meaning": "A change of the timing of components of a signal by a filter."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A band-pass filter from 0.5 to 40 hertz keeps most of the ECG and removes slow drift and fast noise. A notch at the mains frequency removes hum, but it also removes real signal near that frequency. A causal filter used in real time delays and distorts the signal, while a zero-phase filter applied offline keeps the timing but cannot run live. Measure the improvement with a signal to noise ratio, and keep the filter the same in all tests."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample filters a noisy signal and reports the improvement. Change the values in the filtering biosignals sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom scipy.signal import butter, filtfilt, iirnotch\nfs = 250; t = np.arange(0, 10, 1 / fs); rng = np.random.default_rng(2)\nclean = np.sin(2 * np.pi * 1.2 * t) * (np.sin(2 * np.pi * 1.2 * t) > 0) ** 3\nnoisy = clean + 0.8 * np.sin(2 * np.pi * 0.2 * t) + 0.4 * np.sin(2 * np.pi * 50 * t) + rng.normal(0, 0.1, len(t))\nb, a = butter(2, [0.5 / (fs / 2), 40 / (fs / 2)], \"band\"); y = filtfilt(b, a, noisy)\nbn, an = iirnotch(50 / (fs / 2), 30); y = filtfilt(bn, an, y)\nsnr = lambda s, x: 10 * np.log10(np.sum(s ** 2) / np.sum((x - s) ** 2))\nprint(\"SNR before:\", round(float(snr(clean, noisy)), 1), \"dB | after:\", round(float(snr(clean, y)), 1), \"dB\")",
+       "lang": "python",
+       "output": "SNR before: -2.1 dB | after: 3.4 dB"
+      }
+     ],
+     "example": "A device with a very narrow low-pass filter makes a sharp pulse look smoother and wider, and a timing measure is wrong.",
+     "resources": [
+      {
+       "id": "think-dsp",
+       "use": "Study filters with code"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use filter design functions"
+      },
+      {
+       "id": "ocw-signals",
+       "use": "Study signals and systems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-1-3-e1",
+       "task": "Compare the output with a causal filter and a zero-phase filter on peak timing.",
+       "check": "You report the delay in ms."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Filter design",
+      "SNR"
+     ],
+     "assessment": [
+      {
+       "id": "bme-1-3-q1",
+       "kind": "number",
+       "prompt": "The quality of a 1 Hz drift removal needs a high-pass cut at about how many Hz?",
+       "answer": 0.5,
+       "tolerance": 0.001,
+       "why": "Below the heart rate band."
+      },
+      {
+       "id": "bme-1-3-q2",
+       "kind": "choice",
+       "prompt": "What can a notch filter remove along with hum?",
+       "options": [
+        "The battery",
+        "Real signal near its frequency",
+        "Nothing in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It removes a band, including real parts."
+      },
+      {
+       "id": "bme-1-3-q3",
+       "kind": "choice",
+       "prompt": "Which filter type keeps the timing offline?",
+       "options": [
+        "Zero-phase",
+        "Random",
+        "Causal in most cases"
+       ],
+       "answer": 0,
+       "why": "It runs forward and backward."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Biosensor prototyping with synthetic data."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can prototype sensors and describe the mechanics and flow of the body.",
+   "modules": [
+    {
+     "id": "bme-2-sensor-prototyping",
+     "title": "Biosensor prototyping with synthetic data",
+     "why": "Pulse and temperature sensors can be tested safely with synthetic data before any prototype touches a person.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-1-filters-biosignals"
+     ],
+     "objectives": [
+      "Describe a photoplethysmography signal",
+      "Compute the ratio of ratios for an oxygen estimate",
+      "Plan accuracy and calibration tests"
+     ],
+     "topics": [
+      "Photoplethysmography",
+      "Ratio of ratios",
+      "Calibration"
+     ],
+     "terms": [
+      {
+       "term": "Photoplethysmography",
+       "meaning": "A method that detects blood volume changes from light absorption."
+      },
+      {
+       "term": "Ratio of ratios",
+       "meaning": "The ratio of the pulsatile to the steady part of two wavelengths."
+      },
+      {
+       "term": "Calibration",
+       "meaning": "Comparing a sensor with a trusted reference to correct it."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A pulse sensor shines light through tissue and measures how much returns, which varies with each beat. Red and infrared light are absorbed differently by blood with and without oxygen, so the ratio of the pulsatile to the steady part for each colour relates to the oxygen saturation. Real devices are calibrated against reference measurements, and the empirical line below is for teaching only. A sensor must be tested against a reference with enough measurements, and error is reported with its spread."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the ratio of ratios on synthetic signals and the bias against a reference. Change the values in the biosensor prototyping with synthetic data sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nrng = np.random.default_rng(4)\ndef spo2_from(R): return 110 - 25 * R                      # teaching line only, not a calibrated device\nfor R in (0.5, 0.6, 0.8, 1.0): print(\"R =\", R, \"-> teaching estimate\", round(spo2_from(R), 1), \"%\")\nref = rng.uniform(90, 100, 30); meas = ref + rng.normal(0.5, 1.2, 30)\nerr = meas - ref; print(\"bias:\", round(float(err.mean()), 2), \"| limits of agreement:\", [round(float(v), 2) for v in (err.mean() - 1.96 * err.std(), err.mean() + 1.96 * err.std())])",
+       "lang": "python",
+       "output": "R = 0.5 -> teaching estimate 97.5 %\nR = 0.6 -> teaching estimate 95.0 %\nR = 0.8 -> teaching estimate 90.0 %\nR = 1.0 -> teaching estimate 85.0 %\nbias: 0.46 | limits of agreement: [-1.47, 2.4]"
+      }
+     ],
+     "example": "A pulse sensor works well on a pale wrist and badly on others, because it was only tested on a few people with similar skin.",
+     "resources": [
+      {
+       "id": "neurokit",
+       "use": "See photoplethysmography tools"
+      },
+      {
+       "id": "ocw-circuits",
+       "use": "Review sensor circuits"
+      },
+      {
+       "id": "openstax-physics",
+       "use": "Review light and absorption"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-2-1-e1",
+       "task": "Plan a calibration test of a temperature sensor with five reference points and a table of error.",
+       "check": "You state the acceptance limit."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Sensors",
+      "Calibration"
+     ],
+     "assessment": [
+      {
+       "id": "bme-2-1-q1",
+       "kind": "number",
+       "prompt": "R 0.6 on the teaching line 110 minus 25 R gives what value?",
+       "answer": 95,
+       "tolerance": 0,
+       "why": "Apply the line. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "bme-2-1-q2",
+       "kind": "choice",
+       "prompt": "What does a bias of 0.5 mean?",
+       "options": [
+        "The sensor reads 0.5 too high on average",
+        "It is perfect in most cases under normal conditions",
+        "It is random noise only"
+       ],
+       "answer": 0,
+       "why": "Bias is a mean error."
+      },
+      {
+       "id": "bme-2-1-q3",
+       "kind": "choice",
+       "prompt": "Should this teaching line be used for health decisions?",
+       "options": [
+        "Yes",
+        "No",
+        "Only at night"
+       ],
+       "answer": 1,
+       "why": "It is not calibrated."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Biomechanics and joint forces.",
+     "replaces": [
+      "biomedical-engineering-m3"
+     ]
+    },
+    {
+     "id": "bme-2-biomechanics-forces",
+     "title": "Biomechanics and joint forces",
+     "why": "Muscles act close to joints with short lever arms, so forces in muscles and joints are much larger than the load.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-2-sensor-prototyping"
+     ],
+     "objectives": [
+      "Apply a moment balance",
+      "Compute a muscle and joint force",
+      "Explain why lifting technique matters"
+     ],
+     "topics": [
+      "Moment",
+      "Lever arm",
+      "Joint reaction force"
+     ],
+     "terms": [
+      {
+       "term": "Moment",
+       "meaning": "A force times its distance from a pivot."
+      },
+      {
+       "term": "Lever arm",
+       "meaning": "The distance from the pivot to the line of the force."
+      },
+      {
+       "term": "Joint reaction force",
+       "meaning": "The force that the joint carries to keep the body in balance."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A moment balance says that the sum of moments about a joint is zero. When an arm holds a load, the biceps acts about 4 centimetres from the elbow while the load acts about 35 centimetres away, so the muscle force is about nine times the load. The joint reaction force then follows from the force balance. Ignoring the weight of the forearm is a simplification, and the same thinking applies to the back and the knee, which is why technique and design of tools matter."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the muscle and joint force at the elbow. Change the values in the biomechanics and joint forces sample and run it again to see how the result moves."
+       ],
+       "code": "m_load, g = 5.0, 9.81; W = m_load * g\nd_load, d_muscle = 0.35, 0.04\nF_muscle = W * d_load / d_muscle; F_joint = F_muscle - W\nprint(\"load weight:\", round(W, 1), \"N | muscle force:\", round(F_muscle), \"N | joint reaction:\", round(F_joint), \"N | ratio muscle to load:\", round(F_muscle / W, 1))\nfor d in (0.35, 0.20, 0.10): print(\"load at\", d, \"m -> muscle force\", round(W * d / d_muscle), \"N\")",
+       "lang": "python",
+       "output": "load weight: 49.1 N | muscle force: 429 N | joint reaction: 380 N | ratio muscle to load: 8.8\nload at 0.35 m -> muscle force 429 N\nload at 0.2 m -> muscle force 245 N\nload at 0.1 m -> muscle force 123 N"
+      }
+     ],
+     "example": "A back strain happens when a worker lifts a box at arm length, since the force in the spine is many times the weight of the box.",
+     "resources": [
+      {
+       "id": "ocw-classical-mechanics",
+       "use": "Review forces and moments"
+      },
+      {
+       "id": "ocw-mechanics-materials",
+       "use": "Study stress in bones and implants"
+      },
+      {
+       "id": "openstax-physics",
+       "use": "Review statics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-2-2-e1",
+       "task": "Compute the effect of holding the load close to the body at 0.10 m and say what that means for a handle design.",
+       "check": "You give both forces."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Moment balance",
+      "Joint forces"
+     ],
+     "assessment": [
+      {
+       "id": "bme-2-2-q1",
+       "kind": "number",
+       "prompt": "A load of 49.05 N at 0.35 m and a muscle at 0.04 m needs how many N of muscle force (round)?",
+       "answer": 429,
+       "tolerance": 1,
+       "why": "Moments balance."
+      },
+      {
+       "id": "bme-2-2-q2",
+       "kind": "number",
+       "prompt": "The muscle force is how many times the load (2 decimals)?",
+       "answer": 8.75,
+       "tolerance": 0.01,
+       "why": "Ratio of lever arms."
+      },
+      {
+       "id": "bme-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why is holding a load close to the body easier?",
+       "options": [
+        "The load lever arm is shorter",
+        "The load is lighter in most cases",
+        "The muscle is longer"
+       ],
+       "answer": 0,
+       "why": "The moment of the load is smaller."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Fluid flow in blood vessels."
+    },
+    {
+     "id": "bme-2-blood-flow-vessels",
+     "title": "Fluid flow in blood vessels",
+     "why": "Poiseuille law shows why a small narrowing of a vessel cuts the flow so strongly.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-2-biomechanics-forces"
+     ],
+     "objectives": [
+      "Apply Poiseuille law",
+      "Compute the effect of a narrowing",
+      "Describe the limits of the model"
+     ],
+     "topics": [
+      "Viscosity",
+      "Poiseuille law",
+      "Stenosis"
+     ],
+     "terms": [
+      {
+       "term": "Viscosity",
+       "meaning": "A measure of how much a fluid resists flowing."
+      },
+      {
+       "term": "Poiseuille law",
+       "meaning": "A relation for steady laminar flow in a long, round pipe."
+      },
+      {
+       "term": "Stenosis",
+       "meaning": "A narrowing of a vessel."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In a long round pipe with smooth, steady flow, the flow rate is pi times the pressure difference times the radius to the fourth power over eight times the viscosity times the length. Because of the fourth power, halving the radius cuts the flow to a sixteenth at the same pressure difference. Real blood is not a simple fluid, vessels are elastic and the flow pulses, so the law is a first estimate that shows the trend."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes flows and the effect of a narrowing. Change the values in the fluid flow in blood vessels sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ndef Q(dP, r, L, mu=3.5e-3): return math.pi * dP * r ** 4 / (8 * mu * L)\nbase = Q(100, 2e-3, 0.1); print(\"flow:\", round(base * 6e7, 1), \"mL/min\")\nfor frac in (1.0, 0.8, 0.5): print(\"radius x\", frac, \"-> flow x\", round(Q(100, 2e-3 * frac, 0.1) / base, 3))\nprint(\"pressure needed to keep the flow with half the radius:\", 100 * 16, \"(same units)\")",
+       "lang": "python",
+       "output": "flow: 107.7 mL/min\nradius x 1.0 -> flow x 1.0\nradius x 0.8 -> flow x 0.41\nradius x 0.5 -> flow x 0.062\npressure needed to keep the flow with half the radius: 1600 (same units)"
+      }
+     ],
+     "example": "A small plaque narrows an artery by 30 percent in radius and the flow falls by more than half at the same pressure.",
+     "resources": [
+      {
+       "id": "ocw-mechanics-materials",
+       "use": "See vessel wall mechanics"
+      },
+      {
+       "id": "openstax-anatomy",
+       "use": "See the vessels and the heart"
+      },
+      {
+       "id": "learncheme",
+       "use": "See fluid flow lessons"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-2-3-e1",
+       "task": "Compute the pressure rise that the heart would need to keep the same flow through a vessel narrowed to 70 percent of the radius.",
+       "check": "You give the ratio."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Poiseuille law",
+      "Stenosis"
+     ],
+     "assessment": [
+      {
+       "id": "bme-2-3-q1",
+       "kind": "number",
+       "prompt": "Halving the radius changes the flow by what factor?",
+       "answer": 0.0625,
+       "tolerance": 0.0001,
+       "why": "Radius to the fourth power."
+      },
+      {
+       "id": "bme-2-3-q2",
+       "kind": "number",
+       "prompt": "Narrowing to 80 percent radius gives what flow ratio (3 decimals)?",
+       "answer": 0.41,
+       "tolerance": 0.001,
+       "why": "Use the fourth power."
+      },
+      {
+       "id": "bme-2-3-q3",
+       "kind": "choice",
+       "prompt": "Which model assumption does Poiseuille law make?",
+       "options": [
+        "Turbulent flow in most cases under normal conditions",
+        "No friction at all",
+        "Steady laminar flow in a long round pipe"
+       ],
+       "answer": 2,
+       "why": "It is a simple pipe model."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Medical imaging principles."
+    }
+   ],
+   "projects": [
+    {
+     "id": "bme-p2-synthetic-ecg-pipeline",
+     "title": "A synthetic ECG pipeline with filters, detection and error analysis",
+     "hours": 12,
+     "problem": "Build a Python pipeline that generates a synthetic ECG with known heart rate, adds baseline drift, mains hum and noise, filters it, detects R peaks, estimates heart rate and its variability and compares the result with the known values for different noise levels, with automated tests. This is a teaching exercise and not a medical device.",
+     "useCase": "It practises signals, filters and honest error reporting.",
+     "skills": [
+      "Signal processing",
+      "Testing",
+      "Error analysis"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "bme-2-blood-flow-vessels"
+     ],
+     "steps": [
+      {
+       "title": "Write the generator",
+       "detail": "Beats, noise sources and a known rate with a fixed random seed."
+      },
+      {
+       "title": "Build the filter chain",
+       "detail": "Band-pass and notch with documented cut-off values."
+      },
+      {
+       "title": "Detect the beats",
+       "detail": "Peak detection with thresholds and a refractory period."
+      },
+      {
+       "title": "Compute the outputs",
+       "detail": "Heart rate and the interval spread with units."
+      },
+      {
+       "title": "Test across noise levels",
+       "detail": "Error of the rate for low, medium and high noise and a missed beat count."
+      },
+      {
+       "title": "Write the limits",
+       "detail": "What the pipeline cannot do and why it is not a medical device."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The test results",
+      "The limits note"
+     ],
+     "expected": "The pipeline recovers the rate within a stated error for the tested noise levels, and the report states where it fails.",
+     "rubric": [
+      {
+       "criterion": "Pipeline works",
+       "weight": 25,
+       "full": "Tests pass."
+      },
+      {
+       "criterion": "Errors are measured",
+       "weight": 25,
+       "full": "Table."
+      },
+      {
+       "criterion": "Reproducible",
+       "weight": 25,
+       "full": "Seed and settings."
+      },
+      {
+       "criterion": "Limits are honest",
+       "weight": 25,
+       "full": "Not a device."
+      }
+     ],
+     "mistakes": [
+      "Testing on one noise level",
+      "Overclaiming accuracy"
+     ],
+     "extensions": [
+      "Add a motion artefact"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain how you know the detector is right."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can describe medical imaging and process images, and choose biomaterials.",
+   "modules": [
+    {
+     "id": "bme-3-imaging-principles",
+     "title": "Medical imaging principles",
+     "why": "X-ray, CT, ultrasound and MRI use different physics, and each has its strengths and risks.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-2-blood-flow-vessels"
+     ],
+     "objectives": [
+      "Apply attenuation to X-ray images",
+      "Compute ultrasound depth and resolution",
+      "Compare the four modalities"
+     ],
+     "topics": [
+      "Attenuation",
+      "Ionising radiation",
+      "Echo"
+     ],
+     "terms": [
+      {
+       "term": "Attenuation",
+       "meaning": "The reduction of a beam as it passes through material."
+      },
+      {
+       "term": "Ionising radiation",
+       "meaning": "Radiation with enough energy to damage tissue, used in X-ray and CT."
+      },
+      {
+       "term": "Echo",
+       "meaning": "A reflected sound pulse used by ultrasound."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "X-rays are absorbed more by bone than by soft tissue, and the intensity falls exponentially with thickness according to the attenuation coefficient. CT builds slices from many angles. Ultrasound sends sound pulses and measures the echo time, and the depth is half the speed of sound times the time. MRI uses strong magnetic fields and radio waves, with no ionising radiation but with its own safety rules for metal. Radiation doses are kept as low as reasonably achievable. The values below are illustrative."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes attenuation and ultrasound depth. Change the values in the medical imaging principles sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nfor name, mu in ((\"soft tissue\", 0.2), (\"bone\", 0.5)): print(f\"{name:12} transmission through 5 cm: {math.exp(-mu * 5) * 100:5.1f} %\")\nc, t, f = 1540.0, 65e-6, 5e6\nprint(\"echo depth:\", round(c * t / 2 * 100, 2), \"cm | wavelength at 5 MHz:\", round(c / f * 1000, 3), \"mm (about the best resolution)\")\nprint(\"MRI: no ionising radiation, but metal implants and loose objects need screening\")",
+       "lang": "python",
+       "output": "soft tissue  transmission through 5 cm:  36.8 %\nbone         transmission through 5 cm:   8.2 %\necho depth: 5.0 cm | wavelength at 5 MHz: 0.308 mm (about the best resolution)\nMRI: no ionising radiation, but metal implants and loose objects need screening"
+      }
+     ],
+     "example": "A phantom image shows a bright patch at the edge, because the beam passed through less material there.",
+     "resources": [
+      {
+       "id": "slicer",
+       "use": "Explore medical images in a free viewer"
+      },
+      {
+       "id": "pydicom",
+       "use": "Read the image file format"
+      },
+      {
+       "id": "openstax-physics",
+       "use": "Review waves and radiation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-3-1-e1",
+       "task": "Compute the transmission through 3 cm of bone and 3 cm of soft tissue and explain the contrast.",
+       "check": "You give both values."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Imaging physics",
+      "Attenuation"
+     ],
+     "assessment": [
+      {
+       "id": "bme-3-1-q1",
+       "kind": "number",
+       "prompt": "A coefficient of 0.2 per cm over 5 cm leaves what share of the beam (3 decimals)?",
+       "answer": 0.368,
+       "tolerance": 0.001,
+       "why": "Exponential of minus mu x."
+      },
+      {
+       "id": "bme-3-1-q2",
+       "kind": "number",
+       "prompt": "A round trip of 65 microseconds at 1540 m/s gives a depth of how many cm (2 decimals)?",
+       "answer": 5,
+       "tolerance": 0.01,
+       "why": "Half the path. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "bme-3-1-q3",
+       "kind": "choice",
+       "prompt": "Which modality uses no ionising radiation?",
+       "options": [
+        "X-ray and CT in most cases",
+        "All of them",
+        "Ultrasound and MRI"
+       ],
+       "answer": 2,
+       "why": "They use sound and magnetic fields."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Image processing for medical images."
+    },
+    {
+     "id": "bme-3-image-processing",
+     "title": "Image processing for medical images",
+     "why": "A few basic operations — smoothing, thresholding and measuring regions — support most image analysis.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-3-imaging-principles"
+     ],
+     "objectives": [
+      "Smooth and threshold an image",
+      "Measure the area of a region",
+      "Check the result against a known truth"
+     ],
+     "topics": [
+      "Threshold",
+      "Convolution",
+      "Segmentation"
+     ],
+     "terms": [
+      {
+       "term": "Threshold",
+       "meaning": "A value that separates object pixels from background pixels."
+      },
+      {
+       "term": "Convolution",
+       "meaning": "A sliding weighted sum used for smoothing and edge finding."
+      },
+      {
+       "term": "Segmentation",
+       "meaning": "Labelling the pixels that belong to an object."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Noise is reduced by smoothing with a small kernel, and an object is separated from the background by a threshold. The area of the region is the count of its pixels times the pixel area, so the pixel size must be known. Check every method on a synthetic image where the true size is known, then on real data with care and with permission. Never use a method that was tuned on a few images as a clinical tool without proper testing."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample segments a synthetic lesion and checks the area. Change the values in the image processing for medical images sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom scipy import ndimage as ndi\nrng = np.random.default_rng(6)\nyy, xx = np.mgrid[:128, :128]; truth = (yy - 64) ** 2 + (xx - 70) ** 2 < 15 ** 2\nimg = 0.3 + 0.5 * truth + rng.normal(0, 0.15, truth.shape)\nsm = ndi.gaussian_filter(img, 2); seg = sm > 0.55; lab, n = ndi.label(seg); size = ndi.sum(seg, lab, range(1, n + 1)); big = lab == (np.argmax(size) + 1)\npx = 0.5                                                          # mm per pixel\ndice = 2 * (big & truth).sum() / (big.sum() + truth.sum())\nprint(\"true area:\", round(truth.sum() * px * px, 1), \"mm2 | measured:\", round(big.sum() * px * px, 1), \"mm2 | overlap (Dice):\", round(float(dice), 3))",
+       "lang": "python",
+       "output": "true area: 174.2 mm2 | measured: 173.2 mm2 | overlap (Dice): 0.993"
+      }
+     ],
+     "example": "An algorithm measures a tumour-like region as too small because the threshold was tuned on a cleaner scanner.",
+     "resources": [
+      {
+       "id": "simpleitk",
+       "use": "Use a medical image toolkit"
+      },
+      {
+       "id": "monai",
+       "use": "See deep learning for medical images"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use image functions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-3-2-e1",
+       "task": "Change the noise level and report how the Dice score and area error change.",
+       "check": "You show three levels."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Segmentation",
+      "Image metrics"
+     ],
+     "assessment": [
+      {
+       "id": "bme-3-2-q1",
+       "kind": "number",
+       "prompt": "4,000 pixels at 0.5 mm per side are how many mm2?",
+       "answer": 1000,
+       "tolerance": 0,
+       "why": "Pixels times pixel area."
+      },
+      {
+       "id": "bme-3-2-q2",
+       "kind": "choice",
+       "prompt": "What does a Dice score of 1 mean?",
+       "options": [
+        "Perfect overlap",
+        "No overlap in most cases",
+        "Half overlap"
+       ],
+       "answer": 0,
+       "why": "The regions are identical."
+      },
+      {
+       "id": "bme-3-2-q3",
+       "kind": "choice",
+       "prompt": "Why check a method on a synthetic image first?",
+       "options": [
+        "It is faster to print",
+        "It is a patient image",
+        "The truth is known"
+       ],
+       "answer": 2,
+       "why": "You can measure the error."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Biomaterials and prosthetics."
+    },
+    {
+     "id": "bme-3-biomaterials-prosthetics",
+     "title": "Biomaterials and prosthetics",
+     "why": "Implants and prostheses must be strong, safe in the body and well matched to bone.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-3-image-processing"
+     ],
+     "objectives": [
+      "Describe requirements of biomaterials",
+      "Compute load sharing and stress shielding",
+      "Explain fatigue and wear"
+     ],
+     "topics": [
+      "Biocompatibility",
+      "Stress shielding",
+      "Fatigue"
+     ],
+     "terms": [
+      {
+       "term": "Biocompatibility",
+       "meaning": "The ability of a material to work in the body without harmful reaction."
+      },
+      {
+       "term": "Stress shielding",
+       "meaning": "Loss of bone because a stiff implant carries too much of the load."
+      },
+      {
+       "term": "Fatigue",
+       "meaning": "Failure of a material under repeated loading below its static strength."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A biomaterial must be non-toxic, resist corrosion in body fluids, carry the load and last for millions of cycles. When a stiff metal implant lies alongside bone, both strain equally, so the stiffer part carries more of the load, and the bone around may weaken, which is stress shielding. Polymers and composites with a modulus closer to bone reduce this but may wear. Prosthetic limbs add control and comfort questions to the structural ones, and every material must be approved for the use."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares load sharing for three materials. Change the values in the biomaterials and prosthetics sample and run it again to see how the result moves."
+       ],
+       "code": "E_bone = 17.0                                                    # GPa, illustrative\nfor name, E in ((\"titanium alloy\", 110.0), (\"cobalt chrome\", 210.0), (\"PEEK polymer\", 4.0)):\n    share = E / (E + E_bone); print(f\"{name:15} E {E:6.1f} GPa  load carried by the implant: {share * 100:5.1f} %  by bone: {(1 - share) * 100:5.1f} %  (equal areas, equal strain)\")\ncycles = 1.0e6 * 5; print(\"steps in 5 years at 1 million per year:\", cycles)",
+       "lang": "python",
+       "output": "titanium alloy  E  110.0 GPa  load carried by the implant:  86.6 %  by bone:  13.4 %  (equal areas, equal strain)\ncobalt chrome   E  210.0 GPa  load carried by the implant:  92.5 %  by bone:   7.5 %  (equal areas, equal strain)\nPEEK polymer    E    4.0 GPa  load carried by the implant:  19.0 %  by bone:  81.0 %  (equal areas, equal strain)\nsteps in 5 years at 1 million per year: 5000000.0"
+      }
+     ],
+     "example": "A stiff hip stem lasts mechanically, but the bone around it thins over ten years.",
+     "resources": [
+      {
+       "id": "ocw-mechanics-materials",
+       "use": "Study stress and strain"
+      },
+      {
+       "id": "ocw-solid-state-chemistry",
+       "use": "See materials structure"
+      },
+      {
+       "id": "ocw-cad",
+       "use": "See design for manufacture"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-3-3-e1",
+       "task": "Compute the load share if the implant area is half the bone area and discuss the effect on bone.",
+       "check": "You note the assumptions."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Biomaterials",
+      "Load sharing"
+     ],
+     "assessment": [
+      {
+       "id": "bme-3-3-q1",
+       "kind": "number",
+       "prompt": "An implant of 110 GPa next to bone of 17 GPa with equal areas carries what share (3 decimals)?",
+       "answer": 0.866,
+       "tolerance": 0.001,
+       "why": "Share by stiffness."
+      },
+      {
+       "id": "bme-3-3-q2",
+       "kind": "choice",
+       "prompt": "What is stress shielding?",
+       "options": [
+        "A type of X-ray",
+        "A coating in most cases under normal conditions for typical data",
+        "Bone weakens because the implant carries the load"
+       ],
+       "answer": 2,
+       "why": "Bone needs load to stay strong."
+      },
+      {
+       "id": "bme-3-3-q3",
+       "kind": "choice",
+       "prompt": "What kind of failure comes from repeated loads below the static strength?",
+       "options": [
+        "Melting",
+        "Rust only",
+        "Fatigue"
+       ],
+       "answer": 2,
+       "why": "Cycles cause cracks."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Diagnostic test statistics."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "advanced",
+   "goal": "You can judge diagnostic tests, trials and machine learning with care.",
+   "modules": [
+    {
+     "id": "bme-4-diagnostic-statistics",
+     "title": "Diagnostic test statistics",
+     "why": "Sensitivity, specificity and predictive value say how good a test is, and the prevalence changes the meaning of a positive result.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-3-biomaterials-prosthetics"
+     ],
+     "objectives": [
+      "Compute sensitivity and specificity from counts",
+      "Compute predictive values at a given prevalence",
+      "Read an ROC curve"
+     ],
+     "topics": [
+      "Sensitivity",
+      "Specificity",
+      "Positive predictive value"
+     ],
+     "terms": [
+      {
+       "term": "Sensitivity",
+       "meaning": "The share of people with the condition that the test finds."
+      },
+      {
+       "term": "Specificity",
+       "meaning": "The share of people without the condition that the test clears."
+      },
+      {
+       "term": "Positive predictive value",
+       "meaning": "The share of positive results that are true."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "From a table of true and false results, sensitivity is true positives over all with the condition, and specificity is true negatives over all without it. The positive predictive value depends strongly on how common the condition is: a test with 95 percent sensitivity and 90 percent specificity gives mostly false alarms when only 1 percent of people have the condition. An ROC curve shows how the two rates trade as a threshold moves. This is statistics practice with invented numbers and not medical advice."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the values and the effect of prevalence. Change the values in the diagnostic test statistics sample and run it again to see how the result moves."
+       ],
+       "code": "tp, fn, fp, tn = 95, 5, 90, 810\nsens = tp / (tp + fn); spec = tn / (tn + fp); print(\"sensitivity:\", round(sens, 3), \"| specificity:\", round(spec, 3))\nfor prev in (0.01, 0.10, 0.30):\n    ppv = sens * prev / (sens * prev + (1 - spec) * (1 - prev)); print(f\"prevalence {prev:4.0%}: positive predictive value {ppv:.3f}\")",
+       "lang": "python",
+       "output": "sensitivity: 0.95 | specificity: 0.9\nprevalence   1%: positive predictive value 0.088\nprevalence  10%: positive predictive value 0.514\nprevalence  30%: positive predictive value 0.803"
+      }
+     ],
+     "example": "A screening test with high accuracy produces mostly false alarms in a healthy population, and the clinic is overwhelmed.",
+     "resources": [
+      {
+       "id": "openstax-statistics",
+       "use": "Review probability"
+      },
+      {
+       "id": "openintro-stats",
+       "use": "Study inference with data"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use statistical functions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-4-1-e1",
+       "task": "Compute the number of false alarms per 1,000 people for a test with the same quality at 1 percent prevalence.",
+       "check": "You give true and false positives."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Diagnostic metrics",
+      "Bayes rule"
+     ],
+     "assessment": [
+      {
+       "id": "bme-4-1-q1",
+       "kind": "number",
+       "prompt": "Sensitivity 0.95, specificity 0.90 and prevalence 1 percent give a PPV of how much (3 decimals)?",
+       "answer": 0.088,
+       "tolerance": 0.001,
+       "why": "Use Bayes rule. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "bme-4-1-q2",
+       "kind": "number",
+       "prompt": "95 true positives and 5 false negatives give a sensitivity of how much?",
+       "answer": 0.95,
+       "tolerance": 0.001,
+       "why": "True positives over those with the condition."
+      },
+      {
+       "id": "bme-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does a low prevalence do to the PPV?",
+       "options": [
+        "No change",
+        "Lowers it",
+        "Raises it"
+       ],
+       "answer": 1,
+       "why": "False positives outnumber true ones."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Clinical studies and sample size.",
+     "replaces": [
+      "biomedical-engineering-m4"
+     ]
+    },
+    {
+     "id": "bme-4-clinical-trials-sample-size",
+     "title": "Clinical studies and sample size",
+     "why": "A study must be designed so that a real effect can be seen and a false one is unlikely, and that needs the right number of participants.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-4-diagnostic-statistics"
+     ],
+     "objectives": [
+      "Describe randomised and controlled studies",
+      "Compute a sample size",
+      "Explain consent and ethics review"
+     ],
+     "topics": [
+      "Randomisation",
+      "Power",
+      "Informed consent"
+     ],
+     "terms": [
+      {
+       "term": "Randomisation",
+       "meaning": "Allocating participants to groups by chance."
+      },
+      {
+       "term": "Power",
+       "meaning": "The probability of finding an effect that really exists."
+      },
+      {
+       "term": "Informed consent",
+       "meaning": "Agreement given by a person who understands the study and its risks."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In a randomised controlled study participants are assigned by chance to groups, which spreads unknown differences evenly. The sample size per group for comparing two means depends on the size of the difference you want to see, the spread of the data, the error rate and the power. A study without enough people may miss a real effect. All studies on people need ethics review and informed consent. Your own projects in this path use synthetic data only."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a sample size and simulates the power. Change the values in the clinical studies and sample size sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom scipy.stats import norm, ttest_ind\nsd, delta, alpha, power = 10.0, 5.0, 0.05, 0.80\nn = 2 * (norm.ppf(1 - alpha / 2) + norm.ppf(power)) ** 2 * sd ** 2 / delta ** 2; print(\"sample size per group:\", int(np.ceil(n)))\nrng = np.random.default_rng(8)\nfor N in (20, 63, 120):\n    hits = sum(ttest_ind(rng.normal(0, sd, N), rng.normal(delta, sd, N)).pvalue < alpha for _ in range(2000)); print(f\"N = {N:3}: simulated power {hits / 2000:.2f}\")",
+       "lang": "python",
+       "output": "sample size per group: 63\nN =  20: simulated power 0.36\nN =  63: simulated power 0.79\nN = 120: simulated power 0.97"
+      }
+     ],
+     "example": "A small study finds no effect and the product is dropped, though a larger study would have shown a real benefit.",
+     "resources": [
+      {
+       "id": "openintro-stats",
+       "use": "Study inference and design"
+      },
+      {
+       "id": "openstax-statistics",
+       "use": "Review tests and intervals"
+      },
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write clear study reports"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-4-2-e1",
+       "task": "Compute the sample size if the difference you care about is halved and explain the consequence for cost.",
+       "check": "You give both sizes."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Study design",
+      "Sample size"
+     ],
+     "assessment": [
+      {
+       "id": "bme-4-2-q1",
+       "kind": "number",
+       "prompt": "A spread of 10 and a difference of 5 at 5 percent and 80 percent power need about how many per group?",
+       "answer": 63,
+       "tolerance": 1,
+       "why": "Use the sample size formula."
+      },
+      {
+       "id": "bme-4-2-q2",
+       "kind": "choice",
+       "prompt": "What does randomisation do?",
+       "options": [
+        "Hides the results",
+        "Spreads unknown differences evenly between groups",
+        "Makes the study shorter in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Chance allocation reduces bias."
+      },
+      {
+       "id": "bme-4-2-q3",
+       "kind": "choice",
+       "prompt": "Who must approve a study with people?",
+       "options": [
+        "A website",
+        "An ethics review body",
+        "The author only in most cases"
+       ],
+       "answer": 1,
+       "why": "People must be protected."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Machine learning for health data with care."
+    },
+    {
+     "id": "bme-4-machine-learning-care",
+     "title": "Machine learning for health data with care",
+     "why": "Models on health data can look excellent and fail in use, so the way you split and test the data decides whether you can trust a result.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-4-clinical-trials-sample-size"
+     ],
+     "objectives": [
+      "Explain data leakage between patients",
+      "Compare a random split with a patient-level split",
+      "List the questions to ask before trusting a model"
+     ],
+     "topics": [
+      "Leakage",
+      "Group split",
+      "Generalisation"
+     ],
+     "terms": [
+      {
+       "term": "Leakage",
+       "meaning": "Information from the test data that leaks into the training and inflates the result."
+      },
+      {
+       "term": "Group split",
+       "meaning": "A split that keeps all data of one person in the same set."
+      },
+      {
+       "term": "Generalisation",
+       "meaning": "Performance on new people, sites and devices."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Health data often has many samples from each person. If a random split puts samples of the same person in both training and test sets, the model can learn to recognise the person and the score looks much better than it will be on a new person. A group split keeps each person in one set only. Also check performance across groups, devices and sites, report uncertainty and keep a human in the loop. Real patient data needs consent, approval and secure handling, so this lesson uses synthetic data."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares a random split with a group split on synthetic data. Change the values in the machine learning for health data with care sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.model_selection import KFold, GroupKFold, cross_val_score\nrng = np.random.default_rng(0)\nn_pat, per = 40, 25; pid = np.repeat(np.arange(n_pat), per)\noffset = rng.normal(0, 3, (n_pat, 5))[pid]; label_pat = rng.integers(0, 2, n_pat)[pid]            # a person-specific pattern, label is per patient\nX = offset + rng.normal(0, 1, (n_pat * per, 5)) + 0.2 * label_pat[:, None]; y = label_pat\nclf = RandomForestClassifier(60, random_state=0)\nrand = cross_val_score(clf, X, y, cv=KFold(5, shuffle=True, random_state=0)).mean(); grp = cross_val_score(clf, X, y, cv=GroupKFold(5), groups=pid).mean()\nprint(\"random split accuracy:\", round(float(rand), 3), \"| patient-level split accuracy:\", round(float(grp), 3))",
+       "lang": "python",
+       "output": "random split accuracy: 0.91 | patient-level split accuracy: 0.453"
+      }
+     ],
+     "example": "A team reports 98 percent accuracy and finds 62 percent on a new hospital, because the first test used samples of the same patients.",
+     "resources": [
+      {
+       "id": "monai",
+       "use": "See medical imaging pipelines"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use statistics tools"
+      },
+      {
+       "id": "biopython",
+       "use": "See bioinformatics tools"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-4-3-e1",
+       "task": "Repeat with different seeds and report the spread of both scores.",
+       "check": "You explain the gap."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Data leakage",
+      "Honest validation"
+     ],
+     "assessment": [
+      {
+       "id": "bme-4-3-q1",
+       "kind": "number",
+       "prompt": "40 patients with 25 samples each give how many samples?",
+       "answer": 1000,
+       "tolerance": 0,
+       "why": "Multiply. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "bme-4-3-q2",
+       "kind": "choice",
+       "prompt": "Why does a random split inflate the score?",
+       "options": [
+        "The model is smaller in most cases under normal conditions",
+        "The same person appears in training and test",
+        "The data is clean"
+       ],
+       "answer": 1,
+       "why": "The model recognises the person."
+      },
+      {
+       "id": "bme-4-3-q3",
+       "kind": "choice",
+       "prompt": "Should a model with a good test score be used on patients at once?",
+       "options": [
+        "Only on Sundays",
+        "No, it needs proper validation and approval",
+        "Yes in most cases under normal conditions for typical data"
+       ],
+       "answer": 1,
+       "why": "Evidence and regulation are needed."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Medical device development and risk management."
+    }
+   ],
+   "projects": [
+    {
+     "id": "bme-p4-diagnostic-evaluation",
+     "title": "An honest evaluation of a diagnostic model on synthetic data",
+     "hours": 12,
+     "problem": "Generate synthetic patient-level data, train a simple model, evaluate it with a patient-level split, compute sensitivity, specificity, predictive values at three prevalences and a confidence interval, compare with a leaky random split, and write a report that states what the result does and does not show.",
+     "useCase": "It practises the habits that protect people from over-confident health models.",
+     "skills": [
+      "Statistics",
+      "Validation",
+      "Reporting"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "bme-4-machine-learning-care"
+     ],
+     "steps": [
+      {
+       "title": "Generate the data",
+       "detail": "Patients, repeated samples, a known effect and a fixed seed."
+      },
+      {
+       "title": "Split correctly",
+       "detail": "A patient-level split and a leaky split for comparison."
+      },
+      {
+       "title": "Train and evaluate",
+       "detail": "A simple model with sensitivity, specificity and an ROC curve."
+      },
+      {
+       "title": "Add prevalence effects",
+       "detail": "Predictive values for three prevalences with a table."
+      },
+      {
+       "title": "Quantify uncertainty",
+       "detail": "Confidence intervals by resampling patients."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Findings, the leaky result, limits and why this is not a medical device."
+      }
+     ],
+     "deliverables": [
+      "The notebook",
+      "The tables and plots",
+      "The report"
+     ],
+     "expected": "The leaky and correct results are both shown, the intervals are reported and the limits are stated clearly.",
+     "rubric": [
+      {
+       "criterion": "Split is correct",
+       "weight": 25,
+       "full": "By patient."
+      },
+      {
+       "criterion": "Metrics are right",
+       "weight": 25,
+       "full": "Hand checks."
+      },
+      {
+       "criterion": "Uncertainty shown",
+       "weight": 25,
+       "full": "Intervals."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Limits."
+      }
+     ],
+     "mistakes": [
+      "Leaky split",
+      "Accuracy only"
+     ],
+     "extensions": [
+      "Add subgroup analysis"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the notebook and the report.",
+     "interview": "Explain why a random split can mislead."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can plan a device with risk, usability, regulation and privacy in mind.",
+   "modules": [
+    {
+     "id": "bme-5-device-development-risk",
+     "title": "Medical device development and risk management",
+     "why": "A device is developed in controlled steps, and risk is identified, reduced and recorded from the first idea.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-4-machine-learning-care"
+     ],
+     "objectives": [
+      "Describe design controls and the V model",
+      "Build a risk table",
+      "Tell verification from validation"
+     ],
+     "topics": [
+      "Design controls",
+      "Verification",
+      "Validation"
+     ],
+     "terms": [
+      {
+       "term": "Design controls",
+       "meaning": "Planned and documented steps from needs to a verified design."
+      },
+      {
+       "term": "Verification",
+       "meaning": "Checking that the design meets its specified requirements."
+      },
+      {
+       "term": "Validation",
+       "meaning": "Checking that the device meets the needs of users in real use."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Development starts from user needs, which become requirements, a design, and tests that trace back to each requirement. Verification asks whether you built the device right, and validation asks whether you built the right device for real users. Risk management lists hazards, estimates severity and probability, adds controls, and checks the remaining risk. Records are part of the product, because a regulator or auditor may ask to see them. The rules differ by country, so ask the regulator or a specialist."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores a small risk table before and after controls. Change the values in the medical device development and risk management sample and run it again to see how the result moves."
+       ],
+       "code": "risks = [(\"sensor reads too high\", 4, 3, 4, 1), (\"battery overheats\", 5, 2, 5, 1), (\"alarm not heard\", 4, 3, 3, 2), (\"wrong patient data shown\", 5, 2, 5, 1)]   # severity, probability, severity after, probability after\nprint(f\"{'hazard':28} before  after\")\nfor h, s, p, s2, p2 in risks: print(f\"{h:28} {s * p:6}  {s2 * p2:5}\")\nprint(\"highest remaining risk:\", max(s2 * p2 for *_, s2, p2 in risks))",
+       "lang": "python",
+       "output": "hazard                       before  after\nsensor reads too high            12      4\nbattery overheats                10      5\nalarm not heard                  12      6\nwrong patient data shown         10      5\nhighest remaining risk: 6"
+      }
+     ],
+     "example": "A device passes every test against its specification, and nurses misread its display, because usability was never validated.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write clear requirements and records"
+      },
+      {
+       "id": "fe-other-spec",
+       "use": "See the topics of the engineering exam"
+      },
+      {
+       "id": "ocw-cad",
+       "use": "See design for manufacture"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-5-1-e1",
+       "task": "Write the hazards, controls and residual risk of an imagined wearable heart rate monitor with at least six rows.",
+       "check": "You trace each control to a test."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "skills": [
+      "Design controls",
+      "Risk management"
+     ],
+     "assessment": [
+      {
+       "id": "bme-5-1-q1",
+       "kind": "number",
+       "prompt": "Severity 4 and probability 3 give what score?",
+       "answer": 12,
+       "tolerance": 0,
+       "why": "Multiply. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "bme-5-1-q2",
+       "kind": "choice",
+       "prompt": "What does verification ask?",
+       "options": [
+        "Did we build the device right",
+        "Did we choose the right name in most cases",
+        "Is the box blue"
+       ],
+       "answer": 0,
+       "why": "It checks against the requirements."
+      },
+      {
+       "id": "bme-5-1-q3",
+       "kind": "choice",
+       "prompt": "What does validation ask?",
+       "options": [
+        "Is the cost low",
+        "Is the code long in most cases",
+        "Does it meet real user needs"
+       ],
+       "answer": 2,
+       "why": "It checks use in the real setting."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Usability, regulation and data privacy."
+    },
+    {
+     "id": "bme-5-usability-regulation-privacy",
+     "title": "Usability, regulation and data privacy",
+     "why": "A safe device is usable, follows the law and protects personal data.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-5-device-development-risk"
+     ],
+     "objectives": [
+      "Plan a usability test",
+      "Describe the role of regulators and standards",
+      "Pseudonymise data and check basic anonymity"
+     ],
+     "topics": [
+      "Usability",
+      "Pseudonymisation",
+      "k-anonymity"
+     ],
+     "terms": [
+      {
+       "term": "Usability",
+       "meaning": "How well users can complete tasks safely with a device."
+      },
+      {
+       "term": "Pseudonymisation",
+       "meaning": "Replacing direct identifiers with a code so that the person is not named."
+      },
+      {
+       "term": "k-anonymity",
+       "meaning": "A property in which each combination of identifying details appears at least k times."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A usability test watches representative users perform key tasks and records errors and confusion, since use errors cause many incidents. Regulators set the rules for placing a device on the market, standards describe accepted methods, and the rules differ by country and by risk class. Health data is personal data in a special category, and law and practice require a purpose, limited access, security and often removal of identifiers. A simple check of k-anonymity shows how easily people could be recognised from age and area."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample pseudonymises identifiers and checks k-anonymity. Change the values in the usability, regulation and data privacy sample and run it again to see how the result moves."
+       ],
+       "code": "import hmac, hashlib, os, collections\nkey = os.urandom(16)                                                       # in a real project the key is kept secret and apart from the data\npid = lambda name: hmac.new(key, name.encode(), hashlib.sha256).hexdigest()[:10]\nrows = [(\"A. Khan\", 34, \"54000\"), (\"B. Ali\", 36, \"54000\"), (\"C. Shah\", 35, \"54000\"), (\"D. Raza\", 71, \"54800\")]\nsafe = [(pid(n), a // 10 * 10, z[:3]) for n, a, z in rows]\ngroups = collections.Counter((a, z) for _, a, z in safe); print(safe)\nprint(\"smallest group size k:\", min(groups.values()), \"->\", \"a person in a group of 1 can be singled out\" if min(groups.values()) < 2 else \"ok at k >= 2\")",
+       "lang": "python",
+       "output": "[('fa0c86347d', 30, '540'), ('254f0cf1ef', 30, '540'), ('9487d4b40c', 30, '540'), ('a882f06758', 70, '548')]\nsmallest group size k: 1 -> a person in a group of 1 can be singled out"
+      }
+     ],
+     "example": "A research file with only a birth date and a post code is enough to name a person, because the combination is unique.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write clear user instructions"
+      },
+      {
+       "id": "openintro-stats",
+       "use": "Analyse usability data"
+      },
+      {
+       "id": "nptel-courses",
+       "use": "Find courses on medical technology management"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-5-2-e1",
+       "task": "Plan a usability test with five tasks, five participants and the data you record, and say how you protect their identity.",
+       "check": "You list the errors you look for."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Usability testing",
+      "Data privacy"
+     ],
+     "assessment": [
+      {
+       "id": "bme-5-2-q1",
+       "kind": "number",
+       "prompt": "A group of 3 people with the same age band and area gives what k?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Smallest group size."
+      },
+      {
+       "id": "bme-5-2-q2",
+       "kind": "choice",
+       "prompt": "Who sets rules for placing a device on the market?",
+       "options": [
+        "A shop",
+        "The regulator of the country",
+        "The author of a blog in most cases"
+       ],
+       "answer": 1,
+       "why": "Rules differ by country."
+      },
+      {
+       "id": "bme-5-2-q3",
+       "kind": "choice",
+       "prompt": "Why remove direct identifiers?",
+       "options": [
+        "To make the file larger in most cases",
+        "To protect the privacy of the person",
+        "To speed up the code"
+       ],
+       "answer": 1,
+       "why": "Health data is sensitive."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The complete study and your career path."
+    },
+    {
+     "id": "bme-5-bme-career-capstone",
+     "title": "The complete study and your career path",
+     "why": "A complete study shows signals, evidence, risk and privacy in one place, and a portfolio shows it to others.",
+     "hours": 3,
+     "prerequisites": [
+      "bme-5-usability-regulation-privacy"
+     ],
+     "objectives": [
+      "Plan a complete device or data study",
+      "Check the claims against the evidence",
+      "Plan study and a portfolio"
+     ],
+     "topics": [
+      "Traceability",
+      "Claim",
+      "Portfolio"
+     ],
+     "terms": [
+      {
+       "term": "Traceability",
+       "meaning": "Links from each need to its requirement, design item, test and result."
+      },
+      {
+       "term": "Claim",
+       "meaning": "A statement that a device or method does something."
+      },
+      {
+       "term": "Portfolio",
+       "meaning": "A set of projects that show your skills."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A good study begins with the user need and states each claim narrowly, such as \"estimates the heart rate of a synthetic signal within 2 beats per minute at the tested noise levels\". Each claim needs a test and a result, and the report says plainly what is not shown. Traceability links a need to a requirement, a design item, a test and a result, and a simple table is enough for a portfolio project. For your career, publish tested projects, learn standards and quality methods and seek review from clinicians or regulatory specialists."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks that every requirement has a passing test. Change the values in the the complete study and your career path sample and run it again to see how the result moves."
+       ],
+       "code": "reqs = {\"R1\": \"heart rate error under 2 bpm at low noise\", \"R2\": \"detect at least 98 percent of beats at medium noise\", \"R3\": \"report a fault when the signal is flat\", \"R4\": \"no real patient data in the repository\"}\ntests = {\"R1\": \"pass\", \"R2\": \"pass\", \"R3\": \"fail\"}\nfor r, text in reqs.items(): print(r, \"|\", tests.get(r, \"NO TEST\"), \"|\", text)\nprint(\"all requirements verified:\", all(tests.get(r) == \"pass\" for r in reqs))",
+       "lang": "python",
+       "output": "R1 | pass | heart rate error under 2 bpm at low noise\nR2 | pass | detect at least 98 percent of beats at medium noise\nR3 | fail | report a fault when the signal is flat\nR4 | NO TEST | no real patient data in the repository\nall requirements verified: False"
+      }
+     ],
+     "example": "A team claims that a sensor is accurate, and a reviewer asks for the test, the conditions and the error, and none is written down.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise clear reports"
+      },
+      {
+       "id": "nptel-courses",
+       "use": "Find further courses"
+      },
+      {
+       "id": "ocw-biomolecular-kinetics",
+       "use": "See further biological systems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "bme-5-3-e1",
+       "task": "Write the narrow claims of your capstone and a traceability table with the test and result of each.",
+       "check": "You mark the gaps."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "skills": [
+      "Traceability",
+      "Portfolio"
+     ],
+     "assessment": [
+      {
+       "id": "bme-5-3-q1",
+       "kind": "number",
+       "prompt": "4 requirements with 2 passing tests leave how many not yet verified?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Subtract. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "bme-5-3-q2",
+       "kind": "choice",
+       "prompt": "What makes a claim narrow?",
+       "options": [
+        "It names the condition and the limit",
+        "It is short in most cases under normal conditions",
+        "It uses big words"
+       ],
+       "answer": 0,
+       "why": "It can be tested."
+      },
+      {
+       "id": "bme-5-3-q3",
+       "kind": "choice",
+       "prompt": "Who should review a health related design?",
+       "options": [
+        "Only the author",
+        "A clinician or a regulatory specialist",
+        "Nobody in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Independent expertise is needed."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "bme-p5-biomedical-capstone",
+     "title": "A device and data study with synthetic signals, risk file and privacy plan",
+     "hours": 12,
+     "problem": "Choose an imagined wearable that measures a synthetic biosignal. Build the signal pipeline, test it across noise levels, evaluate a simple classifier honestly with a patient-level split, write the risk table with controls, a usability test plan, a privacy plan with pseudonymisation and a traceability table, and say clearly what the study does not show. No real patient data and no medical claims.",
+     "useCase": "It is the capstone that joins signals, statistics, risk, usability and privacy.",
+     "skills": [
+      "Integration",
+      "Validation",
+      "Quality"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "bme-5-bme-career-capstone"
+     ],
+     "steps": [
+      {
+       "title": "Define the need and claims",
+       "detail": "Narrow, testable claims with conditions and limits."
+      },
+      {
+       "title": "Build and test the pipeline",
+       "detail": "Synthetic signals, filters and detection with error tables."
+      },
+      {
+       "title": "Evaluate honestly",
+       "detail": "A patient-level split, intervals and a leaky comparison."
+      },
+      {
+       "title": "Write the risk file",
+       "detail": "Hazards, severity, probability, controls and residual risk."
+      },
+      {
+       "title": "Plan use and data",
+       "detail": "A usability test plan and a privacy plan with pseudonymisation and k checks."
+      },
+      {
+       "title": "Report and trace",
+       "detail": "Traceability table, results and a clear list of what is not shown."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The risk and traceability tables",
+      "The report"
+     ],
+     "expected": "Every claim has a test, the risk file is complete, the privacy plan is concrete and the report is honest about limits.",
+     "rubric": [
+      {
+       "criterion": "Claims are tested",
+       "weight": 25,
+       "full": "Traceable."
+      },
+      {
+       "criterion": "Evaluation is honest",
+       "weight": 25,
+       "full": "Patient-level split."
+      },
+      {
+       "criterion": "Risk and privacy files",
+       "weight": 25,
+       "full": "Specific."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Limits listed."
+      }
+     ],
+     "mistakes": [
+      "Overclaiming",
+      "Using real patient data"
+     ],
+     "extensions": [
+      "Add a clinical reviewer comment section"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the report.",
+     "interview": "Explain the main thing your study does not show."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Biomedical engineer",
+   "stage": "entry",
+   "does": "Designs, tests and supports medical devices and systems. Reachable after the Advanced level.",
+   "skills": [
+    "Biosignals",
+    "Circuits",
+    "Python",
+    "Testing"
+   ],
+   "toolIds": [
+    "python",
+    "kicad"
+   ],
+   "interview": [
+    "How would you reduce mains noise in an ECG?",
+    "How do you check that a sensor is accurate?"
+   ]
+  },
+  {
+   "title": "Clinical systems engineer",
+   "stage": "middle",
+   "does": "Connects, maintains and manages technology in a hospital with attention to safety and data. Reachable after the Expert level.",
+   "skills": [
+    "Risk management",
+    "Data privacy",
+    "Interoperability",
+    "Communication"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you manage the risk of a software update on a device?",
+    "How do you protect patient data in a project?"
+   ]
+  },
+  {
+   "title": "Medical device R&D engineer",
+   "stage": "middle",
+   "does": "Develops new devices through design, verification and usability work. Reachable after the Expert level.",
+   "skills": [
+    "Design controls",
+    "Verification",
+    "Usability",
+    "Statistics"
+   ],
+   "toolIds": [
+    "python",
+    "git"
+   ],
+   "interview": [
+    "What is the difference between verification and validation?",
+    "How do you decide a sample size for a test?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Biomedical employers include device companies, hospitals, research labs, regulators and health data companies. They value engineers who document decisions, test carefully and understand that evidence beats opinion. A portfolio with a synthetic biosignal pipeline, a diagnostic evaluation with honest statistics and a risk file for an imagined device shows real skill. Rules for devices and data differ by country. Content here is written by an author, and no qualified engineer or clinician has reviewed it yet. Physiological values and limits are illustrative and are not medical advice.",
+  "entryRoutes": [
+   "Biomedical engineering degree",
+   "Electronics, mechanical or software degree with a medical add-on",
+   "Clinical engineering technician in a hospital",
+   "Quality, regulatory or test roles in a device company"
+  ],
+  "portfolio": [
+   "A synthetic ECG pipeline with filtering and heart rate detection, with tests",
+   "A diagnostic test evaluation with sensitivity, specificity and an honest limits section",
+   "A risk and usability file for an imagined device"
+  ],
+  "certifications": [
+   {
+    "name": "Fundamentals of Engineering (FE) exam",
+    "issuer": "NCEES",
+    "url": "https://ncees.org/exams/fe-exam/",
+    "note": "The first step to licensing in the USA. The page named a 110-question computer exam at 225 US dollars; check the current price."
+   },
+   {
+    "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+    "issuer": "The engineering council of the country",
+    "note": "National engineering registration. Named from general knowledge and not checked online; ask the engineering council of your country."
+   }
+  ]
+ },
+ "readiness": [
+  "I can describe the main body systems in engineering terms",
+  "I can explain electrical safety for patient contact",
+  "I can filter a synthetic ECG and find heart rate",
+  "I can compute amplifier gain and the effect of ADC resolution",
+  "I can compute a joint force from a moment balance",
+  "I can use Poiseuille law for blood vessel flow",
+  "I can compute sensitivity, specificity and predictive value",
+  "I can build a simple risk table for a device"
+ ],
+ "specializations": [
+  "Biosignals and sensors",
+  "Medical imaging",
+  "Biomechanics and biomaterials",
+  "Medical device quality and regulation"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 26
+ }
+}
