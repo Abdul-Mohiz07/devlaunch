@@ -137,6 +137,8 @@ export interface SoftwareTool {
   isCloudBased: boolean;
   maintained?: boolean;
   recipeVerified?: boolean;
+  /** 1 install and check by DevLaunch, 2 guided with manual steps, 3 download instructions only, 4 recommended, nothing to install. Windows runs of these recipes are NOT TESTED. */
+  installSupport?: 1 | 2 | 3 | 4;
   recipes: InstallationRecipe[];
 }
 

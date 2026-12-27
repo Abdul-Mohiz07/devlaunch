@@ -7,6 +7,7 @@ export const InstallerPage: React.FC = () => {
   const [tools, setTools] = useState<any[]>([]);
   const [selectedToolId, setSelectedToolId] = useState('');
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
 
   const refresh = async () => {
     const [jRes, tRes] = await Promise.all([api.getInstallJobs(), api.getTools()]);
@@ -32,7 +33,8 @@ export const InstallerPage: React.FC = () => {
 
   const handleQueue = async () => {
     if (!selectedToolId) return;
-    await api.queueInstall([selectedToolId]);
+    const r = await api.queueInstall([selectedToolId]);
+    setNotice([...r.skipped.map((x) => x.message), ...(r.addedForPrerequisites.length ? [`Also prepared ${r.addedForPrerequisites.join(', ')}, which it needs first.`] : [])].join(' '));
     await refresh();
   };
 
@@ -59,6 +61,8 @@ export const InstallerPage: React.FC = () => {
           Every installation uses reviewed recipes, previews the exact command, requires your explicit approval, and verifies via CLI.
         </p>
       </div>
+
+      {notice && <p role="status" className="text-sm text-amber-200">{notice}</p>}
 
       {/* Quick Queue */}
       <div className="p-4 rounded-xl bg-[#0b1120] border border-slate-800/90 flex flex-wrap items-center gap-3">

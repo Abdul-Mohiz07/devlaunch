@@ -206,7 +206,7 @@ export function App() {
       {section === 'updates' && (
         <UpdatesPage
           onQueueUpdate={async (toolId) => {
-            await api.queueInstall([toolId]);
+            await api.queueInstall([toolId], true);
             changeSection('installer');
           }}
         />

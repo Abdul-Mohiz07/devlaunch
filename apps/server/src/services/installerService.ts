@@ -101,6 +101,51 @@ export function listInstallationJobs(db: DatabaseSync): InstallationJob[] {
   }));
 }
 
+export type SkipReason = 'already_installed' | 'no_recipe' | 'unknown_tool';
+export interface InstallPlan {
+  jobs: InstallationJob[];
+  skipped: Array<{ toolId: string; reason: SkipReason; message: string }>;
+  /** Tools that were added because another tool needs them. They still wait for approval like the rest. */
+  addedForPrerequisites: string[];
+}
+
+/** Programs that must exist before another one can be installed with its recipe. */
+const PREREQUISITES: Record<string, string[]> = { jupyterlab: ['python'] };
+
+const SKIP_TEXT: Record<SkipReason, string> = {
+  already_installed: 'is already installed on this computer.',
+  no_recipe: 'has no reviewed installation recipe yet. Use the download page and the instructions.',
+  unknown_tool: 'is not a tool that DevLaunch knows.',
+};
+
+/**
+ * Decides what an install request really does, before anything is queued: it never queues a tool that is installed, or and it adds a missing prerequisite. Every job it creates still waits for the person's approval.
+ */
+export function planInstallations(db: DatabaseSync, tools: SoftwareTool[], toolIds: string[], options: { update?: boolean } = {}): InstallPlan {
+  const plan: InstallPlan = { jobs: [], skipped: [], addedForPrerequisites: [] };
+  const installed = (id: string) => Boolean((db.prepare('SELECT installed FROM installed_tool_status WHERE tool_id = ?').get(id) as { installed: number } | undefined)?.installed);
+  const skip = (toolId: string, reason: SkipReason) => plan.skipped.push({ toolId, reason, message: `${tools.find((t) => t.id === toolId)?.name ?? toolId} ${SKIP_TEXT[reason]}` });
+  const seen = new Set<string>();
+  const queue = (id: string, forPrerequisite: boolean) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const tool = tools.find((t) => t.id === id);
+    if (!tool) return skip(id, 'unknown_tool');
+    const recipe = tool.recipes.find((r) => r.os === 'windows');
+    if (installed(id) && !options.update) return forPrerequisite ? undefined : skip(id, 'already_installed');
+    if (!recipe) return skip(id, 'no_recipe');
+    for (const need of PREREQUISITES[id] ?? []) {
+      if (!installed(need) && !seen.has(need)) {
+        queue(need, true);
+        if (!plan.skipped.some((x) => x.toolId === need)) plan.addedForPrerequisites.push(need);
+      }
+    }
+    plan.jobs.push(queueInstallationJob(db, tool, recipe));
+  };
+  for (const id of toolIds) queue(id, false);
+  return plan;
+}
+
 export function queueInstallationJob(
   db: DatabaseSync,
   tool: SoftwareTool,

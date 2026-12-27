@@ -44,10 +44,18 @@ const COMPAT_LABELS: Record<string, string> = {
   incompatible: 'Incompatible',
 };
 
+const SUPPORT_TEXT: Record<number, string> = {
+  1: 'Installs and checks for you',
+  2: 'Guided install, some steps by hand',
+  3: 'Download and manual steps',
+  4: 'Runs in the browser, nothing to install',
+};
+
 export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryFieldId, onNavigate }) => {
   const [selectedFieldId, setSelectedFieldId] = useState(primaryFieldId || 'data-science');
   const [toolkit, setToolkit] = useState<{ fieldId: string; hardwareTier: string; items: any[] } | null>(null);
   const [roleFilter, setRoleFilter] = useState('all');
+  const [queueNotice, setQueueNotice] = useState('');
   const [sortBy, setSortBy] = useState<'priority' | 'name' | 'ram'>('priority');
   const [search, setSearch] = useState('');
   const [selectedToolIds, setSelectedToolIds] = useState<string[]>([]);
@@ -88,9 +96,10 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
     if (ids.length === 0) return;
     setQueueing(true);
     try {
-      await api.queueInstall(ids);
+      const r = await api.queueInstall(ids);
       setSelectedToolIds([]);
-      onNavigate('installer');
+      if (r.jobs.length) onNavigate('installer');
+      else setQueueNotice(r.skipped.map((x) => x.message).join(' '));
     } finally {
       setQueueing(false);
     }
@@ -121,6 +130,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
 
   return (
     <div className="space-y-6">
+      {queueNotice && <p role="status" className="text-sm text-amber-200">{queueNotice}</p>}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-100">Smart Toolkit Generator</h1>
@@ -364,7 +374,8 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
                   </button>
                 </div>
 
-                {!isInstalled && (
+                <span className="text-xs text-slate-400" title="How much DevLaunch can do for this tool. Windows runs are not tested yet.">{SUPPORT_TEXT[tool.installSupport ?? 4]}</span>
+                {!isInstalled && tool.installSupport !== 4 && (
                   <button
                     onClick={() => handleQueueSelected([tool.id])}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-cyan-300 border border-cyan-500/30 font-medium"

@@ -28,7 +28,7 @@ import {
   approveAndRunJob,
   cancelInstallationJob,
   listInstallationJobs,
-  queueInstallationJob,
+  planInstallations,
   retryInstallationJob,
 } from './services/installerService.js';
 import { createPresence } from './services/presence.js';
@@ -522,23 +522,14 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
   });
 
   app.post('/api/install/queue', (req, res) => {
-    const { toolIds } = req.body as { toolIds?: unknown };
+    const { toolIds, update } = req.body as { toolIds?: unknown; update?: unknown };
     if (!Array.isArray(toolIds) || toolIds.length === 0 || toolIds.some((id) => typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id))) {
       return res.status(400).json({ error: 'toolIds must be a non-empty array of valid tool IDs.' });
     }
-    const tools = listAllTools(db);
-    const created = [];
-    for (const id of toolIds) {
-      const tool = tools.find((t) => t.id === id);
-      if (!tool) continue;
-      const recipe = tool.recipes.find((r) => r.os === 'windows') ?? tool.recipes[0];
-      if (!recipe) continue;
-      created.push(queueInstallationJob(db, tool, recipe));
-    }
-    if (created.length === 0) {
-      return res.status(404).json({ error: 'No matching tools with installation recipes found.' });
-    }
-    return res.status(201).json({ jobs: created });
+    const plan = planInstallations(db, listAllTools(db), toolIds as string[], { update: update === true });
+    if (plan.jobs.length === 0 && plan.skipped.every((x) => x.reason === 'unknown_tool' || x.reason === 'no_recipe')) return res.status(404).json({ error: 'No matching tools with installation recipes found.' });
+    // Nothing queued is not an error: the person gets the reasons in plain words
+    return res.status(plan.jobs.length ? 201 : 200).json(plan);
   });
 
   app.post('/api/install/jobs/:id/approve', asyncRoute(async (req, res) => {

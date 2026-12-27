@@ -63,7 +63,7 @@ export const ToolCheck: React.FC<{ tools: any[]; other?: string[]; onNavigate: (
       {tools.length > 0 && (
         <div className="flex flex-wrap gap-3">
           {missing.length > 0 && (
-            <Secondary onClick={() => api.queueInstall(missing.map((t) => t.id)).then(() => onNavigate('installer'), (e: Error) => onError(e.message))}>Prepare installation</Secondary>
+            <Secondary onClick={() => api.queueInstall(missing.map((t) => t.id)).then((r) => (r.jobs.length ? onNavigate('installer') : onError(r.skipped.map((x) => x.message).join(' ') || 'Nothing to install.')), (e: Error) => onError(e.message))}>Prepare installation</Secondary>
           )}
           <Secondary onClick={() => onNavigate('doctor')}>Check my computer</Secondary>
           <Secondary onClick={() => onNavigate('toolkits')}>See the tools</Secondary>

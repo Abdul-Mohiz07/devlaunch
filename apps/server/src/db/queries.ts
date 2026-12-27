@@ -93,6 +93,17 @@ export function listComparisons(db: DatabaseSync): FieldComparison[] {
   }));
 }
 
+/** Tools whose recipe installs them but where the student still has to do something by hand (PATH, drivers, service, restart, virtualisation). */
+const GUIDED_TOOLS = new Set(['miniconda', 'postgresql', 'docker-desktop', 'virtualbox', 'octave', 'godot', 'dbeaver', 'jupyterlab', 'arduino-ide', 'wireshark']);
+
+/** The honest level of help DevLaunch gives for a tool. It says what the recipe does, not that it has run on Windows. */
+export function installSupportOf(tool: { id: string; isCloudBased: boolean; recipes: InstallationRecipe[] }): 1 | 2 | 3 | 4 {
+  const win = tool.recipes.filter((r) => r.os === 'windows');
+  if (tool.isCloudBased && win.every((r) => r.packageManager === 'web')) return 4;
+  if (!win.some((r) => r.packageManager !== 'web' && r.installCommand && r.verifyCommand)) return win.length ? 3 : 4;
+  return GUIDED_TOOLS.has(tool.id) ? 2 : 1;
+}
+
 export function listAllTools(db: DatabaseSync): SoftwareTool[] {
   const toolRows = db.prepare('SELECT * FROM software_tools ORDER BY name').all() as Array<Record<string, unknown>>;
   const recipeRows = db.prepare('SELECT * FROM installation_recipes').all() as Array<Record<string, unknown>>;
@@ -117,7 +128,7 @@ export function listAllTools(db: DatabaseSync): SoftwareTool[] {
     recipesByTool.set(toolId, list);
   }
 
-  return toolRows.map((r) => ({
+  return toolRows.map((r) => withSupport({
     id: String(r.id),
     slug: String(r.slug),
     name: String(r.name),
@@ -143,6 +154,8 @@ export function listAllTools(db: DatabaseSync): SoftwareTool[] {
     recipes: recipesByTool.get(String(r.id)) ?? [],
   }));
 }
+
+const withSupport = (t: SoftwareTool): SoftwareTool => ({ ...t, installSupport: installSupportOf(t) });
 
 export function listFieldMappings(db: DatabaseSync, fieldId?: string): FieldToolMapping[] {
   const rows = fieldId

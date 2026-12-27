@@ -103,7 +103,8 @@ export const api = {
   getTools: () => apiFetch<{ tools: any[] }>('/api/tools'),
   scanTools: () => apiFetch<{ scannedCount: number; installedCount: number; results: any[] }>('/api/tools/scan', { method: 'POST' }),
   getInstallJobs: () => apiFetch<{ jobs: any[] }>('/api/install/jobs'),
-  queueInstall: (toolIds: string[]) => apiFetch<{ jobs: any[] }>('/api/install/queue', { method: 'POST', body: JSON.stringify({ toolIds }) }),
+  queueInstall: (toolIds: string[], update = false) =>
+    apiFetch<{ jobs: any[]; skipped: Array<{ toolId: string; reason: string; message: string }>; addedForPrerequisites: string[] }>('/api/install/queue', { method: 'POST', body: JSON.stringify({ toolIds, update }) }),
   approveInstall: (jobId: string) => apiFetch<{ job: any }>(`/api/install/jobs/${jobId}/approve`, { method: 'POST' }),
   cancelInstall: (jobId: string) => apiFetch<{ job: any }>(`/api/install/jobs/${jobId}/cancel`, { method: 'POST' }),
   retryInstall: (jobId: string) => apiFetch<{ job: any }>(`/api/install/jobs/${jobId}/retry`, { method: 'POST' }),
