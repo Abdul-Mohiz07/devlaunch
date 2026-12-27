@@ -42,7 +42,7 @@ export const languageName = (lang?: string) => LANGUAGES[lang ?? 'python'] ?? la
 
 const TOOL_TEXT: Record<string, string> = { installed: 'installed', missing: 'not found', not_scanned: 'not checked yet', web: 'runs in the browser' };
 /** The programs of a lesson or project with their state on this computer, and the way to get what is missing */
-export const ToolCheck: React.FC<{ tools: any[]; other?: string[]; onNavigate: (s: any) => void; onError: (text: string) => void }> = ({ tools, other, onNavigate, onError }) => {
+export const ToolCheck: React.FC<{ tools: any[]; other?: string[]; fieldId?: string; onNavigate: (s: any, keepView?: boolean, fieldId?: string) => void; onError: (text: string) => void }> = ({ tools, other, fieldId, onNavigate, onError }) => {
   if (!tools.length && !other?.length) return null;
   const missing = tools.filter((t) => t.state === 'missing' || t.state === 'not_scanned');
   return (
@@ -66,8 +66,8 @@ export const ToolCheck: React.FC<{ tools: any[]; other?: string[]; onNavigate: (
             <Secondary onClick={() => api.queueInstall(missing.map((t) => t.id)).then((r) => (r.jobs.length ? onNavigate('installer') : onError(r.skipped.map((x) => x.message).join(' ') || 'Nothing to install.')), (e: Error) => onError(e.message))}>Prepare installation</Secondary>
           )}
           <Secondary onClick={() => onNavigate('doctor')}>Check my computer</Secondary>
-          <Secondary onClick={() => onNavigate('toolkits')}>See the tools</Secondary>
-          <Secondary onClick={() => onNavigate('environments')}>Set up an environment</Secondary>
+          <Secondary onClick={() => onNavigate('toolkits', false, fieldId)}>See the tools</Secondary>
+          <Secondary onClick={() => onNavigate('environments', false, fieldId)}>Set up an environment</Secondary>
         </div>
       )}
     </section>
@@ -245,22 +245,25 @@ export const NextLessonTools: React.FC<{ onOpen: (view: View) => void }> = ({ on
   );
 };
 
-/** Says honestly which edition a path is. Quiet on purpose: it informs, it does not warn. */
-export const EditionNote: React.FC<{ edition?: string; compact?: boolean }> = ({ edition, compact }) => {
-  const full = edition === 'full';
+/** Says honestly which edition a path is. Quiet on purpose: it informs, it does not warn. The numbers come from the data, not from this text. */
+export const EditionNote: React.FC<{ edition?: string; compact?: boolean; disciplines?: Array<{ name: string; edition: string | null }> }> = ({ edition, compact, disciplines }) => {
   if (compact) {
+    const written = (disciplines ?? []).filter((d) => d.edition);
+    const full = written.filter((d) => d.edition === 'full').map((d) => d.name);
+    if (!written.length) return null;
     return (
       <p className="max-w-3xl text-sm text-slate-400">
-        <strong className="font-medium text-slate-200">Two editions.</strong> Data Science has the full-depth edition. The other 44 paths are a compact edition: six levels with shorter lessons, exercises, three questions per module, projects and checked resources. More depth will arrive in later updates.
+        <strong className="font-medium text-slate-200">Two editions.</strong> {full.length} of the {written.length} paths have the full-depth edition with longer lessons, more questions and more projects: {full.join(', ')}. The other {written.length - full.length} are a compact edition: six levels with shorter lessons, exercises, three or more questions per module, projects and resources. They are useful as they are, and more depth will arrive in later updates.
       </p>
     );
   }
+  const full = edition === 'full';
   return (
     <aside aria-label="About this edition" className="max-w-2xl rounded-lg border border-slate-700 bg-slate-800/40 p-3 text-sm text-slate-300">
       <strong className="font-medium text-slate-100">{full ? 'Full-depth edition.' : 'Compact edition.'}</strong>{' '}
       {full
-        ? 'This is the most detailed path in DevLaunch, with long lessons, many projects and extensive resources.'
-        : 'This path has six levels with shorter lessons, exercises, three questions per module, at least two projects and checked resources. It is useful as it is, and more depth will arrive in later updates. Data Science is the only path with the full-depth edition today.'}
+        ? 'This is one of the most detailed paths in DevLaunch, with longer lessons, more questions, many projects and extensive resources.'
+        : 'This path has six levels with shorter lessons, exercises, three or more questions per module, at least two projects and resources. It is useful as it is, and more depth will arrive in later updates. The full-depth edition exists for a few paths only.'}
     </aside>
   );
 };

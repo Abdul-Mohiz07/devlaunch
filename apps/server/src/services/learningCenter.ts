@@ -470,7 +470,7 @@ export function getCatalogue(db: DatabaseSync) {
     const modules = c?.levels.flatMap((l) => l.modules) ?? [];
     const projects = c?.levels.flatMap((l) => l.projects) ?? [];
     return {
-      id: f.id, name: f.name, category: f.category, status: disciplineStatus(f.id), levelsWritten: c?.levels.length ?? 0,
+      id: f.id, name: f.name, category: f.category, edition: c ? ((c.edition ?? 'full') as 'full' | 'compact') : null, status: disciplineStatus(f.id), levelsWritten: c?.levels.length ?? 0,
       modules: modules.length, projects: projects.length, modulesDone: done.get(f.id) ?? 0,
       questions: modules.reduce((n, m) => n + m.assessment.length, 0), exercises: modules.reduce((n, m) => n + m.exercises.length, 0),
       hours: modules.reduce((n, m) => n + m.hours, 0) + projects.reduce((n, p) => n + p.hours, 0),

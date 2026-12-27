@@ -38,7 +38,7 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
     <div className="max-w-4xl space-y-8">
       <h1 className="text-2xl font-semibold text-slate-100">Learning Center</h1>
       <Tabs current="home" go={go} />
-      <EditionNote compact />
+      <EditionNote compact disciplines={data.disciplines} />
       <LessonSearch fieldName={(id) => data.disciplines.find((d: any) => d.id === id)?.name ?? id} go={go} />
       <Problem text={error} />
 

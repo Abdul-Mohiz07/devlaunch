@@ -26,6 +26,7 @@ export function App() {
   const [section, setSection] = useState<NavSection>(startPage() ? 'roadmaps' : 'overview');
   const [scanning, setScanning] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [sectionField, setSectionField] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [catalogTools, setCatalogTools] = useState<any[]>([]);
   const [catalogProjects, setCatalogProjects] = useState<any[]>([]);
@@ -92,7 +93,9 @@ export function App() {
     setLearningView(view);
     changeSection('roadmaps', true);
   };
-  const changeSection = (next: NavSection, keepView = false) => {
+  // `fieldId` hands the discipline of a lesson to the page it opens (Toolkits, Environments), so they open for that field and not the main one
+  const changeSection = (next: NavSection, keepView = false, fieldId?: string) => {
+    setSectionField(fieldId ?? null);
     if (!keepView) setLearningView(null);
     setSection(next);
     setVisit((n) => n + 1);
@@ -194,15 +197,16 @@ export function App() {
       )}
       {section === 'toolkits' && (
         <ToolkitsPage
+          key={sectionField ?? 'main'}
           fields={fieldsData.fields}
-          primaryFieldId={primaryFieldId}
+          primaryFieldId={sectionField ?? primaryFieldId}
           onNavigate={changeSection}
         />
       )}
       {section === 'installer' && <InstallerPage />}
       {section === 'doctor' && <DoctorPage primaryFieldId={primaryFieldId} onOpenLearning={openLearning} />}
       {section === 'environments' && (
-        <EnvironmentsPage fields={fieldsData.fields} primaryFieldId={primaryFieldId} />
+        <EnvironmentsPage key={sectionField ?? 'main'} fields={fieldsData.fields} primaryFieldId={sectionField ?? primaryFieldId} />
       )}
       {section === 'roadmaps' && (
         <LearningCenter key={visit} start={learningView} fields={fieldsData.fields} primaryFieldId={primaryFieldId} onNavigate={changeSection} />

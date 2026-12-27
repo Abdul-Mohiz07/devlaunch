@@ -64,7 +64,7 @@ export const ModuleView: React.FC<Props> = ({ id, fieldName, go, onNavigate }) =
 
       <Section title="What you will be able to do"><Bullets items={m.objectives} /></Section>
 
-      <ToolCheck tools={m.tools} other={m.otherTools} onNavigate={onNavigate} onError={setError} />
+      <ToolCheck fieldId={m.fieldId} tools={m.tools} other={m.otherTools} onNavigate={onNavigate} onError={setError} />
 
       <Section title="Words you will meet">
         <dl className="space-y-1.5">

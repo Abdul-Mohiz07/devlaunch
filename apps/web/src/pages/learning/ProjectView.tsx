@@ -46,7 +46,7 @@ export const ProjectView: React.FC<{ id: string; fieldName: (id: string) => stri
         </div>
         <Problem text={error} />
       </header>
-      <ToolCheck tools={p.tools} other={p.otherTools} onNavigate={onNavigate} onError={setError} />
+      <ToolCheck fieldId={p.fieldId} tools={p.tools} other={p.otherTools} onNavigate={onNavigate} onError={setError} />
       {p.safety && <p role="note" className="p-3 rounded-lg border border-red-500/50 text-red-200"><strong>Safety: </strong>{p.safety}</p>}
       <Section title="Why it is useful"><p>{p.useCase}</p></Section>
       <Section title="What you need">
