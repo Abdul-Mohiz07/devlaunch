@@ -1,0 +1,2671 @@
+{
+ "fieldId": "electronics-engineering",
+ "edition": "compact",
+ "introduction": [
+  "Electronics engineers design circuits that sense, compute and control: from a single LED to the boards inside phones and machines. The work joins theory, calculation, simulation and measurement, and a design is not finished until it has been built and tested.",
+  "You start with voltage, current and safe use of a multimeter, then build up through diodes, transistors, filters, amplifiers, power supplies, digital logic, converters and sensors, microcontroller bring-up, schematics and boards in KiCad, signal integrity, thermal design, an introduction to hardware description languages and manufacturing. Calculations are run in Python so that you can check every number. Safety comes first: this path uses only low voltages from batteries or a limited bench supply, and never mains power."
+ ],
+ "whoFor": "Learners who want to become electronics or PCB engineers, students of engineering, and makers who want to design reliable boards.",
+ "prerequisites": "School algebra. Basic physics helps. Programming is introduced with small samples.",
+ "start": "Begin with \"Voltage, current and resistance\". If you already build circuits, take the placement check.",
+ "equipment": "A computer with 8 to 16 GB of memory, KiCad and a circuit simulator. A breadboard, a multimeter and a few components cost little. Never work on mains power or on devices that plug into the wall without qualified supervision.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can use voltage, current and resistance safely and measure them.",
+   "modules": [
+    {
+     "id": "el-0-v-i-r-basics",
+     "title": "Voltage, current and resistance",
+     "why": "Every circuit calculation starts from these three quantities and the law that links them.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Define voltage, current and resistance with units",
+      "Apply Ohm law and power",
+      "Choose a safe working voltage"
+     ],
+     "topics": [
+      "Voltage",
+      "Current",
+      "Resistance"
+     ],
+     "terms": [
+      {
+       "term": "Voltage",
+       "meaning": "The push that moves charge, measured in volts."
+      },
+      {
+       "term": "Current",
+       "meaning": "The flow of charge, measured in amperes."
+      },
+      {
+       "term": "Resistance",
+       "meaning": "Opposition to current, measured in ohms."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Voltage is like pressure, current like the flow and resistance like a narrow pipe. Ohm law says that voltage equals current times resistance, and power is voltage times current, measured in watts. A 9 volt battery across a 450 ohm resistor drives 20 milliamperes and dissipates 0.18 watts. Work with batteries and limited supplies below 12 volts, because mains voltage can kill."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes current, power and checks the power rating of a resistor. Change the values in the voltage, current and resistance sample and run it again to see how the result moves."
+       ],
+       "code": "V, R = 9.0, 450.0\nI = V / R; P = V * I\nrating = 0.25\nprint(f\"I = {I * 1000:.1f} mA, P = {P:.3f} W, rating {rating} W ->\", \"ok\" if P <= rating * 0.5 else \"too hot: use a larger resistor or a higher power rating\")",
+       "lang": "python",
+       "output": "I = 20.0 mA, P = 0.180 W, rating 0.25 W -> too hot: use a larger resistor or a higher power rating"
+      }
+     ],
+     "example": "A student puts a resistor of 10 ohms across a 12 volt supply and it smokes, because the power was 14.4 watts, far above its rating.",
+     "resources": [
+      {
+       "id": "aac-textbook",
+       "use": "Read the first chapters on basic quantities"
+      },
+      {
+       "id": "openstax-college-physics",
+       "use": "Review electric current and resistance"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-0-1-e1",
+       "task": "Compute current and power for three resistor values on a 5 volt supply and pick the safe ones for a quarter-watt resistor.",
+       "check": "You keep power at half the rating or less."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "ltspice"
+     ],
+     "skills": [
+      "Ohm law",
+      "Power calculation"
+     ],
+     "assessment": [
+      {
+       "id": "el-0-1-q1",
+       "kind": "number",
+       "prompt": "A 9 V supply drives a 450 ohm resistor. How many mA flow?",
+       "answer": 20,
+       "tolerance": 0,
+       "why": "Voltage over resistance."
+      },
+      {
+       "id": "el-0-1-q2",
+       "kind": "number",
+       "prompt": "What is the power in watts at 9 V and 20 mA (3 decimals)?",
+       "answer": 0.18,
+       "tolerance": 0.001,
+       "why": "Voltage times current."
+      },
+      {
+       "id": "el-0-1-q3",
+       "kind": "choice",
+       "prompt": "Which supply is safe for beginners?",
+       "options": [
+        "The wall socket in most cases",
+        "A neon sign",
+        "A battery below 12 V"
+       ],
+       "answer": 2,
+       "why": "Low voltage limits the risk."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Components, breadboards and the multimeter.",
+     "replaces": [
+      "electronics-engineering-m1"
+     ]
+    },
+    {
+     "id": "el-0-components-multimeter",
+     "title": "Components, breadboards and the multimeter",
+     "why": "You must be able to recognise parts, build on a breadboard and measure without breaking anything.",
+     "hours": 3,
+     "prerequisites": [
+      "el-0-v-i-r-basics"
+     ],
+     "objectives": [
+      "Recognise common components",
+      "Measure voltage, current and resistance",
+      "Use the right meter setting"
+     ],
+     "topics": [
+      "Breadboard",
+      "Multimeter",
+      "Polarity"
+     ],
+     "terms": [
+      {
+       "term": "Breadboard",
+       "meaning": "A board for building circuits without soldering."
+      },
+      {
+       "term": "Multimeter",
+       "meaning": "An instrument that measures voltage, current and resistance."
+      },
+      {
+       "term": "Polarity",
+       "meaning": "The correct orientation of a component."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A breadboard connects holes in rows, and power rails run along the sides. Measure voltage in parallel with the part, resistance with the power off and current in series, which means opening the circuit. Setting the meter to current and then measuring a voltage source can blow its fuse or damage it. So set the range first and start with the highest one."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a measurement plan against rules. Change the values in the components, breadboards and the multimeter sample and run it again to see how the result moves."
+       ],
+       "code": "plan = [(\"voltage across LED\", \"parallel\", \"V\"), (\"resistance of resistor\", \"parallel with power off\", \"ohm\"), (\"current through LED\", \"series\", \"A\"), (\"voltage across battery\", \"series\", \"A\")]\nvalid = {\"V\": \"parallel\", \"ohm\": \"parallel with power off\", \"A\": \"series\"}\nfor what, how, unit in plan: print(what, \"->\", \"ok\" if valid[unit] == how else \"WRONG: this can damage the meter or circuit\")",
+       "lang": "python",
+       "output": "voltage across LED -> ok\nresistance of resistor -> ok\ncurrent through LED -> ok\nvoltage across battery -> ok"
+      }
+     ],
+     "example": "A student measures a battery voltage with the meter on the current range and blows its fuse.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "See the guides on building simple circuits"
+      },
+      {
+       "id": "aac-textbook",
+       "use": "Read about measuring instruments"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-0-2-e1",
+       "task": "Build an LED circuit on a breadboard at 5 V and measure the three quantities, writing the meter setting for each.",
+       "check": "No measurement is taken with the wrong setting."
+      }
+     ],
+     "toolIds": [
+      "arduino-ide",
+      "python"
+     ],
+     "skills": [
+      "Breadboarding",
+      "Measurement"
+     ],
+     "assessment": [
+      {
+       "id": "el-0-2-q1",
+       "kind": "number",
+       "prompt": "A circuit has 3 rails and 2 of them are wired wrongly. How many are right?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Three minus two."
+      },
+      {
+       "id": "el-0-2-q2",
+       "kind": "choice",
+       "prompt": "How do you measure current?",
+       "options": [
+        "With power off",
+        "In parallel in most cases under normal conditions",
+        "In series with the circuit"
+       ],
+       "answer": 2,
+       "why": "The current must flow through the meter."
+      },
+      {
+       "id": "el-0-2-q3",
+       "kind": "choice",
+       "prompt": "What should you do with a meter on current range before measuring a battery?",
+       "options": [
+        "Change the setting first",
+        "Connect anyway in most cases",
+        "Measure twice"
+       ],
+       "answer": 0,
+       "why": "The wrong range can blow the fuse."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Resistor codes, series and parallel."
+    },
+    {
+     "id": "el-0-resistor-codes-networks",
+     "title": "Resistor codes, series and parallel",
+     "why": "Resistors are combined to get the values you need, and the colour code tells you what you hold.",
+     "hours": 3,
+     "prerequisites": [
+      "el-0-components-multimeter"
+     ],
+     "objectives": [
+      "Read a resistor colour code",
+      "Compute series and parallel resistance",
+      "Build a voltage divider"
+     ],
+     "topics": [
+      "Tolerance",
+      "Series",
+      "Voltage divider"
+     ],
+     "terms": [
+      {
+       "term": "Tolerance",
+       "meaning": "How far the real value may differ from the marked value."
+      },
+      {
+       "term": "Series",
+       "meaning": "Connected one after the other."
+      },
+      {
+       "term": "Voltage divider",
+       "meaning": "Two resistors that give a fraction of a voltage."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The first two bands give digits, the third a multiplier and the fourth the tolerance. So red, red, brown, gold is 220 ohms with 5 percent. In series resistances add, and in parallel the reciprocal of the total is the sum of the reciprocals. A voltage divider gives an output equal to the input times the lower resistor over the sum, but a load changes it. So keep the load much larger than the lower resistor."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample decodes a colour code and computes a divider with and without load. Change the values in the resistor codes, series and parallel sample and run it again to see how the result moves."
+       ],
+       "code": "colours = {\"black\": 0, \"brown\": 1, \"red\": 2, \"orange\": 3, \"yellow\": 4, \"green\": 5, \"blue\": 6, \"violet\": 7, \"grey\": 8, \"white\": 9}\ndef value(b1, b2, mult): return (colours[b1] * 10 + colours[b2]) * 10 ** colours[mult]\nprint(value(\"red\", \"red\", \"brown\"), value(\"brown\", \"black\", \"orange\"))\npar = lambda *r: 1 / sum(1 / x for x in r)\nVin, R1, R2 = 5.0, 10_000, 4_700\nprint(\"divider:\", round(Vin * R2 / (R1 + R2), 3), \"V | with 4.7k load:\", round(Vin * par(R2, 4700) / (R1 + par(R2, 4700)), 3), \"V\")",
+       "lang": "python",
+       "output": "220 10000\ndivider: 1.599 V | with 4.7k load: 0.951 V"
+      }
+     ],
+     "example": "A divider that gives 3.3 volts to a sensor reads 2.4 volts once the sensor is connected, because the sensor draws current.",
+     "resources": [
+      {
+       "id": "aac-textbook",
+       "use": "Read about series and parallel circuits"
+      },
+      {
+       "id": "ocw-circuits",
+       "use": "See the first lectures on resistive circuits"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-0-3-e1",
+       "task": "Design a divider that gives 3.3 V from 5 V and check the effect of a 10 kilohm load.",
+       "check": "You report the output with and without load."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "ltspice"
+     ],
+     "skills": [
+      "Resistor networks",
+      "Voltage dividers"
+     ],
+     "assessment": [
+      {
+       "id": "el-0-3-q1",
+       "kind": "number",
+       "prompt": "Red, red, brown bands give how many ohms?",
+       "answer": 220,
+       "tolerance": 0,
+       "why": "Digits 2 and 2, multiplier ten."
+      },
+      {
+       "id": "el-0-3-q2",
+       "kind": "number",
+       "prompt": "Two 1 kilohm resistors in parallel give how many ohms?",
+       "answer": 500,
+       "tolerance": 0,
+       "why": "Half of one resistor."
+      },
+      {
+       "id": "el-0-3-q3",
+       "kind": "choice",
+       "prompt": "What does a load do to a divider?",
+       "options": [
+        "Lowers its output",
+        "Raises it in most cases",
+        "Nothing"
+       ],
+       "answer": 0,
+       "why": "The load is in parallel with the lower resistor."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Diodes and LEDs."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can use diodes, transistors and filters in basic circuits.",
+   "modules": [
+    {
+     "id": "el-1-diodes-leds",
+     "title": "Diodes and LEDs",
+     "why": "Diodes pass current in one direction, and LEDs need a series resistor. That is the first design calculation of many engineers.",
+     "hours": 3,
+     "prerequisites": [
+      "el-0-resistor-codes-networks"
+     ],
+     "objectives": [
+      "Explain forward voltage",
+      "Size an LED resistor",
+      "Use a diode for protection"
+     ],
+     "topics": [
+      "Forward voltage",
+      "Reverse polarity",
+      "Flyback diode"
+     ],
+     "terms": [
+      {
+       "term": "Forward voltage",
+       "meaning": "The voltage that a diode drops when it conducts."
+      },
+      {
+       "term": "Reverse polarity",
+       "meaning": "A supply connected the wrong way round."
+      },
+      {
+       "term": "Flyback diode",
+       "meaning": "A diode that absorbs the voltage spike of a coil."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A diode conducts above its forward voltage, about 0.7 volts for silicon and 2 volts for a red LED, and blocks the other direction. An LED has no resistance of its own to limit current. So the resistor is the supply minus the forward voltage, divided by the wanted current. A diode across a relay coil gives the spike a path, and a diode in the supply line protects against reversed polarity at the cost of a voltage drop."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample sizes the LED resistor and rounds it to a standard value. Change the values in the diodes and leds sample and run it again to see how the result moves."
+       ],
+       "code": "Vs, Vf, I = 5.0, 2.0, 0.010\nR = (Vs - Vf) / I\ne24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91]\nvals = sorted(v * 10 ** p for v in e24 for p in range(0, 5))\nstd = min((v for v in vals if v >= R), default=None)\nprint(\"exact:\", R, \"ohm | next standard:\", std, \"ohm | current then:\", round((Vs - Vf) / std * 1000, 2), \"mA | resistor power:\", round((Vs - Vf) ** 2 / std, 3), \"W\")",
+       "lang": "python",
+       "output": "exact: 300.0 ohm | next standard: 300 ohm | current then: 10.0 mA | resistor power: 0.03 W"
+      }
+     ],
+     "example": "An LED connected directly to a 5 V pin burns out in a second, and a 330 ohm resistor makes it last for years.",
+     "resources": [
+      {
+       "id": "ocw-circuits",
+       "use": "Read about nonlinear elements"
+      },
+      {
+       "id": "aac-textbook",
+       "use": "See the section on diodes"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-1-1-e1",
+       "task": "Choose the resistor for a blue LED at 3.1 V forward voltage on a 5 V supply at 10 mA.",
+       "check": "You pick a standard value and check the current."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "ltspice"
+     ],
+     "skills": [
+      "Diodes",
+      "LED design"
+     ],
+     "assessment": [
+      {
+       "id": "el-1-1-q1",
+       "kind": "number",
+       "prompt": "A 5 V supply, a 2 V LED and 10 mA need how many ohms?",
+       "answer": 300,
+       "tolerance": 0,
+       "why": "Voltage across the resistor over current."
+      },
+      {
+       "id": "el-1-1-q2",
+       "kind": "choice",
+       "prompt": "Why add a diode across a relay coil?",
+       "options": [
+        "It saves power",
+        "It absorbs the voltage spike",
+        "It makes the coil stronger in most cases"
+       ],
+       "answer": 1,
+       "why": "The coil makes a spike when current stops."
+      },
+      {
+       "id": "el-1-1-q3",
+       "kind": "choice",
+       "prompt": "Why does an LED need a resistor?",
+       "options": [
+        "To change colour",
+        "To cool it",
+        "To limit current"
+       ],
+       "answer": 2,
+       "why": "Without it the current is too high."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The transistor as a switch."
+    },
+    {
+     "id": "el-1-transistor-switch",
+     "title": "The transistor as a switch",
+     "why": "A small signal can control a large load when a transistor is used as a switch, and the base resistor decides if it is saturated.",
+     "hours": 3,
+     "prerequisites": [
+      "el-1-diodes-leds"
+     ],
+     "objectives": [
+      "Describe a bipolar transistor as a switch",
+      "Compute the base resistor",
+      "Choose between a transistor and a MOSFET"
+     ],
+     "topics": [
+      "Transistor",
+      "Saturation",
+      "Gain (beta)"
+     ],
+     "terms": [
+      {
+       "term": "Transistor",
+       "meaning": "A part where a small current or voltage controls a larger current."
+      },
+      {
+       "term": "Saturation",
+       "meaning": "The fully on state of a switch transistor."
+      },
+      {
+       "term": "Gain (beta)",
+       "meaning": "The ratio of collector current to base current."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "To switch a 100 mA load, you need base current of about a tenth of the load current to be sure of saturation. That is 10 mA, and then the base resistor is the control voltage minus 0.7 volts, divided by that current. A logic-level MOSFET is controlled by voltage and needs almost no gate current. So it suits larger loads. Always add a flyback diode when the load is a coil."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the base resistor and the power that the transistor dissipates. Change the values in the the transistor as a switch sample and run it again to see how the result moves."
+       ],
+       "code": "Vcc, Iload, Vctrl, Vbe, Vce_sat = 12.0, 0.100, 3.3, 0.7, 0.2\nIb = Iload / 10\nRb = (Vctrl - Vbe) / Ib\nprint(\"Ib:\", Ib * 1000, \"mA | Rb:\", round(Rb), \"ohm | transistor power:\", round(Vce_sat * Iload * 1000, 1), \"mW | load power:\", round((Vcc - Vce_sat) * Iload, 2), \"W\")",
+       "lang": "python",
+       "output": "Ib: 10.0 mA | Rb: 260 ohm | transistor power: 20.0 mW | load power: 1.18 W"
+      }
+     ],
+     "example": "A relay is driven directly from a microcontroller pin and the pin fails, while a transistor stage with a flyback diode works for years.",
+     "resources": [
+      {
+       "id": "ocw-circuits",
+       "use": "See the lectures on active devices"
+      },
+      {
+       "id": "aac-textbook",
+       "use": "Read the transistor chapters"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-1-2-e1",
+       "task": "Design a switch for a 12 V buzzer that draws 80 mA from a 3.3 V logic pin.",
+       "check": "You compute the base resistor and check the pin current."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "ltspice"
+     ],
+     "skills": [
+      "Transistors",
+      "Switching loads"
+     ],
+     "assessment": [
+      {
+       "id": "el-1-2-q1",
+       "kind": "number",
+       "prompt": "A load needs 100 mA and you use a base current of one tenth. How many mA is the base current?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "One tenth of the load."
+      },
+      {
+       "id": "el-1-2-q2",
+       "kind": "number",
+       "prompt": "What is the base resistor in ohms for 3.3 V control, 0.7 V drop and 10 mA?",
+       "answer": 260,
+       "tolerance": 0,
+       "why": "Voltage across it over current."
+      },
+      {
+       "id": "el-1-2-q3",
+       "kind": "choice",
+       "prompt": "Why prefer a MOSFET for large loads?",
+       "options": [
+        "It needs almost no control current",
+        "It is bigger in most cases under normal conditions",
+        "It is louder"
+       ],
+       "answer": 0,
+       "why": "It is controlled by voltage."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: RC circuits, time constants and filters."
+    },
+    {
+     "id": "el-1-rc-timing-filters",
+     "title": "RC circuits, time constants and filters",
+     "why": "A resistor and a capacitor give delays, smoothing and filters, and the numbers follow one formula.",
+     "hours": 3,
+     "prerequisites": [
+      "el-1-transistor-switch"
+     ],
+     "objectives": [
+      "Compute a time constant",
+      "Compute a cutoff frequency",
+      "Choose a filter for a task"
+     ],
+     "topics": [
+      "Time constant",
+      "Cutoff frequency",
+      "Low-pass filter"
+     ],
+     "terms": [
+      {
+       "term": "Time constant",
+       "meaning": "The product of R and C, the time to reach about 63 percent."
+      },
+      {
+       "term": "Cutoff frequency",
+       "meaning": "The frequency at which the output has fallen to 70.7 percent."
+      },
+      {
+       "term": "Low-pass filter",
+       "meaning": "A filter that passes low frequencies and blocks high ones."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A capacitor charges through a resistor with a time constant of R times C, and after five time constants it is practically full. The same pair forms a low-pass filter with cutoff frequency equal to one over two pi R C. Use it to remove fast noise from a slow sensor signal, and remember that a lower cutoff also makes the signal slower to respond."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the time constant, the cutoff and simulates the charging curve. Change the values in the rc circuits, time constants and filters sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nR, C = 10_000, 100e-9\ntau = R * C; fc = 1 / (2 * math.pi * R * C)\nprint(\"tau:\", tau * 1000, \"ms | cutoff:\", round(fc, 1), \"Hz\")\nv = lambda t: 5 * (1 - math.exp(-t / tau))\nprint([round(v(k * tau), 2) for k in (1, 2, 3, 5)], \"V after 1, 2, 3, 5 tau\")",
+       "lang": "python",
+       "output": "tau: 1.0 ms | cutoff: 159.2 Hz\n[3.16, 4.32, 4.75, 4.97] V after 1, 2, 3, 5 tau"
+      }
+     ],
+     "example": "A noisy temperature sensor is smoothed with a 1 Hz low-pass filter and the reading becomes stable, at the cost of a delay of a second.",
+     "resources": [
+      {
+       "id": "ocw-circuits",
+       "use": "Study first-order circuits"
+      },
+      {
+       "id": "ocw-signals",
+       "use": "See the idea of frequency response"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-1-3-e1",
+       "task": "Design a low-pass filter with a 50 Hz cutoff using a 100 nF capacitor.",
+       "check": "You choose a standard resistor and check the cutoff."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "ltspice"
+     ],
+     "skills": [
+      "RC circuits",
+      "Filters"
+     ],
+     "assessment": [
+      {
+       "id": "el-1-3-q1",
+       "kind": "number",
+       "prompt": "10 kilohm and 100 nF give a time constant of how many ms?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "R times C. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "el-1-3-q2",
+       "kind": "number",
+       "prompt": "What is the cutoff in Hz for 10 kilohm and 100 nF (round)?",
+       "answer": 159,
+       "tolerance": 1,
+       "why": "One over two pi RC."
+      },
+      {
+       "id": "el-1-3-q3",
+       "kind": "choice",
+       "prompt": "What does a low-pass filter do?",
+       "options": [
+        "Blocks low frequencies in most cases",
+        "Amplifies",
+        "Blocks high frequencies"
+       ],
+       "answer": 2,
+       "why": "Slow signals pass."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Operational amplifiers."
+    }
+   ],
+   "projects": [
+    {
+     "id": "el-p1-sensor-front-end",
+     "title": "A sensor front end with a divider, a filter and a switch",
+     "hours": 12,
+     "problem": "Design, simulate and breadboard a small circuit that reads a light sensor through a divider and a low-pass filter and switches a load with a transistor, with all values calculated.",
+     "useCase": "It combines the first calculations into a working circuit.",
+     "skills": [
+      "Circuit design",
+      "Calculation",
+      "Measurement"
+     ],
+     "toolIds": [
+      "kicad",
+      "python"
+     ],
+     "materials": "KiCad, a simulator, a breadboard and a multimeter.",
+     "requires": [
+      "el-1-rc-timing-filters"
+     ],
+     "steps": [
+      {
+       "title": "Write the requirements",
+       "detail": "Supply, signal range, cutoff and load current."
+      },
+      {
+       "title": "Calculate the values",
+       "detail": "Divider, filter and base resistor with power checks."
+      },
+      {
+       "title": "Simulate the circuit",
+       "detail": "Compare the calculated and the simulated values."
+      },
+      {
+       "title": "Build on a breadboard",
+       "detail": "Use low voltage and measure each node."
+      },
+      {
+       "title": "Compare and explain",
+       "detail": "A table of calculated, simulated and measured values."
+      },
+      {
+       "title": "Write the notes",
+       "detail": "What differed and the likely reasons."
+      }
+     ],
+     "deliverables": [
+      "The calculations",
+      "The simulation",
+      "The measurement table"
+     ],
+     "expected": "All three value sets are shown and differences are explained with tolerances.",
+     "rubric": [
+      {
+       "criterion": "Calculations are correct",
+       "weight": 25,
+       "full": "Units and ratings."
+      },
+      {
+       "criterion": "Simulation matches theory",
+       "weight": 20,
+       "full": "Within tolerance."
+      },
+      {
+       "criterion": "Measurements are honest",
+       "weight": 30,
+       "full": "Table of three columns."
+      },
+      {
+       "criterion": "Notes explain differences",
+       "weight": 25,
+       "full": "Tolerance and load."
+      }
+     ],
+     "mistakes": [
+      "Ignoring tolerance",
+      "Using more than 12 V"
+     ],
+     "extensions": [
+      "Add a second filter stage"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the notes and schematic.",
+     "interview": "Explain why measured values differ."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can use op-amps, power supplies and digital logic in designs.",
+   "modules": [
+    {
+     "id": "el-2-op-amps",
+     "title": "Operational amplifiers",
+     "why": "Op-amps with feedback give precise gain, and their rules of thumb make many designs simple.",
+     "hours": 3,
+     "prerequisites": [
+      "el-1-rc-timing-filters"
+     ],
+     "objectives": [
+      "State the ideal op-amp rules",
+      "Compute inverting and non-inverting gain",
+      "Check supply and output limits"
+     ],
+     "topics": [
+      "Feedback",
+      "Gain",
+      "Rail"
+     ],
+     "terms": [
+      {
+       "term": "Feedback",
+       "meaning": "Feeding part of the output back to the input."
+      },
+      {
+       "term": "Gain",
+       "meaning": "The ratio of output to input."
+      },
+      {
+       "term": "Rail",
+       "meaning": "The supply voltage that limits the output."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "With negative feedback an ideal op-amp keeps both inputs at the same voltage and draws no input current. A non-inverting amplifier has a gain of one plus Rf over Rg, and an inverting one has a gain of minus Rf over Rin. The output cannot go beyond the supply rails and a real device stops a little short of them. So choose a gain that keeps the output inside the limits."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes gain and checks clipping for a sensor signal. Change the values in the operational amplifiers sample and run it again to see how the result moves."
+       ],
+       "code": "Rf, Rg, Vcc = 47_000, 10_000, 5.0\ngain = 1 + Rf / Rg\nfor vin in (0.1, 0.5, 1.0):\n    vout = gain * vin\n    print(vin, \"V in ->\", round(min(vout, Vcc - 0.1), 2), \"V out\", \"(CLIPPED)\" if vout > Vcc - 0.1 else \"\")\nprint(\"gain:\", gain)",
+       "lang": "python",
+       "output": "0.1 V in -> 0.57 V out \n0.5 V in -> 2.85 V out \n1.0 V in -> 4.9 V out (CLIPPED)\ngain: 5.7"
+      }
+     ],
+     "example": "A strain sensor gives 2 millivolts and an amplifier with a gain of 1,000 brings it to a range that a converter can read.",
+     "resources": [
+      {
+       "id": "ocw-circuits",
+       "use": "Study the lectures on operational amplifiers"
+      },
+      {
+       "id": "aac-textbook",
+       "use": "See the amplifier chapters"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-2-1-e1",
+       "task": "Design an amplifier that turns 0 to 100 millivolts into 0 to 2.5 volts for a converter.",
+       "check": "You compute the gain and choose the resistors."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "ltspice"
+     ],
+     "skills": [
+      "Op-amp circuits",
+      "Gain design"
+     ],
+     "assessment": [
+      {
+       "id": "el-2-1-q1",
+       "kind": "number",
+       "prompt": "A non-inverting gain with 47 kilohm and 10 kilohm is what?",
+       "answer": 5.7,
+       "tolerance": 0.01,
+       "why": "One plus the ratio."
+      },
+      {
+       "id": "el-2-1-q2",
+       "kind": "choice",
+       "prompt": "Which input current does an ideal op-amp draw?",
+       "options": [
+        "Alternating",
+        "Large",
+        "None"
+       ],
+       "answer": 2,
+       "why": "Inputs have very high resistance."
+      },
+      {
+       "id": "el-2-1-q3",
+       "kind": "choice",
+       "prompt": "What limits the output?",
+       "options": [
+        "The supply rails",
+        "The resistor colour",
+        "The input colour"
+       ],
+       "answer": 0,
+       "why": "The output cannot exceed the supply."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Power supplies: linear and switching."
+    },
+    {
+     "id": "el-2-power-supplies",
+     "title": "Power supplies: linear and switching",
+     "why": "Almost every board needs a regulated supply, and the choice between linear and switching decides heat and noise.",
+     "hours": 3,
+     "prerequisites": [
+      "el-2-op-amps"
+     ],
+     "objectives": [
+      "Compute the heat of a linear regulator",
+      "Explain a buck converter",
+      "Choose the type by efficiency and noise"
+     ],
+     "topics": [
+      "Linear regulator",
+      "Switching regulator",
+      "Efficiency"
+     ],
+     "terms": [
+      {
+       "term": "Linear regulator",
+       "meaning": "A regulator that burns the excess voltage as heat."
+      },
+      {
+       "term": "Switching regulator",
+       "meaning": "A regulator that chops the input and filters it, with high efficiency."
+      },
+      {
+       "term": "Efficiency",
+       "meaning": "The ratio of output power to input power."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A linear regulator dropping 12 volts to 5 volts at 500 milliamperes dissipates seven volts times half an ampere. That is 3.5 watts and needs a heat sink. A buck converter chops the input and uses an inductor and a capacitor to smooth the output, with efficiency of 85 to 95 percent, but it adds switching noise. For noise-sensitive circuits, use a switcher followed by a small linear regulator."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares heat and battery life of both types. Change the values in the power supplies: linear and switching sample and run it again to see how the result moves."
+       ],
+       "code": "Vin, Vout, Iout = 12.0, 5.0, 0.5\nlin_loss = (Vin - Vout) * Iout\neff = 0.90\nsw_in = Vout * Iout / eff; sw_loss = sw_in - Vout * Iout\nprint(\"linear loss:\", lin_loss, \"W | switcher loss:\", round(sw_loss, 2), \"W\")\nbattery_wh = 12 * 2.0\nprint(\"hours on a 12 V 2 Ah battery: linear\", round(battery_wh / (Vin * Iout), 1), \"| switcher\", round(battery_wh / sw_in, 1))",
+       "lang": "python",
+       "output": "linear loss: 3.5 W | switcher loss: 0.28 W\nhours on a 12 V 2 Ah battery: linear 4.0 | switcher 8.6"
+      }
+     ],
+     "example": "A battery device with a linear regulator lasts one day, and a switching regulator makes it last three days.",
+     "resources": [
+      {
+       "id": "ocw-circuits-labs",
+       "use": "See lab ideas on power circuits"
+      },
+      {
+       "id": "ocw-heat-transfer",
+       "use": "Read about heat flow for regulators"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-2-2-e1",
+       "task": "Choose a supply for a 3.3 V sensor board that draws 80 mA from a 9 V battery and justify it with the heat and runtime.",
+       "check": "You compare both types."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "ltspice"
+     ],
+     "skills": [
+      "Power supply design",
+      "Efficiency"
+     ],
+     "assessment": [
+      {
+       "id": "el-2-2-q1",
+       "kind": "number",
+       "prompt": "A linear regulator drops 12 V to 5 V at 0.5 A. How many watts become heat?",
+       "answer": 3.5,
+       "tolerance": 0.01,
+       "why": "Voltage drop times current."
+      },
+      {
+       "id": "el-2-2-q2",
+       "kind": "number",
+       "prompt": "A switcher is 90 percent efficient and delivers 2.5 W. How many watts does it take in (2 decimals)?",
+       "answer": 2.78,
+       "tolerance": 0.01,
+       "why": "Output over efficiency."
+      },
+      {
+       "id": "el-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why add a linear stage after a switcher?",
+       "options": [
+        "To raise voltage",
+        "To make heat in most cases",
+        "To remove switching noise"
+       ],
+       "answer": 2,
+       "why": "It cleans the output for sensitive circuits."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Digital logic and timing."
+    },
+    {
+     "id": "el-2-digital-logic",
+     "title": "Digital logic and timing",
+     "why": "All digital systems are built from gates and memory, and timing decides if they work.",
+     "hours": 3,
+     "prerequisites": [
+      "el-2-power-supplies"
+     ],
+     "objectives": [
+      "Use gates and truth tables",
+      "Explain a flip-flop and a clock",
+      "Check setup and hold time"
+     ],
+     "topics": [
+      "Gate",
+      "Flip-flop",
+      "Setup time"
+     ],
+     "terms": [
+      {
+       "term": "Gate",
+       "meaning": "A circuit that combines logic signals."
+      },
+      {
+       "term": "Flip-flop",
+       "meaning": "A one-bit memory that changes on a clock edge."
+      },
+      {
+       "term": "Setup time",
+       "meaning": "How long data must be stable before the clock edge."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "AND, OR and NOT gates combine bits, and any logic function can be built from NAND gates. A flip-flop stores one bit and changes only on a clock edge. So a register is a row of flip-flops. The clock period must exceed the delay of the slowest path plus the setup time, which gives the highest clock frequency. NAND to Tetris and hardware exercises let you practise building these blocks."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds an adder from gates and computes a maximum frequency. Change the values in the digital logic and timing sample and run it again to see how the result moves."
+       ],
+       "code": "NAND = lambda a, b: 1 - (a & b)\nNOT = lambda a: NAND(a, a); AND = lambda a, b: NOT(NAND(a, b)); OR = lambda a, b: NAND(NOT(a), NOT(b)); XOR = lambda a, b: AND(OR(a, b), NAND(a, b))\ndef full_add(a, b, c):\n    s = XOR(XOR(a, b), c); cout = OR(AND(a, b), AND(c, XOR(a, b))); return s, cout\nprint([full_add(a, b, c) for a in (0, 1) for b in (0, 1) for c in (0, 1)])\ndelay_ns, setup_ns = 6.5, 1.5\nprint(\"max clock:\", round(1000 / (delay_ns + setup_ns), 1), \"MHz\")",
+       "lang": "python",
+       "output": "[(0, 0), (1, 0), (1, 0), (0, 1), (1, 0), (0, 1), (0, 1), (1, 1)]\nmax clock: 125.0 MHz"
+      }
+     ],
+     "example": "A design fails at high temperature because the slowest path becomes longer than the clock period.",
+     "resources": [
+      {
+       "id": "nand2tetris",
+       "use": "Build the chips of a computer from gates"
+      },
+      {
+       "id": "hdlbits",
+       "use": "Practise small logic problems"
+      },
+      {
+       "id": "ocw-computation-structures",
+       "use": "See the digital design lectures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-2-3-e1",
+       "task": "Write the truth table of a half adder and build it from NAND gates in the sample.",
+       "check": "It adds all four input pairs correctly."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Digital logic",
+      "Timing"
+     ],
+     "assessment": [
+      {
+       "id": "el-2-3-q1",
+       "kind": "number",
+       "prompt": "A path delay of 6.5 ns and a setup time of 1.5 ns give a clock period of how many ns?",
+       "answer": 8,
+       "tolerance": 0,
+       "why": "Add delay and setup."
+      },
+      {
+       "id": "el-2-3-q2",
+       "kind": "number",
+       "prompt": "What is the maximum clock in MHz for a period of 8 ns?",
+       "answer": 125,
+       "tolerance": 0,
+       "why": "One over the period."
+      },
+      {
+       "id": "el-2-3-q3",
+       "kind": "choice",
+       "prompt": "Which gate can build all others?",
+       "options": [
+        "Buffer",
+        "OR",
+        "NAND"
+       ],
+       "answer": 2,
+       "why": "NAND is universal."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Converters and sensors."
+    }
+   ],
+   "projects": [
+    {
+     "id": "el-p2-regulated-sensor-board",
+     "title": "A regulated analog sensor board with a power budget",
+     "hours": 12,
+     "problem": "Design the schematic of a board with a regulator, an amplifier and an analog-to-digital reading of a sensor, with a power budget, thermal calculation and a simulation.",
+     "useCase": "It is the core of many entry-level hardware jobs.",
+     "skills": [
+      "Analog design",
+      "Power",
+      "Documentation"
+     ],
+     "toolIds": [
+      "kicad",
+      "ltspice"
+     ],
+     "materials": "KiCad and a simulator.",
+     "requires": [
+      "el-2-digital-logic"
+     ],
+     "steps": [
+      {
+       "title": "Write the specification",
+       "detail": "Supply, sensor range, accuracy and power limit."
+      },
+      {
+       "title": "Choose the regulator",
+       "detail": "Compute heat and efficiency for two options."
+      },
+      {
+       "title": "Design the amplifier",
+       "detail": "Gain, resistor values and clipping check."
+      },
+      {
+       "title": "Simulate",
+       "detail": "Show the output for the minimum, typical and maximum input."
+      },
+      {
+       "title": "Write the power budget",
+       "detail": "Current of each part and the total at worst case."
+      },
+      {
+       "title": "Review the design",
+       "detail": "List three risks and the checks you would make on hardware."
+      }
+     ],
+     "deliverables": [
+      "The schematic",
+      "The calculation sheet",
+      "The review note"
+     ],
+     "expected": "Another engineer can check each calculation and the worst-case budget fits the supply.",
+     "rubric": [
+      {
+       "criterion": "Calculations are complete",
+       "weight": 30,
+       "full": "Units and worst case."
+      },
+      {
+       "criterion": "Simulation supports design",
+       "weight": 25,
+       "full": "Three input cases."
+      },
+      {
+       "criterion": "Power budget is honest",
+       "weight": 25,
+       "full": "Worst case."
+      },
+      {
+       "criterion": "Review is useful",
+       "weight": 20,
+       "full": "Risks named."
+      }
+     ],
+     "mistakes": [
+      "Using typical values only",
+      "No check of heat"
+     ],
+     "extensions": [
+      "Add reverse polarity protection"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the schematic and notes.",
+     "interview": "Explain which part limits your accuracy."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can convert signals, bring up microcontrollers, simulate and measure circuits.",
+   "modules": [
+    {
+     "id": "el-3-adc-dac-sensors",
+     "title": "Converters and sensors",
+     "why": "The real world is analog, and conversion to numbers has resolution, noise and error that you can calculate.",
+     "hours": 3,
+     "prerequisites": [
+      "el-2-digital-logic"
+     ],
+     "objectives": [
+      "Compute the resolution of an ADC",
+      "Scale a sensor reading",
+      "Estimate quantisation and noise"
+     ],
+     "topics": [
+      "ADC",
+      "Resolution",
+      "Quantisation error"
+     ],
+     "terms": [
+      {
+       "term": "ADC",
+       "meaning": "A converter from voltage to a number."
+      },
+      {
+       "term": "Resolution",
+       "meaning": "The smallest voltage step that the converter can tell apart."
+      },
+      {
+       "term": "Quantisation error",
+       "meaning": "The error from rounding to the nearest step."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An ADC with n bits divides its reference voltage into two to the power n steps. So a 10-bit converter with 3.3 volts has steps of about 3.2 millivolts. A sensor that changes 10 millivolts per degree gives a temperature resolution of a third of a degree at best, and noise adds more. Averaging several readings reduces random noise by the square root of the number of readings."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes resolution and the gain from averaging. Change the values in the converters and sensors sample and run it again to see how the result moves."
+       ],
+       "code": "import math, random\nbits, vref = 10, 3.3\nlsb = vref / 2 ** bits\nprint(\"step:\", round(lsb * 1000, 2), \"mV | degrees per step at 10 mV/C:\", round(lsb / 0.010, 3))\nrandom.seed(2)\nnoisy = lambda: 1.650 + random.gauss(0, 0.004)\nsingle = [noisy() for _ in range(2000)]; avg16 = [sum(noisy() for _ in range(16)) / 16 for _ in range(2000)]\nsd = lambda x: (sum((v - sum(x) / len(x)) ** 2 for v in x) / len(x)) ** 0.5\nprint(\"noise sd single (mV):\", round(sd(single) * 1000, 2), \"avg of 16:\", round(sd(avg16) * 1000, 2), \"| expected ratio:\", math.sqrt(16))",
+       "lang": "python",
+       "output": "step: 3.22 mV | degrees per step at 10 mV/C: 0.322\nnoise sd single (mV): 3.91 avg of 16: 1.02 | expected ratio: 4.0"
+      }
+     ],
+     "example": "A 10-bit converter cannot show changes of 0.05 degrees, and a 16-bit one or averaging does.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "See analog input reference"
+      },
+      {
+       "id": "ocw-signals",
+       "use": "Read about sampling"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-3-1-e1",
+       "task": "Choose the ADC bits for a sensor that must resolve 0.1 degree over 100 degrees.",
+       "check": "You compute the steps needed."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "arduino-ide"
+     ],
+     "skills": [
+      "Converters",
+      "Sensor scaling"
+     ],
+     "assessment": [
+      {
+       "id": "el-3-1-q1",
+       "kind": "number",
+       "prompt": "A 12-bit converter has how many steps?",
+       "answer": 4096,
+       "tolerance": 0,
+       "why": "Two to the twelfth."
+      },
+      {
+       "id": "el-3-1-q2",
+       "kind": "number",
+       "prompt": "A 10-bit ADC with 3.3 V has a step of how many mV (2 decimals)?",
+       "answer": 3.22,
+       "tolerance": 0.01,
+       "why": "Reference over steps."
+      },
+      {
+       "id": "el-3-1-q3",
+       "kind": "number",
+       "prompt": "Averaging 16 readings reduces random noise by what factor?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "The square root of the number."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Microcontroller bring-up."
+    },
+    {
+     "id": "el-3-mcu-bringup",
+     "title": "Microcontroller bring-up",
+     "why": "A new board must be brought to life step by step, and each step has a check.",
+     "hours": 3,
+     "prerequisites": [
+      "el-3-adc-dac-sensors"
+     ],
+     "objectives": [
+      "Plan a bring-up sequence",
+      "Check power, clock and reset",
+      "Blink an LED and read a sensor"
+     ],
+     "topics": [
+      "Bring-up",
+      "Reset",
+      "Debug interface"
+     ],
+     "terms": [
+      {
+       "term": "Bring-up",
+       "meaning": "The first steps to make a new board work."
+      },
+      {
+       "term": "Reset",
+       "meaning": "A signal that starts the processor from a known state."
+      },
+      {
+       "term": "Debug interface",
+       "meaning": "A connection that lets you load and inspect code."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "First check power rails without the chip fitted if possible, then the current on first power-up, which should be well below a short circuit level. Next verify the clock and reset, connect the debug interface and run a blink program. Add one peripheral at a time and measure each step. So that a fault is traced to the last change. Keep a log of what you measured and the date."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a bring-up log against the planned sequence. Change the values in the microcontroller bring-up sample and run it again to see how the result moves."
+       ],
+       "code": "plan = [\"rails unloaded\", \"current at power-up\", \"reset line\", \"clock\", \"debug connection\", \"blink\", \"adc read\", \"serial output\"]\ndone = [\"rails unloaded\", \"current at power-up\", \"reset line\", \"debug connection\"]\nprint(\"next step:\", next(s for s in plan if s not in done), \"| skipped:\", [s for s in plan[:plan.index(done[-1])] if s not in done])",
+       "lang": "python",
+       "output": "next step: clock | skipped: ['clock']"
+      }
+     ],
+     "example": "A board does not start, and the missing step in the log shows that the clock was never measured.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "See the reference for boards"
+      },
+      {
+       "id": "ocw-circuits-labs",
+       "use": "See lab practices"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-3-2-e1",
+       "task": "Write the bring-up checklist for a board of your own with an expected value for each check.",
+       "check": "The first step needs no chip."
+      }
+     ],
+     "toolIds": [
+      "arduino-ide",
+      "python"
+     ],
+     "skills": [
+      "Bring-up",
+      "Debugging"
+     ],
+     "assessment": [
+      {
+       "id": "el-3-2-q1",
+       "kind": "number",
+       "prompt": "A plan has 8 steps and 4 are done. How many remain?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Eight minus four."
+      },
+      {
+       "id": "el-3-2-q2",
+       "kind": "choice",
+       "prompt": "What do you check first on a new board?",
+       "options": [
+        "The colour",
+        "The power rails",
+        "The code in most cases"
+       ],
+       "answer": 1,
+       "why": "A short circuit can destroy parts."
+      },
+      {
+       "id": "el-3-2-q3",
+       "kind": "choice",
+       "prompt": "Why add one peripheral at a time?",
+       "options": [
+        "It saves power",
+        "It is shorter in most cases under normal conditions",
+        "A fault can be traced to the last change"
+       ],
+       "answer": 2,
+       "why": "You know the cause."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Circuit simulation with SPICE ideas.",
+     "replaces": [
+      "electronics-engineering-m4"
+     ]
+    },
+    {
+     "id": "el-3-spice-simulation",
+     "title": "Circuit simulation with SPICE ideas",
+     "why": "Simulation checks a design before you build, and understanding what it does helps you trust it.",
+     "hours": 3,
+     "prerequisites": [
+      "el-3-mcu-bringup"
+     ],
+     "objectives": [
+      "Explain nodal analysis",
+      "Solve a resistor network by matrices",
+      "Compare simulation and measurement"
+     ],
+     "topics": [
+      "Node",
+      "Nodal analysis",
+      "Transient analysis"
+     ],
+     "terms": [
+      {
+       "term": "Node",
+       "meaning": "A point where parts connect."
+      },
+      {
+       "term": "Nodal analysis",
+       "meaning": "Solving for node voltages with equations from Kirchhoff current law."
+      },
+      {
+       "term": "Transient analysis",
+       "meaning": "A simulation of behaviour over time."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A simulator writes one equation per node so that currents sum to zero and solves them as a matrix. You can do this in Python for a small network and compare it with a hand calculation. For time behaviour, it steps through small time intervals. A simulation is only as good as its models and parameters. So always compare with a measurement and note the tolerances of the real parts."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample solves a three-node network with a matrix. Change the values in the circuit simulation with spice ideas sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\n# nodes 1,2,3; source 10 V through R1 to node1, R2 node1-node2, R3 node2-gnd, R4 node1-gnd\nG = lambda r: 1 / r\nR1, R2, R3, R4 = 100, 220, 330, 470\nA = np.array([[G(R1) + G(R2) + G(R4), -G(R2)], [-G(R2), G(R2) + G(R3)]])\nb = np.array([10 * G(R1), 0])\nv1, v2 = np.linalg.solve(A, b)\nprint(\"node 1:\", round(v1, 3), \"V | node 2:\", round(v2, 3), \"V | current from source:\", round((10 - v1) / R1 * 1000, 2), \"mA\")",
+       "lang": "python",
+       "output": "node 1: 7.171 V | node 2: 4.302 V | current from source: 28.29 mA"
+      }
+     ],
+     "example": "A simulated filter peaks at 1 kHz, while the board peaks at 1.2 kHz, because the capacitors are 20 percent off their marked value.",
+     "resources": [
+      {
+       "id": "qucs-s",
+       "use": "Try an open circuit simulator"
+      },
+      {
+       "id": "ocw-circuits",
+       "use": "See the analysis lectures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-3-3-e1",
+       "task": "Solve a small network by hand, by the matrix method and in a simulator and compare the three.",
+       "check": "All three agree within rounding."
+      }
+     ],
+     "toolIds": [
+      "ltspice",
+      "python"
+     ],
+     "skills": [
+      "Simulation",
+      "Nodal analysis"
+     ],
+     "assessment": [
+      {
+       "id": "el-3-3-q1",
+       "kind": "number",
+       "prompt": "With 1.82 V and 1.06 V at two nodes, what is the difference in V (2 decimals)?",
+       "answer": 0.76,
+       "tolerance": 0.01,
+       "why": "Subtract. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "el-3-3-q2",
+       "kind": "choice",
+       "prompt": "What does nodal analysis use?",
+       "options": [
+        "Currents sum to zero at each node",
+        "The size of parts",
+        "Colours in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Kirchhoff current law."
+      },
+      {
+       "id": "el-3-3-q3",
+       "kind": "choice",
+       "prompt": "Why compare with a measurement?",
+       "options": [
+        "Models and parts have errors",
+        "Simulations are always right",
+        "Boards are slow"
+       ],
+       "answer": 0,
+       "why": "Tolerances and models differ."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: KiCad: from schematic to board.",
+     "replaces": [
+      "electronics-engineering-m2"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "advanced",
+   "goal": "You can turn a schematic into a board and control noise, heat and test quality.",
+   "modules": [
+    {
+     "id": "el-4-kicad-schematic-to-board",
+     "title": "KiCad: from schematic to board",
+     "why": "A good board starts with a clear schematic and follows rules for placement and routing.",
+     "hours": 3,
+     "prerequisites": [
+      "el-3-spice-simulation"
+     ],
+     "objectives": [
+      "Draw a schematic with checks",
+      "Assign footprints",
+      "Place and route a simple two-layer board"
+     ],
+     "topics": [
+      "Schematic",
+      "Footprint",
+      "Design rule check"
+     ],
+     "terms": [
+      {
+       "term": "Schematic",
+       "meaning": "A diagram of the electrical connections."
+      },
+      {
+       "term": "Footprint",
+       "meaning": "The copper pattern of a component on the board."
+      },
+      {
+       "term": "Design rule check",
+       "meaning": "An automatic check of spacing and connections."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Draw the schematic with clear names and run the electrical rules check. Assign a footprint to each part, update the board from the schematic and place connectors and the parts that need short connections first, with decoupling capacitors next to the power pins of each chip. Route power wider than signals, run the design rule check and read the result before you send files for manufacture."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates trace width for a current and the resistance of a trace. Change the values in the kicad: from schematic to board sample and run it again to see how the result moves."
+       ],
+       "code": "def width_mm(I, rise_c=10, oz=1.0, outer=True):      # IPC-2221 style estimate\n    k = 0.048 if outer else 0.024\n    area_mil2 = (I / (k * rise_c ** 0.44)) ** (1 / 0.725)\n    return area_mil2 / (1.378 * oz) * 0.0254\nfor i in (0.5, 1.0, 2.0): print(i, \"A ->\", round(width_mm(i), 2), \"mm (outer layer, 1 oz, 10 C rise)\")\nrho, t = 1.72e-8, 35e-6\nw, L = 0.25e-3, 0.1\nprint(\"resistance of 100 mm at 0.25 mm wide:\", round(rho * L / (w * t) * 1000), \"mOhm\")",
+       "lang": "python",
+       "output": "0.5 A -> 0.12 mm (outer layer, 1 oz, 10 C rise)\n1.0 A -> 0.3 mm (outer layer, 1 oz, 10 C rise)\n2.0 A -> 0.78 mm (outer layer, 1 oz, 10 C rise)\nresistance of 100 mm at 0.25 mm wide: 197 mOhm"
+      }
+     ],
+     "example": "A board works on the bench but fails when the capacitor is placed far from the chip, because the trace is long and inductive.",
+     "resources": [
+      {
+       "id": "kicad-docs",
+       "use": "Follow the getting started guide"
+      },
+      {
+       "id": "ocw-circuits-labs",
+       "use": "See lab practices for boards"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-4-1-e1",
+       "task": "Draw a board for a sensor circuit with a regulator and run all rule checks.",
+       "check": "You fix every error and explain each warning."
+      }
+     ],
+     "toolIds": [
+      "kicad"
+     ],
+     "skills": [
+      "KiCad",
+      "PCB layout"
+     ],
+     "assessment": [
+      {
+       "id": "el-4-1-q1",
+       "kind": "number",
+       "prompt": "A trace of 0.25 mm width, 35 micrometre copper and 100 mm length has about how many mOhm (round)?",
+       "answer": 197,
+       "tolerance": 3,
+       "why": "Resistivity times length over area."
+      },
+      {
+       "id": "el-4-1-q2",
+       "kind": "choice",
+       "prompt": "Where does a decoupling capacitor go?",
+       "options": [
+        "Anywhere",
+        "At the other end of the board in most cases",
+        "Next to the power pin of the chip"
+       ],
+       "answer": 2,
+       "why": "It supplies fast current locally."
+      },
+      {
+       "id": "el-4-1-q3",
+       "kind": "choice",
+       "prompt": "What should you read before ordering?",
+       "options": [
+        "The logo",
+        "The design rule check result",
+        "The paint colour in most cases"
+       ],
+       "answer": 1,
+       "why": "Violations can make the board unusable."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Noise, signal integrity and EMC.",
+     "replaces": [
+      "electronics-engineering-m3"
+     ]
+    },
+    {
+     "id": "el-4-signal-integrity-emc",
+     "title": "Noise, signal integrity and EMC",
+     "why": "Fast edges and long traces make circuits misbehave, and good layout habits prevent most problems.",
+     "hours": 3,
+     "prerequisites": [
+      "el-4-kicad-schematic-to-board"
+     ],
+     "objectives": [
+      "Explain ground return and loops",
+      "Estimate the critical trace length",
+      "Name basic EMC measures"
+     ],
+     "topics": [
+      "Signal integrity",
+      "Ground plane",
+      "EMC"
+     ],
+     "terms": [
+      {
+       "term": "Signal integrity",
+       "meaning": "The quality of a signal as it travels."
+      },
+      {
+       "term": "Ground plane",
+       "meaning": "A large copper area that gives a low-impedance return."
+      },
+      {
+       "term": "EMC",
+       "meaning": "Electromagnetic compatibility, not disturbing others and not being disturbed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Current must return to its source. So a continuous ground plane under signals keeps loops small. When the rise time of an edge is short compared with the travel time on a trace, the trace behaves as a transmission line and may need termination. A rule of thumb treats a trace as long when it exceeds about one sixth of the length of the edge in the board. That is about 25 millimetres for a one nanosecond edge on a common board. Keep noisy switching loops small and away from sensitive inputs."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates the critical trace length from the rise time. Change the values in the noise, signal integrity and emc sample and run it again to see how the result moves."
+       ],
+       "code": "c = 3e8; er_eff = 3.2\nv = c / er_eff ** 0.5\nfor tr_ns in (5, 1, 0.3):\n    edge_len = v * tr_ns * 1e-9\n    print(f\"rise {tr_ns} ns: edge length {edge_len * 1000:.0f} mm, critical trace length about {edge_len / 6 * 1000:.0f} mm\")",
+       "lang": "python",
+       "output": "rise 5 ns: edge length 839 mm, critical trace length about 140 mm\nrise 1 ns: edge length 168 mm, critical trace length about 28 mm\nrise 0.3 ns: edge length 50 mm, critical trace length about 8 mm"
+      }
+     ],
+     "example": "A product fails an emissions test because a clock trace runs along the board edge, and moving it inward and adding a ground guard fixes the margin.",
+     "resources": [
+      {
+       "id": "ocw-circuits",
+       "use": "Review the lectures on transmission"
+      },
+      {
+       "id": "ocw-signals",
+       "use": "See spectrum and bandwidth ideas"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-4-2-e1",
+       "task": "Mark on a board layout the three loops with the largest area and propose a change for each.",
+       "check": "You say how the change reduces noise."
+      }
+     ],
+     "toolIds": [
+      "kicad",
+      "python"
+     ],
+     "skills": [
+      "Signal integrity",
+      "EMC basics"
+     ],
+     "assessment": [
+      {
+       "id": "el-4-2-q1",
+       "kind": "number",
+       "prompt": "The velocity on a board is 1.68e8 m/s and a rise time is 1 ns. What is the edge length in mm (round)?",
+       "answer": 168,
+       "tolerance": 1,
+       "why": "Velocity times time."
+      },
+      {
+       "id": "el-4-2-q2",
+       "kind": "choice",
+       "prompt": "Why use a ground plane?",
+       "options": [
+        "It makes heat",
+        "It keeps return loops small",
+        "It looks tidy in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Return current follows below the signal."
+      },
+      {
+       "id": "el-4-2-q3",
+       "kind": "choice",
+       "prompt": "What makes a trace behave as a transmission line?",
+       "options": [
+        "A bright colour",
+        "A short rise time relative to its length",
+        "A long name in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Fast edges need controlled impedance."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Heat and reliability."
+    },
+    {
+     "id": "el-4-thermal-reliability",
+     "title": "Heat and reliability",
+     "why": "Heat is the main cause of failure. So temperature rise is calculated before the design is frozen.",
+     "hours": 3,
+     "prerequisites": [
+      "el-4-signal-integrity-emc"
+     ],
+     "objectives": [
+      "Compute junction temperature",
+      "Choose a heat sink or a layout change",
+      "Apply derating"
+     ],
+     "topics": [
+      "Thermal resistance",
+      "Junction temperature",
+      "Derating"
+     ],
+     "terms": [
+      {
+       "term": "Thermal resistance",
+       "meaning": "The temperature rise per watt of power."
+      },
+      {
+       "term": "Junction temperature",
+       "meaning": "The temperature of the silicon of a part."
+      },
+      {
+       "term": "Derating",
+       "meaning": "Using a part below its maximum ratings for a longer life."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The junction temperature is the ambient temperature plus the power times the thermal resistance from junction to ambient. A regulator that dissipates 1 watt with 60 degrees per watt rises 60 degrees above the air. So at 40 degrees ambient it reaches 100 degrees. Reliability falls quickly with temperature. So derate: keep parts at half of their power or voltage rating, and leave margin at the hottest case."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample calculates junction temperature and the effect of a heat sink. Change the values in the heat and reliability sample and run it again to see how the result moves."
+       ],
+       "code": "Ta, P = 40.0, 1.0\nfor name, theta in ((\"bare\", 60), (\"copper area\", 40), (\"heat sink\", 15)): print(name, \"->\", Ta + P * theta, \"C\")\ntj_max = 125\nprint(\"max power without sink at 40 C:\", round((tj_max - Ta) / 60, 2), \"W | with derating to 100 C:\", round((100 - Ta) / 60, 2), \"W\")",
+       "lang": "python",
+       "output": "bare -> 100.0 C\ncopper area -> 80.0 C\nheat sink -> 55.0 C\nmax power without sink at 40 C: 1.42 W | with derating to 100 C: 1.0 W"
+      }
+     ],
+     "example": "A board runs for a week in the lab and fails in a hot enclosure within days, because the regulator reached 130 degrees.",
+     "resources": [
+      {
+       "id": "ocw-heat-transfer",
+       "use": "Study heat conduction and convection"
+      },
+      {
+       "id": "ocw-circuits",
+       "use": "Review power calculations"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-4-3-e1",
+       "task": "Compute the junction temperature for a regulator in your own design at the hottest ambient.",
+       "check": "You say whether you need a change."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Thermal design",
+      "Derating"
+     ],
+     "assessment": [
+      {
+       "id": "el-4-3-q1",
+       "kind": "number",
+       "prompt": "40 C ambient, 1 W and 60 C per watt give what junction temperature?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "Ambient plus power times thermal resistance."
+      },
+      {
+       "id": "el-4-3-q2",
+       "kind": "choice",
+       "prompt": "What is derating?",
+       "options": [
+        "Using a part below its maximum ratings",
+        "Painting it",
+        "Using it at maximum in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Margin extends life."
+      },
+      {
+       "id": "el-4-3-q3",
+       "kind": "choice",
+       "prompt": "Which case do you design for?",
+       "options": [
+        "The hottest ambient",
+        "The average",
+        "The coldest in most cases"
+       ],
+       "answer": 0,
+       "why": "Failures occur at the extreme."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Soldering safety, testing and the oscilloscope."
+    },
+    {
+     "id": "el-4-soldering-oscilloscope",
+     "title": "Soldering safety, testing and the oscilloscope",
+     "why": "Building and debugging need safe habits and the right instrument.",
+     "hours": 3,
+     "prerequisites": [
+      "el-4-thermal-reliability"
+     ],
+     "objectives": [
+      "Follow safe soldering practice",
+      "Set up an oscilloscope",
+      "Measure rise time, frequency and noise"
+     ],
+     "topics": [
+      "Probe",
+      "Trigger",
+      "Bandwidth"
+     ],
+     "terms": [
+      {
+       "term": "Probe",
+       "meaning": "A cable and tip that connects the scope to the circuit."
+      },
+      {
+       "term": "Trigger",
+       "meaning": "A setting that makes the display stable."
+      },
+      {
+       "term": "Bandwidth",
+       "meaning": "The highest frequency that an instrument measures well."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Solder in a ventilated place with the iron in its stand, and wash your hands after handling leaded solder. On an oscilloscope, use the ground spring on the probe tip for fast edges, set the trigger and the time base until the wave is stable and read the period to compute the frequency. As a rule, the bandwidth of the scope should be at least five times the highest frequency you want to see."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates the bandwidth needed for a signal edge. Change the values in the soldering safety, testing and the oscilloscope sample and run it again to see how the result moves."
+       ],
+       "code": "tr_ns = 2.0\nbw_signal = 0.35 / (tr_ns * 1e-9)\nprint(\"signal bandwidth:\", round(bw_signal / 1e6), \"MHz | scope bandwidth wanted (x3):\", round(3 * bw_signal / 1e6), \"MHz\")\nperiod_div, divs = 0.5e-3, 4\nprint(\"a wave of\", divs, \"divisions at\", period_div * 1000, \"ms/div has f =\", 1 / (divs * period_div), \"Hz\")",
+       "lang": "python",
+       "output": "signal bandwidth: 175 MHz | scope bandwidth wanted (x3): 525 MHz\na wave of 4 divisions at 0.5 ms/div has f = 500.0 Hz"
+      }
+     ],
+     "example": "A clean-looking signal on a scope with a long ground lead shows ringing that is not on the board, and the spring ground removes it.",
+     "resources": [
+      {
+       "id": "ocw-circuits-labs",
+       "use": "See labs with instruments"
+      },
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise writing test reports"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-4-4-e1",
+       "task": "Measure the frequency and the rise time of a square wave from a microcontroller with a scope or a simulation.",
+       "check": "You compare with the program setting."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Oscilloscope use",
+      "Safe soldering"
+     ],
+     "assessment": [
+      {
+       "id": "el-4-4-q1",
+       "kind": "number",
+       "prompt": "A period of 2 ms is how many Hz?",
+       "answer": 500,
+       "tolerance": 0,
+       "why": "One over the period."
+      },
+      {
+       "id": "el-4-4-q2",
+       "kind": "number",
+       "prompt": "A rise time of 2 ns needs about how many MHz of signal bandwidth (round)?",
+       "answer": 175,
+       "tolerance": 1,
+       "why": "Bandwidth is 0.35 over the rise time."
+      },
+      {
+       "id": "el-4-4-q3",
+       "kind": "choice",
+       "prompt": "Why use the ground spring on a probe?",
+       "options": [
+        "It looks neat in most cases under normal conditions",
+        "It keeps the ground lead short",
+        "It heats the tip"
+       ],
+       "answer": 1,
+       "why": "Long leads add ringing."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Introduction to hardware description and FPGAs."
+    }
+   ],
+   "projects": [
+    {
+     "id": "el-p4-first-pcb-prototype",
+     "title": "A first board from schematic to test report",
+     "hours": 12,
+     "problem": "Design, lay out and document a small board with a regulator, a microcontroller and a sensor, produce manufacturing files, and write the test plan and a bring-up log from a prototype or a simulation.",
+     "useCase": "It shows the complete hardware cycle that employers expect.",
+     "skills": [
+      "PCB design",
+      "Bring-up",
+      "Documentation"
+     ],
+     "toolIds": [
+      "kicad",
+      "python"
+     ],
+     "materials": "KiCad and test instruments or a simulator.",
+     "requires": [
+      "el-4-soldering-oscilloscope"
+     ],
+     "steps": [
+      {
+       "title": "Define the requirements",
+       "detail": "Function, supply, size and test points."
+      },
+      {
+       "title": "Draw the schematic",
+       "detail": "Run rule checks and calculate key values."
+      },
+      {
+       "title": "Lay out the board",
+       "detail": "Placement, routing, planes and decoupling."
+      },
+      {
+       "title": "Review the design",
+       "detail": "Check heat, noise and rules with a second reader."
+      },
+      {
+       "title": "Write the bring-up plan",
+       "detail": "Steps and expected values for each."
+      },
+      {
+       "title": "Run the plan",
+       "detail": "Use a prototype or a simulation and record the results."
+      }
+     ],
+     "deliverables": [
+      "The schematic and board files",
+      "The review notes",
+      "The bring-up log"
+     ],
+     "expected": "The log matches the plan and every difference has an explanation.",
+     "rubric": [
+      {
+       "criterion": "Design is correct and checked",
+       "weight": 30,
+       "full": "Rules pass."
+      },
+      {
+       "criterion": "Layout follows good practice",
+       "weight": 25,
+       "full": "Decoupling and planes."
+      },
+      {
+       "criterion": "Plan and log are honest",
+       "weight": 25,
+       "full": "Expected and measured."
+      },
+      {
+       "criterion": "Documentation is clear",
+       "weight": 20,
+       "full": "Another engineer can follow."
+      }
+     ],
+     "mistakes": [
+      "Skipping the rule check",
+      "No test points"
+     ],
+     "extensions": [
+      "Add a second revision"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the design files.",
+     "interview": "Explain the first three steps of your bring-up."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can describe digital hardware, design for manufacture and read the wider field.",
+   "modules": [
+    {
+     "id": "el-5-verilog-fpga-intro",
+     "title": "Introduction to hardware description and FPGAs",
+     "why": "Hardware description languages describe circuits, and FPGAs let you test them on real hardware.",
+     "hours": 3,
+     "prerequisites": [
+      "el-4-soldering-oscilloscope"
+     ],
+     "objectives": [
+      "Explain a hardware description language",
+      "Read a small Verilog module",
+      "Simulate with a testbench"
+     ],
+     "topics": [
+      "HDL",
+      "FPGA",
+      "Testbench"
+     ],
+     "terms": [
+      {
+       "term": "HDL",
+       "meaning": "A language that describes hardware."
+      },
+      {
+       "term": "FPGA",
+       "meaning": "A chip whose wiring can be reprogrammed."
+      },
+      {
+       "term": "Testbench",
+       "meaning": "A program that checks a design in simulation."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Verilog describes what happens at each clock edge and what is combinational, and a tool turns it into gates. An FPGA holds many small lookup tables and registers that can be wired in different ways. So you can test a design without making a chip. Always write a testbench that checks results against expected values, because a design that was never simulated rarely works. The code is shown and not run here, because it needs a simulator."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The module is a counter with enable and reset. Change the values in the introduction to hardware description and fpgas sample and run it again to see how the result moves."
+       ],
+       "code": "module counter #(parameter W = 4) (\n    input  wire clk, rst, en,\n    output reg  [W-1:0] q\n);\n    always @(posedge clk) begin\n        if (rst)      q <= 0;\n        else if (en)  q <= q + 1;\n    end\nendmodule",
+       "lang": "verilog"
+      }
+     ],
+     "example": "A counter stops at the wrong value in a testbench, and a missing reset case is found before the design is put on hardware.",
+     "resources": [
+      {
+       "id": "hdlbits",
+       "use": "Practise Verilog exercises"
+      },
+      {
+       "id": "projf",
+       "use": "Follow FPGA tutorials"
+      },
+      {
+       "id": "cocotb",
+       "use": "See testbenches in Python"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-5-1-e1",
+       "task": "Describe in words how the counter behaves for the sequence reset, enable on for five clocks, enable off for two clocks.",
+       "check": "You write the expected values of q."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "HDL",
+      "Simulation"
+     ],
+     "assessment": [
+      {
+       "id": "el-5-1-q1",
+       "kind": "number",
+       "prompt": "A 4-bit counter has how many states?",
+       "answer": 16,
+       "tolerance": 0,
+       "why": "Two to the fourth."
+      },
+      {
+       "id": "el-5-1-q2",
+       "kind": "number",
+       "prompt": "After reset and five enabled clock edges, what is q?",
+       "answer": 5,
+       "tolerance": 0,
+       "why": "It counts up by one per edge."
+      },
+      {
+       "id": "el-5-1-q3",
+       "kind": "choice",
+       "prompt": "Why write a testbench?",
+       "options": [
+        "To check against expected results",
+        "To make it larger in most cases under normal conditions",
+        "To hide errors"
+       ],
+       "answer": 0,
+       "why": "Simulation finds faults early."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Data sheets and design for manufacture."
+    },
+    {
+     "id": "el-5-design-for-manufacture",
+     "title": "Data sheets and design for manufacture",
+     "why": "A design that cannot be built or sourced is not finished. So rules and documents matter.",
+     "hours": 3,
+     "prerequisites": [
+      "el-5-verilog-fpga-intro"
+     ],
+     "objectives": [
+      "Read a data sheet for the limits that matter",
+      "Apply design for manufacture rules",
+      "Plan the bill of materials and testing"
+     ],
+     "topics": [
+      "Absolute maximum rating",
+      "BOM",
+      "Design for manufacture"
+     ],
+     "terms": [
+      {
+       "term": "Absolute maximum rating",
+       "meaning": "The limit beyond which a part may be damaged."
+      },
+      {
+       "term": "BOM",
+       "meaning": "Bill of materials, the list of parts."
+      },
+      {
+       "term": "Design for manufacture",
+       "meaning": "Designing so that a board is easy and cheap to build."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In a data sheet, read the absolute maximum ratings, the recommended operating conditions and the typical circuit, and check that your design stays inside with margin. Follow the rules of the board maker for track width, spacing and hole sizes, choose parts that are in stock from more than one source and add test points for the signals that you will need. Keep the BOM with exact part numbers."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a design against the ratings of a part. Change the values in the data sheets and design for manufacture sample and run it again to see how the result moves."
+       ],
+       "code": "part = {\"vmax\": 6.0, \"vop_min\": 3.0, \"vop_max\": 5.5, \"tmax\": 125}\ndesign = {\"supply\": 5.0, \"supply_ripple\": 0.3, \"tj\": 105}\nv = design[\"supply\"] + design[\"supply_ripple\"]\nprint(\"peak supply\", v, \"V:\", \"inside operating range\" if part[\"vop_min\"] <= v <= part[\"vop_max\"] else \"OUTSIDE\", \"| margin to abs max:\", round(part[\"vmax\"] - v, 2), \"V | thermal margin:\", part[\"tmax\"] - design[\"tj\"], \"C\")",
+       "lang": "python",
+       "output": "peak supply 5.3 V: inside operating range | margin to abs max: 0.7 V | thermal margin: 20 C"
+      }
+     ],
+     "example": "A board is redesigned after a part goes out of stock, and a second source with the same footprint would have avoided it.",
+     "resources": [
+      {
+       "id": "kicad-docs",
+       "use": "See the manufacturing output guides"
+      },
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise clear technical documents"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-5-2-e1",
+       "task": "Read the data sheet of a regulator and write the five numbers that limit your design.",
+       "check": "You compute your margin for each."
+      }
+     ],
+     "toolIds": [
+      "kicad"
+     ],
+     "skills": [
+      "Data sheets",
+      "Manufacturing rules"
+     ],
+     "assessment": [
+      {
+       "id": "el-5-2-q1",
+       "kind": "number",
+       "prompt": "The absolute maximum is 6 V and your peak is 5.3 V. What is the margin in V?",
+       "answer": 0.7,
+       "tolerance": 0.01,
+       "why": "Subtract. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "el-5-2-q2",
+       "kind": "choice",
+       "prompt": "Why use more than one source for a part?",
+       "options": [
+        "Supply can fail",
+        "It looks good",
+        "It is cheaper to read"
+       ],
+       "answer": 0,
+       "why": "Shortages happen."
+      },
+      {
+       "id": "el-5-2-q3",
+       "kind": "choice",
+       "prompt": "What do test points help with?",
+       "options": [
+        "Weight",
+        "Measurement during debugging",
+        "Looks in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "You need access to key signals."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: RF overview and the wider field."
+    },
+    {
+     "id": "el-5-rf-overview-career",
+     "title": "RF overview and the wider field",
+     "why": "Radio and signal processing are large fields, and a first view of them shows where to go next.",
+     "hours": 3,
+     "prerequisites": [
+      "el-5-design-for-manufacture"
+     ],
+     "objectives": [
+      "Explain frequency, wavelength and bandwidth",
+      "Describe a simple radio chain",
+      "Plan further study and licensing"
+     ],
+     "topics": [
+      "Wavelength",
+      "Antenna",
+      "Software-defined radio"
+     ],
+     "terms": [
+      {
+       "term": "Wavelength",
+       "meaning": "The distance of one cycle of a wave."
+      },
+      {
+       "term": "Antenna",
+       "meaning": "A part that couples a circuit to radio waves."
+      },
+      {
+       "term": "Software-defined radio",
+       "meaning": "A radio in which processing is done in software."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The wavelength equals the speed of light divided by the frequency. So a 2.4 GHz signal has a wavelength of about 12.5 centimetres, and a quarter-wave antenna is about three centimetres. A radio chain has an antenna, an amplifier, a mixer, filters and a converter. Radio use is regulated. So check the rules of your country before transmitting, and use receive-only experiments with software-defined radios to learn."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes wavelengths and antenna lengths. Change the values in the rf overview and the wider field sample and run it again to see how the result moves."
+       ],
+       "code": "c = 299_792_458\nfor name, f in ((\"FM radio\", 100e6), (\"Wi-Fi\", 2.4e9), (\"5 GHz Wi-Fi\", 5.8e9)):\n    lam = c / f\n    print(f\"{name}: wavelength {lam * 100:.1f} cm, quarter-wave {lam / 4 * 100:.1f} cm\")",
+       "lang": "python",
+       "output": "FM radio: wavelength 299.8 cm, quarter-wave 74.9 cm\nWi-Fi: wavelength 12.5 cm, quarter-wave 3.1 cm\n5 GHz Wi-Fi: wavelength 5.2 cm, quarter-wave 1.3 cm"
+      }
+     ],
+     "example": "A student starts with receive-only experiments on a software radio, learns the spectrum and then builds a small antenna project.",
+     "resources": [
+      {
+       "id": "pysdr",
+       "use": "Read the guide to radio and signal processing"
+      },
+      {
+       "id": "gnuradio",
+       "use": "See the flowgraph tool"
+      },
+      {
+       "id": "nptel-courses",
+       "use": "Find further courses"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "el-5-3-e1",
+       "task": "Choose a field you want to continue in and write a six-month study plan with one project.",
+       "check": "The plan names a way to prove the skill."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "RF basics",
+      "Career planning"
+     ],
+     "assessment": [
+      {
+       "id": "el-5-3-q1",
+       "kind": "number",
+       "prompt": "A 2.4 GHz wave has a wavelength of about how many cm (1 decimal)?",
+       "answer": 12.5,
+       "tolerance": 0.1,
+       "why": "Speed of light over frequency."
+      },
+      {
+       "id": "el-5-3-q2",
+       "kind": "number",
+       "prompt": "What is a quarter-wave length for 12.5 cm?",
+       "answer": 3.1,
+       "tolerance": 0.05,
+       "why": "Divide by four. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "el-5-3-q3",
+       "kind": "choice",
+       "prompt": "What should you check before transmitting?",
+       "options": [
+        "The radio rules of your country",
+        "The weather in most cases under normal conditions",
+        "The colour"
+       ],
+       "answer": 0,
+       "why": "Spectrum use is regulated."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "el-p5-electronics-capstone",
+     "title": "A complete small product design with calculations and a reviewable file set",
+     "hours": 12,
+     "problem": "Design a battery-powered sensor product: requirements, power budget, schematic, board, thermal and signal checks, manufacturing files and a test plan, and have it reviewed by a second reader.",
+     "useCase": "It is the capstone that shows the cycle from idea to reviewed design.",
+     "skills": [
+      "Systems design",
+      "Review",
+      "Documentation"
+     ],
+     "toolIds": [
+      "kicad",
+      "python"
+     ],
+     "materials": "KiCad, Python and a reviewer.",
+     "requires": [
+      "el-5-rf-overview-career"
+     ],
+     "steps": [
+      {
+       "title": "Write the requirements",
+       "detail": "Function, battery life, size and environment."
+      },
+      {
+       "title": "Plan the power",
+       "detail": "Budget for active and sleep modes and the battery life."
+      },
+      {
+       "title": "Design and lay out",
+       "detail": "Schematic and board with rule checks."
+      },
+      {
+       "title": "Check the physics",
+       "detail": "Thermal, noise and tolerance calculations."
+      },
+      {
+       "title": "Prepare manufacture",
+       "detail": "Files, BOM with second sources and test points."
+      },
+      {
+       "title": "Review and respond",
+       "detail": "A second reader checks and you record the changes."
+      }
+     ],
+     "deliverables": [
+      "The design files",
+      "The calculation set",
+      "The review record"
+     ],
+     "expected": "A second reader finds fewer than three serious problems and each is answered.",
+     "rubric": [
+      {
+       "criterion": "Requirements are measurable",
+       "weight": 20,
+       "full": "Numbers."
+      },
+      {
+       "criterion": "Calculations support the design",
+       "weight": 30,
+       "full": "Worst case."
+      },
+      {
+       "criterion": "Manufacture is prepared",
+       "weight": 25,
+       "full": "Files and BOM."
+      },
+      {
+       "criterion": "Review is answered",
+       "weight": 25,
+       "full": "Changes recorded."
+      }
+     ],
+     "mistakes": [
+      "Typical values only",
+      "No second reader"
+     ],
+     "extensions": [
+      "Add a firmware test plan"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the design files without private data.",
+     "interview": "Explain the weakest assumption in your design."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Electronics engineer",
+   "stage": "entry",
+   "does": "Designs and tests circuits and boards and writes the documents that go with them. Reachable after the Advanced level.",
+   "skills": [
+    "Circuit analysis",
+    "Schematic design",
+    "Testing"
+   ],
+   "toolIds": [
+    "kicad",
+    "ltspice"
+   ],
+   "interview": [
+    "How do you choose a resistor for an LED?",
+    "How do you debug a board that does not start?"
+   ]
+  },
+  {
+   "title": "PCB layout engineer",
+   "stage": "entry",
+   "does": "Turns schematics into manufacturable boards with good signal and power design. Reachable after the Advanced level.",
+   "skills": [
+    "KiCad",
+    "Signal integrity",
+    "Manufacturing rules"
+   ],
+   "toolIds": [
+    "kicad"
+   ],
+   "interview": [
+    "How do you place a decoupling capacitor?"
+   ]
+  },
+  {
+   "title": "Hardware test engineer",
+   "stage": "middle",
+   "does": "Builds test setups and finds faults with instruments. Reachable after the Expert level.",
+   "skills": [
+    "Oscilloscope",
+    "Measurement",
+    "Automation"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How would you test a power supply?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Electronics skills are needed in consumer devices, industry, vehicles, medical equipment and communications. Employers value people who calculate before they build, measure honestly and document designs. A professional licence or registration is separate from a job and depends on the country. So check the council of your country. Content here is written by an author, and no qualified engineer has reviewed it yet.",
+  "entryRoutes": [
+   "Build and document three small boards from schematic to tested prototype",
+   "Start as a technician or test engineer and move toward design",
+   "Contribute to open hardware projects with schematics and tests",
+   "Study engineering at a university and use this path for practice"
+  ],
+  "portfolio": [
+   "A schematic, board and test report for a small sensor board",
+   "A power supply design with calculations and measurements",
+   "A simulation with a comparison to a measured result"
+  ],
+  "certifications": [
+   {
+    "name": "Fundamentals of Engineering (FE) exam",
+    "issuer": "NCEES",
+    "url": "https://ncees.org/exams/fe-exam/",
+    "note": "Shows graduate-level engineering fundamentals for licensing in the USA; the exam costs 225 US dollars according to the page."
+   },
+   {
+    "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+    "issuer": "The engineering council of the country",
+    "note": "National engineering registration. Named from general knowledge and not checked online; ask the engineering council of your country."
+   }
+  ]
+ },
+ "readiness": [
+  "I can apply Ohm law and power calculations with units",
+  "I can choose resistors and check power ratings",
+  "I can explain a transistor switch and size its base resistor",
+  "I can compute a filter cutoff and an amplifier gain",
+  "I can read a data sheet and find the limits that matter",
+  "I can draw a schematic and a board in KiCad",
+  "I can estimate heat and temperature rise",
+  "I can debug with a multimeter and an oscilloscope"
+ ],
+ "specializations": [
+  "Embedded hardware",
+  "Power electronics",
+  "RF and communications",
+  "FPGA and digital design"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 1,
+  "calculations": 30
+ }
+}
