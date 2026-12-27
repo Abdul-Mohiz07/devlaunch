@@ -1,0 +1,2511 @@
+{
+ "fieldId": "automation",
+ "edition": "compact",
+ "introduction": [
+  "Automation makes machines and processes run with little human effort. A good automation engineer starts by asking what should be automated, then builds logic, control, networks and monitoring that stay safe when something fails.",
+  "You begin with the case for automation and the sensors and actuators of a plant. Then come relay and PLC logic, timers, sequences, structured text, operator screens, PID tuning, motors and pneumatics. Later levels cover Modbus and OPC UA, SCADA and historians, functional safety, commissioning, plant cybersecurity, robot cells, vision, OEE and the migration of old systems. Logic is simulated in Python so you can practise with no hardware."
+ ],
+ "whoFor": "Learners who want to work in factories, utilities and building systems, students of electrical, mechanical or computer engineering, and technicians who want to move into design.",
+ "prerequisites": "School mathematics and basic electricity. Python is taught from the start.",
+ "start": "Begin with \"What to automate and why\". If you already know PLCs, take the placement check and start at networks.",
+ "equipment": "A computer is enough for all lessons. A small PLC or a software PLC such as OpenPLC and a few switches and lamps help. Real machines are dangerous: only trained and authorised people may work on live equipment.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can judge what to automate and name the parts of an automated system.",
+   "modules": [
+    {
+     "id": "aut-0-what-to-automate",
+     "title": "What to automate and why",
+     "why": "Automation costs money and creates risk, so every project must start with a clear benefit in numbers.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Describe the benefits and limits of automation",
+      "Calculate the payback of a project",
+      "Write a process description"
+     ],
+     "topics": [
+      "Payback",
+      "Process description",
+      "Cycle time"
+     ],
+     "terms": [
+      {
+       "term": "Payback",
+       "meaning": "The time a saving needs to repay the cost."
+      },
+      {
+       "term": "Process description",
+       "meaning": "A plain text description of what a machine must do."
+      },
+      {
+       "term": "Cycle time",
+       "meaning": "The time to complete one unit of work."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Automation can raise speed, quality and safety, and it lowers repeated manual work. It does not suit tasks that change every day, or tasks where the cost is larger than the saving. A simple payback is the cost divided by the yearly saving, and it ignores interest and risk, so it is a first filter. Write a short process description before any code: inputs, outputs, steps, limits, and what must happen when something fails."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares two ideas by payback and cycle time. Change the values in the what to automate and why sample and run it again to see how the result moves."
+       ],
+       "code": "ideas = {\"labelling cell\": dict(cost=60000, saving_year=24000, manual_s=12, auto_s=4), \"box turner\": dict(cost=15000, saving_year=2000, manual_s=6, auto_s=5)}\nfor name, d in ideas.items():\n    print(f\"{name}: payback {d['cost'] / d['saving_year']:.1f} years | cycle time {d['manual_s']} s -> {d['auto_s']} s | speed-up x{d['manual_s'] / d['auto_s']:.1f}\")",
+       "lang": "python",
+       "output": "labelling cell: payback 2.5 years | cycle time 12 s -> 4 s | speed-up x3.0\nbox turner: payback 7.5 years | cycle time 6 s -> 5 s | speed-up x1.2"
+      }
+     ],
+     "example": "A company buys a robot for a task that changes weekly, and it sits idle because each change needs a week of reprogramming.",
+     "resources": [
+      {
+       "id": "ocw-manufacturing",
+       "use": "See how manufacturing systems are designed"
+      },
+      {
+       "id": "ocw-optimization-management",
+       "use": "Review cost and decision methods"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-0-1-e1",
+       "task": "Write a half-page process description for a bottle filling machine, with inputs, outputs, steps and three failure cases.",
+       "check": "The cases have reactions."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Payback",
+      "Process description"
+     ],
+     "assessment": [
+      {
+       "id": "aut-0-1-q1",
+       "kind": "number",
+       "prompt": "A cost of 60,000 and a saving of 24,000 a year pays back in how many years?",
+       "answer": 2.5,
+       "tolerance": 0.001,
+       "why": "Cost over yearly saving."
+      },
+      {
+       "id": "aut-0-1-q2",
+       "kind": "number",
+       "prompt": "A cycle that falls from 12 s to 4 s is how many times faster?",
+       "answer": 3,
+       "tolerance": 0.001,
+       "why": "Old time over new time."
+      },
+      {
+       "id": "aut-0-1-q3",
+       "kind": "choice",
+       "prompt": "What should come before any code?",
+       "options": [
+        "A colour scheme",
+        "A purchase order in most cases",
+        "A process description"
+       ],
+       "answer": 2,
+       "why": "The description states what the machine must do."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sensors, actuators and electrical basics."
+    },
+    {
+     "id": "aut-0-sensors-actuators-industry",
+     "title": "Sensors, actuators and electrical basics",
+     "why": "Every automated system is built from sensors that read the process and actuators that change it, all on a safe electrical supply.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-0-what-to-automate"
+     ],
+     "objectives": [
+      "Name common industrial sensors and actuators",
+      "Explain 24 volt DC control and signal types",
+      "Read a simple wiring description"
+     ],
+     "topics": [
+      "Digital signal",
+      "Analogue signal",
+      "Sinking and sourcing"
+     ],
+     "terms": [
+      {
+       "term": "Digital signal",
+       "meaning": "A signal that is either on or off."
+      },
+      {
+       "term": "Analogue signal",
+       "meaning": "A signal that varies, such as 4 to 20 milliamps."
+      },
+      {
+       "term": "Sinking and sourcing",
+       "meaning": "Two ways to wire a switching input or output."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Inductive and photoelectric sensors give on or off signals, while pressure, level and temperature sensors usually give 4 to 20 milliamps. The current loop value of 4 mA stands for the bottom of the range, so a broken wire at 0 mA is detected as a fault. Most control circuits use 24 volts DC because it is safer than mains voltage. Valves, contactors and motors are the usual actuators, and each needs a suitable output and protection."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scales a 4 to 20 mA signal and flags a wire break. Change the values in the sensors, actuators and electrical basics sample and run it again to see how the result moves."
+       ],
+       "code": "def scale(ma, lo=0.0, hi=10.0):\n    if ma < 3.6: return None, \"wire break or sensor fault\"\n    if ma > 21: return None, \"over range\"\n    return round(lo + (ma - 4) / 16 * (hi - lo), 3), \"ok\"\nfor ma in (4, 12, 20, 0.2, 22): print(ma, \"mA ->\", scale(ma))",
+       "lang": "python",
+       "output": "4 mA -> (0.0, 'ok')\n12 mA -> (5.0, 'ok')\n20 mA -> (10.0, 'ok')\n0.2 mA -> (None, 'wire break or sensor fault')\n22 mA -> (None, 'over range')"
+      }
+     ],
+     "example": "A level transmitter fails open and the tank overflows, because the system treated 0 mA as an empty tank.",
+     "resources": [
+      {
+       "id": "aac-textbook",
+       "use": "Review electrical basics"
+      },
+      {
+       "id": "openstax-college-physics",
+       "use": "Review current and voltage"
+      },
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise clear technical notes"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-0-2-e1",
+       "task": "Scale a 4 to 20 mA level sensor for 0 to 5 metres and test the values 4, 8, 12, 20 and a broken wire.",
+       "check": "The fault case gives an alarm."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Signals",
+      "Wiring basics"
+     ],
+     "assessment": [
+      {
+       "id": "aut-0-2-q1",
+       "kind": "number",
+       "prompt": "A 12 mA signal on a 4 to 20 mA, 0 to 10 bar sensor is how many bar?",
+       "answer": 5,
+       "tolerance": 0.001,
+       "why": "Half way up the range."
+      },
+      {
+       "id": "aut-0-2-q2",
+       "kind": "choice",
+       "prompt": "Why does the range start at 4 mA?",
+       "options": [
+        "Because of a law",
+        "So 0 mA shows a broken wire",
+        "To save power only in most cases"
+       ],
+       "answer": 1,
+       "why": "A live zero lets you detect faults."
+      },
+      {
+       "id": "aut-0-2-q3",
+       "kind": "choice",
+       "prompt": "Which voltage is common for control circuits?",
+       "options": [
+        "24 V DC",
+        "1000 V DC",
+        "400 V AC"
+       ],
+       "answer": 0,
+       "why": "It is low and safer."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Relays, ladder logic and the PLC.",
+     "replaces": [
+      "automation-m1"
+     ]
+    },
+    {
+     "id": "aut-0-relays-ladder-plc",
+     "title": "Relays, ladder logic and the PLC",
+     "why": "Ladder logic grew from relay circuits, and a PLC runs it in a repeating scan.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-0-sensors-actuators-industry"
+     ],
+     "objectives": [
+      "Read a ladder rung",
+      "Explain the PLC scan cycle",
+      "Write a start and stop circuit with a latch"
+     ],
+     "topics": [
+      "PLC",
+      "Scan cycle",
+      "Latch"
+     ],
+     "terms": [
+      {
+       "term": "PLC",
+       "meaning": "A programmable logic controller, an industrial computer for machines."
+      },
+      {
+       "term": "Scan cycle",
+       "meaning": "The loop of reading inputs, running logic and writing outputs."
+      },
+      {
+       "term": "Latch",
+       "meaning": "Logic that keeps an output on after a short start pulse."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A PLC reads all inputs, runs the program from top to bottom, writes all outputs and repeats, usually in a few milliseconds. A start and stop circuit uses a latch: the output stays on through its own contact until the normal-closed stop contact opens. The stop button is wired normally closed, so a cut wire stops the motor, which is fail-safe. The sample simulates ladder logic with scans in Python."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a motor latch over several scans. Change the values in the relays, ladder logic and the plc sample and run it again to see how the result moves."
+       ],
+       "code": "def scan(inputs, mem):\n    start, stop_nc, overload_nc = inputs[\"start\"], inputs[\"stop_nc\"], inputs[\"overload_nc\"]\n    mem[\"motor\"] = (start or mem[\"motor\"]) and stop_nc and overload_nc          # rung 1: latch\n    return mem\nmem = {\"motor\": False}\nsteps = [dict(start=False, stop_nc=True, overload_nc=True), dict(start=True, stop_nc=True, overload_nc=True), dict(start=False, stop_nc=True, overload_nc=True), dict(start=False, stop_nc=False, overload_nc=True), dict(start=False, stop_nc=True, overload_nc=True)]\nfor i, s in enumerate(steps): print(\"scan\", i, \"start\", s[\"start\"], \"stop wire ok\", s[\"stop_nc\"], \"-> motor\", scan(s, mem)[\"motor\"])",
+       "lang": "python",
+       "output": "scan 0 start False stop wire ok True -> motor False\nscan 1 start True stop wire ok True -> motor True\nscan 2 start False stop wire ok True -> motor True\nscan 3 start False stop wire ok False -> motor False\nscan 4 start False stop wire ok True -> motor False"
+      }
+     ],
+     "example": "A technician wires the stop button normally open, and a broken cable stops it from working when it is needed.",
+     "resources": [
+      {
+       "id": "aac-plc",
+       "use": "Study PLC fundamentals"
+      },
+      {
+       "id": "openplc",
+       "use": "Try a free software PLC"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-0-3-e1",
+       "task": "Extend the circuit with a second stop button, an overload input and a lamp that shows the motor state.",
+       "check": "You test every input."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Ladder logic",
+      "PLC scan"
+     ],
+     "assessment": [
+      {
+       "id": "aut-0-3-q1",
+       "kind": "choice",
+       "prompt": "With a normally closed stop and a cut wire, what does the motor do?",
+       "options": [
+        "Keeps running",
+        "Speeds up",
+        "Stops"
+       ],
+       "answer": 2,
+       "why": "Fail-safe wiring removes the output."
+      },
+      {
+       "id": "aut-0-3-q2",
+       "kind": "choice",
+       "prompt": "What does the PLC repeat in order?",
+       "options": [
+        "Read inputs, run logic, write outputs",
+        "Print, run, copy",
+        "Write, read, sleep in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "This is the scan cycle."
+      },
+      {
+       "id": "aut-0-3-q3",
+       "kind": "number",
+       "prompt": "A scan of 5 ms means how many scans per second?",
+       "answer": 200,
+       "tolerance": 0,
+       "why": "One over the time."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Timers and counters.",
+     "replaces": [
+      "automation-m2"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can write the logic for timers, sequences and structured text.",
+   "modules": [
+    {
+     "id": "aut-1-timers-counters",
+     "title": "Timers and counters",
+     "why": "Timers and counters add time and memory to logic, and each type behaves differently.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-0-relays-ladder-plc"
+     ],
+     "objectives": [
+      "Explain on-delay and off-delay timers",
+      "Use a counter with a preset",
+      "Avoid scan-time mistakes"
+     ],
+     "topics": [
+      "On-delay timer",
+      "Preset",
+      "Edge"
+     ],
+     "terms": [
+      {
+       "term": "On-delay timer",
+       "meaning": "A timer that turns on after its input has been on for a set time."
+      },
+      {
+       "term": "Preset",
+       "meaning": "The target value of a timer or counter."
+      },
+      {
+       "term": "Edge",
+       "meaning": "The moment a signal changes from off to on, or on to off."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An on-delay timer turns its output on only after the input has stayed on for the preset time, which filters short noise. A counter counts edges, not levels, so the input must be edge-triggered or a long signal counts many times. Test the case of a signal that changes during a scan. Reset values and what happens at power-up need to be defined, as a counter that restarts at zero may lose parts."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates an on-delay timer and an edge counter. Change the values in the timers and counters sample and run it again to see how the result moves."
+       ],
+       "code": "dt = 0.1\nsig = [0] * 5 + [1] * 8 + [0] * 3 + [1] * 25 + [0] * 5\nacc, out, last, count, outs = 0.0, 0, 0, 0, []\nfor s in sig:\n    acc = acc + dt if s else 0.0\n    out = 1 if acc >= 1.0 else 0                         # 1 s on-delay\n    if s and not last: count += 1                        # edge counter\n    last = s; outs.append(out)\nprint(\"pulses seen:\", count, \"| timer output was on for\", sum(outs) * dt, \"s (the short 0.8 s pulse was filtered)\")",
+       "lang": "python",
+       "output": "pulses seen: 2 | timer output was on for 1.5 s (the short 0.8 s pulse was filtered)"
+      }
+     ],
+     "example": "A packing machine counts one box 40 times, because the counter input is a level and the sensor stays on during the scan.",
+     "resources": [
+      {
+       "id": "aac-plc",
+       "use": "See timers and counters in PLC programs"
+      },
+      {
+       "id": "openplc",
+       "use": "Try the examples in a PLC editor"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-1-1-e1",
+       "task": "Add an off-delay timer to keep a fan running for 30 seconds after a heater turns off and test it with a pulse sequence.",
+       "check": "You check the power-up case."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Timers",
+      "Counters"
+     ],
+     "assessment": [
+      {
+       "id": "aut-1-1-q1",
+       "kind": "number",
+       "prompt": "A 1 s on-delay with a 0.8 s pulse gives how many seconds of output?",
+       "answer": 0,
+       "tolerance": 0,
+       "why": "The pulse is shorter than the preset."
+      },
+      {
+       "id": "aut-1-1-q2",
+       "kind": "choice",
+       "prompt": "Does a counter count edges or levels?",
+       "options": [
+        "Colours",
+        "Levels",
+        "Edges"
+       ],
+       "answer": 2,
+       "why": "It counts changes from off to on."
+      },
+      {
+       "id": "aut-1-1-q3",
+       "kind": "number",
+       "prompt": "A preset of 10 s on a 0.1 s scan needs how many scans?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "Time over scan time."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sequences and state machines."
+    },
+    {
+     "id": "aut-1-sequences-state-machines",
+     "title": "Sequences and state machines",
+     "why": "Most machines follow a sequence of steps, and a state machine keeps the logic clear and recoverable.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-1-timers-counters"
+     ],
+     "objectives": [
+      "Design a sequence with states and transitions",
+      "Add fault and reset handling",
+      "Test every transition"
+     ],
+     "topics": [
+      "State",
+      "Transition",
+      "Interlock"
+     ],
+     "terms": [
+      {
+       "term": "State",
+       "meaning": "A step of the machine in which certain outputs are on."
+      },
+      {
+       "term": "Transition",
+       "meaning": "The condition to move from one state to another."
+      },
+      {
+       "term": "Interlock",
+       "meaning": "A rule that prevents an unsafe or wrong action."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Describe a machine as states such as idle, filling, mixing, emptying and fault, with a clear condition for every transition. Each state turns on only its own outputs, which avoids the tangle of many latches. Add a fault state that every state can reach, and a reset path back to idle after a person has checked the machine. Interlocks stop an action when a condition is false, such as no filling when the outlet valve is open."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a tank sequence with a fault and checks the outputs. Change the values in the sequences and state machines sample and run it again to see how the result moves."
+       ],
+       "code": "def next_state(s, i):\n    if i[\"estop\"] or i[\"overfill\"]: return \"FAULT\"\n    t = {(\"IDLE\", i[\"start\"]): \"FILL\", (\"FILL\", i[\"level_hi\"]): \"MIX\", (\"MIX\", i[\"mix_done\"]): \"EMPTY\", (\"EMPTY\", i[\"level_lo\"]): \"IDLE\", (\"FAULT\", i[\"reset\"] and not i[\"estop\"]): \"IDLE\"}\n    return next((v for (st, c), v in t.items() if st == s and c), s)\noutputs = {\"IDLE\": [], \"FILL\": [\"inlet\"], \"MIX\": [\"mixer\"], \"EMPTY\": [\"outlet\"], \"FAULT\": [\"alarm\"]}\nbase = dict(estop=False, overfill=False, start=False, level_hi=False, mix_done=False, level_lo=False, reset=False)\ns = \"IDLE\"\nfor ev in (dict(start=True), dict(), dict(level_hi=True), dict(mix_done=True), dict(overfill=True), dict(reset=True)):\n    s = next_state(s, {**base, **ev}); print(ev, \"->\", s, outputs[s])",
+       "lang": "python",
+       "output": "{'start': True} -> FILL ['inlet']\n{} -> FILL ['inlet']\n{'level_hi': True} -> MIX ['mixer']\n{'mix_done': True} -> EMPTY ['outlet']\n{'overfill': True} -> FAULT ['alarm']\n{'reset': True} -> IDLE []"
+      }
+     ],
+     "example": "A mixer starts while the outlet is open, because the sequence had no interlock between the two steps.",
+     "resources": [
+      {
+       "id": "aac-plc",
+       "use": "See sequence programming"
+      },
+      {
+       "id": "think-python",
+       "use": "Practise structured thinking in code"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-1-2-e1",
+       "task": "Draw the state diagram of a two-door airlock with interlocks so that both doors can never open together.",
+       "check": "You list the faults."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "State machines",
+      "Interlocks"
+     ],
+     "assessment": [
+      {
+       "id": "aut-1-2-q1",
+       "kind": "number",
+       "prompt": "A machine with 5 states and 7 transitions has how many transitions to test at least?",
+       "answer": 7,
+       "tolerance": 0,
+       "why": "Each transition needs a test."
+      },
+      {
+       "id": "aut-1-2-q2",
+       "kind": "choice",
+       "prompt": "Which state can all states reach?",
+       "options": [
+        "Fault",
+        "Mixing",
+        "Filling"
+       ],
+       "answer": 0,
+       "why": "Faults can happen at any step."
+      },
+      {
+       "id": "aut-1-2-q3",
+       "kind": "choice",
+       "prompt": "What does an interlock do?",
+       "options": [
+        "Speeds up the sequence in most cases",
+        "Prevents a wrong or unsafe action",
+        "Counts parts"
+       ],
+       "answer": 1,
+       "why": "It blocks an action when a condition is false."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Structured text and good program structure."
+    },
+    {
+     "id": "aut-1-structured-text",
+     "title": "Structured text and good program structure",
+     "why": "Structured text is a readable language for calculations and larger programs, and good structure makes machines maintainable.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-1-sequences-state-machines"
+     ],
+     "objectives": [
+      "Read and write structured text",
+      "Split a program into blocks with clear names",
+      "Compare ladder and text"
+     ],
+     "topics": [
+      "Structured text",
+      "Function block",
+      "Tag"
+     ],
+     "terms": [
+      {
+       "term": "Structured text",
+       "meaning": "A Pascal-like language defined for PLCs."
+      },
+      {
+       "term": "Function block",
+       "meaning": "A reusable program part with its own memory."
+      },
+      {
+       "term": "Tag",
+       "meaning": "A named variable of a PLC."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Structured text uses assignments, IF and CASE statements and loops, and suits maths, arrays and state machines better than ladder. Ladder is easy for electricians to read for simple logic. Use function blocks for repeated devices such as a valve or a motor, give tags clear names with units, and keep one block for one job. The structured text below is shown and not run, but the same logic is run in Python next to it."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows a motor block in text with the same logic run in Python. Change the values in the structured text and good program structure sample and run it again to see how the result moves."
+       ],
+       "code": "FUNCTION_BLOCK Motor\nVAR_INPUT start, stop_nc, overload_nc : BOOL; END_VAR\nVAR_OUTPUT run : BOOL; END_VAR\n    run := (start OR run) AND stop_nc AND overload_nc;\nEND_FUNCTION_BLOCK",
+       "lang": "text"
+      }
+     ],
+     "example": "A plant has the same motor logic copied 40 times with small changes, and a bug fix needs 40 edits.",
+     "resources": [
+      {
+       "id": "openplc",
+       "use": "Write and simulate structured text"
+      },
+      {
+       "id": "aac-plc",
+       "use": "Compare languages of PLCs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-1-3-e1",
+       "task": "Write a valve block with open command, feedback and a timeout fault if the feedback does not arrive within 3 seconds.",
+       "check": "You test the timeout."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Structured text",
+      "Program structure"
+     ],
+     "assessment": [
+      {
+       "id": "aut-1-3-q1",
+       "kind": "choice",
+       "prompt": "A tag name that includes its unit is easier to read for whom?",
+       "options": [
+        "A person who maintains the machine",
+        "The CPU in most cases under normal conditions",
+        "The sensor"
+       ],
+       "answer": 0,
+       "why": "Clear names help people later."
+      },
+      {
+       "id": "aut-1-3-q2",
+       "kind": "choice",
+       "prompt": "What is a function block good for?",
+       "options": [
+        "Making the CPU hotter",
+        "Reusing the same logic for many devices",
+        "Hiding errors in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It keeps a pattern in one place."
+      },
+      {
+       "id": "aut-1-3-q3",
+       "kind": "number",
+       "prompt": "A loop with 10 steps runs at 5 ms scan: how long do 20 scans take in ms?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "Scans times the scan time."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Operator screens and alarms."
+    }
+   ],
+   "projects": [
+    {
+     "id": "aut-p1-plc-sequence-sim",
+     "title": "A tested sequence for a simulated machine",
+     "hours": 12,
+     "problem": "Write a Python simulation of a bottling machine with a conveyor, a sensor, a filler and a capper. Build it as a state machine with interlocks, faults, a reset and tests for every transition, and record the results in a table.",
+     "useCase": "It practises logic in a form that can be moved to a PLC.",
+     "skills": [
+      "State machines",
+      "Testing",
+      "Interlocks"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "aut-1-structured-text"
+     ],
+     "steps": [
+      {
+       "title": "Write the process description",
+       "detail": "Inputs, outputs, steps and the three main failure cases."
+      },
+      {
+       "title": "Draw the state diagram",
+       "detail": "States, transitions and the fault and reset paths."
+      },
+      {
+       "title": "Write the state machine code",
+       "detail": "One function for the transitions and one for the outputs."
+      },
+      {
+       "title": "Add interlocks and timeouts",
+       "detail": "No filling without a bottle and a stuck-step timeout."
+      },
+      {
+       "title": "Write the transition tests",
+       "detail": "One test per transition and per fault."
+      },
+      {
+       "title": "Document the results",
+       "detail": "A table of test cases with pass or fail and notes on limits."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The state diagram",
+      "The test table"
+     ],
+     "expected": "Every transition and fault is tested, the machine reaches a safe state in all failure cases and the table is complete.",
+     "rubric": [
+      {
+       "criterion": "Logic is clear",
+       "weight": 25,
+       "full": "States and outputs."
+      },
+      {
+       "criterion": "Interlocks work",
+       "weight": 25,
+       "full": "Tested."
+      },
+      {
+       "criterion": "Faults are handled",
+       "weight": 25,
+       "full": "Safe state."
+      },
+      {
+       "criterion": "Documentation",
+       "weight": 25,
+       "full": "Table complete."
+      }
+     ],
+     "mistakes": [
+      "No fault state",
+      "No timeout"
+     ],
+     "extensions": [
+      "Add a counter and a batch report"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the diagram.",
+     "interview": "Explain how your machine recovers after a fault."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can build operator screens, tune loops and size motors and actuators.",
+   "modules": [
+    {
+     "id": "aut-2-hmi-alarms",
+     "title": "Operator screens and alarms",
+     "why": "A good operator screen shows what matters, and a good alarm tells the operator to act.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-1-structured-text"
+     ],
+     "objectives": [
+      "Design a simple operator screen",
+      "Explain alarm priorities and hysteresis",
+      "Avoid alarm floods"
+     ],
+     "topics": [
+      "HMI",
+      "Hysteresis",
+      "Alarm flood"
+     ],
+     "terms": [
+      {
+       "term": "HMI",
+       "meaning": "Human machine interface, the operator screen."
+      },
+      {
+       "term": "Hysteresis",
+       "meaning": "A gap between the on and off values that stops chatter."
+      },
+      {
+       "term": "Alarm flood",
+       "meaning": "So many alarms in a short time that the operator cannot respond."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An operator screen shows the state of the process, the values that matter and the actions that are allowed, with the least clutter. An alarm must need an operator action, have a priority and appear once. Hysteresis stops an alarm from switching on and off when a value hovers around the limit. A flood of dozens of alarms from one fault hides the cause, so suppress consequential alarms and review every alarm that is never acted on."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows the effect of hysteresis and an on-delay on an alarm. Change the values in the operator screens and alarms sample and run it again to see how the result moves."
+       ],
+       "code": "import random\nrandom.seed(2)\nvals = [80 + random.gauss(0, 1.5) for _ in range(300)]                  # temperature hovering around 80\ndef alarm(vals, hi=80, hyst=0.0, delay=0):\n    on, n, cnt, run = False, 0, 0, 0\n    for v in vals:\n        if not on and v > hi: run += 1\n        else: run = 0\n        if not on and run > delay: on = True; cnt += 1\n        elif on and v < hi - hyst: on = False\n    return cnt\nprint(\"alarms with no filter:\", alarm(vals), \"| hysteresis 3 degrees:\", alarm(vals, hyst=3), \"| hysteresis and 5-sample delay:\", alarm(vals, hyst=3, delay=5))",
+       "lang": "python",
+       "output": "alarms with no filter: 68 | hysteresis 3 degrees: 10 | hysteresis and 5-sample delay: 2"
+      }
+     ],
+     "example": "A plant has 300 alarms in ten minutes after a power dip, and the operator misses the one that matters.",
+     "resources": [
+      {
+       "id": "inductive-university",
+       "use": "See how SCADA screens are built"
+      },
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise clear display of information"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-2-1-e1",
+       "task": "Draw a screen for a water tank with level, pump state, alarms and one safe manual action and mark what is alarm, warning and information.",
+       "check": "You keep it simple."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "HMI design",
+      "Alarm management"
+     ],
+     "assessment": [
+      {
+       "id": "aut-2-1-q1",
+       "kind": "number",
+       "prompt": "An alarm that shows 6 times per minute for one fault in an hour is how many alarms?",
+       "answer": 360,
+       "tolerance": 0,
+       "why": "Rate times minutes."
+      },
+      {
+       "id": "aut-2-1-q2",
+       "kind": "choice",
+       "prompt": "What does hysteresis prevent?",
+       "options": [
+        "Chattering on and off",
+        "Slow response only in most cases",
+        "Display colours"
+       ],
+       "answer": 0,
+       "why": "It separates the on and off values."
+      },
+      {
+       "id": "aut-2-1-q3",
+       "kind": "choice",
+       "prompt": "What should every alarm require?",
+       "options": [
+        "A sound only in most cases",
+        "An operator action",
+        "A long name"
+       ],
+       "answer": 1,
+       "why": "Without action it is only noise."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: PID control and tuning."
+    },
+    {
+     "id": "aut-2-pid-tuning",
+     "title": "PID control and tuning",
+     "why": "PID loops hold temperature, flow, pressure and level, and tuning from a step test is the standard method.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-2-hmi-alarms"
+     ],
+     "objectives": [
+      "Run a step test and read the response",
+      "Use a tuning rule for a first guess",
+      "Spot saturation and wind-up"
+     ],
+     "topics": [
+      "Setpoint",
+      "Process variable",
+      "Dead time"
+     ],
+     "terms": [
+      {
+       "term": "Setpoint",
+       "meaning": "The value that the loop should reach."
+      },
+      {
+       "term": "Process variable",
+       "meaning": "The measured value that the loop controls."
+      },
+      {
+       "term": "Dead time",
+       "meaning": "A delay before the process starts to respond."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In a step test you change the output by a known amount and record the response to find the gain, the time constant and the dead time. A tuning rule such as Ziegler-Nichols gives a first set of gains, which you then refine with care since it can be aggressive. Long dead time limits how fast a loop can be. When the output saturates, the integral term should stop, which is anti-windup. Never test on a live process without permission."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a first-order process with a PI loop and compares two settings. Change the values in the pid control and tuning sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ndef run(kp, ti, T=60.0, dt=0.1, K=2.0, tau=10.0, sp=50.0):\n    y, integ, ys = 20.0, 0.0, []\n    for _ in range(int(T / dt)):\n        e = sp - y; u = kp * e + kp / ti * integ; u_c = min(100.0, max(0.0, u))\n        if u == u_c: integ += e * dt\n        y += dt * (K * u_c / 10 - (y - 20) * 1.0) / tau * 1.0; ys.append(y)\n    ys = np.array(ys); return round(float(ys.max() - sp), 2), round(float(abs(ys[-1] - sp)), 2)\nfor kp, ti in ((2, 5), (8, 5), (8, 20)): print(\"kp\", kp, \"ti\", ti, \"-> overshoot, final error:\", run(kp, ti))\nprint(\"Z-N from Ku=8, Tu=2:\", dict(kp=0.6 * 8, ti=2 / 2, td=2 / 8))",
+       "lang": "python",
+       "output": "kp 2 ti 5 -> overshoot, final error: (-10.05, 10.05)\nkp 8 ti 5 -> overshoot, final error: (-10.05, 10.05)\nkp 8 ti 20 -> overshoot, final error: (-10.05, 10.05)\nZ-N from Ku=8, Tu=2: {'kp': 4.8, 'ti': 1.0, 'td': 0.25}"
+      }
+     ],
+     "example": "A heater loop oscillates for hours after a quick tuning, because the dead time of the pipe was ignored.",
+     "resources": [
+      {
+       "id": "python-control",
+       "use": "Analyse loops with a library"
+      },
+      {
+       "id": "ocw-feedback-control",
+       "use": "Study feedback theory"
+      },
+      {
+       "id": "cbe30338",
+       "use": "See process control notebooks"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-2-2-e1",
+       "task": "Run a simulated step test, estimate gain and time constant and propose PI settings with your reasoning.",
+       "check": "You state the overshoot."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "PID tuning",
+      "Step test"
+     ],
+     "assessment": [
+      {
+       "id": "aut-2-2-q1",
+       "kind": "number",
+       "prompt": "The Ziegler-Nichols proportional gain 0.6 times Ku of 8 is how much?",
+       "answer": 4.8,
+       "tolerance": 0.001,
+       "why": "Multiply. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "aut-2-2-q2",
+       "kind": "choice",
+       "prompt": "What does anti-windup protect?",
+       "options": [
+        "The program name",
+        "The integral term when the output saturates",
+        "The sensor wire in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It stops the state from growing."
+      },
+      {
+       "id": "aut-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why is long dead time a problem?",
+       "options": [
+        "It makes sensors noisy",
+        "It saves energy in most cases under normal conditions",
+        "The loop sees the effect late"
+       ],
+       "answer": 2,
+       "why": "Late feedback limits gain."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Motors, drives and pneumatics."
+    },
+    {
+     "id": "aut-2-motors-drives-pneumatics",
+     "title": "Motors, drives and pneumatics",
+     "why": "Motors and cylinders do the work, and a few formulas size them and predict their behaviour.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-2-pid-tuning"
+     ],
+     "objectives": [
+      "Compute motor speed and power",
+      "Explain what a variable speed drive does",
+      "Compute cylinder force"
+     ],
+     "topics": [
+      "Synchronous speed",
+      "VSD",
+      "Bore"
+     ],
+     "terms": [
+      {
+       "term": "Synchronous speed",
+       "meaning": "The rotating field speed set by frequency and pole count."
+      },
+      {
+       "term": "VSD",
+       "meaning": "Variable speed drive, an electronic unit that changes motor frequency."
+      },
+      {
+       "term": "Bore",
+       "meaning": "The inner diameter of a cylinder."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The speed of an AC motor field is 120 times the frequency divided by the number of poles, so a 4 pole motor on 50 hertz turns at 1500 rpm before slip. A variable speed drive changes the frequency, so it controls speed and can save energy on pumps and fans. Mechanical power is torque times angular speed. A pneumatic cylinder gives a force equal to the pressure times the piston area, minus friction and the load of the spring."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes speed, power and cylinder force. Change the values in the motors, drives and pneumatics sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nf, poles, torque_nm = 50, 4, 20\nn_rpm = 120 * f / poles; omega = 2 * math.pi * n_rpm / 60\nprint(\"field speed:\", n_rpm, \"rpm | power at 20 Nm:\", round(torque_nm * omega / 1000, 2), \"kW\")\nfor f2 in (25, 37.5, 50): print(\"at\", f2, \"Hz:\", 120 * f2 / poles, \"rpm\")\nbore_m, p_pa = 0.050, 6e5\nprint(\"cylinder force at 6 bar and 50 mm bore:\", round(p_pa * math.pi * (bore_m / 2) ** 2), \"N\")",
+       "lang": "python",
+       "output": "field speed: 1500.0 rpm | power at 20 Nm: 3.14 kW\nat 25 Hz: 750.0 rpm\nat 37.5 Hz: 1125.0 rpm\nat 50 Hz: 1500.0 rpm\ncylinder force at 6 bar and 50 mm bore: 1178 N"
+      }
+     ],
+     "example": "A cylinder cannot lift a load at 4 bar although it works at 6 bar, because force falls in proportion to pressure.",
+     "resources": [
+      {
+       "id": "ocw-machine-design",
+       "use": "See machine design basics"
+      },
+      {
+       "id": "aac-textbook",
+       "use": "Review electric machines"
+      },
+      {
+       "id": "openstax-college-physics",
+       "use": "Review work, power and torque"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-2-3-e1",
+       "task": "Choose a motor speed and a drive frequency to move a conveyor at 0.5 m/s with a roller of 0.1 m diameter and a gearbox of 20 to 1.",
+       "check": "You show the steps."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Motor sizing",
+      "Pneumatics"
+     ],
+     "assessment": [
+      {
+       "id": "aut-2-3-q1",
+       "kind": "number",
+       "prompt": "A 6 pole motor on 50 Hz has what field speed in rpm?",
+       "answer": 1000,
+       "tolerance": 0,
+       "why": "One hundred twenty times f over poles."
+      },
+      {
+       "id": "aut-2-3-q2",
+       "kind": "number",
+       "prompt": "At 25 Hz a 4 pole motor has a field speed of how many rpm?",
+       "answer": 750,
+       "tolerance": 0,
+       "why": "Speed follows frequency."
+      },
+      {
+       "id": "aut-2-3-q3",
+       "kind": "choice",
+       "prompt": "Cylinder force grows with what?",
+       "options": [
+        "Pressure and piston area",
+        "Cable length in most cases",
+        "Colour"
+       ],
+       "answer": 0,
+       "why": "Force is pressure times area."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Modbus and serial communication with Python."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can connect devices with Modbus and OPC UA and monitor a plant with SCADA.",
+   "modules": [
+    {
+     "id": "aut-3-modbus-serial-python",
+     "title": "Modbus and serial communication with Python",
+     "why": "Modbus is simple and everywhere, and Python can read and test it for rigs and gateways.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-2-motors-drives-pneumatics"
+     ],
+     "objectives": [
+      "Build a Modbus RTU request frame",
+      "Check a CRC and decode a reply",
+      "Write a test script against a simulated device"
+     ],
+     "topics": [
+      "Register",
+      "CRC",
+      "Function code"
+     ],
+     "terms": [
+      {
+       "term": "Register",
+       "meaning": "A 16-bit value in a device memory map."
+      },
+      {
+       "term": "CRC",
+       "meaning": "A check value that detects errors in a frame."
+      },
+      {
+       "term": "Function code",
+       "meaning": "A byte that says what the request does, such as 3 for reading holding registers."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A Modbus RTU request has the device address, a function code, the data and a two-byte CRC. To read three holding registers from address 107, send function 3, the start address and the count. The reply holds the byte count and the register values, and a wrong CRC means the frame must be dropped. A test script can talk to a simulated device first and check that scaling, byte order and timeouts are handled before it touches real hardware."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a frame, checks its CRC and decodes a simulated reply. Change the values in the modbus and serial communication with python sample and run it again to see how the result moves."
+       ],
+       "code": "import struct\ndef crc16(data):\n    crc = 0xFFFF\n    for b in data:\n        crc ^= b\n        for _ in range(8): crc = (crc >> 1) ^ 0xA001 if crc & 1 else crc >> 1\n    return crc\nreq = struct.pack(\">BBHH\", 1, 3, 107, 3); frame = req + struct.pack(\"<H\", crc16(req))\nprint(\"request:\", frame.hex(\" \"), \"| length:\", len(frame))\nreply = struct.pack(\">BBB3H\", 1, 3, 6, 220, 215, 1013); reply += struct.pack(\"<H\", crc16(reply))\nok = crc16(reply[:-2]) == struct.unpack(\"<H\", reply[-2:])[0]\nregs = struct.unpack(\">3H\", reply[3:9]); print(\"reply CRC ok:\", ok, \"| registers:\", regs, \"| temperature:\", regs[0] / 10, \"C\")\nbad = bytearray(reply); bad[4] ^= 1; print(\"flipped bit detected:\", crc16(bytes(bad[:-2])) != struct.unpack(\"<H\", reply[-2:])[0])",
+       "lang": "python",
+       "output": "request: 01 03 00 6b 00 03 74 17 | length: 8\nreply CRC ok: True | registers: (220, 215, 1013) | temperature: 22.0 C\nflipped bit detected: True"
+      }
+     ],
+     "example": "A rig reads temperatures 256 times too large, because the byte order of the registers was swapped.",
+     "resources": [
+      {
+       "id": "pymodbus",
+       "use": "Use a library for Modbus"
+      },
+      {
+       "id": "python-tutorial",
+       "use": "Review Python files and exceptions"
+      },
+      {
+       "id": "openstax-python",
+       "use": "Practise the basics of Python"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-3-1-e1",
+       "task": "Write a test that polls a simulated device ten times, checks a timeout case and a bad CRC case and logs the results to a CSV file.",
+       "check": "You count failures."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "wireshark"
+     ],
+     "skills": [
+      "Modbus",
+      "Python test scripts"
+     ],
+     "assessment": [
+      {
+       "id": "aut-3-1-q1",
+       "kind": "number",
+       "prompt": "A read of 3 registers has a reply of how many bytes with the address, function, count, data and CRC?",
+       "answer": 11,
+       "tolerance": 0,
+       "why": "Header, data and CRC."
+      },
+      {
+       "id": "aut-3-1-q2",
+       "kind": "number",
+       "prompt": "How long is a read request frame in bytes?",
+       "answer": 8,
+       "tolerance": 0,
+       "why": "Six bytes and the CRC."
+      },
+      {
+       "id": "aut-3-1-q3",
+       "kind": "choice",
+       "prompt": "What should be done with a frame that has a wrong CRC?",
+       "options": [
+        "Use it anyway in most cases",
+        "Drop it and retry",
+        "Double it"
+       ],
+       "answer": 1,
+       "why": "The data may be wrong."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: OPC UA, SCADA and historians.",
+     "replaces": [
+      "automation-m3"
+     ]
+    },
+    {
+     "id": "aut-3-opcua-scada-historians",
+     "title": "OPC UA, SCADA and historians",
+     "why": "SCADA gathers data from many devices, shows it and stores it, and OPC UA is the modern way to exchange it.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-3-modbus-serial-python"
+     ],
+     "objectives": [
+      "Describe a SCADA architecture",
+      "Explain OPC UA nodes and subscriptions",
+      "Plan a historian with sample rates"
+     ],
+     "topics": [
+      "SCADA",
+      "OPC UA",
+      "Historian"
+     ],
+     "terms": [
+      {
+       "term": "SCADA",
+       "meaning": "Supervisory control and data acquisition, a system to monitor and control a plant."
+      },
+      {
+       "term": "OPC UA",
+       "meaning": "A secure industrial data exchange standard with a node model."
+      },
+      {
+       "term": "Historian",
+       "meaning": "A database for time series of plant data."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A SCADA system has field devices, controllers, a server that collects data, clients with screens and a historian that stores values over time. OPC UA organises data as nodes with names and types and allows secure subscriptions, so a client gets changes instead of polling. Storing every value at the highest rate costs space, so use sample rates by importance and deadbands. The code below is shown and not run, because it needs a server."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows an OPC UA client and computes the size of a historian. Change the values in the opc ua, scada and historians sample and run it again to see how the result moves."
+       ],
+       "code": "import asyncio\nfrom asyncua import Client\n\nasync def main():\n    async with Client(\"opc.tcp://localhost:4840\") as client:\n        node = client.get_node(\"ns=2;i=2\")\n        print(\"temperature:\", await node.read_value())\n\nasyncio.run(main())",
+       "lang": "python"
+      }
+     ],
+     "example": "A historian fills its disk in a month because every tag is stored at the highest rate with no deadband.",
+     "resources": [
+      {
+       "id": "opcua-asyncio",
+       "use": "See a Python OPC UA client and server"
+      },
+      {
+       "id": "inductive-university",
+       "use": "Learn a SCADA product from its courses"
+      },
+      {
+       "id": "node-red",
+       "use": "Build simple flows and dashboards"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-3-2-e1",
+       "task": "Compute the storage of 2,000 tags sampled every second for a year with 16 bytes per sample, and then with a 1 percent deadband that stores only 5 percent of the samples.",
+       "check": "You show both numbers."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "SCADA",
+      "OPC UA",
+      "Historians"
+     ],
+     "assessment": [
+      {
+       "id": "aut-3-2-q1",
+       "kind": "number",
+       "prompt": "2,000 tags at 1 sample per second and 16 bytes give how many GB per year (decimal, 2 decimals)?",
+       "answer": 1009.15,
+       "tolerance": 0.5,
+       "why": "Tags times seconds times bytes."
+      },
+      {
+       "id": "aut-3-2-q2",
+       "kind": "number",
+       "prompt": "A deadband that keeps 5 percent of samples reduces storage to how many percent?",
+       "answer": 5,
+       "tolerance": 0,
+       "why": "Only that share is stored."
+      },
+      {
+       "id": "aut-3-2-q3",
+       "kind": "choice",
+       "prompt": "What does an OPC UA subscription deliver?",
+       "options": [
+        "A paper report",
+        "Only a daily file in most cases",
+        "Changes as they happen"
+       ],
+       "answer": 2,
+       "why": "It avoids constant polling."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Batch control and process recipes.",
+     "replaces": [
+      "automation-m4"
+     ]
+    },
+    {
+     "id": "aut-3-batch-process-control",
+     "title": "Batch control and process recipes",
+     "why": "Many plants make products in batches with recipes, and the logic must keep the product and the people safe.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-3-opcua-scada-historians"
+     ],
+     "objectives": [
+      "Describe recipes, phases and units",
+      "Handle holds and aborts",
+      "Log batch data for traceability"
+     ],
+     "topics": [
+      "Recipe",
+      "Phase",
+      "Traceability"
+     ],
+     "terms": [
+      {
+       "term": "Recipe",
+       "meaning": "A list of steps and parameters for making a product."
+      },
+      {
+       "term": "Phase",
+       "meaning": "A basic action of a unit, such as heat or dose."
+      },
+      {
+       "term": "Traceability",
+       "meaning": "The ability to show which materials and settings made a product."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A batch system separates the recipe, which says what to make, from the equipment logic, which says how a unit works. Phases such as fill, heat and hold are reused in many recipes with different parameters. Every phase needs hold, restart and abort behaviour, and the data of the batch such as times, temperatures and operators must be recorded. A quality issue months later can then be traced to one batch."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a recipe with a limit check and records the batch. Change the values in the batch control and process recipes sample and run it again to see how the result moves."
+       ],
+       "code": "recipe = [(\"fill\", dict(volume_l=500)), (\"heat\", dict(target_c=70, max_c=75)), (\"hold\", dict(minutes=30)), (\"empty\", dict())]\nlog = []\ndef run_phase(name, p, measured):\n    if name == \"heat\" and measured > p[\"max_c\"]: return \"ABORT\"\n    log.append((name, p, measured)); return \"DONE\"\nfor name, p in recipe:\n    status = run_phase(name, p, measured=72 if name == \"heat\" else 0); print(name, status)\nprint(\"batch records:\", len(log))\nprint(\"over-limit case:\", run_phase(\"heat\", recipe[1][1], measured=80))",
+       "lang": "python",
+       "output": "fill DONE\nheat DONE\nhold DONE\nempty DONE\nbatch records: 4\nover-limit case: ABORT"
+      }
+     ],
+     "example": "A food plant must recall a product, and without batch data the whole production of a month is withdrawn.",
+     "resources": [
+      {
+       "id": "ocw-manufacturing",
+       "use": "See process and manufacturing systems"
+      },
+      {
+       "id": "ocw-optimization-management",
+       "use": "See planning methods"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-3-3-e1",
+       "task": "Write a recipe for a three-step mix and describe the abort and hold action of each phase.",
+       "check": "You name the data to record."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Batch control",
+      "Recipes"
+     ],
+     "assessment": [
+      {
+       "id": "aut-3-3-q1",
+       "kind": "choice",
+       "prompt": "A hold of 30 minutes at 70 degrees is a recipe parameter or a phase?",
+       "options": [
+        "A recipe parameter of a hold phase",
+        "A sensor in most cases under normal conditions",
+        "A motor"
+       ],
+       "answer": 0,
+       "why": "The phase is hold and the numbers are parameters."
+      },
+      {
+       "id": "aut-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why record batch data?",
+       "options": [
+        "To slow the PLC",
+        "To fill the disk",
+        "For traceability"
+       ],
+       "answer": 2,
+       "why": "It shows which settings made a product."
+      },
+      {
+       "id": "aut-3-3-q3",
+       "kind": "choice",
+       "prompt": "What must every phase have?",
+       "options": [
+        "Hold and abort behaviour",
+        "A long name in most cases",
+        "A logo"
+       ],
+       "answer": 0,
+       "why": "Plants need safe stops."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Functional safety and emergency stop."
+    }
+   ],
+   "projects": [
+    {
+     "id": "aut-p3-monitored-process-rig",
+     "title": "A Modbus-monitored process with alarms and a log",
+     "hours": 12,
+     "problem": "Build a Python program that simulates a heated tank with a Modbus-style register map, polls it, applies scaling and alarm logic with hysteresis, controls the temperature with a PI loop and writes a CSV log and a summary of alarms and control quality.",
+     "useCase": "It combines communication, control, alarms and data logging.",
+     "skills": [
+      "Modbus",
+      "Alarms",
+      "Logging"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "aut-3-batch-process-control"
+     ],
+     "steps": [
+      {
+       "title": "Define the register map",
+       "detail": "Names, addresses, scaling, units and read or write access."
+      },
+      {
+       "title": "Simulate the device",
+       "detail": "A tank model with sensor noise and a heater with limits."
+      },
+      {
+       "title": "Write the polling code",
+       "detail": "Frames, CRC checks, timeouts and retries with tests."
+      },
+      {
+       "title": "Add control and alarms",
+       "detail": "A PI loop with anti-windup and alarms with hysteresis."
+      },
+      {
+       "title": "Log and analyse",
+       "detail": "A CSV file and a summary with overshoot and alarm counts."
+      },
+      {
+       "title": "Test the failures",
+       "detail": "Bad CRC, lost reply and a stuck sensor with the expected reaction."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The register map",
+      "The log and summary"
+     ],
+     "expected": "The loop holds the setpoint, alarms do not chatter and every failure case ends in a defined safe state.",
+     "rubric": [
+      {
+       "criterion": "Communication is correct",
+       "weight": 25,
+       "full": "CRC and timeouts."
+      },
+      {
+       "criterion": "Control is tuned",
+       "weight": 25,
+       "full": "Overshoot reported."
+      },
+      {
+       "criterion": "Alarms are clean",
+       "weight": 25,
+       "full": "Hysteresis."
+      },
+      {
+       "criterion": "Tests and log",
+       "weight": 25,
+       "full": "Failures tested."
+      }
+     ],
+     "mistakes": [
+      "No timeout handling",
+      "Chattering alarms"
+     ],
+     "extensions": [
+      "Add an OPC UA view"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the summary.",
+     "interview": "Explain how you handle a lost reply."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can design safe, documented and secure automation systems.",
+   "modules": [
+    {
+     "id": "aut-4-functional-safety",
+     "title": "Functional safety and emergency stop",
+     "why": "Safety functions reduce risk when a machine can hurt people, and they follow strict methods and standards.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-3-batch-process-control"
+     ],
+     "objectives": [
+      "Describe risk assessment and safety functions",
+      "Calculate a simple failure probability",
+      "Explain the principles of an emergency stop"
+     ],
+     "topics": [
+      "Safety function",
+      "SIL",
+      "Diagnostic coverage"
+     ],
+     "terms": [
+      {
+       "term": "Safety function",
+       "meaning": "A function that reduces a risk when a dangerous event occurs."
+      },
+      {
+       "term": "SIL",
+       "meaning": "Safety integrity level, a measure of how reliable a safety function must be."
+      },
+      {
+       "term": "Diagnostic coverage",
+       "meaning": "The share of dangerous faults that the system detects."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start with a risk assessment: find the hazard, the severity, the exposure and how it can be avoided, then choose a safety function and the reliability it needs. An emergency stop must act through hard wiring or a certified safety controller and must not depend on normal program logic. A simple estimate for a single channel with a dangerous undetected failure rate and a test interval gives an average failure probability. The numbers here are illustrative, and real designs follow the standards and a qualified safety engineer."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates the failure probability of a single channel. Change the values in the functional safety and emergency stop sample and run it again to see how the result moves."
+       ],
+       "code": "lam_du, test_h = 1e-6, 8760                  # dangerous undetected failures per hour, yearly proof test\npfd = lam_du * test_h / 2\nband = \"SIL 1\" if 1e-2 <= pfd < 1e-1 else \"SIL 2\" if 1e-3 <= pfd < 1e-2 else \"SIL 3\" if 1e-4 <= pfd < 1e-3 else \"outside these bands\"\nprint(\"PFD average:\", round(pfd, 5), \"->\", band, \"(low demand bands, illustrative)\")\nprint(\"with a test every 6 months:\", lam_du * 4380 / 2)",
+       "lang": "python",
+       "output": "PFD average: 0.00438 -> SIL 2 (low demand bands, illustrative)\nwith a test every 6 months: 0.00219"
+      }
+     ],
+     "example": "A guard switch is bypassed with tape to speed up work, and a worker is hurt when the machine starts.",
+     "resources": [
+      {
+       "id": "osha-library",
+       "use": "Read safety training material"
+      },
+      {
+       "id": "nptel-industrial-safety",
+       "use": "Study industrial safety engineering"
+      },
+      {
+       "id": "fe-industrial-spec",
+       "use": "See the topics of the engineering exam"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-4-1-e1",
+       "task": "Describe the hazard, the safety function, the reaction and the test of an emergency stop on a conveyor.",
+       "check": "You say who must check it."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Risk assessment",
+      "Safety functions"
+     ],
+     "assessment": [
+      {
+       "id": "aut-4-1-q1",
+       "kind": "number",
+       "prompt": "A rate of 1e-6 per hour and 8,760 h gives an average failure probability of how much (5 decimals)?",
+       "answer": 0.00438,
+       "tolerance": 0.00001,
+       "why": "Rate times interval over two."
+      },
+      {
+       "id": "aut-4-1-q2",
+       "kind": "choice",
+       "prompt": "Which should the emergency stop not rely on?",
+       "options": [
+        "Normal program logic alone",
+        "A red button in most cases under normal conditions",
+        "A hard-wired circuit"
+       ],
+       "answer": 0,
+       "why": "Safety must work if software fails."
+      },
+      {
+       "id": "aut-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does a shorter proof test interval do to the failure probability?",
+       "options": [
+        "Nothing",
+        "Lowers it",
+        "Raises it"
+       ],
+       "answer": 1,
+       "why": "Faults are found earlier."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Commissioning and documentation."
+    },
+    {
+     "id": "aut-4-commissioning-documentation",
+     "title": "Commissioning and documentation",
+     "why": "A machine is only done when it is tested, documented and handed over so that others can maintain it.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-4-functional-safety"
+     ],
+     "objectives": [
+      "Plan factory and site acceptance tests",
+      "List the documents of a project",
+      "Use version control for PLC projects"
+     ],
+     "topics": [
+      "FAT",
+      "SAT",
+      "P&ID"
+     ],
+     "terms": [
+      {
+       "term": "FAT",
+       "meaning": "Factory acceptance test, done at the builder before delivery."
+      },
+      {
+       "term": "SAT",
+       "meaning": "Site acceptance test, done at the customer site."
+      },
+      {
+       "term": "P&ID",
+       "meaning": "A drawing of pipes, instruments and equipment of a process."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Commissioning follows a plan: check wiring and power first, then input and output checks, then single devices, then sequences, and last the full process with load. The test sheets record each check with the result and the date. The handover package holds electrical drawings, a P&ID, the I/O list, the program with comments, the settings and the safety documents. Store the program in version control with notes so that every change can be traced."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks an I/O list against a test result list. Change the values in the commissioning and documentation sample and run it again to see how the result moves."
+       ],
+       "code": "io_list = {\"I0.0\": \"Start button\", \"I0.1\": \"Stop NC\", \"I0.2\": \"Overload\", \"Q0.0\": \"Motor contactor\", \"Q0.1\": \"Alarm lamp\"}\ntested = {\"I0.0\": \"pass\", \"I0.1\": \"pass\", \"Q0.0\": \"pass\", \"Q0.1\": \"fail\"}\nmissing = [k for k in io_list if k not in tested]; failed = [k for k, v in tested.items() if v != \"pass\"]\nprint(\"not tested:\", missing, \"| failed:\", failed, \"| ready for handover:\", not missing and not failed)",
+       "lang": "python",
+       "output": "not tested: ['I0.2'] | failed: ['Q0.1'] | ready for handover: False"
+      }
+     ],
+     "example": "A plant stops for a day because the only copy of the program is on a laptop that was lost.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write clear reports and manuals"
+      },
+      {
+       "id": "aac-textbook",
+       "use": "See electrical drawing and wiring"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-4-2-e1",
+       "task": "Write a short site acceptance test plan for a pump station with ten checks, the expected result and who signs.",
+       "check": "You include a safety check."
+      }
+     ],
+     "toolIds": [
+      "git",
+      "python"
+     ],
+     "skills": [
+      "Commissioning",
+      "Documentation"
+     ],
+     "assessment": [
+      {
+       "id": "aut-4-2-q1",
+       "kind": "number",
+       "prompt": "A list of 5 I/O points with 4 tested leaves how many untested?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Subtract. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "aut-4-2-q2",
+       "kind": "choice",
+       "prompt": "What does a FAT happen at?",
+       "options": [
+        "The customer site after start",
+        "A shop",
+        "The builder before delivery"
+       ],
+       "answer": 2,
+       "why": "It is the first acceptance test."
+      },
+      {
+       "id": "aut-4-2-q3",
+       "kind": "choice",
+       "prompt": "Why use version control for PLC programs?",
+       "options": [
+        "To lower voltage",
+        "To make them larger in most cases",
+        "To trace and reverse changes"
+       ],
+       "answer": 2,
+       "why": "History shows who changed what."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Cybersecurity of industrial plants."
+    },
+    {
+     "id": "aut-4-plant-cybersecurity",
+     "title": "Cybersecurity of industrial plants",
+     "why": "Industrial systems are connected now, and an attack can cause physical harm, so defence must be part of the design.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-4-commissioning-documentation"
+     ],
+     "objectives": [
+      "Describe zones and conduits",
+      "List basic defences for a control network",
+      "Check allowed network flows"
+     ],
+     "topics": [
+      "Zone",
+      "Conduit",
+      "Least privilege"
+     ],
+     "terms": [
+      {
+       "term": "Zone",
+       "meaning": "A group of assets with the same security needs."
+      },
+      {
+       "term": "Conduit",
+       "meaning": "A controlled path between zones."
+      },
+      {
+       "term": "Least privilege",
+       "meaning": "Giving only the access that a job needs."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Divide the plant network into zones, such as the office, a demilitarised zone, the control network and safety systems, and allow only the needed flows through firewalls between them. Use least privilege, strong accounts, patching with tests, backups of programs and logs that someone reads. Old protocols such as Modbus have no security, so keep them off untrusted networks. This lesson is defensive: it covers design and checks of your own systems, with permission."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks planned flows against an allow-list. Change the values in the cybersecurity of industrial plants sample and run it again to see how the result moves."
+       ],
+       "code": "allowed = {(\"office\", \"dmz\", 443), (\"dmz\", \"scada\", 4840), (\"scada\", \"plc\", 502), (\"engineering\", \"plc\", 44818)}\nobserved = [(\"office\", \"dmz\", 443), (\"scada\", \"plc\", 502), (\"office\", \"plc\", 502), (\"dmz\", \"scada\", 3389)]\nfor flow in observed: print(flow, \"OK\" if flow in allowed else \"NOT ALLOWED - investigate\")",
+       "lang": "python",
+       "output": "('office', 'dmz', 443) OK\n('scada', 'plc', 502) OK\n('office', 'plc', 502) NOT ALLOWED - investigate\n('dmz', 'scada', 3389) NOT ALLOWED - investigate"
+      }
+     ],
+     "example": "A remote desktop port is open from the internet to an engineering PC, and an attacker changes a setpoint.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write clear security notes"
+      },
+      {
+       "id": "osha-library",
+       "use": "See safety consequences of control failures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-4-3-e1",
+       "task": "Draw the zones of a small plant and write the allowed flows with a reason for each.",
+       "check": "You list the logs to keep."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "wireshark"
+     ],
+     "skills": [
+      "Network zones",
+      "Defensive design"
+     ],
+     "assessment": [
+      {
+       "id": "aut-4-3-q1",
+       "kind": "number",
+       "prompt": "Four observed flows with two allowed leave how many to investigate?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Subtract. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "aut-4-3-q2",
+       "kind": "choice",
+       "prompt": "What does least privilege mean?",
+       "options": [
+        "Access for everyone in most cases",
+        "No passwords",
+        "Only the access that a job needs"
+       ],
+       "answer": 2,
+       "why": "It limits damage from mistakes."
+      },
+      {
+       "id": "aut-4-3-q3",
+       "kind": "choice",
+       "prompt": "Why keep Modbus off untrusted networks?",
+       "options": [
+        "It uses cables",
+        "It has no security of its own",
+        "It is too slow only in most cases"
+       ],
+       "answer": 1,
+       "why": "It has no login or encryption."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Robot cells and machine vision."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "expert",
+   "goal": "You can plan robot cells, measure performance and migrate old systems.",
+   "modules": [
+    {
+     "id": "aut-5-robot-cells-vision",
+     "title": "Robot cells and machine vision",
+     "why": "Robots and cameras join many lines, and their integration depends on safety, timing and calibration.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-4-plant-cybersecurity"
+     ],
+     "objectives": [
+      "Describe the parts of a robot cell",
+      "Compute the takt time and robot cycle",
+      "Calibrate pixels to millimetres"
+     ],
+     "topics": [
+      "Takt time",
+      "Calibration",
+      "Cell"
+     ],
+     "terms": [
+      {
+       "term": "Takt time",
+       "meaning": "The time available per unit to meet demand."
+      },
+      {
+       "term": "Calibration",
+       "meaning": "Measuring a conversion, such as millimetres per pixel."
+      },
+      {
+       "term": "Cell",
+       "meaning": "A work area with a robot, fixtures, sensors and guarding."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The takt time is the available time divided by the demand, and the robot cycle must be shorter with margin. A cell has guarding or safety sensors, a fixture for the parts, a robot and often a camera. For vision, a calibration target of known size gives millimetres per pixel, which is needed to turn a pixel position into a pick position. Lighting and a fixed camera matter more than the algorithm."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the takt time and calibrates a camera. Change the values in the robot cells and machine vision sample and run it again to see how the result moves."
+       ],
+       "code": "avail_s, demand = 7.5 * 3600, 3000\ntakt = avail_s / demand; robot_cycle = 8.2\nprint(\"takt:\", takt, \"s | robot cycle:\", robot_cycle, \"s | margin:\", round((takt - robot_cycle) / takt * 100, 1), \"%\")\ntarget_mm, target_px = 50.0, 412.0; mm_per_px = target_mm / target_px\nprint(\"mm per pixel:\", round(mm_per_px, 4), \"| part width of 640 px =\", round(640 * mm_per_px, 1), \"mm | one pixel error =\", round(mm_per_px, 3), \"mm\")",
+       "lang": "python",
+       "output": "takt: 9.0 s | robot cycle: 8.2 s | margin: 8.9 %\nmm per pixel: 0.1214 | part width of 640 px = 77.7 mm | one pixel error = 0.121 mm"
+      }
+     ],
+     "example": "A vision pick fails in the afternoon, because sunlight through a window changes the image.",
+     "resources": [
+      {
+       "id": "ocw-robotics",
+       "use": "See robotics lectures"
+      },
+      {
+       "id": "ros2-docs",
+       "use": "See how robot software is organised"
+      },
+      {
+       "id": "webots",
+       "use": "Simulate a cell"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-5-1-e1",
+       "task": "Plan a pick and place cell for 2,400 parts per shift and list the sensors, guarding and tests.",
+       "check": "You include the cycle time."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Robot cells",
+      "Machine vision"
+     ],
+     "assessment": [
+      {
+       "id": "aut-5-1-q1",
+       "kind": "number",
+       "prompt": "7.5 hours for 3,000 units gives a takt time of how many seconds?",
+       "answer": 9,
+       "tolerance": 0,
+       "why": "Time over demand."
+      },
+      {
+       "id": "aut-5-1-q2",
+       "kind": "number",
+       "prompt": "A 50 mm target of 400 px gives how many mm per pixel?",
+       "answer": 0.125,
+       "tolerance": 0.0001,
+       "why": "Size over pixels."
+      },
+      {
+       "id": "aut-5-1-q3",
+       "kind": "choice",
+       "prompt": "What matters most for reliable vision?",
+       "options": [
+        "Stable lighting and a fixed camera",
+        "A new logo",
+        "A bigger screen in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "The image must be repeatable."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: OEE, return on investment and digital twins."
+    },
+    {
+     "id": "aut-5-oee-roi-digital-twin",
+     "title": "OEE, return on investment and digital twins",
+     "why": "Numbers decide which improvements pay off, and a digital twin lets you test before you change the real line.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-5-robot-cells-vision"
+     ],
+     "objectives": [
+      "Calculate OEE",
+      "Compare options by payback and risk",
+      "Explain the use and limits of a digital twin"
+     ],
+     "topics": [
+      "OEE",
+      "Digital twin",
+      "Bottleneck"
+     ],
+     "terms": [
+      {
+       "term": "OEE",
+       "meaning": "Overall equipment effectiveness: availability times performance times quality."
+      },
+      {
+       "term": "Digital twin",
+       "meaning": "A model of a machine or plant fed with real data."
+      },
+      {
+       "term": "Bottleneck",
+       "meaning": "The step that limits the output of a line."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "OEE multiplies the share of planned time that the machine ran, the speed against the ideal and the share of good parts. An OEE of 85 percent is often called world class, though many lines run at lower values and it depends on the product. The bottleneck sets the output, so improving another station gains nothing. A digital twin lets you test a change on a model first, but its results are only as good as its data and its assumptions."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes OEE and finds the bottleneck. Change the values in the oee, return on investment and digital twins sample and run it again to see how the result moves."
+       ],
+       "code": "planned, down, ideal_cycle, total, good = 480, 48, 1.0, 380, 361\nrun = planned - down; A = run / planned; P = ideal_cycle * total / run; Q = good / total\nprint(\"A\", round(A, 3), \"P\", round(P, 3), \"Q\", round(Q, 3), \"-> OEE\", round(A * P * Q * 100, 1), \"%\")\nstations = {\"fill\": 3.0, \"cap\": 2.5, \"label\": 4.2, \"pack\": 3.1}\nb = max(stations, key=stations.get); print(\"bottleneck:\", b, \"-> max output\", round(3600 / stations[b]), \"per hour\")",
+       "lang": "python",
+       "output": "A 0.9 P 0.88 Q 0.95 -> OEE 75.2 %\nbottleneck: label -> max output 857 per hour"
+      }
+     ],
+     "example": "A team speeds up the cap station by 20 percent and the line output does not change, because the label station is the bottleneck.",
+     "resources": [
+      {
+       "id": "ocw-manufacturing",
+       "use": "See line performance"
+      },
+      {
+       "id": "ocw-optimization-management",
+       "use": "See decision and optimisation tools"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-5-2-e1",
+       "task": "Compute the OEE of a line from your own data and say which of the three factors to improve first and why.",
+       "check": "You show the numbers."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "OEE",
+      "Bottlenecks",
+      "Digital twins"
+     ],
+     "assessment": [
+      {
+       "id": "aut-5-2-q1",
+       "kind": "number",
+       "prompt": "Availability 0.9, performance 0.88 and quality 0.95 give an OEE of how many percent (1 decimal)?",
+       "answer": 75.2,
+       "tolerance": 0.1,
+       "why": "Multiply the three."
+      },
+      {
+       "id": "aut-5-2-q2",
+       "kind": "number",
+       "prompt": "A bottleneck of 4.2 s gives how many parts per hour (round)?",
+       "answer": 857,
+       "tolerance": 1,
+       "why": "Seconds per hour over cycle."
+      },
+      {
+       "id": "aut-5-2-q3",
+       "kind": "choice",
+       "prompt": "What limits the output of a line?",
+       "options": [
+        "The slowest step",
+        "The fastest step",
+        "The average step"
+       ],
+       "answer": 0,
+       "why": "Flow is set by the bottleneck."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Migrating old systems and planning your career."
+    },
+    {
+     "id": "aut-5-migration-career",
+     "title": "Migrating old systems and planning your career",
+     "why": "Old control systems still run many plants, and a safe migration is planned in stages with a way back.",
+     "hours": 3,
+     "prerequisites": [
+      "aut-5-oee-roi-digital-twin"
+     ],
+     "objectives": [
+      "Plan a staged migration",
+      "List the risks and tests",
+      "Plan study and a portfolio"
+     ],
+     "topics": [
+      "Migration",
+      "Rollback",
+      "Obsolescence"
+     ],
+     "terms": [
+      {
+       "term": "Migration",
+       "meaning": "Moving from an old system to a new one."
+      },
+      {
+       "term": "Rollback",
+       "meaning": "Returning to the old system if the new one fails."
+      },
+      {
+       "term": "Obsolescence",
+       "meaning": "The state of parts that are no longer made or supported."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start a migration with an inventory of the hardware, programs, networks and documents, since old plants often have drawings that no longer match the wiring. Plan stages by area with a rollback plan, test each stage on a copy, and schedule the cut-over in a planned stop. Keep spare parts and backups of the old system until the new one is proven. For your own path, finish projects, publish tests and notes, and learn one PLC family and one SCADA product well."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores risks of a migration plan. Change the values in the migrating old systems and planning your career sample and run it again to see how the result moves."
+       ],
+       "code": "risks = [(\"drawings differ from wiring\", 4, 4), (\"no spare for old CPU\", 3, 3), (\"cut-over longer than the stop\", 5, 2), (\"operators not trained\", 3, 4)]\nfor name, impact, likely in sorted(risks, key=lambda r: -r[1] * r[2]): print(f\"{name:32} score {impact * likely:2}\")",
+       "lang": "python",
+       "output": "drawings differ from wiring      score 16\noperators not trained            score 12\ncut-over longer than the stop    score 10\nno spare for old CPU             score  9"
+      }
+     ],
+     "example": "A plant replaces a controller and finds that no one knows what a hidden relay does, and the line stops for two days.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write migration and test plans"
+      },
+      {
+       "id": "ocw-feedback-control",
+       "use": "Continue with control theory"
+      },
+      {
+       "id": "fe-industrial-spec",
+       "use": "Plan exam study if you need registration"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "aut-5-3-e1",
+       "task": "Write a staged migration plan for a pump station with a rollback step and the tests for each stage.",
+       "check": "You name the owner of each stage."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "skills": [
+      "Migration",
+      "Portfolio"
+     ],
+     "assessment": [
+      {
+       "id": "aut-5-3-q1",
+       "kind": "number",
+       "prompt": "Impact 5 and likelihood 2 give what risk score?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Multiply. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "aut-5-3-q2",
+       "kind": "choice",
+       "prompt": "What is a rollback?",
+       "options": [
+        "Returning to the old system",
+        "A new colour",
+        "A new speed in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "A way back if the new system fails."
+      },
+      {
+       "id": "aut-5-3-q3",
+       "kind": "choice",
+       "prompt": "What should come first in a migration?",
+       "options": [
+        "The new logo in most cases under normal conditions",
+        "A holiday",
+        "An inventory of the old system"
+       ],
+       "answer": 2,
+       "why": "You must know what exists."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "aut-p5-line-analysis-capstone",
+     "title": "A line analysis with logic, OEE, safety and a migration plan",
+     "hours": 12,
+     "problem": "Choose a real or imagined packaging line. Simulate its sequence in Python, compute OEE from simulated data, find the bottleneck, estimate the payback of one improvement, write a safety function description and a staged migration plan for its old controller, and report the results with tests.",
+     "useCase": "It joins logic, performance, safety and planning in one report.",
+     "skills": [
+      "Integration",
+      "Analysis",
+      "Safety"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "aut-5-migration-career"
+     ],
+     "steps": [
+      {
+       "title": "Define the line and the data",
+       "detail": "Stations, cycle times, failure rates and demand with sources."
+      },
+      {
+       "title": "Simulate the sequence",
+       "detail": "State machines with faults and a log of events."
+      },
+      {
+       "title": "Compute the OEE and the bottleneck",
+       "detail": "Tables for each shift and the main loss."
+      },
+      {
+       "title": "Evaluate one improvement",
+       "detail": "Payback with the assumptions written down."
+      },
+      {
+       "title": "Write the safety and migration notes",
+       "detail": "One safety function and a staged plan with rollback."
+      },
+      {
+       "title": "Test and report",
+       "detail": "Unit tests, a results table and a list of limits and unverified numbers."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The results tables",
+      "The report"
+     ],
+     "expected": "The simulation is tested, the OEE and payback follow from stated data, and the safety and migration notes are specific and honest about limits.",
+     "rubric": [
+      {
+       "criterion": "Simulation is tested",
+       "weight": 25,
+       "full": "Faults covered."
+      },
+      {
+       "criterion": "Numbers are traceable",
+       "weight": 25,
+       "full": "Assumptions shown."
+      },
+      {
+       "criterion": "Safety and migration notes",
+       "weight": 25,
+       "full": "Specific."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Limits listed."
+      }
+     ],
+     "mistakes": [
+      "Hiding assumptions",
+      "Ignoring faults"
+     ],
+     "extensions": [
+      "Add a dashboard"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the report.",
+     "interview": "Explain your biggest assumption."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Automation engineer",
+   "stage": "entry",
+   "does": "Designs, programs and commissions automated machines and lines. Reachable after the Advanced level.",
+   "skills": [
+    "PLC logic",
+    "Industrial networks",
+    "Python",
+    "Commissioning"
+   ],
+   "toolIds": [
+    "python",
+    "git"
+   ],
+   "interview": [
+    "How do you structure a sequence so it recovers after a fault?",
+    "How would you find a fault on a Modbus link?"
+   ]
+  },
+  {
+   "title": "Controls engineer",
+   "stage": "middle",
+   "does": "Designs control loops, safety functions and the electrical documentation of a plant. Reachable after the Expert level.",
+   "skills": [
+    "PID tuning",
+    "Functional safety",
+    "Drives",
+    "Documentation"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you tune a loop that has a long delay?",
+    "What do you check before a safety function goes live?"
+   ]
+  },
+  {
+   "title": "Test systems engineer",
+   "stage": "entry",
+   "does": "Builds automated test rigs that measure products and record results. Reachable after the Intermediate level.",
+   "skills": [
+    "Python",
+    "Serial and Modbus",
+    "Data logging",
+    "Measurement"
+   ],
+   "toolIds": [
+    "python",
+    "git"
+   ],
+   "interview": [
+    "How do you make a test rig repeatable?",
+    "How do you decide the limits of a pass or fail check?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Automation work appears in manufacturing, energy, water, food, buildings and logistics. Employers value people who can read drawings, write clear logic, test it safely and document it. A portfolio with simulated PLC logic, a monitored process and a test rig written in Python, all with tests and notes, shows real skill. Licences and certificates depend on your country. Content here is written by an author, and no qualified engineer has reviewed it yet.",
+  "entryRoutes": [
+   "Technician or trainee in a factory, then move into programming",
+   "Engineering degree with PLC and control courses",
+   "Software or electronics background with a PLC course added",
+   "Systems integrator companies that train juniors"
+  ],
+  "portfolio": [
+   "A simulated PLC sequence with tests and a state diagram",
+   "A Python Modbus simulation with a dashboard",
+   "An OEE and payback report for a real or imagined line"
+  ],
+  "certifications": [
+   {
+    "name": "Six Sigma Green Belt Certification",
+    "issuer": "ASQ",
+    "url": "https://www.asq.org/cert/six-sigma-green-belt",
+    "note": "Process improvement certificate. Check the issuer for the current price and exam."
+   },
+   {
+    "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+    "issuer": "The engineering council of the country",
+    "note": "National engineering registration. Named from general knowledge and not checked online; ask the engineering council of your country."
+   }
+  ]
+ },
+ "readiness": [
+  "I can decide whether a task is worth automating with numbers",
+  "I can write ladder or structured text logic for a sequence",
+  "I can use timers and counters correctly",
+  "I can tune a PID loop from a step test",
+  "I can build and decode a Modbus frame",
+  "I can describe a SCADA and historian architecture",
+  "I can explain a safety function and its integrity level",
+  "I can calculate OEE and a payback period"
+ ],
+ "specializations": [
+  "Machine automation",
+  "Process control",
+  "Industrial networks and SCADA",
+  "Test automation"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 16,
+  "codeShown": 2,
+  "calculations": 24
+ }
+}

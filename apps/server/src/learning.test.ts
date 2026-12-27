@@ -202,7 +202,7 @@ describe('Placement, search, library, history and milestones', () => {
     await api('DELETE', 'disciplines/data-science/placement');
     assert.equal((await api('GET', 'disciplines/data-science')).body.next.id, 'ds-0-what-is-data-science');
     assert.equal((await api('POST', 'disciplines/data-science/placement', { answers: {} })).status, 404);
-    assert.equal((await api('GET', 'disciplines/robotics/placement')).status, 404);
+    assert.equal((await api('GET', 'disciplines/no-such-field/placement')).status, 404);
   });
 
   it('finds lessons by title and content', async () => {
@@ -238,7 +238,7 @@ describe('Placement, search, library, history and milestones', () => {
     assert.deepEqual([first.entries.length, first.more, first.entries[0].kind, first.entries[0].title], [50, true, 'exercise', 'Values, variables and text']);
     const second = (await api('GET', 'history?offset=50')).body;
     assert.deepEqual([second.entries.length, second.more, second.entries[0].target], [12, false, null]);
-    assert.equal((await api('GET', 'history?fieldId=robotics')).body.entries.length, 0);
+    assert.equal((await api('GET', 'history?fieldId=no-such-field')).body.entries.length, 0);
   });
 
   it('calculates milestones from the module hours and the weekly goal', async () => {
@@ -253,7 +253,7 @@ describe('Placement, search, library, history and milestones', () => {
   });
 
   it('keeps placement and bookmarks in a backup, and ignores nonsense in one', () => {
-    restorePlacement(db2, { 'data-science': { start: 2, checkedAt: '2026-12-26T10:00:00.000Z', x: 1 }, robotics: { start: 1, checkedAt: '2026-12-26T10:00:00.000Z' } });
+    restorePlacement(db2, { 'data-science': { start: 2, checkedAt: '2026-12-26T10:00:00.000Z', x: 1 }, 'no-such-field': { start: 1, checkedAt: '2026-12-26T10:00:00.000Z' } });
     assert.deepEqual((backupLearning(db2) as any).placement, { 'data-science': { start: 2, checkedAt: '2026-12-26T10:00:00.000Z' } });
     restorePlacement(db2, { 'data-science': { start: 99, checkedAt: 'x' } });
     assert.deepEqual((backupLearning(db2) as any).placement, {});
