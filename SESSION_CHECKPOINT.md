@@ -1,7 +1,9 @@
-# Session checkpoint, 2026-12-26 evening
+# Session checkpoint, 2026-12-27
 
-**Branch:** `feature/learning-1.1.0`. **Done:** 8 of 45 disciplines in the app (Data Science, Networking, Web, Mechanical, DevOps, Cybersecurity, Machine Learning, Artificial Intelligence). **Drafts:** Civil (0-3), Data Analytics (0-4), Electrical (0-4), Software Engineering (0-4), Deep Learning (0-2) in `docs/curriculum/source/`.
+**Branch:** `feature/learning-1.1.0`. **In the app:** 28 of 45 disciplines. **Unpushed local commits** after `0411db9` (last push); remote main untouched at `a0c4201`.
 
-**Tomorrow, first task:** finish the five drafts by writing only the missing level files and index.mjs (Sonnet, one writer each, plus Computer Vision), then `--write`, `npm test`, catalogue, commit. Then continue in waves of six. Details: `DEVLAUNCH_1.1.0_PROGRESS.md`.
+**Next, in order:** data-engineering, big-data, ethical-hacking, digital-forensics, electronics-engineering, embedded-systems, internet-of-things, computer-engineering, telecommunications, mechatronics, robotics, automation, aerospace-engineering, environmental-engineering, chemical-engineering, biomedical-engineering, industrial-engineering.
 
-**Do not:** rewrite finished levels, touch the website, merge, release or build an installer. Windows tests are still not run.
+Workflow per discipline: `python3 /root/work/show.py <id>`, write `/root/work/content/<id>/all.mjs` (exactly 6 `lvl()`, 18+ modules), compile with `--compact`, confirm the summary JSON line, then `--write`. Save with `/root/work/save.sh`.
+
+**Do not:** rewrite finished disciplines, touch the website, merge, release, push without checking the remote, or build an installer. Windows tests are still not run.

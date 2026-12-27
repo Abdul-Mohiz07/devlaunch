@@ -1,0 +1,2519 @@
+{
+ "fieldId": "it-support",
+ "edition": "compact",
+ "introduction": [
+  "IT support is the first line of help when a computer, a network or an account does not work. A good technician finds the cause quickly, fixes it safely, explains it kindly and writes it down so that the next person can fix it faster.",
+  "You learn how computers and operating systems are built, a repeatable troubleshooting method, home and office networks, printers and email, malware removal, backups, remote help with consent, tickets and communication, PowerShell and Bash for small automations, directory and cloud account basics, and how service levels are measured. Hardware work needs care: discharge static, unplug power before you open a case and never open a power supply."
+ ],
+ "whoFor": "Learners who want a first job in IT, people who already help friends and family with computers, and students who want a base for systems administration.",
+ "prerequisites": "Basic computer use. Patience with users matters as much as technical skill.",
+ "start": "Begin with \"What IT support does\". If you already repair computers, take the placement check and start at networks.",
+ "equipment": "A computer with 4 to 8 GB of memory and VirtualBox. An old desktop to open is useful but optional; follow the safety rules in the first level.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You know what IT support does and can work safely with computers and operating systems.",
+   "modules": [
+    {
+     "id": "its-0-what-it-support-does",
+     "title": "What IT support does",
+     "why": "Support is a service, and knowing its tiers, tickets and promises shapes how every problem is handled.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Describe the tiers of support",
+      "Explain a ticket and its life",
+      "State what a service level is"
+     ],
+     "topics": [
+      "Ticket",
+      "Escalation",
+      "Service level"
+     ],
+     "terms": [
+      {
+       "term": "Ticket",
+       "meaning": "A record of a request or problem."
+      },
+      {
+       "term": "Escalation",
+       "meaning": "Passing a problem to someone with more skill or authority."
+      },
+      {
+       "term": "Service level",
+       "meaning": "A promise about response or fix time."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Most teams work in tiers: the first tier answers and solves common problems, the second tier handles harder cases and the third tier fixes root causes or works with vendors. Every request becomes a ticket with a priority that reflects how many people are blocked and how serious the effect is. A service level states how fast you will respond, and you meet it by organising the queue, not by rushing."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample sorts tickets by priority and checks the target. Change the values in the what it support does sample and run it again to see how the result moves."
+       ],
+       "code": "tickets = [(\"printer jam, one user\", 3, 2), (\"email down, all staff\", 1, 1), (\"new laptop request\", 4, 30), (\"vpn fails, sales team\", 2, 5)]   # title, priority, hours open\ntarget_hours = {1: 1, 2: 4, 3: 8, 4: 48}\nfor t, p, h in sorted(tickets, key=lambda x: x[1]): print(p, t, \"OVER target\" if h > target_hours[p] else \"ok\")",
+       "lang": "python",
+       "output": "1 email down, all staff ok\n2 vpn fails, sales team OVER target\n3 printer jam, one user ok\n4 new laptop request ok"
+      }
+     ],
+     "example": "Two tickets arrive together: one executive cannot print and the whole sales team has no email. The team fixes the email first and explains why.",
+     "resources": [
+      {
+       "id": "openstax-workplace",
+       "use": "Read about workplace communication"
+      },
+      {
+       "id": "glpi",
+       "use": "See how ticket systems are organised"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-0-1-e1",
+       "task": "Write the priority rules for your own small team in four lines.",
+       "check": "Each rule names how many people are affected."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Service desk",
+      "Prioritising"
+     ],
+     "assessment": [
+      {
+       "id": "its-0-1-q1",
+       "kind": "number",
+       "prompt": "A priority 2 ticket has a four hour target and was open for five hours. By how many hours is it over?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Open time minus target."
+      },
+      {
+       "id": "its-0-1-q2",
+       "kind": "choice",
+       "prompt": "Who solves the common problems?",
+       "options": [
+        "The vendor only",
+        "The manager",
+        "The first tier"
+       ],
+       "answer": 2,
+       "why": "Tier one handles frequent simple cases."
+      },
+      {
+       "id": "its-0-1-q3",
+       "kind": "choice",
+       "prompt": "What decides the priority?",
+       "options": [
+        "The time of day",
+        "Who shouts loudest in most cases under normal conditions",
+        "How many people and how seriously"
+       ],
+       "answer": 2,
+       "why": "Priority follows the effect."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Computer hardware and safe repair."
+    },
+    {
+     "id": "its-0-pc-hardware-safe",
+     "title": "Computer hardware and safe repair",
+     "why": "Parts of a computer are fragile and some are dangerous, so the first skill is working safely.",
+     "hours": 3,
+     "prerequisites": [
+      "its-0-what-it-support-does"
+     ],
+     "objectives": [
+      "Name the main parts and what they do",
+      "Apply safety rules for opening a case",
+      "Test memory and storage"
+     ],
+     "topics": [
+      "Electrostatic discharge",
+      "Power supply",
+      "Memory test"
+     ],
+     "terms": [
+      {
+       "term": "Electrostatic discharge",
+       "meaning": "A spark of static electricity that can damage chips."
+      },
+      {
+       "term": "Power supply",
+       "meaning": "The part that converts mains power for the computer."
+      },
+      {
+       "term": "Memory test",
+       "meaning": "A program that checks RAM for errors."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A computer has a processor, memory, storage, a motherboard, a power supply and often a graphics card. Before you open a case, shut down, unplug the mains cable and touch bare metal of the case to discharge static. Never open a power supply: it can hold a dangerous charge for a long time after it is unplugged. Test memory with a memory test program and check the storage health report before you blame the software."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample reads a drive health report and flags the danger signs. Change the values in the computer hardware and safe repair sample and run it again to see how the result moves."
+       ],
+       "code": "smart = {\"reallocated_sectors\": 120, \"pending_sectors\": 8, \"power_on_hours\": 41000, \"temperature_c\": 47}\nflags = [k for k, limit in ((\"reallocated_sectors\", 50), (\"pending_sectors\", 0), (\"temperature_c\", 55)) if smart[k] > limit]\nprint(\"warning signs:\", flags, \"-> back up now and plan a replacement\" if flags else \"-> looks fine\")",
+       "lang": "python",
+       "output": "warning signs: ['reallocated_sectors', 'pending_sectors'] -> back up now and plan a replacement"
+      }
+     ],
+     "example": "A computer that restarts randomly passes a memory test only after a faulty stick is removed.",
+     "resources": [
+      {
+       "id": "netacad-hardware-basics",
+       "use": "Follow the hardware course"
+      },
+      {
+       "id": "memtest",
+       "use": "Test memory in a lab"
+      },
+      {
+       "id": "openstax-college-physics",
+       "use": "Read about electric power for background"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-0-2-e1",
+       "task": "Open an old computer that you may take apart, name every part and photograph it before removing anything.",
+       "check": "You put it back together and it starts."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Hardware",
+      "Safety"
+     ],
+     "assessment": [
+      {
+       "id": "its-0-2-q1",
+       "kind": "number",
+       "prompt": "A computer needs 8 GB of memory and has two 2 GB sticks. How many more GB does it need?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Eight minus the four installed."
+      },
+      {
+       "id": "its-0-2-q2",
+       "kind": "choice",
+       "prompt": "What do you do before opening a case?",
+       "options": [
+        "Remove the battery of a monitor",
+        "Shut down and unplug the mains cable",
+        "Open it while running in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Power must be off to prevent shock and damage."
+      },
+      {
+       "id": "its-0-2-q3",
+       "kind": "choice",
+       "prompt": "May you open a power supply?",
+       "options": [
+        "Only on Mondays",
+        "Yes, always in most cases under normal conditions",
+        "No, it can hold a dangerous charge"
+       ],
+       "answer": 2,
+       "why": "Capacitors can keep a high voltage."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Installing an operating system and managing accounts.",
+     "replaces": [
+      "it-support-m1"
+     ]
+    },
+    {
+     "id": "its-0-os-install-accounts",
+     "title": "Installing an operating system and managing accounts",
+     "why": "Setting up a clean system and its accounts correctly prevents many later problems.",
+     "hours": 3,
+     "prerequisites": [
+      "its-0-pc-hardware-safe"
+     ],
+     "objectives": [
+      "Install an operating system in a virtual machine",
+      "Create standard and administrator accounts",
+      "Keep the system updated"
+     ],
+     "topics": [
+      "Installation image",
+      "Standard account",
+      "Update"
+     ],
+     "terms": [
+      {
+       "term": "Installation image",
+       "meaning": "A file that contains an operating system installer."
+      },
+      {
+       "term": "Standard account",
+       "meaning": "An account without the right to change the system."
+      },
+      {
+       "term": "Update",
+       "meaning": "A change that fixes flaws or adds features."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Practise installation in a virtual machine so that no real data is at risk. Use a standard account for daily work and keep an administrator account for installing software, because malware that runs under a standard account can do less harm. Install updates soon after setup, name the computer in a consistent way and record the settings that you chose. A bootable USB tool such as Ventoy lets you keep several images on one stick."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a setup list against a standard. Change the values in the installing an operating system and managing accounts sample and run it again to see how the result moves."
+       ],
+       "code": "standard = {\"standard_user\": True, \"disk_encrypted\": True, \"updates_on\": True, \"firewall_on\": True, \"name_matches_pattern\": True}\nmachine = {\"standard_user\": True, \"disk_encrypted\": False, \"updates_on\": True, \"firewall_on\": True, \"name_matches_pattern\": False}\nprint(\"fails:\", [k for k in standard if standard[k] != machine[k]])",
+       "lang": "python",
+       "output": "fails: ['disk_encrypted', 'name_matches_pattern']"
+      }
+     ],
+     "example": "A user works as administrator and opens an infected file, and the malware changes system settings. A standard account would have blocked it.",
+     "resources": [
+      {
+       "id": "ventoy",
+       "use": "Prepare a multi-image USB stick in a lab"
+      },
+      {
+       "id": "winget",
+       "use": "Install software from a list"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-0-3-e1",
+       "task": "Install a system in a virtual machine and write the ten settings you changed.",
+       "check": "A second person can repeat the setup from your list."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "OS installation",
+      "Accounts"
+     ],
+     "assessment": [
+      {
+       "id": "its-0-3-q1",
+       "kind": "number",
+       "prompt": "A checklist has five items and two fail. How many pass?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Five minus two. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "its-0-3-q2",
+       "kind": "choice",
+       "prompt": "Why use a standard account for daily work?",
+       "options": [
+        "It is faster in most cases",
+        "It costs less",
+        "Malware has fewer rights"
+       ],
+       "answer": 2,
+       "why": "Limited rights limit damage."
+      },
+      {
+       "id": "its-0-3-q3",
+       "kind": "choice",
+       "prompt": "Why install in a virtual machine first?",
+       "options": [
+        "It is permanent",
+        "No real data is at risk",
+        "It is required by law in most cases"
+       ],
+       "answer": 1,
+       "why": "Mistakes are cheap there."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: A troubleshooting method."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can apply a troubleshooting method and fix common Windows and network problems.",
+   "modules": [
+    {
+     "id": "its-1-troubleshooting-method",
+     "title": "A troubleshooting method",
+     "why": "A fixed method turns guessing into a process that others can follow and that reaches the cause faster.",
+     "hours": 3,
+     "prerequisites": [
+      "its-0-os-install-accounts"
+     ],
+     "objectives": [
+      "Follow the steps from symptom to documentation",
+      "Ask good questions",
+      "Change one thing at a time"
+     ],
+     "topics": [
+      "Symptom",
+      "Root cause",
+      "Hypothesis"
+     ],
+     "terms": [
+      {
+       "term": "Symptom",
+       "meaning": "What the user sees or reports."
+      },
+      {
+       "term": "Root cause",
+       "meaning": "The underlying reason for a problem."
+      },
+      {
+       "term": "Hypothesis",
+       "meaning": "A guess about the cause that you can test."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Identify the problem by asking what changed, then establish a theory, test it, make a plan, apply the fix, verify that it works and document it. Ask what the user was doing, when it last worked and whether anything was installed or updated. Change one thing at a time, otherwise you will not know which change helped, and keep a way back such as a note of the old setting."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample narrows a fault by halving the candidates. Change the values in the a troubleshooting method sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nsuspects = [\"cable\", \"router\", \"wifi driver\", \"dns\", \"browser\", \"proxy setting\", \"vpn\", \"firewall\"]\nsteps = math.ceil(math.log2(len(suspects)))\nprint(len(suspects), \"suspects need at most\", steps, \"yes/no tests if each test splits them in half\")",
+       "lang": "python",
+       "output": "8 suspects need at most 3 yes/no tests if each test splits them in half"
+      }
+     ],
+     "example": "A user says the internet is down, and a short question shows that only one website fails, which points to the site and not to the network.",
+     "resources": [
+      {
+       "id": "netacad-hardware-basics",
+       "use": "See the troubleshooting sections"
+      },
+      {
+       "id": "openstax-workplace",
+       "use": "Practise clear questions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-1-1-e1",
+       "task": "Write the questions you would ask for the ticket \"my computer is slow\", in the order you would ask them.",
+       "check": "Each question separates two possible causes."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Troubleshooting",
+      "Questioning"
+     ],
+     "assessment": [
+      {
+       "id": "its-1-1-q1",
+       "kind": "number",
+       "prompt": "Eight suspects and tests that halve them need at most how many tests?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Eight halves to one in three steps."
+      },
+      {
+       "id": "its-1-1-q2",
+       "kind": "choice",
+       "prompt": "Why change one thing at a time?",
+       "options": [
+        "You know which change worked",
+        "It uses less power",
+        "It is quicker to type in most cases"
+       ],
+       "answer": 0,
+       "why": "Several changes hide the cause."
+      },
+      {
+       "id": "its-1-1-q3",
+       "kind": "choice",
+       "prompt": "What is the last step of the method?",
+       "options": [
+        "Reboot",
+        "Document the problem and fix",
+        "Close the ticket without notes"
+       ],
+       "answer": 1,
+       "why": "Notes help the next case."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Windows tools, drivers and startup problems.",
+     "replaces": [
+      "it-support-m3"
+     ]
+    },
+    {
+     "id": "its-1-windows-tools-drivers",
+     "title": "Windows tools, drivers and startup problems",
+     "why": "Windows has built-in tools that find most causes without installing anything.",
+     "hours": 3,
+     "prerequisites": [
+      "its-1-troubleshooting-method"
+     ],
+     "objectives": [
+      "Use Task Manager and Event Viewer",
+      "Handle drivers and updates",
+      "Use safe mode and recovery"
+     ],
+     "topics": [
+      "Driver",
+      "Event log",
+      "Safe mode"
+     ],
+     "terms": [
+      {
+       "term": "Driver",
+       "meaning": "Software that lets the system talk to a device."
+      },
+      {
+       "term": "Event log",
+       "meaning": "A record of system events and errors."
+      },
+      {
+       "term": "Safe mode",
+       "meaning": "A start with only essential parts."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Task Manager shows which program uses the processor, memory, disk or network, and Event Viewer shows errors with times that match the complaint. A new device problem is often a driver: get it from the maker, and roll back a driver that broke something. If Windows will not start, safe mode and the recovery menu let you undo an update or restore a restore point. Sysinternals tools add more detail when you need it."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds the heaviest processes in a list. Change the values in the windows tools, drivers and startup problems sample and run it again to see how the result moves."
+       ],
+       "code": "procs = [(\"browser\", 22, 1400), (\"antivirus\", 41, 300), (\"updater\", 3, 900), (\"video\", 12, 2100)]   # name, cpu %, memory MB\nprint(\"top cpu:\", max(procs, key=lambda p: p[1])[0], \"| top memory:\", max(procs, key=lambda p: p[2])[0], \"| total memory MB:\", sum(p[2] for p in procs))",
+       "lang": "python",
+       "output": "top cpu: antivirus | top memory: video | total memory MB: 4700"
+      }
+     ],
+     "example": "A laptop freezes after an update, and a rollback of the graphics driver from the maker fixes it.",
+     "resources": [
+      {
+       "id": "sysinternals",
+       "use": "Look at tools for processes and startup"
+      },
+      {
+       "id": "windows-server-docs",
+       "use": "See the Windows management basics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-1-2-e1",
+       "task": "Pick a slow virtual machine, find the top three resource users and explain each in one line.",
+       "check": "You decide whether each is normal."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Windows tools",
+      "Drivers"
+     ],
+     "assessment": [
+      {
+       "id": "its-1-2-q1",
+       "kind": "number",
+       "prompt": "Processes use 1,400, 300, 900 and 2,100 MB. What is the total in MB?",
+       "answer": 4700,
+       "tolerance": 0,
+       "why": "Add the four numbers."
+      },
+      {
+       "id": "its-1-2-q2",
+       "kind": "choice",
+       "prompt": "Where do you find the time of a crash?",
+       "options": [
+        "The wallpaper",
+        "The event log",
+        "The fan"
+       ],
+       "answer": 1,
+       "why": "Events carry timestamps."
+      },
+      {
+       "id": "its-1-2-q3",
+       "kind": "choice",
+       "prompt": "What does safe mode load?",
+       "options": [
+        "Only essential parts",
+        "Everything in most cases",
+        "Only games"
+       ],
+       "answer": 0,
+       "why": "It excludes third-party drivers."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Home and office networks."
+    },
+    {
+     "id": "its-1-home-office-networks",
+     "title": "Home and office networks",
+     "why": "Most problems that users call the internet are really network details such as addresses, names and wireless signal.",
+     "hours": 3,
+     "prerequisites": [
+      "its-1-windows-tools-drivers"
+     ],
+     "objectives": [
+      "Explain IP address, router and DNS",
+      "Read ipconfig or ip output",
+      "Plan an address range for an office"
+     ],
+     "topics": [
+      "IP address",
+      "Router",
+      "DNS"
+     ],
+     "terms": [
+      {
+       "term": "IP address",
+       "meaning": "A number that identifies a device on a network."
+      },
+      {
+       "term": "Router",
+       "meaning": "A device that connects networks."
+      },
+      {
+       "term": "DNS",
+       "meaning": "The service that turns names into addresses."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Each device on a network has an address, and the router passes traffic to other networks. DNS turns a name such as example.org into an address, so a working connection with a broken DNS looks like an offline website. Test in layers: cable or wireless, address, router, outside address, then name lookup. Plan an office range so that there is room for growth, for example a network that holds 254 devices for a team of 60."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks whether an address belongs to the office range. Change the values in the home and office networks sample and run it again to see how the result moves."
+       ],
+       "code": "import ipaddress\noffice = ipaddress.ip_network(\"192.168.20.0/24\")\nfor ip in (\"192.168.20.45\", \"192.168.21.7\", \"169.254.8.3\"):\n    a = ipaddress.ip_address(ip)\n    print(ip, \"in office range\" if a in office else (\"self-assigned: DHCP failed\" if a.is_link_local else \"other network\"))",
+       "lang": "python",
+       "output": "192.168.20.45 in office range\n192.168.21.7 other network\n169.254.8.3 self-assigned: DHCP failed"
+      }
+     ],
+     "example": "A whole office reaches the internet by address but not by name, and the DNS setting in the router is wrong.",
+     "resources": [
+      {
+       "id": "netacad-networking-basics",
+       "use": "Follow the free course"
+      },
+      {
+       "id": "netbox",
+       "use": "See how networks are documented"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-1-3-e1",
+       "task": "Draw the network of your home and write each address.",
+       "check": "You mark where DNS and DHCP are provided."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Networking basics",
+      "Addressing"
+     ],
+     "assessment": [
+      {
+       "id": "its-1-3-q1",
+       "kind": "number",
+       "prompt": "A /24 network has 254 usable addresses. 60 are used. How many are free?",
+       "answer": 194,
+       "tolerance": 0,
+       "why": "Subtract the used addresses."
+      },
+      {
+       "id": "its-1-3-q2",
+       "kind": "choice",
+       "prompt": "An address starting with 169.254 usually means what?",
+       "options": [
+        "The cable is long",
+        "The device did not get an address from DHCP",
+        "The router is new in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It is a self-assigned address."
+      },
+      {
+       "id": "its-1-3-q3",
+       "kind": "choice",
+       "prompt": "Websites fail but pinging an address works. What is likely wrong?",
+       "options": [
+        "The mouse",
+        "DNS",
+        "The power cable"
+       ],
+       "answer": 1,
+       "why": "Names are not resolved."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Wireless, DHCP and DNS faults.",
+     "replaces": [
+      "it-support-m2"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can fix printers, wireless, email and malware problems and protect user data.",
+   "modules": [
+    {
+     "id": "its-2-wifi-dhcp-dns-faults",
+     "title": "Wireless, DHCP and DNS faults",
+     "why": "Layered tests find whether a fault lies in the signal, the address or the name service.",
+     "hours": 3,
+     "prerequisites": [
+      "its-1-home-office-networks"
+     ],
+     "objectives": [
+      "Test connectivity layer by layer",
+      "Explain a DHCP lease",
+      "Handle weak wireless signal"
+     ],
+     "topics": [
+      "Lease",
+      "Signal strength",
+      "Channel"
+     ],
+     "terms": [
+      {
+       "term": "Lease",
+       "meaning": "The time for which an address is given."
+      },
+      {
+       "term": "Signal strength",
+       "meaning": "How strong the wireless signal is."
+      },
+      {
+       "term": "Channel",
+       "meaning": "A frequency range that wireless networks use."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start close to the user: is the wireless connected and is the signal strong? Then check the address, the router, an outside address and finally a name. Crowded channels and thick walls reduce speed, so moving the access point or changing the channel often helps. If many devices lose addresses, the DHCP range may be too small for the number of devices."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks whether the DHCP pool is large enough. Change the values in the wireless, dhcp and dns faults sample and run it again to see how the result moves."
+       ],
+       "code": "pool = 100; devices = {\"laptops\": 55, \"phones\": 80, \"printers\": 6, \"guests\": 25}\nneed = sum(devices.values())\nprint(\"need\", need, \"pool\", pool, \"->\", \"too small, add \" + str(need - pool) if need > pool else \"enough\")",
+       "lang": "python",
+       "output": "need 166 pool 100 -> too small, add 66"
+      }
+     ],
+     "example": "Phones lose Wi-Fi at noon, and the cause is a DHCP pool that fills with phones of visitors.",
+     "resources": [
+      {
+       "id": "netacad-networking-basics",
+       "use": "Review addressing and wireless"
+      },
+      {
+       "id": "glpi",
+       "use": "Record the cases in a ticket tool"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-2-1-e1",
+       "task": "Test a wireless problem in order: signal, address, router, outside address, name. Write the result of each.",
+       "check": "You name the layer where it fails."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Wireless",
+      "DHCP"
+     ],
+     "assessment": [
+      {
+       "id": "its-2-1-q1",
+       "kind": "number",
+       "prompt": "Devices total 166 and the pool holds 100. How many addresses are missing?",
+       "answer": 66,
+       "tolerance": 0,
+       "why": "Total minus pool."
+      },
+      {
+       "id": "its-2-1-q2",
+       "kind": "choice",
+       "prompt": "Where do you start testing a wireless fault?",
+       "options": [
+        "At signal and address",
+        "At the website in most cases",
+        "At the mouse"
+       ],
+       "answer": 0,
+       "why": "Lower layers come first."
+      },
+      {
+       "id": "its-2-1-q3",
+       "kind": "choice",
+       "prompt": "What helps with a crowded channel?",
+       "options": [
+        "Choose another channel",
+        "Restart the printer",
+        "Use a longer cable in most cases"
+       ],
+       "answer": 0,
+       "why": "Neighbours share frequencies."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Printers, email and peripherals."
+    },
+    {
+     "id": "its-2-printers-email-peripherals",
+     "title": "Printers, email and peripherals",
+     "why": "These are the most common small requests, and a structured check solves most of them.",
+     "hours": 3,
+     "prerequisites": [
+      "its-2-wifi-dhcp-dns-faults"
+     ],
+     "objectives": [
+      "Check a printer queue, driver and connection",
+      "Check mailbox, quota and settings",
+      "Find the cause of peripheral faults"
+     ],
+     "topics": [
+      "Print queue",
+      "Mailbox quota",
+      "Spooler"
+     ],
+     "terms": [
+      {
+       "term": "Print queue",
+       "meaning": "The list of jobs waiting for a printer."
+      },
+      {
+       "term": "Mailbox quota",
+       "meaning": "The storage limit of a mailbox."
+      },
+      {
+       "term": "Spooler",
+       "meaning": "The service that manages print jobs."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "For a printer, check power, paper and the connection, then the queue, then the driver and finally the port or address. A stuck job in the queue blocks others, and restarting the spooler clears it. For email, check the quota, the account password, the server settings and whether the message went to junk. For peripherals, try another port and another computer to see whether the device or the computer is at fault."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks mailbox usage against the quota. Change the values in the printers, email and peripherals sample and run it again to see how the result moves."
+       ],
+       "code": "boxes = {\"ana\": (47.5, 50), \"bo\": (12.0, 50), \"cy\": (50.0, 50)}      # used GB, quota GB\nfor n, (u, q) in boxes.items(): print(n, round(u / q * 100), \"%\", \"FULL\" if u >= q else (\"warn\" if u / q > 0.9 else \"ok\"))",
+       "lang": "python",
+       "output": "ana 95 % warn\nbo 24 % ok\ncy 100 % FULL"
+      }
+     ],
+     "example": "A user cannot send mail because the mailbox is full, and an archive solves it.",
+     "resources": [
+      {
+       "id": "openstax-workplace",
+       "use": "Review email and workplace tools"
+      },
+      {
+       "id": "glpi",
+       "use": "Use categories for common requests"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-2-2-e1",
+       "task": "Write a checklist of eight steps for the ticket \"I cannot print\".",
+       "check": "Each step is a yes or no check."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Printers",
+      "Email"
+     ],
+     "assessment": [
+      {
+       "id": "its-2-2-q1",
+       "kind": "number",
+       "prompt": "A mailbox uses 47.5 of 50 GB. What share is used in percent?",
+       "answer": 95,
+       "tolerance": 0,
+       "why": "Used over quota."
+      },
+      {
+       "id": "its-2-2-q2",
+       "kind": "choice",
+       "prompt": "What clears a stuck print queue?",
+       "options": [
+        "Buy a printer in most cases",
+        "Restart the print spooler",
+        "Delete the user"
+       ],
+       "answer": 1,
+       "why": "It manages the queue."
+      },
+      {
+       "id": "its-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why try another port or computer?",
+       "options": [
+        "To break the port",
+        "To waste time in most cases under normal conditions",
+        "To see whether the device is faulty"
+       ],
+       "answer": 2,
+       "why": "Isolating the part shows the cause."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Malware removal, backups and safe habits."
+    },
+    {
+     "id": "its-2-malware-backup-safety",
+     "title": "Malware removal, backups and safe habits",
+     "why": "Infected computers and lost files are the cases where careful steps matter most.",
+     "hours": 3,
+     "prerequisites": [
+      "its-2-printers-email-peripherals"
+     ],
+     "objectives": [
+      "Recognise signs of infection",
+      "Isolate and clean a computer",
+      "Back up and restore user data"
+     ],
+     "topics": [
+      "Malware",
+      "Isolation",
+      "Password manager"
+     ],
+     "terms": [
+      {
+       "term": "Malware",
+       "meaning": "Software that is designed to cause harm."
+      },
+      {
+       "term": "Isolation",
+       "meaning": "Disconnecting a device from the network."
+      },
+      {
+       "term": "Password manager",
+       "meaning": "A tool that stores strong unique passwords."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Signs of infection include sudden slowness, unknown programs, changed settings and pop-ups. Disconnect the computer from the network first, scan with an updated tool, and if there is doubt reinstall from a clean image and restore data that you have checked. Keep three copies of important data, one away from the computer, and test a restore. Teach users strong unique passwords with a manager such as KeePassXC and the habit of not opening unexpected attachments."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates how long a restore takes. Change the values in the malware removal, backups and safe habits sample and run it again to see how the result moves."
+       ],
+       "code": "data_gb = 180; usb_mb_s = 90\nmins = data_gb * 1000 / usb_mb_s / 60\nprint(\"restore from USB disk:\", round(mins), \"min | copies kept: 3 | one off-site: yes\")",
+       "lang": "python",
+       "output": "restore from USB disk: 33 min | copies kept: 3 | one off-site: yes"
+      }
+     ],
+     "example": "A staff laptop is infected after an attachment, and the user restores from last night backup because the team disconnected it in time.",
+     "resources": [
+      {
+       "id": "keepassxc",
+       "use": "Try a free password manager"
+      },
+      {
+       "id": "security-101",
+       "use": "Review security basics for users"
+      },
+      {
+       "id": "cs50-cybersecurity",
+       "use": "Study the introductory lectures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-2-3-e1",
+       "task": "Write the steps for an infected laptop of a user, in order, with the reason for each.",
+       "check": "The first step cuts the network."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Malware response",
+      "Backups"
+     ],
+     "assessment": [
+      {
+       "id": "its-2-3-q1",
+       "kind": "number",
+       "prompt": "180 GB restored at 90 MB per second takes how many minutes (round)?",
+       "answer": 33,
+       "tolerance": 1,
+       "why": "Size over speed, in minutes."
+      },
+      {
+       "id": "its-2-3-q2",
+       "kind": "choice",
+       "prompt": "What is the first step for an infected computer?",
+       "options": [
+        "Install a game in most cases under normal conditions",
+        "Share the file",
+        "Disconnect it from the network"
+       ],
+       "answer": 2,
+       "why": "It stops the spread."
+      },
+      {
+       "id": "its-2-3-q3",
+       "kind": "choice",
+       "prompt": "Why use a password manager?",
+       "options": [
+        "Each password can be strong and unique",
+        "It removes malware",
+        "It shortens passwords in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Reuse is a common weakness."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Writing tickets and talking to users."
+    }
+   ],
+   "projects": [
+    {
+     "id": "its-p2-support-cases-portfolio",
+     "title": "Five documented troubleshooting cases",
+     "hours": 12,
+     "problem": "Reproduce five typical faults in virtual machines, solve them with the method and write each as a case with symptom, steps, cause, fix and prevention.",
+     "useCase": "Cases are the best proof that you can think and write like a support technician.",
+     "skills": [
+      "Troubleshooting",
+      "Documentation",
+      "Windows and networks"
+     ],
+     "toolIds": [
+      "virtualbox",
+      "vscode"
+     ],
+     "materials": "VirtualBox and an editor.",
+     "requires": [
+      "its-2-malware-backup-safety"
+     ],
+     "steps": [
+      {
+       "title": "Choose five faults",
+       "detail": "A driver issue, a DNS fault, a full mailbox, a stuck queue and a malware warning."
+      },
+      {
+       "title": "Reproduce the first fault",
+       "detail": "Break one thing on purpose in a virtual machine."
+      },
+      {
+       "title": "Apply the method",
+       "detail": "Write the questions, the theory, the test and the plan."
+      },
+      {
+       "title": "Fix and verify",
+       "detail": "Apply the fix and confirm that the user task works."
+      },
+      {
+       "title": "Write the case",
+       "detail": "Symptom, steps, cause, fix and how to prevent it."
+      },
+      {
+       "title": "Repeat and review",
+       "detail": "Do all five and ask a reader to follow one case."
+      }
+     ],
+     "deliverables": [
+      "Five case write-ups",
+      "A short method summary"
+     ],
+     "expected": "A reader can solve a similar fault by following your case, and the cases show the cause and not only the fix.",
+     "rubric": [
+      {
+       "criterion": "Cases are reproducible",
+       "weight": 25,
+       "full": "Steps are exact."
+      },
+      {
+       "criterion": "Method is followed",
+       "weight": 25,
+       "full": "One change at a time."
+      },
+      {
+       "criterion": "Writing is clear",
+       "weight": 25,
+       "full": "A beginner can read it."
+      },
+      {
+       "criterion": "Prevention is included",
+       "weight": 25,
+       "full": "Each case has advice."
+      }
+     ],
+     "mistakes": [
+      "Writing the fix without the cause",
+      "Testing on a real user computer"
+     ],
+     "extensions": [
+      "Add a sixth case about wireless"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the cases without private data.",
+     "interview": "Walk through one case aloud."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can communicate well, help remotely with consent and keep data safe.",
+   "modules": [
+    {
+     "id": "its-3-tickets-communication",
+     "title": "Writing tickets and talking to users",
+     "why": "Clear tickets and calm conversations save more time than any tool.",
+     "hours": 3,
+     "prerequisites": [
+      "its-2-malware-backup-safety"
+     ],
+     "objectives": [
+      "Write a ticket that others can act on",
+      "Explain a problem without jargon",
+      "Handle an upset user"
+     ],
+     "topics": [
+      "Reproduction steps",
+      "Empathy",
+      "Expectation"
+     ],
+     "terms": [
+      {
+       "term": "Reproduction steps",
+       "meaning": "The actions that make a problem appear again."
+      },
+      {
+       "term": "Empathy",
+       "meaning": "Showing that you understand how the person feels."
+      },
+      {
+       "term": "Expectation",
+       "meaning": "What the user believes will happen and when."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A good ticket states the user, the device, what happened, what should have happened, the steps that cause it and what you tried. Talk in the words of the user, avoid acronyms and tell them what you will do and by when. With an upset user, listen first, say what you understand and then give the next step and a time, even when the answer is that you are still investigating."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores a ticket for missing fields. Change the values in the writing tickets and talking to users sample and run it again to see how the result moves."
+       ],
+       "code": "need = [\"who\", \"device\", \"what happened\", \"expected\", \"steps\", \"tried\"]\nticket = {\"who\": \"ana\", \"device\": \"laptop 14\", \"what happened\": \"no sound\", \"steps\": \"after update\"}\nprint(\"missing:\", [k for k in need if k not in ticket])",
+       "lang": "python",
+       "output": "missing: ['expected', 'tried']"
+      }
+     ],
+     "example": "A ticket that only says printer broken needs three phone calls, and a ticket with model, error and steps is solved in ten minutes.",
+     "resources": [
+      {
+       "id": "openstax-workplace",
+       "use": "Read about communication at work"
+      },
+      {
+       "id": "glpi",
+       "use": "See the fields of a ticket"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-3-1-e1",
+       "task": "Rewrite the ticket \"computer broken\" so that another technician could start work at once.",
+       "check": "It includes at least five of the six fields."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Ticket writing",
+      "Communication"
+     ],
+     "assessment": [
+      {
+       "id": "its-3-1-q1",
+       "kind": "number",
+       "prompt": "A ticket needs six fields and has four. How many are missing?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Six minus four. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "its-3-1-q2",
+       "kind": "choice",
+       "prompt": "What do you do first with an upset user?",
+       "options": [
+        "Explain the network in most cases under normal conditions",
+        "Close the ticket",
+        "Listen and say what you understood"
+       ],
+       "answer": 2,
+       "why": "People calm down when heard."
+      },
+      {
+       "id": "its-3-1-q3",
+       "kind": "choice",
+       "prompt": "Why avoid acronyms?",
+       "options": [
+        "They are long",
+        "The user may not know them",
+        "They are illegal in most cases"
+       ],
+       "answer": 1,
+       "why": "Clarity helps the user act."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Remote help, privacy and consent."
+    },
+    {
+     "id": "its-3-remote-help-consent",
+     "title": "Remote help, privacy and consent",
+     "why": "Remote tools give strong access to a personal computer, so permission and care come first.",
+     "hours": 3,
+     "prerequisites": [
+      "its-3-tickets-communication"
+     ],
+     "objectives": [
+      "Ask for and record consent",
+      "Use a remote tool safely",
+      "Respect privacy while helping"
+     ],
+     "topics": [
+      "Remote session",
+      "Consent",
+      "Least access"
+     ],
+     "terms": [
+      {
+       "term": "Remote session",
+       "meaning": "Controlling a computer from another place."
+      },
+      {
+       "term": "Consent",
+       "meaning": "Clear permission that is given before you act."
+      },
+      {
+       "term": "Least access",
+       "meaning": "Seeing and doing only what the task needs."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Ask the user for permission before every remote session, explain what you will do and stay in the window that is needed. A tool such as RustDesk lets you connect when the user shares a code, which keeps the user in control. Never open personal files, mail or messages that the task does not need, tell the user when you finish and close the session. Never ask users for their passwords."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a session log against the rules. Change the values in the remote help, privacy and consent sample and run it again to see how the result moves."
+       ],
+       "code": "log = [{\"consent\": True, \"duration_min\": 12, \"files_opened\": 0}, {\"consent\": False, \"duration_min\": 5, \"files_opened\": 0}, {\"consent\": True, \"duration_min\": 20, \"files_opened\": 3}]\nfor i, s in enumerate(log, 1):\n    issues = [k for k, bad in ((\"no consent\", not s[\"consent\"]), (\"opened personal files\", s[\"files_opened\"] > 0)) if bad]\n    print(\"session\", i, issues or \"ok\")",
+       "lang": "python",
+       "output": "session 1 ok\nsession 2 ['no consent']\nsession 3 ['opened personal files']"
+      }
+     ],
+     "example": "A technician helps with a printer and sees a private message on the screen, closes it and does not mention it, which is the right behaviour.",
+     "resources": [
+      {
+       "id": "rustdesk",
+       "use": "Try a remote tool in a lab with your own machines"
+      },
+      {
+       "id": "security-101",
+       "use": "Review privacy habits"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-3-2-e1",
+       "task": "Write the three sentences you say at the start of a remote session.",
+       "check": "They include permission, scope and how to stop it."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Remote support",
+      "Privacy"
+     ],
+     "assessment": [
+      {
+       "id": "its-3-2-q1",
+       "kind": "number",
+       "prompt": "Three sessions are logged and two have problems. How many are fine?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Three minus two."
+      },
+      {
+       "id": "its-3-2-q2",
+       "kind": "choice",
+       "prompt": "When do you start a remote session?",
+       "options": [
+        "At night",
+        "After the user agrees",
+        "When the user is away"
+       ],
+       "answer": 1,
+       "why": "Consent comes first."
+      },
+      {
+       "id": "its-3-2-q3",
+       "kind": "choice",
+       "prompt": "May you ask for a user password?",
+       "options": [
+        "No, never",
+        "Yes, if polite",
+        "Only by email"
+       ],
+       "answer": 0,
+       "why": "Passwords stay with their owner."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Protecting user data and accounts."
+    },
+    {
+     "id": "its-3-backup-user-data-security",
+     "title": "Protecting user data and accounts",
+     "why": "The most valuable thing on a computer is usually the data and the accounts, so protect both.",
+     "hours": 3,
+     "prerequisites": [
+      "its-3-remote-help-consent"
+     ],
+     "objectives": [
+      "Set up backups for users",
+      "Explain multi-factor authentication",
+      "Handle a lost or stolen device"
+     ],
+     "topics": [
+      "Multi-factor authentication",
+      "Disk encryption",
+      "Remote wipe"
+     ],
+     "terms": [
+      {
+       "term": "Multi-factor authentication",
+       "meaning": "Signing in with more than a password."
+      },
+      {
+       "term": "Disk encryption",
+       "meaning": "Scrambling the disk so that it is unreadable without a key."
+      },
+      {
+       "term": "Remote wipe",
+       "meaning": "Erasing a lost device from afar."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Automatic backups of documents to a safe place protect users from mistakes and loss. Multi-factor authentication stops most password guessing and theft, and disk encryption protects data when a laptop is lost. Report a lost device at once, change the passwords and wipe it remotely if the policy allows. Keep recovery keys in a safe place that is not on the device."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds users without protection. Change the values in the protecting user data and accounts sample and run it again to see how the result moves."
+       ],
+       "code": "users = {\"ana\": {\"mfa\": True, \"backup\": True, \"encrypted\": True}, \"bo\": {\"mfa\": False, \"backup\": True, \"encrypted\": False}, \"cy\": {\"mfa\": True, \"backup\": False, \"encrypted\": True}}\nfor n, f in users.items(): print(n, [k for k, v in f.items() if not v] or \"all protected\")\nprint(\"share with full protection:\", round(sum(all(f.values()) for f in users.values()) / len(users) * 100), \"%\")",
+       "lang": "python",
+       "output": "ana all protected\nbo ['mfa', 'encrypted']\ncy ['backup']\nshare with full protection: 33 %"
+      }
+     ],
+     "example": "A laptop is stolen from a car and nothing leaks because the disk was encrypted and the account used multi-factor sign-in.",
+     "resources": [
+      {
+       "id": "security-101",
+       "use": "Study account security"
+      },
+      {
+       "id": "messer-sy0-701",
+       "use": "Watch the security lessons on data protection"
+      },
+      {
+       "id": "keepassxc",
+       "use": "See password manager use"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-3-3-e1",
+       "task": "Write a one-page checklist for new laptops that covers backup, encryption and sign-in.",
+       "check": "A colleague can follow it without help."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Data protection",
+      "Account security"
+     ],
+     "assessment": [
+      {
+       "id": "its-3-3-q1",
+       "kind": "number",
+       "prompt": "One of three users is fully protected. What share is that in percent (round)?",
+       "answer": 33,
+       "tolerance": 1,
+       "why": "One out of three."
+      },
+      {
+       "id": "its-3-3-q2",
+       "kind": "choice",
+       "prompt": "What does disk encryption protect against?",
+       "options": [
+        "Slow wireless in most cases",
+        "Reading a lost laptop",
+        "Dust"
+       ],
+       "answer": 1,
+       "why": "The data is unreadable without the key."
+      },
+      {
+       "id": "its-3-3-q3",
+       "kind": "choice",
+       "prompt": "Where do you store a recovery key?",
+       "options": [
+        "In an email to all",
+        "On a sticker on the laptop",
+        "Away from the device"
+       ],
+       "answer": 2,
+       "why": "A stolen laptop must not hold its own key."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: PowerShell and Bash for support tasks."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "advanced",
+   "goal": "You can automate small tasks and support directory, cloud and mobile devices.",
+   "modules": [
+    {
+     "id": "its-4-powershell-support",
+     "title": "PowerShell and Bash for support tasks",
+     "why": "Short scripts replace repeated clicking, and safe habits stop them from doing harm.",
+     "hours": 3,
+     "prerequisites": [
+      "its-3-backup-user-data-security"
+     ],
+     "objectives": [
+      "Run commands and read objects",
+      "Write a read-only report script",
+      "Use a dry run before changes"
+     ],
+     "topics": [
+      "Cmdlet",
+      "Dry run",
+      "Report"
+     ],
+     "terms": [
+      {
+       "term": "Cmdlet",
+       "meaning": "A PowerShell command in verb-noun form."
+      },
+      {
+       "term": "Dry run",
+       "meaning": "A run that only shows what it would do."
+      },
+      {
+       "term": "Report",
+       "meaning": "A summary of the state of a system."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "PowerShell commands return objects that you can filter, sort and export, which makes reports easy. Start with read-only scripts, such as a list of computers with low disk space, and only add changes after a dry run with WhatIf. Run scripts with the least rights needed and never put passwords in them. The example is shown and not run, because the checks run on Linux."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The commands list drives with low free space and show a safe deletion preview. Change the values in the powershell and bash for support tasks sample and run it again to see how the result moves."
+       ],
+       "code": "Get-CimInstance Win32_LogicalDisk -Filter \"DriveType=3\" |\n  Select-Object DeviceID, @{n='FreeGB';e={[math]::Round($_.FreeSpace/1GB,1)}}, @{n='Percent';e={[math]::Round($_.FreeSpace/$_.Size*100)}} |\n  Where-Object Percent -lt 15\n\nGet-ChildItem $env:TEMP -File | Where-Object LastWriteTime -lt (Get-Date).AddDays(-14) | Remove-Item -WhatIf",
+       "lang": "powershell"
+      }
+     ],
+     "example": "A technician checks free space on 200 computers in a minute with a read-only script and sees ten that need attention.",
+     "resources": [
+      {
+       "id": "powershell-docs",
+       "use": "Read the getting started guides"
+      },
+      {
+       "id": "winget",
+       "use": "Use package lists for installs"
+      },
+      {
+       "id": "linux-journey",
+       "use": "See the Bash equivalents"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-4-1-e1",
+       "task": "Write a script that lists the ten largest files of a folder and test it on a folder that you can lose.",
+       "check": "It changes nothing."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "PowerShell",
+      "Scripting safety"
+     ],
+     "assessment": [
+      {
+       "id": "its-4-1-q1",
+       "kind": "number",
+       "prompt": "A disk of 500 GB has 60 GB free. What share is free in percent?",
+       "answer": 12,
+       "tolerance": 0,
+       "why": "Free over size. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "its-4-1-q2",
+       "kind": "choice",
+       "prompt": "What does a dry run do?",
+       "options": [
+        "Deletes files in most cases",
+        "Doubles speed",
+        "Shows what would change"
+       ],
+       "answer": 2,
+       "why": "It lets you check before acting."
+      },
+      {
+       "id": "its-4-1-q3",
+       "kind": "choice",
+       "prompt": "Where may a script keep a password?",
+       "options": [
+        "Not in the script",
+        "In the title",
+        "In a comment in most cases"
+       ],
+       "answer": 0,
+       "why": "Secrets belong in a protected store."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Directory and cloud account basics.",
+     "replaces": [
+      "it-support-m4"
+     ]
+    },
+    {
+     "id": "its-4-directory-cloud-accounts",
+     "title": "Directory and cloud account basics",
+     "why": "Users sign in with accounts that live in a directory or a cloud service, and most requests concern them.",
+     "hours": 3,
+     "prerequisites": [
+      "its-4-powershell-support"
+     ],
+     "objectives": [
+      "Explain a directory and groups",
+      "Reset a password and restore a locked account safely",
+      "Describe Microsoft 365 and Google Workspace administration"
+     ],
+     "topics": [
+      "Directory",
+      "Group",
+      "Licence"
+     ],
+     "terms": [
+      {
+       "term": "Directory",
+       "meaning": "A central list of users, groups and devices."
+      },
+      {
+       "term": "Group",
+       "meaning": "A set of users that share rights."
+      },
+      {
+       "term": "Licence",
+       "meaning": "A right to use a paid service."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A directory holds accounts and groups, and rights are given to groups so that onboarding and offboarding are simple. Before you reset a password, verify the identity of the caller by a method that the policy defines, and force a change at the next sign-in. Cloud suites add licences, mailboxes and sharing settings, and offboarding must remove access and keep the data that the organisation needs."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds licences that are paid but unused. Change the values in the directory and cloud account basics sample and run it again to see how the result moves."
+       ],
+       "code": "accounts = {\"ana\": (\"active\", True), \"bo\": (\"left company\", True), \"cy\": (\"active\", False), \"di\": (\"left company\", False)}   # status, has licence\nwasted = [n for n, (s, lic) in accounts.items() if s != \"active\" and lic]\nprint(\"licences to reclaim:\", wasted, \"| cost saved per month at 12 each:\", len(wasted) * 12)",
+       "lang": "python",
+       "output": "licences to reclaim: ['bo'] | cost saved per month at 12 each: 12"
+      }
+     ],
+     "example": "A former employee still has access for months because no one removed the account, and an offboarding checklist closes the gap.",
+     "resources": [
+      {
+       "id": "windows-server-docs",
+       "use": "Read about directory services"
+      },
+      {
+       "id": "glpi",
+       "use": "Track accounts and assets together"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-4-2-e1",
+       "task": "Write the offboarding steps for a person who leaves, in order.",
+       "check": "You include data, access and equipment."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Directory services",
+      "Account management"
+     ],
+     "assessment": [
+      {
+       "id": "its-4-2-q1",
+       "kind": "number",
+       "prompt": "Two licences are reclaimed at 12 each per month. What is the saving per month?",
+       "answer": 24,
+       "tolerance": 0,
+       "why": "Count times price."
+      },
+      {
+       "id": "its-4-2-q2",
+       "kind": "choice",
+       "prompt": "Why give rights to groups?",
+       "options": [
+        "Joining and leaving are easier",
+        "It saves paper",
+        "It is more secret in most cases"
+       ],
+       "answer": 0,
+       "why": "One change affects many accounts."
+      },
+      {
+       "id": "its-4-2-q3",
+       "kind": "choice",
+       "prompt": "What must you do before a password reset?",
+       "options": [
+        "Reset it at once",
+        "Verify the identity of the caller",
+        "Ask for the old password in most cases"
+       ],
+       "answer": 1,
+       "why": "Impostors use reset requests."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Asset management and mobile devices."
+    },
+    {
+     "id": "its-4-assets-mobile-devices",
+     "title": "Asset management and mobile devices",
+     "why": "You cannot support what you do not know you have, and phones and tablets need the same care as computers.",
+     "hours": 3,
+     "prerequisites": [
+      "its-4-directory-cloud-accounts"
+     ],
+     "objectives": [
+      "Keep an inventory of assets",
+      "Explain mobile device management basics",
+      "Plan the life cycle of a device"
+     ],
+     "topics": [
+      "Asset",
+      "Life cycle",
+      "MDM"
+     ],
+     "terms": [
+      {
+       "term": "Asset",
+       "meaning": "A device or licence that the organisation owns."
+      },
+      {
+       "term": "Life cycle",
+       "meaning": "The stages from purchase to disposal."
+      },
+      {
+       "term": "MDM",
+       "meaning": "Mobile device management, software that controls settings of phones."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An inventory records the type, serial number, owner, purchase date and warranty of each device, and a tool such as Snipe-IT keeps it current. Mobile device management applies passcode, encryption and remote wipe to phones. Plan the life cycle: buy, set up, support, replace after a typical four years and dispose of old devices after wiping the data."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds devices that are due for replacement. Change the values in the asset management and mobile devices sample and run it again to see how the result moves."
+       ],
+       "code": "from datetime import date\nassets = [(\"laptop-01\", date(2021, 3, 1)), (\"laptop-02\", date(2024, 9, 1)), (\"phone-07\", date(2022, 11, 1))]\ntoday = date(2026, 12, 27)\nfor n, d in assets: age = (today - d).days / 365.25; print(n, round(age, 1), \"years\", \"-> replace\" if age >= 4 else \"\")",
+       "lang": "python",
+       "output": "laptop-01 5.8 years -> replace\nlaptop-02 2.3 years \nphone-07 4.2 years -> replace"
+      }
+     ],
+     "example": "A laptop with customer data is sold at an auction without wiping, and a disposal checklist would have prevented it.",
+     "resources": [
+      {
+       "id": "snipe-it",
+       "use": "Try an asset tool in a lab"
+      },
+      {
+       "id": "netbox",
+       "use": "See documentation of network assets"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-4-3-e1",
+       "task": "Create an inventory with ten fields for five devices and one rule for disposal.",
+       "check": "Disposal includes wiping data."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Asset management",
+      "Mobile devices"
+     ],
+     "assessment": [
+      {
+       "id": "its-4-3-q1",
+       "kind": "number",
+       "prompt": "A fleet of 120 laptops is replaced over 4 years evenly. How many are replaced per year?",
+       "answer": 30,
+       "tolerance": 0,
+       "why": "Divide by the life."
+      },
+      {
+       "id": "its-4-3-q2",
+       "kind": "choice",
+       "prompt": "Why record serial numbers?",
+       "options": [
+        "To speed up Wi-Fi",
+        "To track warranty and ownership",
+        "To decorate in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "They identify a device."
+      },
+      {
+       "id": "its-4-3-q3",
+       "kind": "choice",
+       "prompt": "What must be done before disposing of a device?",
+       "options": [
+        "Leave it on a desk",
+        "Sell it with data",
+        "Wipe the data"
+       ],
+       "answer": 2,
+       "why": "Data must not leave with the device."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Service levels and support metrics."
+    }
+   ],
+   "projects": [
+    {
+     "id": "its-p4-support-automation-kit",
+     "title": "A small support automation kit with documentation",
+     "hours": 12,
+     "problem": "Write three safe scripts for a support desk, a computer report, a low-disk finder and an account list checker, with dry runs and a short guide for colleagues.",
+     "useCase": "It shows that you can improve your own work with safe automation.",
+     "skills": [
+      "Scripting",
+      "Safety",
+      "Documentation"
+     ],
+     "toolIds": [
+      "vscode",
+      "virtualbox"
+     ],
+     "materials": "PowerShell or Bash and a virtual machine.",
+     "requires": [
+      "its-4-assets-mobile-devices"
+     ],
+     "steps": [
+      {
+       "title": "Define the three tasks",
+       "detail": "List the inputs, the outputs and the actions that must never occur."
+      },
+      {
+       "title": "Write the report script",
+       "detail": "Read-only information about the computer."
+      },
+      {
+       "title": "Write the low-disk finder",
+       "detail": "A list with free space and a threshold."
+      },
+      {
+       "title": "Write the account checker",
+       "detail": "Compare a list of accounts with a list of employees."
+      },
+      {
+       "title": "Add safety",
+       "detail": "A dry run, logging and no secrets in the code."
+      },
+      {
+       "title": "Write the guide",
+       "detail": "How to run each script and what to do with the output."
+      }
+     ],
+     "deliverables": [
+      "The three scripts",
+      "The test notes",
+      "The guide"
+     ],
+     "expected": "Every script runs read-only by default and the guide lets a colleague use it without help.",
+     "rubric": [
+      {
+       "criterion": "Scripts are safe",
+       "weight": 30,
+       "full": "Dry run and no secrets."
+      },
+      {
+       "criterion": "Output is useful",
+       "weight": 25,
+       "full": "Clear and sorted."
+      },
+      {
+       "criterion": "Testing is shown",
+       "weight": 25,
+       "full": "Notes with results."
+      },
+      {
+       "criterion": "Guide is clear",
+       "weight": 20,
+       "full": "Colleague can use it."
+      }
+     ],
+     "mistakes": [
+      "Scripts that change data by default",
+      "Hard-coded passwords"
+     ],
+     "extensions": [
+      "Add scheduling"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the scripts and guide without private data.",
+     "interview": "Explain how you prevent a script from deleting the wrong thing."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can measure service quality, write knowledge and plan the step to administration.",
+   "modules": [
+    {
+     "id": "its-5-service-levels-metrics",
+     "title": "Service levels and support metrics",
+     "why": "Numbers show whether the desk keeps its promises and where to improve.",
+     "hours": 3,
+     "prerequisites": [
+      "its-4-assets-mobile-devices"
+     ],
+     "objectives": [
+      "Compute response and resolution rates",
+      "Explain first contact resolution and backlog",
+      "Use metrics without gaming them"
+     ],
+     "topics": [
+      "SLA",
+      "First contact resolution",
+      "Backlog"
+     ],
+     "terms": [
+      {
+       "term": "SLA",
+       "meaning": "A written promise about service quality."
+      },
+      {
+       "term": "First contact resolution",
+       "meaning": "The share of tickets solved at the first contact."
+      },
+      {
+       "term": "Backlog",
+       "meaning": "The number of open tickets."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A service level agreement states targets such as answering within one hour for urgent tickets. Measure the share of tickets that meet the target, the first contact resolution rate and the size of the backlog over time. Beware of numbers that can be gamed: closing tickets too early raises the resolved count but also reopens, so also watch the reopened rate and the satisfaction of users."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the main numbers for a week. Change the values in the service levels and support metrics sample and run it again to see how the result moves."
+       ],
+       "code": "tickets = [(1, True, False), (2, True, True), (4, False, False), (3, True, False), (6, False, True), (2, True, False)]   # hours to respond, solved at first contact, reopened\ntarget = 4\nmet = sum(h <= target for h, _, _ in tickets) / len(tickets)\nfcr = sum(f for _, f, _ in tickets) / len(tickets)\nprint(\"SLA met:\", round(met * 100), \"% | FCR:\", round(fcr * 100), \"% | reopened:\", sum(r for *_, r in tickets))",
+       "lang": "python",
+       "output": "SLA met: 83 % | FCR: 67 % | reopened: 2"
+      }
+     ],
+     "example": "A desk shows an excellent closing time, but a third of the tickets reopen, which reveals that tickets are closed before the fix.",
+     "resources": [
+      {
+       "id": "google-sre-emergency",
+       "use": "Read about response and communication"
+      },
+      {
+       "id": "glpi",
+       "use": "See reports in a ticket system"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-5-1-e1",
+       "task": "Choose four metrics for a small desk and write a warning that goes with each.",
+       "check": "One warning names how the number could be gamed."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Service levels",
+      "Metrics"
+     ],
+     "assessment": [
+      {
+       "id": "its-5-1-q1",
+       "kind": "number",
+       "prompt": "Five of six tickets meet the four hour target. What share is that in percent (round)?",
+       "answer": 83,
+       "tolerance": 1,
+       "why": "Five over six. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "its-5-1-q2",
+       "kind": "choice",
+       "prompt": "What does first contact resolution measure?",
+       "options": [
+        "Tickets solved at the first contact",
+        "Phone cost in most cases under normal conditions",
+        "Ticket length"
+       ],
+       "answer": 0,
+       "why": "It shows how often no second contact is needed."
+      },
+      {
+       "id": "its-5-1-q3",
+       "kind": "choice",
+       "prompt": "Why watch the reopened rate?",
+       "options": [
+        "It saves paper",
+        "It is required by law in most cases under normal conditions",
+        "Early closing hides unsolved problems"
+       ],
+       "answer": 2,
+       "why": "Reopening shows weak fixes."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Knowledge articles, user security and accessibility."
+    },
+    {
+     "id": "its-5-knowledge-base-security-accessibility",
+     "title": "Knowledge articles, user security and accessibility",
+     "why": "Written solutions, safe habits and accessible settings multiply the effect of your work.",
+     "hours": 3,
+     "prerequisites": [
+      "its-5-service-levels-metrics"
+     ],
+     "objectives": [
+      "Write a knowledge article",
+      "Teach users to spot phishing",
+      "Use accessibility settings"
+     ],
+     "topics": [
+      "Knowledge article",
+      "Phishing",
+      "Accessibility"
+     ],
+     "terms": [
+      {
+       "term": "Knowledge article",
+       "meaning": "A short guide that solves a common problem."
+      },
+      {
+       "term": "Phishing",
+       "meaning": "A message that tricks people into giving away information."
+      },
+      {
+       "term": "Accessibility",
+       "meaning": "Making technology usable for people with different needs."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A good article has a title in the words of the user, the symptom, numbered steps with a check after each and a note on when to escalate. Teach users to look at the sender, the link address and the urgency of a message, and to report anything doubtful rather than delete it. Accessibility settings such as larger text, captions, screen readers and keyboard navigation are built into most systems, and offering them early helps many users."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores a message for phishing signs. Change the values in the knowledge articles, user security and accessibility sample and run it again to see how the result moves."
+       ],
+       "code": "signs = {\"urgent threat\": True, \"sender domain differs\": True, \"asks for password\": True, \"personal greeting\": False, \"link address mismatch\": True}\nscore = sum(signs.values())\nprint(\"signs found:\", score, \"of\", len(signs), \"->\", \"report as phishing\" if score >= 3 else \"looks ordinary\")",
+       "lang": "python",
+       "output": "signs found: 4 of 5 -> report as phishing"
+      }
+     ],
+     "example": "One article about reconnecting to Wi-Fi removes thirty calls a month and teaches users to solve it themselves.",
+     "resources": [
+      {
+       "id": "security-101",
+       "use": "Review phishing and habits"
+      },
+      {
+       "id": "openstax-workplace",
+       "use": "Practise writing for readers"
+      },
+      {
+       "id": "messer-sy0-701",
+       "use": "See social engineering lessons"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-5-2-e1",
+       "task": "Write a knowledge article for resetting a Wi-Fi connection and ask someone outside IT to follow it.",
+       "check": "They succeed without a question."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Documentation",
+      "User security"
+     ],
+     "assessment": [
+      {
+       "id": "its-5-2-q1",
+       "kind": "number",
+       "prompt": "A message has four of five warning signs. How many signs are missing?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Five minus four."
+      },
+      {
+       "id": "its-5-2-q2",
+       "kind": "choice",
+       "prompt": "What should a user do with a doubtful message?",
+       "options": [
+        "Report it",
+        "Reply with the password",
+        "Click the link to check"
+       ],
+       "answer": 0,
+       "why": "Reporting protects others too."
+      },
+      {
+       "id": "its-5-2-q3",
+       "kind": "choice",
+       "prompt": "Why add a check after each step?",
+       "options": [
+        "The reader knows it worked",
+        "It is a legal rule",
+        "The article is longer in most cases"
+       ],
+       "answer": 0,
+       "why": "Checks find mistakes early."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Cloud basics and the step to systems administration."
+    },
+    {
+     "id": "its-5-cloud-basics-next-steps",
+     "title": "Cloud basics and the step to systems administration",
+     "why": "Many services that support teams use today run in the cloud, and the next career step builds on the same method.",
+     "hours": 3,
+     "prerequisites": [
+      "its-5-knowledge-base-security-accessibility"
+     ],
+     "objectives": [
+      "Explain software as a service",
+      "Name the shared responsibility between provider and customer",
+      "Plan your learning path to administration"
+     ],
+     "topics": [
+      "SaaS",
+      "Shared responsibility",
+      "Single sign-on"
+     ],
+     "terms": [
+      {
+       "term": "SaaS",
+       "meaning": "Software that you use over the internet and the provider runs."
+      },
+      {
+       "term": "Shared responsibility",
+       "meaning": "The split of security duties between provider and customer."
+      },
+      {
+       "term": "Single sign-on",
+       "meaning": "One sign-in for many services."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "With software as a service, the provider runs the servers, and the customer manages users, data sharing and settings. Single sign-on reduces the number of passwords, and the central account becomes more valuable, so protect it with multi-factor sign-in. To move to administration, practise scripting, learn a directory and monitoring tools, document your work and take small tasks from the administrators on your team."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares the monthly cost of seats. Change the values in the cloud basics and the step to systems administration sample and run it again to see how the result moves."
+       ],
+       "code": "users, price = 85, 12\nplans = {\"basic\": price, \"standard\": price * 1.5, \"premium\": price * 2.4}\nfor n, p in plans.items(): print(n, \"per month:\", round(users * p))",
+       "lang": "python",
+       "output": "basic per month: 1020\nstandard per month: 1530\npremium per month: 2448"
+      }
+     ],
+     "example": "A technician who writes scripts and documents fixes is asked to take over backups, which leads to an administrator role.",
+     "resources": [
+      {
+       "id": "windows-server-docs",
+       "use": "Look at the next level of study"
+      },
+      {
+       "id": "linux-journey",
+       "use": "Start learning Linux"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "its-5-3-e1",
+       "task": "Write a one-year learning plan with three skills, one project and one person to ask for advice.",
+       "check": "Each skill has a way to prove it."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Cloud basics",
+      "Career planning"
+     ],
+     "assessment": [
+      {
+       "id": "its-5-3-q1",
+       "kind": "number",
+       "prompt": "85 users on a plan of 12 per seat cost how much per month?",
+       "answer": 1020,
+       "tolerance": 0,
+       "why": "Seats times price."
+      },
+      {
+       "id": "its-5-3-q2",
+       "kind": "choice",
+       "prompt": "Who manages users in a SaaS service?",
+       "options": [
+        "Nobody",
+        "Only the provider",
+        "The customer"
+       ],
+       "answer": 2,
+       "why": "Access settings belong to the customer."
+      },
+      {
+       "id": "its-5-3-q3",
+       "kind": "choice",
+       "prompt": "Why protect a single sign-on account strongly?",
+       "options": [
+        "It is old",
+        "It opens many services",
+        "It is cheap in most cases"
+       ],
+       "answer": 1,
+       "why": "One theft gives wide access."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "its-p5-desk-in-a-box",
+     "title": "A complete support desk in a lab",
+     "hours": 12,
+     "problem": "Set up a small ticket tool or a shared sheet, create a knowledge base of five articles, handle ten simulated tickets and report the service metrics.",
+     "useCase": "It closes the path by showing the whole job from ticket to report.",
+     "skills": [
+      "Ticketing",
+      "Knowledge base",
+      "Metrics"
+     ],
+     "toolIds": [
+      "virtualbox",
+      "vscode"
+     ],
+     "materials": "A ticket tool or sheet and a virtual machine.",
+     "requires": [
+      "its-5-cloud-basics-next-steps"
+     ],
+     "steps": [
+      {
+       "title": "Set up the desk",
+       "detail": "A ticket tool or a sheet with priority rules and targets."
+      },
+      {
+       "title": "Write the knowledge base",
+       "detail": "Five articles that solve common faults."
+      },
+      {
+       "title": "Handle ten tickets",
+       "detail": "Simulate users and solve each with the method."
+      },
+      {
+       "title": "Measure the service",
+       "detail": "Compute SLA met, first contact resolution and reopened."
+      },
+      {
+       "title": "Review the results",
+       "detail": "Find one weakness and one change with an expected effect."
+      },
+      {
+       "title": "Present the desk",
+       "detail": "A short report and the plan for the next step."
+      }
+     ],
+     "deliverables": [
+      "The ticket log",
+      "The five articles",
+      "The metrics report"
+     ],
+     "expected": "The report shows computed numbers and one honest weakness with a plan.",
+     "rubric": [
+      {
+       "criterion": "Tickets are well written",
+       "weight": 25,
+       "full": "Six fields."
+      },
+      {
+       "criterion": "Articles work",
+       "weight": 25,
+       "full": "A reader succeeds."
+      },
+      {
+       "criterion": "Metrics are correct",
+       "weight": 25,
+       "full": "Computed."
+      },
+      {
+       "criterion": "Review is honest",
+       "weight": 25,
+       "full": "Weakness found."
+      }
+     ],
+     "mistakes": [
+      "Inventing numbers",
+      "Skipping documentation"
+     ],
+     "extensions": [
+      "Add user satisfaction"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the report and articles.",
+     "interview": "Explain what your metrics do not show."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "IT support specialist",
+   "stage": "entry",
+   "does": "Answers requests, fixes common problems, resets accounts and escalates what it cannot solve. Reachable after the Foundation level.",
+   "skills": [
+    "Troubleshooting",
+    "Communication",
+    "Windows",
+    "Ticketing"
+   ],
+   "toolIds": [
+    "virtualbox"
+   ],
+   "interview": [
+    "A user cannot print. What do you ask first?",
+    "How do you explain a problem to a non-technical person?"
+   ]
+  },
+  {
+   "title": "Desktop support technician",
+   "stage": "entry",
+   "does": "Sets up and repairs computers, installs software and supports users on site. Reachable after the Intermediate level.",
+   "skills": [
+    "Hardware",
+    "Imaging",
+    "Networks",
+    "Security basics"
+   ],
+   "toolIds": [
+    "virtualbox",
+    "vscode"
+   ],
+   "interview": [
+    "How do you prepare a new laptop for a user?"
+   ]
+  },
+  {
+   "title": "Junior systems administrator",
+   "stage": "middle",
+   "does": "Takes over accounts, backups, patching and small automations. Reachable after the Advanced level.",
+   "skills": [
+    "PowerShell",
+    "Directory services",
+    "Monitoring"
+   ],
+   "toolIds": [
+    "vscode"
+   ],
+   "interview": [
+    "How would you create 30 accounts safely?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Almost every organisation needs people who keep its computers working, and support is the usual first step toward systems, security or cloud roles. Employers look for calm troubleshooting, clear writing and honesty about what you do not know. Vendor-neutral and vendor certifications are common and cost money, so check each issuer first.",
+  "entryRoutes": [
+   "Apply for help desk or service desk roles after building a home lab",
+   "Volunteer to support a school, club or small business",
+   "Earn an entry-level certification after hands-on practice",
+   "Move from a customer service job into a technical support team"
+  ],
+  "portfolio": [
+   "Five written troubleshooting cases with steps, cause and fix",
+   "A knowledge base article that a beginner can follow",
+   "A PowerShell or Bash script that reports on a computer, with notes on safety"
+  ],
+  "certifications": [
+   {
+    "name": "CompTIA certifications",
+    "issuer": "CompTIA",
+    "url": "https://www.comptia.org/en-us/",
+    "note": "Vendor-neutral entry credentials. The exams cost money and the home page is not one exam; check the issuer and choose the level."
+   },
+   {
+    "name": "Microsoft certifications (Browse Credentials)",
+    "issuer": "Microsoft",
+    "url": "https://learn.microsoft.com/en-us/credentials/browse/?credential_types=certification",
+    "note": "Useful if the employer runs Microsoft services. The exams cost money; check the issuer."
+   },
+   {
+    "name": "Cisco Certified Network Associate (CCNA)",
+    "issuer": "Cisco",
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html",
+    "note": "A networking associate credential for those who want to move toward networks. It costs money; check the issuer."
+   }
+  ]
+ },
+ "readiness": [
+  "I can follow a troubleshooting method and document it",
+  "I can open and reassemble a computer safely",
+  "I can explain IP addresses, DNS and DHCP in plain words",
+  "I can fix common printer, email and Wi-Fi problems",
+  "I can remove malware safely and restore from a backup",
+  "I can use remote help only with consent",
+  "I can write a clear ticket and a knowledge article",
+  "I can write a safe script for a small task"
+ ],
+ "specializations": [
+  "Systems administration",
+  "Network support",
+  "Security operations",
+  "Cloud administration"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 17,
+  "codeShown": 1,
+  "calculations": 18
+ }
+}

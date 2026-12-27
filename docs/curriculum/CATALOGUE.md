@@ -1,39 +1,39 @@
 # Catalogue of the learning content
 
-Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 18 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
+Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 28 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
 
-Total: 410 modules, 145 projects, 1814 questions, 1149 exercises.
+Total: 590 modules, 184 projects, 2354 questions, 1329 exercises.
 
 | Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Edition | Status |
 |---|---|---|---|---|---|---|---|---|
 | Artificial Intelligence | 6 of 6 | 25 | 10 | 125 | 77 | 19 (3 / 15 / 1) | full | Awaiting learner trial |
 | Backend Development | 6 of 6 | 18 | 3 | 54 | 18 | 29 (4 / 21 / 4) | compact | Awaiting learner trial |
 | Big Data | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Blockchain | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Cloud Computing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Blockchain | 6 of 6 | 18 | 4 | 54 | 18 | 16 (0 / 16 / 0) | compact | Awaiting learner trial |
+| Cloud Computing | 6 of 6 | 18 | 4 | 54 | 18 | 20 (0 / 17 / 3) | compact | Awaiting learner trial |
 | Computer Vision | 6 of 6 | 18 | 3 | 54 | 18 | 19 (3 / 16 / 0) | compact | Awaiting learner trial |
 | Cybersecurity | 6 of 6 | 25 | 11 | 125 | 75 | 20 (1 / 19 / 0) | full | Awaiting learner trial |
 | Data Analytics | 6 of 6 | 24 | 9 | 114 | 89 | 24 (9 / 13 / 2) | compact | Awaiting learner trial |
 | Data Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Data Science | 6 of 6 | 27 | 11 | 127 | 85 | 20 (20 / 0 / 0) | full | Awaiting learner trial |
-| Database Administration | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Database Administration | 6 of 6 | 18 | 4 | 54 | 18 | 15 (1 / 12 / 2) | compact | Awaiting learner trial |
 | Deep Learning | 6 of 6 | 21 | 7 | 87 | 61 | 10 (2 / 8 / 0) | compact | Awaiting learner trial |
 | DevOps | 6 of 6 | 25 | 11 | 125 | 83 | 20 (1 / 18 / 1) | full | Awaiting learner trial |
 | Digital Forensics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Ethical Hacking | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Frontend Development | 6 of 6 | 18 | 3 | 54 | 18 | 22 (0 / 22 / 0) | compact | Awaiting learner trial |
-| Full Stack Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| Game Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Full Stack Development | 6 of 6 | 18 | 4 | 54 | 18 | 22 (2 / 19 / 1) | compact | Awaiting learner trial |
+| Game Development | 6 of 6 | 18 | 4 | 54 | 18 | 10 (0 / 9 / 1) | compact | Awaiting learner trial |
 | Generative AI | 6 of 6 | 18 | 2 | 54 | 18 | 19 (2 / 17 / 0) | compact | Awaiting learner trial |
-| IT Support | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| IT Support | 6 of 6 | 18 | 3 | 54 | 18 | 20 (0 / 15 / 5) | compact | Awaiting learner trial |
 | Machine Learning | 6 of 6 | 25 | 11 | 125 | 97 | 20 (12 / 8 / 0) | full | Awaiting learner trial |
-| Mobile Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Mobile Development | 6 of 6 | 18 | 4 | 54 | 18 | 16 (0 / 12 / 4) | compact | Awaiting learner trial |
 | Natural Language Processing | 6 of 6 | 18 | 2 | 54 | 18 | 17 (3 / 14 / 0) | compact | Awaiting learner trial |
 | Networking | 6 of 6 | 25 | 11 | 125 | 85 | 20 (0 / 18 / 2) | full | Awaiting learner trial |
-| Quality Assurance and Testing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Quality Assurance and Testing | 6 of 6 | 18 | 4 | 54 | 18 | 18 (1 / 17 / 0) | compact | Awaiting learner trial |
 | Software Engineering | 6 of 6 | 25 | 9 | 119 | 72 | 21 (2 / 18 / 1) | compact | Awaiting learner trial |
-| Systems Administration | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
-| UI/UX Design | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Systems Administration | 6 of 6 | 18 | 4 | 54 | 18 | 25 (0 / 21 / 4) | compact | Awaiting learner trial |
+| UI/UX Design | 6 of 6 | 18 | 4 | 54 | 18 | 13 (0 / 11 / 2) | compact | Awaiting learner trial |
 | Web Development | 6 of 6 | 25 | 11 | 125 | 82 | 25 (2 / 22 / 1) | full | Awaiting learner trial |
 | Aerospace Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 | Automation | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
@@ -189,6 +189,134 @@ You can estimate capacity, make a service survive failures of its parts and defe
 Roles: Junior backend developer, Backend engineer, Platform engineer.
 
 Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [Express documentation](https://expressjs.com/) (public source compared); [OpenAPI documentation](https://learn.openapis.org/) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [SQLite documentation](https://sqlite.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Learning paths (Web Security Academy)](https://portswigger.net/web-security/learning-paths) (link found, page not opened); [pytest documentation](https://docs.pytest.org/) (public source compared); [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) (public source compared); [OpenTelemetry documentation](https://opentelemetry.io/) (public source compared); [Redis documentation](https://redis.io/docs/) (public source compared); [NGINX documentation](https://nginx.org/) (public source compared); [RabbitMQ documentation](https://www.rabbitmq.com/) (public source compared); [Apache Kafka documentation](https://kafka.apache.org/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) (link found, page not opened); [Docker documentation](https://docs.docker.com/) (public source compared); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Grafana k6 documentation](https://grafana.com/docs/k6/) (public source compared); [Site Reliability Engineering book (table of contents)](https://sre.google/sre-book/table-of-contents/) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Blockchain
+
+Blockchain developers build systems in which many parties who do not trust each other agree on a shared record, using hashes, signatures and consensus rules. Smart contracts are programs on such a chain, and a mistake in one can lose other people's money for good.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can explain hashes, build a tamper-evident chain and see why it works.
+
+- **Hashes and fingerprints** (3 h): Hash function, Avalanche effect, Collision
+- **Blocks linked by hashes** (3 h): Block, Chain, Tamper evident
+- **Keys and signatures** (3 h): Private key, Public key, Digital signature
+
+### Beginner
+
+You can build proof of work and explain how a network agrees on one history.
+
+- **Proof of work** (3 h): Nonce, Difficulty, Expected work
+- **Consensus, forks and finality** (3 h): Fork, Reorganization, Finality
+- **Wallets, transactions and fees** (3 h): Wallet, Transaction, Replay attack
+- Project: **A small blockchain in Python with tests** (12 h)
+
+### Foundation
+
+You can write, compile and test a simple smart contract and explain storage and gas.
+
+- **Ethereum accounts, the EVM and gas** (3 h): EVM, Gas, Gas limit
+- **A first contract in Solidity** (3 h): Solidity, require, Event
+- **Testing contracts** (3 h): Unit test, Fuzz test, Invariant
+
+### Intermediate
+
+You can find and repair the main contract vulnerabilities.
+
+- **Reentrancy and the checks-effects-interactions rule** (3 h): Reentrancy, Effects before interactions, Guard
+- **Access control and arithmetic** (3 h): Access control, Overflow, Role
+- **Oracles and static analysis** (3 h): Oracle, Price manipulation, Static analysis
+- Project: **An audit of a deliberately vulnerable contract with fixes and tests** (12 h)
+
+### Advanced
+
+You can work with tokens, upgrades, scaling and the web, and judge when a chain is the right tool.
+
+- **Tokens and standards** (3 h): ERC-20, ERC-721, Allowance
+- **Upgrades, layer 2 and decentralized storage** (3 h): Proxy, Rollup, Content address
+- **Reading contracts from a web page** (3 h): Provider, Signer, Confirmation
+- Project: **A tested vault contract with a small web page and a threat model** (12 h)
+
+### Expert
+
+You can judge when a blockchain is the right tool and work within law and ethics.
+
+- **When a normal database is better** (3 h): Trust assumption, Permissioned chain, Single writer
+- **Law, scams and responsible work** (3 h): Rug pull, Phishing, Disclosure
+- **A review process for a team** (3 h): Audit, Bug bounty, Pause switch
+- Project: **A design and risk note for a real-world use case with a prototype** (12 h)
+
+Roles: Smart contract developer, Blockchain engineer, Protocol auditor.
+
+Resources: [Mastering Bitcoin](https://github.com/bitcoinbook/bitcoinbook) (public source compared); [Ethereum development documentation](https://ethereum.org/developers/docs/) (public source compared); [Bitcoin Core](https://bitcoincore.org/) (public source compared); [Mastering Ethereum](https://github.com/ethereumbook/ethereumbook) (public source compared); [Solidity documentation](https://docs.soliditylang.org/) (public source compared); [Foundry Book](https://getfoundry.sh/) (public source compared); [Hardhat documentation](https://hardhat.org/) (public source compared); [Ethereum Smart Contract Security Best Practices](https://consensysdiligence.github.io/smart-contract-best-practices/) (public source compared); [Ethernaut](https://ethernaut.openzeppelin.com/) (public source compared); [OpenZeppelin Contracts](https://docs.openzeppelin.com/contracts/) (public source compared); [Slither](https://github.com/crytic/slither) (public source compared); [Building Secure Contracts](https://secure-contracts.com/) (public source compared); [Ethereum Improvement Proposals](https://eips.ethereum.org/) (public source compared); [IPFS documentation](https://docs.ipfs.tech/) (public source compared); [ethers.js documentation](https://docs.ethers.org/) (public source compared); [Hyperledger Fabric documentation](https://hyperledger-fabric.readthedocs.io/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Cloud Computing
+
+Cloud computing means renting computing, storage and services over the internet instead of buying machines. It lets a team start in minutes and grow with demand, and it moves many decisions from buying hardware to designing for cost, security and failure.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can say what the cloud is, how a request travels there and how Linux and networks fit in.
+
+- **What the cloud is and is not** (3 h): Cloud, Region, Shared responsibility
+- **Linux and the command line for cloud work** (3 h): Shell, Permission, Pipe
+- **IP addresses and subnets** (3 h): CIDR, Subnet, Private address
+
+### Beginner
+
+You can place compute, storage and databases and estimate what they cost.
+
+- **Choosing compute: machines, containers or functions** (3 h): Virtual machine, Container, Function
+- **Storage types and classes** (3 h): Object storage, Durability, Lifecycle rule
+- **Managed databases and backups** (3 h): Managed service, Replica, Point-in-time recovery
+- Project: **A cost and network design for a small web application** (12 h)
+
+### Foundation
+
+You can control access, secure data and write infrastructure as code.
+
+- **Identity and least privilege** (3 h): Identity, Policy, Least privilege
+- **Encryption, keys and logging** (3 h): Encryption at rest, Encryption in transit, Audit log
+- **Network security and load balancing** (3 h): Security group, Public subnet, Health check
+
+### Intermediate
+
+You can write infrastructure as code, run containers and react to events.
+
+- **Infrastructure as code** (3 h): Declarative, Plan, Drift
+- **Containers and orchestration** (3 h): Orchestrator, Desired state, Resource limit
+- **Serverless functions and events** (3 h): Event, Idempotent handler, Timeout
+- Project: **A three-tier application defined as code with checks** (12 h)
+
+### Advanced
+
+You can scale a service, watch it and keep its cost under control.
+
+- **Scaling and availability** (3 h): Availability, Load balancer, Error budget
+- **Monitoring and observability** (3 h): Metric, Trace, Burn rate
+- **Cost monitoring, budgets and alerts** (3 h): Budget, Cost driver, Forecast
+- Project: **A serverless and container service with monitoring, a budget and a load test** (12 h)
+
+### Expert
+
+You can design for failure, review architectures and govern cost and security at scale.
+
+- **Disaster recovery: RPO and RTO** (3 h): RPO, RTO, Failover
+- **Architecture reviews and cost governance** (3 h): Architecture review, Tag, Rightsizing
+- **Migration, hybrid cloud and sustainability** (3 h): Rehost, Refactor, Data gravity
+- Project: **A resilient, reviewed architecture with a recovery test and cost governance** (12 h)
+
+Roles: Cloud engineer, Cloud architect, Cloud security specialist.
+
+Resources: [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [Azure documentation](https://learn.microsoft.com/azure/) (public source compared); [Linux Journey](https://labex.io/linuxjourney) (public source compared); [A Tour of Go](https://go.dev/tour/) (public source compared); [Computer Networking: Principles, Protocols and Practice](https://www.computer-networking.info/) (public source compared); [Docker documentation](https://docs.docker.com/) (public source compared); [The Twelve-Factor App](https://12factor.net/) (public source compared); [FinOps Framework](https://www.finops.org/framework/) (public source compared); [Trivy](https://trivy.dev/) (public source compared); [Incident Response with Google's Strategies](https://sre.google/sre-book/emergency-response/) (link found, page not opened); [Terraform documentation](https://developer.hashicorp.com/terraform) (public source compared); [OpenTofu documentation](https://opentofu.org/) (public source compared); [Kubernetes documentation](https://kubernetes.io/docs/) (public source compared); [kind](https://kind.sigs.k8s.io/) (public source compared); [Helm documentation](https://helm.sh/) (public source compared); [LocalStack](https://docs.localstack.cloud/) (public source compared); [Site Reliability Engineering book (table of contents)](https://sre.google/sre-book/table-of-contents/) (link found, page not opened); [Prometheus documentation](https://prometheus.io/) (public source compared); [OpenTelemetry documentation](https://opentelemetry.io/) (public source compared); [SRE workbook table of content](https://sre.google/workbook/table-of-contents/) (link found, page not opened).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -488,6 +616,70 @@ Resources: [Principles of Data Science](https://openstax.org/books/principles-da
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
+## Database Administration
+
+A database administrator keeps the data of an organisation correct, fast, available and safe. Applications come and go, but the data stays, so mistakes here are expensive and often cannot be undone.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can explain what a database system does and read and write simple queries.
+
+- **What a database system does** (3 h): DBMS, Schema, Query
+- **The relational model and keys** (3 h): Primary key, Foreign key, Normalisation
+- **Reading data with SELECT** (3 h): WHERE, ORDER BY, NULL
+
+### Beginner
+
+You can combine tables, protect data with constraints and use transactions.
+
+- **Joins and aggregates** (3 h): JOIN, GROUP BY, Aggregate
+- **Data types and constraints** (3 h): Constraint, CHECK, Decimal
+- **Transactions and ACID** (3 h): Transaction, Rollback, Durability
+
+### Foundation
+
+You can install and secure PostgreSQL, back it up and speed it up with indexes.
+
+- **Installing PostgreSQL and managing roles** (3 h): Role, GRANT, pg_hba
+- **Backup and restore** (3 h): Logical backup, Physical backup, WAL
+- **Indexes and how B-trees speed up reads** (3 h): Index, B-tree, Sequential scan
+- Project: **A designed schema with constraints, indexes and a tested restore** (12 h)
+
+### Intermediate
+
+You can read query plans, understand locks and keep the engine healthy.
+
+- **Query plans and statistics** (3 h): Query plan, Statistics, Selectivity
+- **Isolation, locks and deadlocks** (3 h): Isolation level, Lock, Deadlock
+- **Maintenance, vacuum and configuration** (3 h): MVCC, Vacuum, Bloat
+- Project: **A tuning case study with plans, locks and maintenance** (12 h)
+
+### Advanced
+
+You can monitor, replicate, secure and size a database system.
+
+- **Monitoring and capacity planning** (3 h): Metric, Growth rate, Headroom
+- **Replication, failover and pooling** (3 h): Replica, Failover, Split-brain
+- **Database security and auditing** (3 h): Parameterised query, Audit log, Row-level security
+- Project: **A replicated, secured database with monitoring and a tested failover** (12 h)
+
+### Expert
+
+You can plan upgrades, recovery and the choice of the right data store.
+
+- **Upgrades and migrations without downtime** (3 h): Migration, Expand and contract, Rollback plan
+- **Recovery objectives for databases** (3 h): RPO, RTO, Recovery drill
+- **NoSQL, cloud databases and partitioning** (3 h): Partition, Sharding, Managed database
+- Project: **A recovery plan with a drill, an upgrade rehearsal and a store comparison** (12 h)
+
+Roles: Database administrator (DBA), Database reliability engineer, Data architect.
+
+Resources: [SQLite documentation](https://sqlite.org/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [SQL Murder Mystery](https://mystery.knightlab.com/) (public source compared); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [pgBackRest](https://pgbackrest.org/) (public source compared); [PgBouncer](https://www.pgbouncer.org/) (public source compared); [ClickHouse documentation](https://clickhouse.com/docs) (public source compared); [Patroni documentation](https://github.com/patroni/patroni) (public source compared); [MongoDB documentation](https://www.mongodb.com/docs/) (public source compared); [MariaDB Server](https://mariadb.org/) (public source compared); [Incident Response with Google's Strategies](https://sre.google/sre-book/emergency-response/) (link found, page not opened); [Redis documentation](https://redis.io/docs/) (public source compared); [Apache Cassandra documentation](https://cassandra.apache.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
 ## Deep Learning
 
 Deep learning trains networks with many layers to recognise images, understand text and sound, and generate new content. The ideas are old, but the tools and the data made them practical.
@@ -699,6 +891,134 @@ Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Lear
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
+## Full Stack Development
+
+Full stack developers build a product from the screen to the database and out to the internet. The skill is not knowing every tool in depth but understanding how the layers connect: what the browser sends, what the server checks, what the database stores and what happens when a part fails.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can follow one request through every layer and keep work safe in Git.
+
+- **One request, all layers** (3 h): Client, Server, Database
+- **Git for a small team** (3 h): Commit, Branch, Merge conflict
+- **JSON and API contracts** (3 h): JSON, Contract, Schema
+
+### Beginner
+
+You can build a React interface with typed data and a small API with a database behind it.
+
+- **TypeScript types shared by both sides** (3 h): Static type, Runtime validation, Monorepo
+- **Forms and request states in React** (3 h): Controlled input, Request state, Double submit
+- **An API on top of a database** (3 h): Route, Parameterized query, Status code
+- Project: **A full todo product with shared types and tests** (12 h)
+
+### Foundation
+
+You can sign users in, protect data and test the whole flow.
+
+- **Sign-in across the layers** (3 h): Session, Salted hash, Ownership check
+- **Tests from unit to browser** (3 h): Unit test, Integration test, End-to-end test
+- **Uploads and live updates** (3 h): Upload, Polling, Event stream
+
+### Intermediate
+
+You can deploy a product, deliver changes automatically and see problems in production.
+
+- **Containers and configuration** (3 h): Image, Environment variable, Health check
+- **Pipelines and safe releases** (3 h): Pipeline, Rollback, Feature flag
+- **Logs, errors and metrics in production** (3 h): Log, Error rate, Latency
+- Project: **A deployed multi-user product with a pipeline and monitoring** (12 h)
+
+### Advanced
+
+You can design for several customers, keep each layer secure and make performance decisions with numbers.
+
+- **Many customers in one database** (3 h): Tenant, Row-level security, Isolation test
+- **Performance across layers** (3 h): Waterfall, N plus one, Payload
+- **Architecture decisions and estimates** (3 h): Decision record, Trade-off, Estimate range
+- Project: **A multi-tenant product with isolation tests and a performance report** (12 h)
+
+### Expert
+
+You can lead a feature from idea to measured result and work well in a team.
+
+- **From idea to a first version** (3 h): Hypothesis, Minimum version, Success metric
+- **Reviews, estimates and working in a team** (3 h): Pull request, Review, Definition of done
+- **Security across all layers** (3 h): Defence in depth, Least privilege, Dependency audit
+- Project: **A launched product with metrics, a team-style workflow and a review** (12 h)
+
+Roles: Full stack engineer, Product engineer, Software developer.
+
+Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [GitHub Docs](https://docs.github.com/) (public source compared); [OpenAPI documentation](https://learn.openapis.org/) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [React documentation](https://react.dev/) (public source compared); [Full Stack Open](https://fullstackopen.com/en/) (public source compared); [Express documentation](https://expressjs.com/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [Vitest documentation](https://vitest.dev/) (public source compared); [MDN Web Docs](https://developer.mozilla.org/) (public source compared); [Docker documentation](https://docs.docker.com/) (public source compared); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Google Engineering Practices](https://github.com/google/eng-practices) (public source compared); [web.dev](https://web.dev/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [PostgreSQL documentation](https://www.postgresql.org/docs/) (public source compared); [Laws of UX (Home)](https://lawsofux.com/) (link found, page not opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Game Development
+
+Game developers build interactive worlds where code, maths, art and sound meet. A game runs a loop many times per second, reads input, moves things, checks collisions and draws the result, and it must feel good while doing it.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can explain the game loop, move objects with vectors and read input.
+
+- **The game loop and delta time** (3 h): Game loop, Delta time, Fixed time step
+- **Vectors and movement** (3 h): Vector, Magnitude, Normalize
+- **Input and responsiveness** (3 h): Input buffer, Coyote time, Dead zone
+
+### Beginner
+
+You can detect collisions, structure behaviour and build scenes in an engine.
+
+- **Collision with circles and boxes** (3 h): Collider, Axis-aligned box, Broad phase
+- **State machines for behaviour** (3 h): State, Transition, Enter and exit
+- **Scenes, nodes and GDScript** (3 h): Node, Scene, Signal
+- Project: **A small finished game with a loop, collision and states** (12 h)
+
+### Foundation
+
+You can simulate physics, build menus and make enemies find their way.
+
+- **Gravity, jumping and simple physics** (3 h): Gravity, Integration, Jump height
+- **Menus, scenes and the flow of a game** (3 h): Screen flow, Pause, Safe area
+- **Path finding with A*** (3 h): Graph, Heuristic, Open set
+
+### Intermediate
+
+You can add enemies that find their way, make levels and polish the feel.
+
+- **Level design and balancing by simulation** (3 h): Difficulty curve, Balance, Monte Carlo simulation
+- **Game feel, sound and interface** (3 h): Game feel, Easing, Audio bus
+- **Saving and loading safely** (3 h): Serialization, Save version, Atomic write
+- Project: **A level with path-finding enemies and a balance report** (12 h)
+
+### Advanced
+
+You can save and load games, work in 3D basics and find the slowest part of a game.
+
+- **3D basics: transforms and cameras** (3 h): Transform, Field of view, Quaternion
+- **Profiling and optimization** (3 h): Profiler, Draw call, Object pool
+- **Shaders: small programs on the graphics card** (3 h): Fragment shader, Uniform, Parallelism
+- Project: **A complete game with saves, profiling and a postmortem** (12 h)
+
+### Expert
+
+You can network a simple game, work in a team and release responsibly.
+
+- **Networking basics for games** (3 h): Latency, Authoritative server, Client prediction
+- **Production, scope and teamwork** (3 h): Vertical slice, Scope creep, Milestone
+- **Accessibility, ethics and monetization** (3 h): Remapping, Loot box, Dark pattern
+- Project: **A portfolio game with a networked or tool feature and a release page** (12 h)
+
+Roles: Gameplay programmer, Game developer, Technical artist.
+
+Resources: [Game Programming Patterns](https://gameprogrammingpatterns.com/) (public source compared); [Godot Engine documentation](https://docs.godotengine.org/) (public source compared); [The Nature of Code](https://natureofcode.com/) (public source compared); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Learn GDScript From Zero](https://gdquest.github.io/learn-gdscript/) (public source compared); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Laws of UX (Home)](https://lawsofux.com/) (link found, page not opened); [Open Data Structures](https://opendatastructures.org/) (public source compared); [LearnOpenGL, code repository](https://learnopengl.com/) (public source compared); [The Book of Shaders](https://thebookofshaders.com/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
 ## Generative AI
 
 Generative AI builds products on models that write text, answer questions, call tools and make images. The skill is not only in prompting. It is in testing, retrieval, cost, safety and knowing when a model should not act alone.
@@ -758,6 +1078,69 @@ You can defend a system against injection and leaks, keep humans in control and 
 Roles: AI application developer, Generative AI engineer, LLM operations engineer.
 
 Resources: [Generative AI for Beginners](https://github.com/microsoft/generative-ai-for-beginners) (public source compared); [Neural Networks: Zero to Hero](https://github.com/karpathy/nn-zero-to-hero) (public source compared); [Prompt Engineering Guide](https://www.promptingguide.ai/) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Introduction to Python Programming](https://openstax.org/details/books/introduction-python-programming) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [OpenAI Cookbook](https://cookbook.openai.com/) (public source compared); [Anthropic courses](https://github.com/anthropics/courses) (public source compared); [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp) (public source compared); [Sentence Transformers documentation](https://www.sbert.net/) (public source compared); [LLM Course (formerly NLP Course)](https://huggingface.co/learn/llm-course) (public source compared); [Faiss](https://faiss.ai/) (public source compared); [Ragas documentation](https://docs.ragas.io/) (public source compared); [AI Agents Course](https://huggingface.co/learn/agents-course) (public source compared); [AI Agents for Beginners](https://github.com/microsoft/ai-agents-for-beginners) (public source compared); [LangGraph documentation](https://docs.langchain.com/) (public source compared); [Transformers documentation](https://huggingface.co/docs/transformers) (public source compared); [Diffusion Models Course](https://huggingface.co/learn/diffusion-course) (public source compared); [OWASP Top 10 for Large Language Model Applications](https://genai.owasp.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## IT Support
+
+IT support is the first line of help when a computer, a network or an account does not work. A good technician finds the cause quickly, fixes it safely, explains it kindly and writes it down so that the next person can fix it faster.
+
+Study time: about 90 hours with all projects.
+
+### Orientation
+
+You know what IT support does and can work safely with computers and operating systems.
+
+- **What IT support does** (3 h): Ticket, Escalation, Service level
+- **Computer hardware and safe repair** (3 h): Electrostatic discharge, Power supply, Memory test
+- **Installing an operating system and managing accounts** (3 h): Installation image, Standard account, Update
+
+### Beginner
+
+You can apply a troubleshooting method and fix common Windows and network problems.
+
+- **A troubleshooting method** (3 h): Symptom, Root cause, Hypothesis
+- **Windows tools, drivers and startup problems** (3 h): Driver, Event log, Safe mode
+- **Home and office networks** (3 h): IP address, Router, DNS
+
+### Foundation
+
+You can fix printers, wireless, email and malware problems and protect user data.
+
+- **Wireless, DHCP and DNS faults** (3 h): Lease, Signal strength, Channel
+- **Printers, email and peripherals** (3 h): Print queue, Mailbox quota, Spooler
+- **Malware removal, backups and safe habits** (3 h): Malware, Isolation, Password manager
+- Project: **Five documented troubleshooting cases** (12 h)
+
+### Intermediate
+
+You can communicate well, help remotely with consent and keep data safe.
+
+- **Writing tickets and talking to users** (3 h): Reproduction steps, Empathy, Expectation
+- **Remote help, privacy and consent** (3 h): Remote session, Consent, Least access
+- **Protecting user data and accounts** (3 h): Multi-factor authentication, Disk encryption, Remote wipe
+
+### Advanced
+
+You can automate small tasks and support directory, cloud and mobile devices.
+
+- **PowerShell and Bash for support tasks** (3 h): Cmdlet, Dry run, Report
+- **Directory and cloud account basics** (3 h): Directory, Group, Licence
+- **Asset management and mobile devices** (3 h): Asset, Life cycle, MDM
+- Project: **A small support automation kit with documentation** (12 h)
+
+### Expert
+
+You can measure service quality, write knowledge and plan the step to administration.
+
+- **Service levels and support metrics** (3 h): SLA, First contact resolution, Backlog
+- **Knowledge articles, user security and accessibility** (3 h): Knowledge article, Phishing, Accessibility
+- **Cloud basics and the step to systems administration** (3 h): SaaS, Shared responsibility, Single sign-on
+- Project: **A complete support desk in a lab** (12 h)
+
+Roles: IT support specialist, Desktop support technician, Junior systems administrator.
+
+Resources: [Workplace Software and Skills](https://openstax.org/details/books/workplace-software-skills) (public source compared); [GLPI](https://glpi-project.org/) (public source compared); [Computer Hardware Basics](https://www.netacad.com/courses/computer-hardware-basics?courseLang=en-US) (link found, page not opened); [Memtest86+](https://memtest.org/) (public source compared); [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Ventoy](https://www.ventoy.net/) (public source compared); [Windows Package Manager](https://github.com/microsoft/winget-cli) (public source compared); [Sysinternals documentation](https://learn.microsoft.com/sysinternals/) (public source compared); [Windows Server documentation](https://learn.microsoft.com/windows-server/) (public source compared); [Free Computer Networking Course by Cisco: Start Learning Now](https://www.netacad.com/courses/networking-basics?courseLang=en-US) (link found, page not opened); [NetBox documentation](https://netbox.dev/) (public source compared); [KeePassXC](https://keepassxc.org/) (public source compared); [Security 101 for Beginners](https://github.com/microsoft/Security-101) (public source compared); [CS50's Introduction to Cybersecurity](https://cs50.harvard.edu/cybersecurity/) (link found, page not opened); [RustDesk](https://rustdesk.com/) (public source compared); [CompTIA Security+ SY0-701 Training Course](https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/) (link found, page not opened); [PowerShell documentation](https://learn.microsoft.com/powershell/) (public source compared); [Linux Journey](https://labex.io/linuxjourney) (public source compared); [Snipe-IT](https://snipeitapp.com/) (public source compared); [Incident Response with Google's Strategies](https://sre.google/sre-book/emergency-response/) (link found, page not opened).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -836,6 +1219,70 @@ You can run a model as a product: trained by an automatic pipeline, served withi
 Roles: Data labelling and quality specialist, Junior machine learning engineer, Machine learning engineer, Applied machine learning scientist, MLOps engineer, Lead machine learning engineer.
 
 Resources: [Machine Learning for Beginners](https://github.com/microsoft/ML-For-Beginners) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [NumPy Tutorials](https://numpy.org/numpy-tutorials/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Machine learning in Python with scikit-learn](https://inria.github.io/scikit-learn-mooc/) (page opened); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [MLflow documentation](https://mlflow.org/) (public source compared); [Clustering](https://scikit-learn.org/stable/modules/clustering.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Interpretable Machine Learning, 3rd edition](https://christophm.github.io/interpretable-ml-book/) (page opened); [MLOps Zoomcamp](https://github.com/DataTalksClub/mlops-zoomcamp) (public source compared); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened); [Evidently](https://docs.evidentlyai.com/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Mobile Development
+
+Mobile developers build apps for phones and tablets, where the screen is small, the battery is limited, the network comes and goes and the operating system can stop your app at any time. These limits shape every design choice.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can explain how a mobile app differs from a web page and write small logic in a mobile language.
+
+- **Why mobile is different** (3 h): Life cycle, Native app, Cross-platform
+- **Language basics for mobile** (3 h): Null safety, Collection, Lambda
+- **Layout and touch targets** (3 h): Density-independent pixel, Touch target, Constraint
+
+### Beginner
+
+You can build screens with state, lists and navigation.
+
+- **State drives the screen** (3 h): State, Event, Unidirectional flow
+- **Lists and navigation** (3 h): Lazy list, Back stack, Route
+- **Forms, keyboards and validation** (3 h): Input type, Inline validation, Autofill
+- Project: **A notes app with lists, navigation and validation** (12 h)
+
+### Foundation
+
+You can load data from a server, store it on the device and work without a network.
+
+- **Calling an API from an app** (3 h): Main thread, Timeout, Serialization
+- **Storing data on the device** (3 h): Preferences, Local database, Migration
+- **Offline-first and sync** (3 h): Offline-first, Sync queue, Conflict
+
+### Intermediate
+
+You can ask for permissions respectfully, run work in the background and debug on a device.
+
+- **Permissions and privacy** (3 h): Runtime permission, Data minimization, Privacy policy
+- **Background work and notifications** (3 h): Work scheduler, Push notification, Notification channel
+- **Emulators, logs and debugging** (3 h): Emulator, Stack trace, Breakpoint
+- Project: **An offline-first app with sync, permissions and tests** (12 h)
+
+### Advanced
+
+You can structure an app, make it fast and protect its data.
+
+- **Architecture with MVVM and layers** (3 h): ViewModel, Repository, Dependency injection
+- **Startup, memory and smooth scrolling** (3 h): Frame budget, Jank, Cold start
+- **Securing an app and its data** (3 h): Secure storage, Certificate pinning, Obfuscation
+- Project: **A tested, layered app with a performance and security review** (12 h)
+
+### Expert
+
+You can release an app, watch it in the field and choose a platform strategy.
+
+- **Build, sign and release** (3 h): Signing key, Version code, Staged rollout
+- **Crash reports and analytics with consent** (3 h): Crash-free users, Analytics event, Consent
+- **Choosing native or cross-platform** (3 h): Native, Shared code, Total cost
+- Project: **A store-ready release package with monitoring and a platform note** (12 h)
+
+Roles: Mobile app developer, Android developer, Flutter developer.
+
+Resources: [Android Basics with Compose course](https://developer.android.com/courses/android-basics-compose/course) (link found, page not opened); [Flutter documentation](https://docs.flutter.dev/) (public source compared); [Kotlin documentation](https://kotlinlang.org/docs/) (public source compared); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [Jetpack Compose samples](https://github.com/android/compose-samples) (public source compared); [Laws of UX (Home)](https://lawsofux.com/) (link found, page not opened); [React Native documentation](https://reactnative.dev/) (public source compared); [UX Basics: Study Guide](https://www.nngroup.com/articles/ux-basics-study-guide/) (link found, page not opened); [Expo documentation](https://docs.expo.dev/) (public source compared); [SQLite documentation](https://sqlite.org/) (public source compared); [Now in Android app](https://github.com/android/nowinandroid) (public source compared); [Mobile Application Security Testing Guide](https://mas.owasp.org/) (public source compared); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [fastlane documentation](https://docs.fastlane.tools/) (public source compared); [The Swift Programming Language](https://docs.swift.org/swift-book/) (public source compared); [Develop in Swift Tutorials](https://developer.apple.com/tutorials/develop-in-swift) (link found, page not opened).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -979,6 +1426,70 @@ Resources: [Free Computer Networking Course by Cisco: Start Learning Now](https:
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
+## Quality Assurance and Testing
+
+Quality assurance and testing is the work of finding out whether software does what people need and of making that check cheap and repeatable. A good tester thinks like a user, a developer and an attacker, and writes down what they find so that others can act on it.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can say what quality means and design tests with classes and boundaries.
+
+- **What quality means** (3 h): Quality, Defect, Test level
+- **Equivalence classes and boundary values** (3 h): Equivalence class, Boundary value, Oracle
+- **Decision tables and state transitions** (3 h): Decision table, State transition, Coverage
+
+### Beginner
+
+You can find bugs by exploring, report them clearly and test with SQL and APIs.
+
+- **Exploratory testing and bug reports** (3 h): Charter, Severity, Priority
+- **SQL for testers** (3 h): Query, Join, Orphan row
+- **Testing an API** (3 h): Endpoint, Status code, Schema check
+- Project: **A test plan, cases and bug reports for a real feature** (12 h)
+
+### Foundation
+
+You can automate checks with pytest and Playwright in a way that stays stable.
+
+- **Automation with pytest and fixtures** (3 h): Fixture, Parametrize, Assertion
+- **Stable browser tests with Playwright** (3 h): Locator, Auto-waiting, Page object
+- **Test data and flaky tests** (3 h): Flaky test, Test double, Seed
+
+### Intermediate
+
+You can run tests in a pipeline and measure performance with percentiles.
+
+- **Tests in a pipeline** (3 h): Continuous integration, Quality gate, Artifact
+- **Performance tests and percentiles** (3 h): Latency, Percentile, Load test
+- **Security and accessibility checks** (3 h): Injection, Broken access control, Automated accessibility check
+- Project: **An automated suite with API, browser tests and a pipeline** (12 h)
+
+### Advanced
+
+You can plan by risk, test beyond the screen and measure what matters.
+
+- **Risk-based planning** (3 h): Risk, Test strategy, Regression
+- **Property, contract and mutation testing** (3 h): Property, Contract test, Mutation testing
+- **Metrics that mislead** (3 h): Escape rate, Defect density, Vanity metric
+- Project: **A test strategy and risk assessment for a product** (12 h)
+
+### Expert
+
+You can test data and machine learning and lead quality in a team.
+
+- **Testing data and machine learning** (3 h): Data validation, Baseline, Drift
+- **Leading quality in a team** (3 h): Shift left, Definition of done, Retrospective
+- **Building your portfolio and career in testing** (3 h): Case study, Test charter, Pairing
+- Project: **A quality programme for a small product with data checks and a portfolio case study** (12 h)
+
+Roles: QA engineer, QA automation engineer, Software development engineer in test.
+
+Resources: [Software Engineering at Google](https://abseil.io/resources/swe-book) (public source compared); [GitHub Docs](https://docs.github.com/) (public source compared); [Introductory Statistics 2e](https://openstax.org/details/books/introductory-statistics-2e) (public source compared); [JavaScript Testing Best Practices](https://github.com/goldbergyoni/javascript-testing-best-practices) (public source compared); [OWASP Juice Shop](https://owasp.org/www-project-juice-shop/) (public source compared); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [OpenAPI documentation](https://learn.openapis.org/) (public source compared); [pytest documentation](https://docs.pytest.org/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [Selenium documentation](https://www.selenium.dev/) (public source compared); [Cypress documentation](https://docs.cypress.io/) (public source compared); [Allure Report](https://allurereport.org/) (public source compared); [Grafana k6 documentation](https://grafana.com/docs/k6/) (public source compared); [web.dev](https://web.dev/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Web Content Accessibility Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (public source compared); [Web Security Testing Guide](https://owasp.org/www-project-web-security-testing-guide/) (public source compared); [Hypothesis documentation](https://hypothesis.readthedocs.io/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
 ## Software Engineering
 
 Software engineers build programs that others depend on and keep them working for years. The craft covers clear code, tests, teamwork with version control, design, and the habits that keep a system reliable as it grows.
@@ -1052,6 +1563,134 @@ You can design a change before building it, run a service against a reliability 
 Roles: Junior software engineer, Backend developer, Software engineer, Technical lead.
 
 Resources: [Software Engineering at Google](https://abseil.io/resources/swe-book) (public source compared); [Computer Science curriculum](https://github.com/ossu/computer-science) (public source compared); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [Open Data Structures](https://opendatastructures.org/) (public source compared); [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [GitHub Docs](https://docs.github.com/) (public source compared); [pytest documentation](https://docs.pytest.org/) (public source compared); [Google Engineering Practices](https://github.com/google/eng-practices) (public source compared); [Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) (link found, page not opened); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Hypothesis documentation](https://hypothesis.readthedocs.io/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [OWASP Threat Dragon](https://www.threatdragon.com/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Systems Administration
+
+Systems administrators keep the servers and services of an organisation running: accounts, storage, networks, updates, backups and the many small things that users only notice when they fail. The work rewards patience, written procedures and a habit of testing before trusting.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can explain how an operating system runs programs and use the command line.
+
+- **How a computer runs programs** (3 h): Process, Kernel, Swap
+- **The Linux shell** (3 h): Pipe, Redirect, Manual page
+
+### Beginner
+
+You can manage users, services and storage on a Linux server.
+
+- **Users, groups and permissions** (3 h): Owner and group, Mode, sudo
+- **Services and logs with systemd** (3 h): Service, Unit file, Journal
+- **Storage, file systems and RAID** (3 h): RAID, Parity, File system
+
+### Foundation
+
+You can secure remote access and write safe scripts for Linux and Windows.
+
+- **Networking and SSH on a server** (3 h): Port, SSH, Key pair
+- **Bash scripts that are safe to run** (3 h): Exit code, Quoting, Idempotent
+- **PowerShell for administration** (3 h): Cmdlet, Object pipeline, WhatIf
+- Project: **A documented Linux server lab with services, storage and SSH** (12 h)
+
+### Intermediate
+
+You can run directory services, virtual machines and monitoring.
+
+- **Directories, DNS and DHCP** (3 h): Directory, DNS, DHCP lease
+- **Virtualization and containers for administrators** (3 h): Hypervisor, Overcommit, Snapshot
+- **Monitoring, logs and alerts** (3 h): Metric, Threshold, Alert fatigue
+- **Web servers and certificates** (3 h): Reverse proxy, Certificate, Expiry
+- Project: **Scripts for accounts and reports, with a test and safety checks** (12 h)
+
+### Advanced
+
+You can keep systems patched and consistent and protect data with backups.
+
+- **Patching and configuration management** (3 h): Patch, Configuration management, Drift
+- **Backups and the 3-2-1 rule** (3 h): 3-2-1 rule, Full and incremental, Restore test
+- **Hardening and security basics** (3 h): Hardening, Attack surface, Brute force
+- Project: **A small fleet with monitoring, patch waves and configuration as code** (12 h)
+
+### Expert
+
+You can plan recovery, change and capacity for a whole environment.
+
+- **Disaster recovery, change management and capacity** (3 h): Change request, RTO, Capacity planning
+- **High availability for servers** (3 h): Single point of failure, Failover, Quorum
+- **Documentation and runbooks** (3 h): Runbook, Inventory, Postmortem
+- Project: **A hardened server with a tested restore and a recovery plan** (12 h)
+
+Roles: Systems administrator, Linux administrator, Infrastructure engineer.
+
+Resources: [Linux Journey](https://labex.io/linuxjourney) (public source compared); [Projects for Operating Systems: Three Easy Pieces](https://github.com/remzi-arpacidusseau/ostep-projects) (public source compared); [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line) (public source compared); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [systemd](https://systemd.io/) (public source compared); [Nmap](https://nmap.org/) (public source compared); [Wireshark](https://www.wireshark.org/) (public source compared); [iPerf3](https://software.es.net/iperf/) (public source compared); [ShellCheck](https://www.shellcheck.net/) (public source compared); [PowerShell documentation](https://learn.microsoft.com/powershell/) (public source compared); [Windows Package Manager](https://github.com/microsoft/winget-cli) (public source compared); [Windows Server documentation](https://learn.microsoft.com/windows-server/) (public source compared); [Docker documentation](https://docs.docker.com/) (public source compared); [K3s](https://k3s.io/) (public source compared); [Prometheus documentation](https://prometheus.io/) (public source compared); [Grafana](https://grafana.com/docs/) (public source compared); [osquery](https://osquery.io/) (public source compared); [NGINX documentation](https://nginx.org/) (public source compared); [Ansible documentation](https://docs.ansible.com/) (public source compared); [Incident Response with Google's Strategies](https://sre.google/sre-book/emergency-response/) (link found, page not opened); [Wazuh](https://wazuh.com/) (public source compared); [CS50's Introduction to Cybersecurity](https://cs50.harvard.edu/cybersecurity/) (link found, page not opened); [Site Reliability Engineering book (table of contents)](https://sre.google/sre-book/table-of-contents/) (link found, page not opened); [SRE workbook table of content](https://sre.google/workbook/table-of-contents/) (link found, page not opened); [GLPI](https://glpi-project.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## UI/UX Design
+
+UI and UX designers shape how digital products look, read and behave, starting from the needs of the people who will use them. Good design is not decoration: it removes effort, prevents mistakes and includes people who are often left out.
+
+Study time: about 102 hours with all projects.
+
+### Orientation
+
+You can find out what users need and state the problem.
+
+- **Start from the user** (3 h): User need, Problem statement, Assumption
+- **Interviews and observation** (3 h): Leading question, Affinity map, Informed consent
+- **Personas and care with people** (3 h): Persona, Edge case, Inclusive design
+
+### Beginner
+
+You can organise information, draw flows and sketch screens.
+
+- **Information architecture and card sorting** (3 h): Information architecture, Card sort, Label
+- **User flows** (3 h): User flow, Happy path, Error path
+- **Sketches, wireframes and layout** (3 h): Wireframe, Grid, Spacing scale
+- Project: **From user research to tested wireframes** (12 h)
+
+### Foundation
+
+You can choose type and colour with numbers and build a clear interface.
+
+- **Typography** (3 h): Type scale, Line height, Measure
+- **Colour and contrast with numbers** (3 h): Contrast ratio, Relative luminance, Colour blindness
+- **Forms and writing for interfaces** (3 h): Microcopy, Inline error, Progressive disclosure
+
+### Intermediate
+
+You can build components and prototypes and test them with users.
+
+- **Components and variants** (3 h): Component, Variant, Auto layout
+- **Interactive prototypes** (3 h): Prototype, Fidelity, Task scenario
+- **Usability testing** (3 h): Usability test, Think aloud, Success rate
+- Project: **A prototype with components and a usability test report** (12 h)
+
+### Advanced
+
+You can design for accessibility, other languages and many screens, and measure the result.
+
+- **Designing accessible interfaces** (3 h): Focus indicator, Text alternative, Target size
+- **Right-to-left and other languages** (3 h): RTL, Mirroring, Expansion
+- **Measuring design with SUS and task metrics** (3 h): SUS, Task success, Time on task
+- Project: **An accessible, translated redesign with measured results** (12 h)
+
+### Expert
+
+You can build a design system, hand over to developers and tell your work as a story.
+
+- **Design systems and tokens** (3 h): Design token, Pattern, Versioning
+- **Handover and working with developers** (3 h): Handover, Design review, Edge state
+- **Ethics, dark patterns and your portfolio** (3 h): Dark pattern, Confirmshaming, Case study
+- Project: **A small design system with documentation and a published case study** (12 h)
+
+Roles: UI/UX designer, Product designer, Design systems designer.
+
+Resources: [UX Basics: Study Guide](https://www.nngroup.com/articles/ux-basics-study-guide/) (link found, page not opened); [18F Methods](https://github.com/18F/methods) (public source compared); [The A11Y Project](https://www.a11yproject.com/) (public source compared); [GOV.UK Frontend and Design System](https://frontend.design-system.service.gov.uk/) (public source compared); [Laws of UX (Home)](https://lawsofux.com/) (link found, page not opened); [Penpot](https://penpot.app/) (public source compared); [Web Content Accessibility Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/) (public source compared); [Storybook](https://storybook.js.org/) (public source compared); [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) (public source compared); [Web Accessibility Tutorials](https://www.w3.org/WAI/tutorials/) (public source compared); [Material Web](https://github.com/material-components/material-web) (public source compared); [Carbon Design System](https://carbondesignsystem.com/) (public source compared); [U.S. Web Design System](https://designsystem.digital.gov/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
