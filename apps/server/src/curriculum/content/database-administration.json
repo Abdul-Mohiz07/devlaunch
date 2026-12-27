@@ -1,0 +1,2599 @@
+{
+ "fieldId": "database-administration",
+ "edition": "compact",
+ "introduction": [
+  "A database administrator keeps the data of an organisation correct, fast, available and safe. Applications come and go, but the data stays, so mistakes here are expensive and often cannot be undone.",
+  "This path teaches PostgreSQL as the main system, with SQLite samples that run in the lessons. You learn the relational model, SQL, transactions, indexes and query plans, backup and restore, replication, security, upgrades and recovery planning. Practice uses local copies and test data; never test destructive commands on a real database."
+ ],
+ "whoFor": "Learners who want to become database administrators or reliability engineers, and developers who want to understand what happens under their queries.",
+ "prerequisites": "Basic computer skills. No SQL is assumed.",
+ "start": "Begin with \"What a database system does\". If you already write SQL, take the placement check and start at transactions.",
+ "equipment": "A computer with 8 to 16 GB of memory. PostgreSQL and DBeaver are free. Practice on test data, and keep backups before you try anything that changes data.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can explain what a database system does and read and write simple queries.",
+   "modules": [
+    {
+     "id": "dba-0-what-dbms-does",
+     "title": "What a database system does",
+     "why": "A database is more than files: it gives shared, correct and recoverable access to data for many users at once.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "List what a database system provides",
+      "Explain a client and a server",
+      "Compare a spreadsheet and a database"
+     ],
+     "topics": [
+      "DBMS",
+      "Schema",
+      "Query"
+     ],
+     "terms": [
+      {
+       "term": "DBMS",
+       "meaning": "Database management system, the software that stores and serves data."
+      },
+      {
+       "term": "Schema",
+       "meaning": "The structure of the tables and their rules."
+      },
+      {
+       "term": "Query",
+       "meaning": "A request for data or a change of data."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A database system stores data in a structure, lets many clients read and write at the same time, enforces rules, and recovers after a crash. A spreadsheet is fine for one person, but it has no rules for shared writes, no transactions and no recovery. Clients send queries over a connection and the server decides how to run them."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample creates a table in memory and shows that a rule rejects a bad row. Change the values in the what a database system does sample and run it again to see how the result moves."
+       ],
+       "code": "CREATE TABLE person(id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE);\nINSERT INTO person(email) VALUES ('a@example.org');\nSELECT count(*) AS rows FROM person;",
+       "lang": "sql",
+       "output": "1"
+      }
+     ],
+     "example": "Two clerks edit the same spreadsheet and one overwrites the other. A database serialises the changes.",
+     "resources": [
+      {
+       "id": "sqlite-docs",
+       "use": "Read about what SQLite is"
+      },
+      {
+       "id": "postgres-tutorial",
+       "use": "Start the tutorial"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-0-1-e1",
+       "task": "Write down three rules that your own data must obey and say which would be enforced by the database.",
+       "check": "Each rule names a table and a column."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "dbeaver"
+     ],
+     "skills": [
+      "Database basics",
+      "Client and server"
+     ],
+     "assessment": [
+      {
+       "id": "dba-0-1-q1",
+       "kind": "number",
+       "prompt": "A table has 1,000 rows and 40 are deleted. How many rows are left?",
+       "answer": 960,
+       "tolerance": 0,
+       "why": "Subtract the deleted rows."
+      },
+      {
+       "id": "dba-0-1-q2",
+       "kind": "choice",
+       "prompt": "What does a database give that a shared spreadsheet does not?",
+       "options": [
+        "A bigger font",
+        "More colours in most cases under normal conditions",
+        "Rules, transactions and recovery"
+       ],
+       "answer": 2,
+       "why": "It protects shared data from mistakes."
+      },
+      {
+       "id": "dba-0-1-q3",
+       "kind": "choice",
+       "prompt": "What is a schema?",
+       "options": [
+        "A password in most cases under normal conditions",
+        "The structure and rules of the tables",
+        "A backup"
+       ],
+       "answer": 1,
+       "why": "It defines what the data may look like."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The relational model and keys."
+    },
+    {
+     "id": "dba-0-relational-model-keys",
+     "title": "The relational model and keys",
+     "why": "Good tables avoid repeating facts, and keys connect the tables without confusion.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-0-what-dbms-does"
+     ],
+     "objectives": [
+      "Describe tables, rows and columns",
+      "Choose a primary key",
+      "Use a foreign key to link tables"
+     ],
+     "topics": [
+      "Primary key",
+      "Foreign key",
+      "Normalisation"
+     ],
+     "terms": [
+      {
+       "term": "Primary key",
+       "meaning": "A column or set of columns that identifies a row."
+      },
+      {
+       "term": "Foreign key",
+       "meaning": "A column that refers to a row in another table."
+      },
+      {
+       "term": "Normalisation",
+       "meaning": "Organising tables so that each fact is stored once."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Store each fact once: a customer name belongs in a customer table, and an order refers to the customer by key. A primary key must be unique and never empty, and a foreign key stops an order from pointing to a customer who does not exist. Splitting tables avoids update mistakes, at the cost of joins when you read."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample links orders to customers and shows the key rejecting a missing customer. Change the values in the the relational model and keys sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); db.execute(\"PRAGMA foreign_keys = ON\")\ndb.executescript(\"CREATE TABLE customer(id INTEGER PRIMARY KEY, name TEXT); CREATE TABLE ord(id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customer(id), total REAL);\")\ndb.execute(\"INSERT INTO customer VALUES (1, 'Ada')\"); db.execute(\"INSERT INTO ord VALUES (1, 1, 20.5)\")\ntry: db.execute(\"INSERT INTO ord VALUES (2, 99, 5)\")\nexcept sqlite3.IntegrityError as e: print(\"rejected:\", e)",
+       "lang": "python",
+       "output": "rejected: FOREIGN KEY constraint failed"
+      }
+     ],
+     "example": "A customer name is stored in every order and changes in only some of them. A separate customer table removes the mismatch.",
+     "resources": [
+      {
+       "id": "postgres-tutorial",
+       "use": "Read about tables and keys"
+      },
+      {
+       "id": "cs50-sql",
+       "use": "Study the first lectures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-0-2-e1",
+       "task": "Design three tables for a library and mark each key.",
+       "check": "No fact is stored twice."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Relational model",
+      "Keys"
+     ],
+     "assessment": [
+      {
+       "id": "dba-0-2-q1",
+       "kind": "number",
+       "prompt": "A customer has 3 orders. How many rows are in the order table for this customer?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "One row per order."
+      },
+      {
+       "id": "dba-0-2-q2",
+       "kind": "choice",
+       "prompt": "What does a foreign key prevent?",
+       "options": [
+        "A link to a missing row",
+        "Backups",
+        "Slow queries in most cases"
+       ],
+       "answer": 0,
+       "why": "It keeps references valid."
+      },
+      {
+       "id": "dba-0-2-q3",
+       "kind": "choice",
+       "prompt": "Why split data into several tables?",
+       "options": [
+        "Tables are smaller to look at",
+        "It is a law",
+        "Each fact is stored once"
+       ],
+       "answer": 2,
+       "why": "Duplicates cause update errors."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Reading data with SELECT.",
+     "replaces": [
+      "database-administration-m1"
+     ]
+    },
+    {
+     "id": "dba-0-sql-select-basics",
+     "title": "Reading data with SELECT",
+     "why": "Every report and every investigation of a problem starts with a query, so the basics must be sure.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-0-relational-model-keys"
+     ],
+     "objectives": [
+      "Select, filter and sort rows",
+      "Use LIMIT and DISTINCT",
+      "Understand NULL"
+     ],
+     "topics": [
+      "WHERE",
+      "ORDER BY",
+      "NULL"
+     ],
+     "terms": [
+      {
+       "term": "WHERE",
+       "meaning": "A clause that keeps only the rows that match a condition."
+      },
+      {
+       "term": "ORDER BY",
+       "meaning": "A clause that sorts the result."
+      },
+      {
+       "term": "NULL",
+       "meaning": "A marker for a missing or unknown value."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "SELECT chooses columns, FROM names the table, WHERE keeps matching rows and ORDER BY sorts them. NULL means unknown, so comparing it with equals never gives true: you must use IS NULL. When you explore a large table, add LIMIT so that you do not pull millions of rows, and never run an UPDATE without a WHERE that you have tested as a SELECT first."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows how NULL behaves in a filter. Change the values in the reading data with select sample and run it again to see how the result moves."
+       ],
+       "code": "CREATE TABLE t(id INTEGER, city TEXT);\nINSERT INTO t VALUES (1,'Lahore'),(2,NULL),(3,'Karachi'),(4,'Lahore');\nSELECT id FROM t WHERE city = 'Lahore' ORDER BY id;\nSELECT count(*) FROM t WHERE city <> 'Lahore';\nSELECT count(*) FROM t WHERE city IS NULL;",
+       "lang": "sql",
+       "output": "1\n4\n1\n1"
+      }
+     ],
+     "example": "An UPDATE without WHERE changes every price in a table, and a backup restore costs the afternoon.",
+     "resources": [
+      {
+       "id": "pgexercises",
+       "use": "Practise basic queries"
+      },
+      {
+       "id": "sql-mystery",
+       "use": "Solve a case with SQL"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-0-3-e1",
+       "task": "Predict the three results before you run them, then explain the second one.",
+       "check": "Your explanation mentions NULL."
+      }
+     ],
+     "toolIds": [
+      "dbeaver",
+      "python"
+     ],
+     "skills": [
+      "SQL",
+      "Querying"
+     ],
+     "assessment": [
+      {
+       "id": "dba-0-3-q1",
+       "kind": "number",
+       "prompt": "A table has 4 rows, 2 are Lahore, 1 Karachi and 1 NULL. How many rows does city <> Lahore return?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "The NULL row is not returned."
+      },
+      {
+       "id": "dba-0-3-q2",
+       "kind": "choice",
+       "prompt": "How do you test for a missing value?",
+       "options": [
+        "== NULL",
+        "= NULL",
+        "IS NULL"
+       ],
+       "answer": 2,
+       "why": "Comparison with equals gives unknown."
+      },
+      {
+       "id": "dba-0-3-q3",
+       "kind": "choice",
+       "prompt": "What should you do before an UPDATE?",
+       "options": [
+        "Delete the table in most cases under normal conditions",
+        "Disable logging",
+        "Run the same WHERE as a SELECT"
+       ],
+       "answer": 2,
+       "why": "You see which rows would change."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Joins and aggregates."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can combine tables, protect data with constraints and use transactions.",
+   "modules": [
+    {
+     "id": "dba-1-joins-aggregates",
+     "title": "Joins and aggregates",
+     "why": "Most real questions need data from several tables, summarised.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-0-sql-select-basics"
+     ],
+     "objectives": [
+      "Join tables on keys",
+      "Group and aggregate",
+      "Spot a wrong join that multiplies rows"
+     ],
+     "topics": [
+      "JOIN",
+      "GROUP BY",
+      "Aggregate"
+     ],
+     "terms": [
+      {
+       "term": "JOIN",
+       "meaning": "Combining rows of two tables by a condition."
+      },
+      {
+       "term": "GROUP BY",
+       "meaning": "Collecting rows into groups to summarise."
+      },
+      {
+       "term": "Aggregate",
+       "meaning": "A function such as count, sum or average over a group."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An inner join keeps rows that match in both tables, and a left join keeps all rows of the first table. A join on the wrong column can multiply rows and inflate sums, so check counts before and after. GROUP BY with sum or count answers questions such as revenue per customer, and HAVING filters the groups afterwards."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample sums orders per customer, including a customer without orders. Change the values in the joins and aggregates sample and run it again to see how the result moves."
+       ],
+       "code": "CREATE TABLE c(id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE o(id INTEGER PRIMARY KEY, cid INTEGER, total REAL);\nINSERT INTO c VALUES (1,'Ada'),(2,'Bo'),(3,'Cy');\nINSERT INTO o VALUES (1,1,10),(2,1,5),(3,2,7.5);\nSELECT c.name, count(o.id) AS n, coalesce(sum(o.total),0) AS spent\nFROM c LEFT JOIN o ON o.cid = c.id GROUP BY c.id ORDER BY c.id;",
+       "lang": "sql",
+       "output": "Ada | 2 | 15.0\nBo | 1 | 7.5\nCy | 0 | 0"
+      }
+     ],
+     "example": "A report shows double revenue because it joined orders to a table with two rows per order.",
+     "resources": [
+      {
+       "id": "pgexercises",
+       "use": "Practise joins"
+      },
+      {
+       "id": "cs50-sql",
+       "use": "Study joins and grouping"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-1-1-e1",
+       "task": "Write a query for revenue per month and check it against the total.",
+       "check": "The sum of the months equals the total."
+      }
+     ],
+     "toolIds": [
+      "dbeaver",
+      "python"
+     ],
+     "skills": [
+      "Joins",
+      "Aggregation"
+     ],
+     "assessment": [
+      {
+       "id": "dba-1-1-q1",
+       "kind": "number",
+       "prompt": "Orders of 10, 5 and 7.5 sum to which total?",
+       "answer": 22.5,
+       "tolerance": 0,
+       "why": "Add the three orders."
+      },
+      {
+       "id": "dba-1-1-q2",
+       "kind": "choice",
+       "prompt": "Which join keeps customers without orders?",
+       "options": [
+        "LEFT JOIN",
+        "INNER JOIN",
+        "CROSS JOIN"
+       ],
+       "answer": 0,
+       "why": "The left side is kept."
+      },
+      {
+       "id": "dba-1-1-q3",
+       "kind": "choice",
+       "prompt": "How can a join inflate a sum?",
+       "options": [
+        "It deletes rows in most cases under normal conditions",
+        "It repeats rows by a wrong key",
+        "It sorts rows"
+       ],
+       "answer": 1,
+       "why": "Multiple matches duplicate values."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Data types and constraints."
+    },
+    {
+     "id": "dba-1-types-constraints",
+     "title": "Data types and constraints",
+     "why": "The database should reject bad data itself, because application code can be bypassed.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-1-joins-aggregates"
+     ],
+     "objectives": [
+      "Choose suitable types",
+      "Use NOT NULL, UNIQUE and CHECK",
+      "Explain why money is not stored as a float"
+     ],
+     "topics": [
+      "Constraint",
+      "CHECK",
+      "Decimal"
+     ],
+     "terms": [
+      {
+       "term": "Constraint",
+       "meaning": "A rule that the database enforces on the data."
+      },
+      {
+       "term": "CHECK",
+       "meaning": "A constraint that tests a condition on each row."
+      },
+      {
+       "term": "Decimal",
+       "meaning": "An exact number type for money."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Pick the narrowest type that fits and use exact decimals for money, since binary floating point cannot store 0.1 exactly and the errors add up. Constraints put rules next to the data: NOT NULL for required values, UNIQUE for emails and CHECK for ranges. The database then refuses bad rows even when a script, a tool or a new application skips the checks of the first one."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows the float error and a CHECK constraint. Change the values in the data types and constraints sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\nprint(0.1 + 0.2 == 0.3, 0.1 + 0.2)\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE acct(id INTEGER PRIMARY KEY, balance_cents INTEGER NOT NULL CHECK (balance_cents >= 0))\")\ndb.execute(\"INSERT INTO acct(balance_cents) VALUES (500)\")\ntry: db.execute(\"INSERT INTO acct(balance_cents) VALUES (-1)\")\nexcept sqlite3.IntegrityError as e: print(\"rejected:\", e)",
+       "lang": "python",
+       "output": "False 0.30000000000000004\nrejected: CHECK constraint failed: balance_cents >= 0"
+      }
+     ],
+     "example": "A script loads negative stock quantities because only the web form checked the value. A CHECK constraint would have refused them.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the data types and constraints chapters"
+      },
+      {
+       "id": "sqlite-docs",
+       "use": "See type affinity"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-1-2-e1",
+       "task": "Add three constraints to a table of your own and test one violation for each.",
+       "check": "Each violation is rejected."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Data types",
+      "Constraints"
+     ],
+     "assessment": [
+      {
+       "id": "dba-1-2-q1",
+       "kind": "number",
+       "prompt": "In binary floats, does 0.1 + 0.2 equal exactly 0.3 (1 yes, 0 no)?",
+       "answer": 0,
+       "tolerance": 0,
+       "why": "The sum is 0.30000000000000004."
+      },
+      {
+       "id": "dba-1-2-q2",
+       "kind": "choice",
+       "prompt": "Why put rules in the database?",
+       "options": [
+        "Applications do not exist",
+        "Every application is checked",
+        "It is faster to type in most cases"
+       ],
+       "answer": 1,
+       "why": "No client can skip them."
+      },
+      {
+       "id": "dba-1-2-q3",
+       "kind": "choice",
+       "prompt": "How do you store money safely?",
+       "options": [
+        "As exact decimals or whole cents",
+        "As floats in most cases under normal conditions",
+        "As text"
+       ],
+       "answer": 0,
+       "why": "Exact numbers avoid rounding error."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Transactions and ACID."
+    },
+    {
+     "id": "dba-1-transactions-acid",
+     "title": "Transactions and ACID",
+     "why": "A transfer of money needs both steps or none, and transactions give that guarantee.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-1-types-constraints"
+     ],
+     "objectives": [
+      "Explain atomicity, consistency, isolation and durability",
+      "Use commit and rollback",
+      "Show a failed transaction leaving no trace"
+     ],
+     "topics": [
+      "Transaction",
+      "Rollback",
+      "Durability"
+     ],
+     "terms": [
+      {
+       "term": "Transaction",
+       "meaning": "A group of operations that succeed or fail together."
+      },
+      {
+       "term": "Rollback",
+       "meaning": "Undoing all changes of a transaction."
+      },
+      {
+       "term": "Durability",
+       "meaning": "Committed data survives a crash."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A transaction groups statements so that either all of them take effect or none do. After a commit the change is durable, which databases achieve by writing a log before the data. If an error occurs in the middle, rollback restores the state before the transaction. Keep transactions short, because open ones hold locks and block others."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample moves money between two accounts and rolls back on an error. Change the values in the transactions and acid sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\", isolation_level=None)\ndb.execute(\"CREATE TABLE a(id INTEGER PRIMARY KEY, bal INTEGER CHECK (bal >= 0))\")\ndb.executemany(\"INSERT INTO a VALUES (?,?)\", [(1, 100), (2, 50)])\ndef move(src, dst, n):\n    db.execute(\"BEGIN\")\n    try:\n        db.execute(\"UPDATE a SET bal = bal - ? WHERE id = ?\", (n, src))\n        db.execute(\"UPDATE a SET bal = bal + ? WHERE id = ?\", (n, dst))\n        db.execute(\"COMMIT\"); return \"ok\"\n    except sqlite3.IntegrityError: db.execute(\"ROLLBACK\"); return \"rolled back\"\nprint(move(1, 2, 30), move(1, 2, 500), db.execute(\"SELECT id, bal FROM a\").fetchall())",
+       "lang": "python",
+       "output": "ok rolled back [(1, 70), (2, 80)]"
+      }
+     ],
+     "example": "A payment is taken but the order row fails to save. Putting both in one transaction avoids a charge without an order.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the transactions chapter"
+      },
+      {
+       "id": "sqlite-docs",
+       "use": "See how SQLite commits safely"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-1-3-e1",
+       "task": "Write a transaction for an order that reduces stock and adds a row, and make the second step fail.",
+       "check": "Stock stays unchanged after the failure."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Transactions",
+      "ACID"
+     ],
+     "assessment": [
+      {
+       "id": "dba-1-3-q1",
+       "kind": "number",
+       "prompt": "100 and 50 after a transfer of 30 leave the first account with how much?",
+       "answer": 70,
+       "tolerance": 0,
+       "why": "The source loses 30."
+      },
+      {
+       "id": "dba-1-3-q2",
+       "kind": "choice",
+       "prompt": "What does rollback do?",
+       "options": [
+        "Saves the changes in most cases under normal conditions",
+        "Undoes all changes of the transaction",
+        "Deletes the table"
+       ],
+       "answer": 1,
+       "why": "The state returns to before the start."
+      },
+      {
+       "id": "dba-1-3-q3",
+       "kind": "choice",
+       "prompt": "Why keep transactions short?",
+       "options": [
+        "Open ones hold locks",
+        "They use less disk in most cases",
+        "It is a naming rule"
+       ],
+       "answer": 0,
+       "why": "Other users wait for locks."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Installing PostgreSQL and managing roles."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can install and secure PostgreSQL, back it up and speed it up with indexes.",
+   "modules": [
+    {
+     "id": "dba-2-postgres-install-roles",
+     "title": "Installing PostgreSQL and managing roles",
+     "why": "A fresh install is not safe by default, and access rules decide who can read or destroy data.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-1-transactions-acid"
+     ],
+     "objectives": [
+      "Describe the main parts of a PostgreSQL server",
+      "Create roles with least privilege",
+      "Explain host-based authentication"
+     ],
+     "topics": [
+      "Role",
+      "GRANT",
+      "pg_hba"
+     ],
+     "terms": [
+      {
+       "term": "Role",
+       "meaning": "An account or group that can own objects and receive rights."
+      },
+      {
+       "term": "GRANT",
+       "meaning": "A statement that gives a right to a role."
+      },
+      {
+       "term": "pg_hba",
+       "meaning": "The file that says who may connect from where and how."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A PostgreSQL server has a data directory, configuration files and a process that handles connections. Create one role per application with only the rights it needs, never use the superuser for applications, and grant read-only access to reporting roles. The host-based authentication file lists who may connect from which address, and it should allow only needed networks with password or certificate checks. The statements below are shown and not run."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The commands create a read-only reporting role. Change the values in the installing postgresql and managing roles sample and run it again to see how the result moves."
+       ],
+       "code": "CREATE ROLE reporting LOGIN PASSWORD 'use-a-secret-from-your-manager';\nGRANT CONNECT ON DATABASE shop TO reporting;\nGRANT USAGE ON SCHEMA public TO reporting;\nGRANT SELECT ON ALL TABLES IN SCHEMA public TO reporting;\nREVOKE CREATE ON SCHEMA public FROM PUBLIC;",
+       "lang": "sql"
+      }
+     ],
+     "example": "An application with the superuser is hit by an injection flaw, and the attacker drops tables. A limited role would have blocked it.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the client authentication and roles chapters"
+      },
+      {
+       "id": "postgres-tutorial",
+       "use": "Follow the installation steps"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-2-1-e1",
+       "task": "Create an application role and a reporting role in a test server and prove that reporting cannot change data.",
+       "check": "An insert by the reporting role fails."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "dbeaver"
+     ],
+     "skills": [
+      "PostgreSQL",
+      "Roles and access"
+     ],
+     "assessment": [
+      {
+       "id": "dba-2-1-q1",
+       "kind": "number",
+       "prompt": "Three applications each get their own role. How many roles are needed in addition to one reporting role?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "One per application."
+      },
+      {
+       "id": "dba-2-1-q2",
+       "kind": "choice",
+       "prompt": "Why not use the superuser for applications?",
+       "options": [
+        "A flaw would give full control",
+        "It is slower in most cases under normal conditions",
+        "It uses more disk"
+       ],
+       "answer": 0,
+       "why": "Least privilege limits damage."
+      },
+      {
+       "id": "dba-2-1-q3",
+       "kind": "choice",
+       "prompt": "What does pg_hba control?",
+       "options": [
+        "Table sizes in most cases",
+        "Backups",
+        "Who may connect and how"
+       ],
+       "answer": 2,
+       "why": "It is the connection access list."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Backup and restore.",
+     "replaces": [
+      "database-administration-m2"
+     ]
+    },
+    {
+     "id": "dba-2-backup-restore",
+     "title": "Backup and restore",
+     "why": "A backup is useful only if it can be restored within the time that the business accepts.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-2-postgres-install-roles"
+     ],
+     "objectives": [
+      "Compare logical and physical backups",
+      "Explain point-in-time recovery",
+      "Measure a restore"
+     ],
+     "topics": [
+      "Logical backup",
+      "Physical backup",
+      "WAL"
+     ],
+     "terms": [
+      {
+       "term": "Logical backup",
+       "meaning": "A backup as SQL statements or a dump."
+      },
+      {
+       "term": "Physical backup",
+       "meaning": "A copy of the data files plus the log."
+      },
+      {
+       "term": "WAL",
+       "meaning": "The write-ahead log that records every change."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A logical dump is portable and slow for large data, and a physical backup is fast to restore and ties to the version. Archiving the write-ahead log lets you restore to a chosen moment, for example just before a mistake. Whatever you choose, restore to a separate server regularly, check the data, record the time and keep copies in a second place."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample backs up an SQLite database and restores it to a new one to prove the copy."
+       ],
+       "code": "import sqlite3\nsrc = sqlite3.connect(\":memory:\"); src.executescript(\"CREATE TABLE t(x); INSERT INTO t VALUES (1),(2),(3);\")\ndst = sqlite3.connect(\":memory:\"); src.backup(dst)\nprint(\"restored rows:\", dst.execute(\"SELECT count(*) FROM t\").fetchone()[0], \"| same checksum:\", src.execute(\"SELECT sum(x) FROM t\").fetchone() == dst.execute(\"SELECT sum(x) FROM t\").fetchone())",
+       "lang": "python",
+       "output": "restored rows: 3 | same checksum: True"
+      }
+     ],
+     "example": "A developer drops a table at 14:03, and point-in-time recovery brings the data back to 14:02.",
+     "resources": [
+      {
+       "id": "pgbackrest",
+       "use": "Read about managed backups and restores"
+      },
+      {
+       "id": "postgres-manual",
+       "use": "See the backup chapter"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-2-2-e1",
+       "task": "Restore a backup of a test database to a new name and compare row counts and one checksum.",
+       "check": "You record how long it took."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "skills": [
+      "Backup",
+      "Restore testing"
+     ],
+     "assessment": [
+      {
+       "id": "dba-2-2-q1",
+       "kind": "number",
+       "prompt": "A backup of 120 GB restores at 200 MB per second. How many minutes does it take (1 decimal)?",
+       "answer": 10,
+       "tolerance": 0.05,
+       "why": "Size over speed, in minutes."
+      },
+      {
+       "id": "dba-2-2-q2",
+       "kind": "choice",
+       "prompt": "What does archiving the WAL allow?",
+       "options": [
+        "Smaller tables",
+        "Restoring to a chosen moment",
+        "Faster queries in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "The log replays changes."
+      },
+      {
+       "id": "dba-2-2-q3",
+       "kind": "choice",
+       "prompt": "What proves a backup?",
+       "options": [
+        "A restore to another server",
+        "A green mark",
+        "Its file size in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Only a restore shows it works."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Indexes and how B-trees speed up reads."
+    },
+    {
+     "id": "dba-2-indexes-btree",
+     "title": "Indexes and how B-trees speed up reads",
+     "why": "An index turns a search of every row into a few steps, at the price of slower writes and more disk.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-2-backup-restore"
+     ],
+     "objectives": [
+      "Explain how a B-tree finds a row",
+      "Create an index for a query",
+      "Weigh read speed against write cost"
+     ],
+     "topics": [
+      "Index",
+      "B-tree",
+      "Sequential scan"
+     ],
+     "terms": [
+      {
+       "term": "Index",
+       "meaning": "A data structure that finds rows quickly by a column value."
+      },
+      {
+       "term": "B-tree",
+       "meaning": "A balanced tree that keeps keys in order."
+      },
+      {
+       "term": "Sequential scan",
+       "meaning": "Reading every row of a table."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A B-tree keeps keys sorted in a shallow tree, so a million rows need about three or four page reads instead of thousands. The index must match the query: a filter on a column with many distinct values benefits most. Every index must be updated on each write and takes disk space, so remove indexes that nobody uses."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares the query plan before and after an index. Change the values in the indexes and how b-trees speed up reads sample and run it again to see how the result moves."
+       ],
+       "code": "CREATE TABLE ev(id INTEGER PRIMARY KEY, user_id INTEGER, kind TEXT);\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i < 20000)\nINSERT INTO ev(user_id, kind) SELECT i % 500, 'x' FROM n;\nEXPLAIN QUERY PLAN SELECT * FROM ev WHERE user_id = 42;\nCREATE INDEX ev_user ON ev(user_id);\nEXPLAIN QUERY PLAN SELECT * FROM ev WHERE user_id = 42;",
+       "lang": "sql",
+       "output": "2 | 0 | 216 | SCAN ev\n3 | 0 | 61 | SEARCH ev USING INDEX ev_user (user_id=?)"
+      }
+     ],
+     "example": "A lookup on an unindexed column takes 4 seconds on 30 million rows, and an index makes it a few milliseconds.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the indexes chapter"
+      },
+      {
+       "id": "pgexercises",
+       "use": "Practise queries to tune"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-2-3-e1",
+       "task": "Find a slow query in a test table, add an index and show the plan before and after.",
+       "check": "The plan uses the index."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Indexing",
+      "B-trees"
+     ],
+     "assessment": [
+      {
+       "id": "dba-2-3-q1",
+       "kind": "number",
+       "prompt": "A B-tree page holds 100 keys. About how many levels cover 1,000,000 rows (round up)?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "100 cubed is one million."
+      },
+      {
+       "id": "dba-2-3-q2",
+       "kind": "choice",
+       "prompt": "What is the cost of an index?",
+       "options": [
+        "Lost rows",
+        "Slower reads in most cases under normal conditions",
+        "Slower writes and more disk"
+       ],
+       "answer": 2,
+       "why": "Each write updates the index."
+      },
+      {
+       "id": "dba-2-3-q3",
+       "kind": "choice",
+       "prompt": "Which column suits an index best?",
+       "options": [
+        "One never used",
+        "One with only two values in most cases under normal conditions",
+        "One with many distinct values used in filters"
+       ],
+       "answer": 2,
+       "why": "It narrows the search strongly."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Query plans and statistics.",
+     "replaces": [
+      "database-administration-m3"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "dba-p2-schema-backup-lab",
+     "title": "A designed schema with constraints, indexes and a tested restore",
+     "hours": 12,
+     "problem": "Design a schema for a small shop, load test data, add constraints and an index for the slowest query and prove a backup by restoring it.",
+     "useCase": "It is the first portfolio piece of a DBA.",
+     "skills": [
+      "Schema design",
+      "Indexing",
+      "Backup"
+     ],
+     "toolIds": [
+      "postgresql",
+      "dbeaver"
+     ],
+     "materials": "PostgreSQL and DBeaver.",
+     "requires": [
+      "dba-2-indexes-btree"
+     ],
+     "steps": [
+      {
+       "title": "Model the data",
+       "detail": "Draw tables, keys and relations for customers, products and orders."
+      },
+      {
+       "title": "Create the schema",
+       "detail": "Add types and constraints and test one violation for each."
+      },
+      {
+       "title": "Load test data",
+       "detail": "Generate enough rows to make a slow query visible."
+      },
+      {
+       "title": "Tune one query",
+       "detail": "Record the plan before and after an index."
+      },
+      {
+       "title": "Back up the database",
+       "detail": "Make a dump and state where the copies are kept."
+      },
+      {
+       "title": "Restore and compare",
+       "detail": "Restore to a new name and compare counts and a checksum."
+      }
+     ],
+     "deliverables": [
+      "The schema file",
+      "The plans before and after",
+      "The restore log"
+     ],
+     "expected": "A second person can recreate the database from your files and the restore matches the original.",
+     "rubric": [
+      {
+       "criterion": "Schema is sound",
+       "weight": 25,
+       "full": "Keys and constraints."
+      },
+      {
+       "criterion": "Tuning is shown with plans",
+       "weight": 25,
+       "full": "Before and after."
+      },
+      {
+       "criterion": "Restore is verified",
+       "weight": 30,
+       "full": "Counts and checksum."
+      },
+      {
+       "criterion": "Notes are clear",
+       "weight": 20,
+       "full": "Reproducible."
+      }
+     ],
+     "mistakes": [
+      "Testing on the real database",
+      "No restore test"
+     ],
+     "extensions": [
+      "Add a role for reporting"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the files without real data.",
+     "interview": "Explain why you chose the index that you did."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can read query plans, understand locks and keep the engine healthy.",
+   "modules": [
+    {
+     "id": "dba-3-query-plans-explain",
+     "title": "Query plans and statistics",
+     "why": "The planner chooses how to run a query from statistics, so stale statistics lead to slow plans.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-2-indexes-btree"
+     ],
+     "objectives": [
+      "Read an EXPLAIN plan",
+      "Explain the role of statistics",
+      "Find the costly step"
+     ],
+     "topics": [
+      "Query plan",
+      "Statistics",
+      "Selectivity"
+     ],
+     "terms": [
+      {
+       "term": "Query plan",
+       "meaning": "The steps that the database will use to run a query."
+      },
+      {
+       "term": "Statistics",
+       "meaning": "Information about the data distribution that the planner uses."
+      },
+      {
+       "term": "Selectivity",
+       "meaning": "The share of rows that a filter keeps."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "EXPLAIN shows the steps, the estimated rows and the cost, and EXPLAIN ANALYZE runs the query and shows the real times, so use it with care on a copy. If estimated and real rows differ by a large factor, statistics are stale and ANALYZE refreshes them. A filter that keeps a few percent of rows can use an index, and one that keeps most rows is faster as a full scan."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows how selectivity changes the plan. Change the values in the query plans and statistics sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE t(id INTEGER PRIMARY KEY, k INTEGER, v TEXT)\")\ndb.executemany(\"INSERT INTO t(k, v) VALUES (?, 'x')\", [(i % 100,) for i in range(20000)])\ndb.execute(\"CREATE INDEX tk ON t(k)\"); db.execute(\"ANALYZE\")\nfor q in (\"SELECT * FROM t WHERE k = 7\", \"SELECT * FROM t WHERE k >= 0\"):\n    print(q, \"->\", db.execute(\"EXPLAIN QUERY PLAN \" + q).fetchone()[3])",
+       "lang": "python",
+       "output": "SELECT * FROM t WHERE k = 7 -> SEARCH t USING INDEX tk (k=?)\nSELECT * FROM t WHERE k >= 0 -> SEARCH t USING INDEX tk (k>?)"
+      }
+     ],
+     "example": "A query becomes slow after a large load because the statistics still describe an empty table.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the EXPLAIN section"
+      },
+      {
+       "id": "pgexercises",
+       "use": "Practise reading plans"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-3-1-e1",
+       "task": "Take a slow query of a test database, read its plan and write down the most costly step.",
+       "check": "You propose one change and test it."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "skills": [
+      "Query plans",
+      "Statistics"
+     ],
+     "assessment": [
+      {
+       "id": "dba-3-1-q1",
+       "kind": "number",
+       "prompt": "A filter keeps 1 percent of 20,000 rows. How many rows are returned?",
+       "answer": 200,
+       "tolerance": 0,
+       "why": "One percent of the rows."
+      },
+      {
+       "id": "dba-3-1-q2",
+       "kind": "choice",
+       "prompt": "What should you do when estimated and real rows differ widely?",
+       "options": [
+        "Restart the computer in most cases",
+        "Refresh the statistics",
+        "Add more users"
+       ],
+       "answer": 1,
+       "why": "Stale statistics mislead the planner."
+      },
+      {
+       "id": "dba-3-1-q3",
+       "kind": "choice",
+       "prompt": "Why can a full scan beat an index?",
+       "options": [
+        "The filter keeps most rows",
+        "Scans use no memory",
+        "Indexes are broken in most cases"
+       ],
+       "answer": 0,
+       "why": "Reading in order is cheaper then."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Isolation, locks and deadlocks."
+    },
+    {
+     "id": "dba-3-isolation-locks-deadlocks",
+     "title": "Isolation, locks and deadlocks",
+     "why": "When several users change the same rows, isolation levels and locks decide what each of them sees and who waits.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-3-query-plans-explain"
+     ],
+     "objectives": [
+      "Describe isolation levels and the problems they prevent",
+      "Explain a deadlock",
+      "Reduce lock waiting"
+     ],
+     "topics": [
+      "Isolation level",
+      "Lock",
+      "Deadlock"
+     ],
+     "terms": [
+      {
+       "term": "Isolation level",
+       "meaning": "A setting that controls what a transaction sees of the work of others."
+      },
+      {
+       "term": "Lock",
+       "meaning": "A claim on a row or table that blocks conflicting work."
+      },
+      {
+       "term": "Deadlock",
+       "meaning": "Two transactions that each wait for the other."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Lower isolation allows odd results such as reading uncommitted data or a row that changes between two reads, and higher isolation prevents them at the cost of retries. A deadlock happens when transaction one holds row A and wants B while transaction two holds B and wants A. The database ends one of them with an error. Avoid it by updating rows in the same order and by keeping transactions short."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds a cycle in a wait graph. Change the values in the isolation, locks and deadlocks sample and run it again to see how the result moves."
+       ],
+       "code": "waits = {\"T1\": \"T2\", \"T2\": \"T3\", \"T3\": \"T1\", \"T4\": \"T1\"}      # who waits for whom\ndef cycle(start):\n    seen, cur = [], start\n    while cur in waits and cur not in seen: seen.append(cur); cur = waits[cur]\n    return seen if cur == start else None\nprint({t: cycle(t) for t in waits})",
+       "lang": "python",
+       "output": "{'T1': ['T1', 'T2', 'T3'], 'T2': ['T2', 'T3', 'T1'], 'T3': ['T3', 'T1', 'T2'], 'T4': None}"
+      }
+     ],
+     "example": "Two jobs update the same two accounts in opposite order and block each other every night until one job changes its order.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the concurrency control chapter"
+      },
+      {
+       "id": "sqlite-docs",
+       "use": "See locking in SQLite"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-3-2-e1",
+       "task": "Reproduce a lock wait with two sessions in a test database and find the blocker.",
+       "check": "You end the wait without harming data."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "skills": [
+      "Locks",
+      "Isolation"
+     ],
+     "assessment": [
+      {
+       "id": "dba-3-2-q1",
+       "kind": "number",
+       "prompt": "Two transactions each wait for the other. How many are in the deadlock cycle?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Each waits for one other."
+      },
+      {
+       "id": "dba-3-2-q2",
+       "kind": "choice",
+       "prompt": "What is the usual way to avoid deadlocks?",
+       "options": [
+        "Use more rows in most cases under normal conditions",
+        "Disable locks",
+        "Update rows in the same order"
+       ],
+       "answer": 2,
+       "why": "A fixed order prevents cycles."
+      },
+      {
+       "id": "dba-3-2-q3",
+       "kind": "choice",
+       "prompt": "What does a higher isolation level cost?",
+       "options": [
+        "Less correctness",
+        "More tables",
+        "More retries"
+       ],
+       "answer": 2,
+       "why": "Conflicts abort transactions."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Maintenance, vacuum and configuration."
+    },
+    {
+     "id": "dba-3-vacuum-config-memory",
+     "title": "Maintenance, vacuum and configuration",
+     "why": "PostgreSQL keeps old row versions, and without cleanup tables bloat and queries slow down.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-3-isolation-locks-deadlocks"
+     ],
+     "objectives": [
+      "Explain MVCC and dead rows",
+      "Describe autovacuum",
+      "Set memory parameters sensibly"
+     ],
+     "topics": [
+      "MVCC",
+      "Vacuum",
+      "Bloat"
+     ],
+     "terms": [
+      {
+       "term": "MVCC",
+       "meaning": "Keeping several versions of a row so readers do not block writers."
+      },
+      {
+       "term": "Vacuum",
+       "meaning": "A cleanup that frees the space of dead rows."
+      },
+      {
+       "term": "Bloat",
+       "meaning": "Wasted space from dead rows."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "An update creates a new row version and leaves the old one until vacuum removes it, so a table with many updates grows unless autovacuum keeps up. Watch the share of dead rows and long transactions that hold cleanup back. Memory settings such as shared buffers and work memory matter, and a common start is about a quarter of the memory for shared buffers, then measure before changing more."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates bloat and a memory plan. Change the values in the maintenance, vacuum and configuration sample and run it again to see how the result moves."
+       ],
+       "code": "live, dead = 1_000_000, 350_000\nprint(\"dead share:\", round(dead / (live + dead) * 100, 1), \"% -> vacuum needed\" if dead / (live + dead) > 0.2 else \"ok\")\nram_gb = 32\nprint(\"shared buffers start:\", ram_gb * 0.25, \"GB | connections 100 x work_mem 64 MB worst case:\", round(100 * 64 / 1024, 1), \"GB\")",
+       "lang": "python",
+       "output": "dead share: 25.9 % -> vacuum needed\nshared buffers start: 8.0 GB | connections 100 x work_mem 64 MB worst case: 6.2 GB"
+      }
+     ],
+     "example": "A forgotten open transaction holds back vacuum for a week, and a table grows to five times its size.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read routine maintenance"
+      },
+      {
+       "id": "pgbouncer",
+       "use": "See connection pooling"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-3-3-e1",
+       "task": "Check the dead rows of a test table before and after a vacuum.",
+       "check": "The dead row count drops."
+      }
+     ],
+     "toolIds": [
+      "postgresql"
+     ],
+     "skills": [
+      "Maintenance",
+      "Configuration"
+     ],
+     "assessment": [
+      {
+       "id": "dba-3-3-q1",
+       "kind": "number",
+       "prompt": "A table has 1,000,000 live and 350,000 dead rows. What share is dead in percent (1 decimal)?",
+       "answer": 25.9,
+       "tolerance": 0.1,
+       "why": "Dead over total."
+      },
+      {
+       "id": "dba-3-3-q2",
+       "kind": "choice",
+       "prompt": "What does vacuum do?",
+       "options": [
+        "Frees space of dead rows",
+        "Encrypts data",
+        "Deletes live rows in most cases"
+       ],
+       "answer": 0,
+       "why": "Old versions are cleaned up."
+      },
+      {
+       "id": "dba-3-3-q3",
+       "kind": "choice",
+       "prompt": "Why can a long transaction hurt?",
+       "options": [
+        "It holds back cleanup",
+        "It speeds cleanup in most cases",
+        "It deletes data"
+       ],
+       "answer": 0,
+       "why": "Old versions must be kept for it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Monitoring and capacity planning."
+    }
+   ],
+   "projects": [
+    {
+     "id": "dba-p3-tuning-case-study",
+     "title": "A tuning case study with plans, locks and maintenance",
+     "hours": 12,
+     "problem": "Take a slow workload on a test database, find the causes with plans and statistics, fix at least three problems and show the measured improvement.",
+     "useCase": "It proves that you can find and fix performance problems with evidence.",
+     "skills": [
+      "Query plans",
+      "Indexing",
+      "Maintenance"
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "materials": "PostgreSQL and Python.",
+     "requires": [
+      "dba-3-vacuum-config-memory"
+     ],
+     "steps": [
+      {
+       "title": "Create the workload",
+       "detail": "Generate data and a set of ten queries with timings."
+      },
+      {
+       "title": "Find the slowest three",
+       "detail": "Read the plans and note estimated against real rows."
+      },
+      {
+       "title": "Fix the first cause",
+       "detail": "Add or change an index and measure again."
+      },
+      {
+       "title": "Fix the second cause",
+       "detail": "Refresh statistics or rewrite a query."
+      },
+      {
+       "title": "Check locking",
+       "detail": "Run two sessions and show that transactions are short."
+      },
+      {
+       "title": "Report results",
+       "detail": "A table with the timings before and after and what you learned."
+      }
+     ],
+     "deliverables": [
+      "The workload scripts",
+      "The timing table",
+      "The report"
+     ],
+     "expected": "Each fix shows a measured change and the report names a risk of each change.",
+     "rubric": [
+      {
+       "criterion": "Causes are found with evidence",
+       "weight": 30,
+       "full": "Plans and counts."
+      },
+      {
+       "criterion": "Fixes are measured",
+       "weight": 30,
+       "full": "Before and after."
+      },
+      {
+       "criterion": "Risks are named",
+       "weight": 20,
+       "full": "Write cost, disk."
+      },
+      {
+       "criterion": "Report is clear",
+       "weight": 20,
+       "full": "Reproducible."
+      }
+     ],
+     "mistakes": [
+      "Changing several things at once",
+      "Tuning on production"
+     ],
+     "extensions": [
+      "Add monitoring queries"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the report and scripts.",
+     "interview": "Explain how you decided which query to fix first."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can monitor, replicate, secure and size a database system.",
+   "modules": [
+    {
+     "id": "dba-4-monitoring-capacity",
+     "title": "Monitoring and capacity planning",
+     "why": "You must see problems before users do, and know when disk, memory or connections will run out.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-3-vacuum-config-memory"
+     ],
+     "objectives": [
+      "Choose the key metrics",
+      "Forecast storage growth",
+      "Set alerts that need action"
+     ],
+     "topics": [
+      "Metric",
+      "Growth rate",
+      "Headroom"
+     ],
+     "terms": [
+      {
+       "term": "Metric",
+       "meaning": "A number that is measured over time."
+      },
+      {
+       "term": "Growth rate",
+       "meaning": "How fast data increases."
+      },
+      {
+       "term": "Headroom",
+       "meaning": "The spare capacity that remains."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Watch connections, slow queries, cache hit ratio, replication delay, disk free and the age of the last backup. Forecast storage from the daily growth, and add the space for indexes, backups and the log. Alert on things that need action, such as a disk that will be full within a week, not on every spike."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample forecasts disk use and the date of exhaustion. Change the values in the monitoring and capacity planning sample and run it again to see how the result moves."
+       ],
+       "code": "size_gb, growth_gb_day, disk_gb = 640, 4.5, 1000\ndays = (disk_gb * 0.85 - size_gb) / growth_gb_day\nprint(\"days until 85 percent full:\", round(days), \"| yearly growth:\", round(growth_gb_day * 365), \"GB\")",
+       "lang": "python",
+       "output": "days until 85 percent full: 47 | yearly growth: 1642 GB"
+      }
+     ],
+     "example": "The disk fills at night because of a log that nobody watched, and a growth alert would have fired a week earlier.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the monitoring chapter"
+      },
+      {
+       "id": "clickhouse-docs",
+       "use": "See how another system exposes metrics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-4-1-e1",
+       "task": "Write the five queries or checks that you would run every morning and what each result should be.",
+       "check": "Each has a threshold."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "skills": [
+      "Monitoring",
+      "Capacity planning"
+     ],
+     "assessment": [
+      {
+       "id": "dba-4-1-q1",
+       "kind": "number",
+       "prompt": "A database of 640 GB grows 4.5 GB a day on a 1,000 GB disk. How many days until 85 percent (round)?",
+       "answer": 47,
+       "tolerance": 1,
+       "why": "Free space to the limit over the daily growth."
+      },
+      {
+       "id": "dba-4-1-q2",
+       "kind": "choice",
+       "prompt": "What makes a good alert?",
+       "options": [
+        "It has no number",
+        "It fires often",
+        "It needs action"
+       ],
+       "answer": 2,
+       "why": "People must know what to do."
+      },
+      {
+       "id": "dba-4-1-q3",
+       "kind": "choice",
+       "prompt": "What is headroom?",
+       "options": [
+        "Spare capacity",
+        "A backup in most cases",
+        "A role"
+       ],
+       "answer": 0,
+       "why": "It is what remains before the limit."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Replication, failover and pooling."
+    },
+    {
+     "id": "dba-4-replication-ha",
+     "title": "Replication, failover and pooling",
+     "why": "A replica protects against hardware loss and serves reads, but it has limits such as delay and split-brain.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-4-monitoring-capacity"
+     ],
+     "objectives": [
+      "Explain streaming replication",
+      "Compare synchronous and asynchronous replication",
+      "Describe failover and connection pooling"
+     ],
+     "topics": [
+      "Replica",
+      "Failover",
+      "Split-brain"
+     ],
+     "terms": [
+      {
+       "term": "Replica",
+       "meaning": "A server that follows the changes of the primary."
+      },
+      {
+       "term": "Failover",
+       "meaning": "Promoting a replica when the primary fails."
+      },
+      {
+       "term": "Split-brain",
+       "meaning": "Two servers that both act as the primary."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "With asynchronous replication the primary does not wait, so a crash can lose the last changes and the RPO is above zero. Synchronous replication waits for the replica, which protects data but slows writes and can stop writes if the replica is gone. A tool such as Patroni automates failover with a majority vote to avoid split-brain, and a pooler such as PgBouncer shares a few connections among many clients."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares the lost data of both modes. Change the values in the replication, failover and pooling sample and run it again to see how the result moves."
+       ],
+       "code": "rate_tx_s = 200; lag_s = 0.8\nprint(\"async: up to\", int(rate_tx_s * lag_s), \"transactions lost on a crash | sync: 0 but each commit waits for the replica\")\nprint(\"connections: 500 clients through a pool of 40 ->\", round(500 / 40, 1), \"clients per connection\")",
+       "lang": "python",
+       "output": "async: up to 160 transactions lost on a crash | sync: 0 but each commit waits for the replica\nconnections: 500 clients through a pool of 40 -> 12.5 clients per connection"
+      }
+     ],
+     "example": "A primary fails and a replica with a delay of one second takes over, and the application loses the last second of orders.",
+     "resources": [
+      {
+       "id": "patroni",
+       "use": "Read how automatic failover works"
+      },
+      {
+       "id": "pgbouncer",
+       "use": "Learn connection pooling"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-4-2-e1",
+       "task": "Describe what happens, step by step, when the primary of your lab fails and how clients find the new primary.",
+       "check": "You name the data that may be lost."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "docker-desktop"
+     ],
+     "skills": [
+      "Replication",
+      "Failover"
+     ],
+     "assessment": [
+      {
+       "id": "dba-4-2-q1",
+       "kind": "number",
+       "prompt": "200 transactions per second and a delay of 0.8 seconds put how many at risk with asynchronous replication?",
+       "answer": 160,
+       "tolerance": 0,
+       "why": "Rate times delay."
+      },
+      {
+       "id": "dba-4-2-q2",
+       "kind": "choice",
+       "prompt": "What is split-brain?",
+       "options": [
+        "A slow disk in most cases under normal conditions",
+        "Two servers act as primary",
+        "A backup error"
+       ],
+       "answer": 1,
+       "why": "Writes diverge on two servers."
+      },
+      {
+       "id": "dba-4-2-q3",
+       "kind": "choice",
+       "prompt": "What does a pooler do?",
+       "options": [
+        "Encrypts tables in most cases under normal conditions",
+        "Deletes old rows",
+        "Shares few connections among many clients"
+       ],
+       "answer": 2,
+       "why": "Connections are expensive."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Database security and auditing.",
+     "replaces": [
+      "database-administration-m4"
+     ]
+    },
+    {
+     "id": "dba-4-security-auditing",
+     "title": "Database security and auditing",
+     "why": "Databases hold the most valuable data, so access, encryption and records of access need deliberate design.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-4-replication-ha"
+     ],
+     "objectives": [
+      "Apply least privilege and separation of duties",
+      "Explain encryption in transit and at rest",
+      "Prevent SQL injection with parameters"
+     ],
+     "topics": [
+      "Parameterised query",
+      "Audit log",
+      "Row-level security"
+     ],
+     "terms": [
+      {
+       "term": "Parameterised query",
+       "meaning": "A query that sends values separately from the SQL text."
+      },
+      {
+       "term": "Audit log",
+       "meaning": "A record of who did what."
+      },
+      {
+       "term": "Row-level security",
+       "meaning": "Rules that limit which rows a role can see."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Use a role per application with the minimum rights, keep the admin role for people, and require encrypted connections. Disk and backup encryption protect data if media is stolen. Applications must use parameterised queries, because joining text into SQL lets an attacker change the query. Log logins and changes to rights, keep the logs elsewhere and review them."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows that a parameter stops an injection. Change the values in the database security and auditing sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\"); db.executescript(\"CREATE TABLE u(name TEXT, secret TEXT); INSERT INTO u VALUES ('ann','a1'),('bob','b2');\")\nevil = \"x' OR '1'='1\"\nbad = db.execute(\"SELECT count(*) FROM u WHERE name = '\" + evil + \"'\").fetchone()[0]\ngood = db.execute(\"SELECT count(*) FROM u WHERE name = ?\", (evil,)).fetchone()[0]\nprint(\"concatenated:\", bad, \"rows | parameter:\", good, \"rows\")",
+       "lang": "python",
+       "output": "concatenated: 2 rows | parameter: 0 rows"
+      }
+     ],
+     "example": "A search field is joined into a query and exposes every user, and a parameter closes the hole in one line.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the chapters on roles and row security"
+      },
+      {
+       "id": "mongodb-docs",
+       "use": "See access control in a document store"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-4-3-e1",
+       "task": "List the roles of a system of yours and the least set of rights for each.",
+       "check": "No application role is a superuser."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "skills": [
+      "Database security",
+      "Auditing"
+     ],
+     "assessment": [
+      {
+       "id": "dba-4-3-q1",
+       "kind": "number",
+       "prompt": "The concatenated query returns 2 rows and the parameterised one 0. How many more rows does the unsafe query return?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Subtract the safe result."
+      },
+      {
+       "id": "dba-4-3-q2",
+       "kind": "choice",
+       "prompt": "How do you stop SQL injection?",
+       "options": [
+        "Longer names in most cases",
+        "Bigger disks",
+        "Parameterised queries"
+       ],
+       "answer": 2,
+       "why": "Values stay separate from the SQL."
+      },
+      {
+       "id": "dba-4-3-q3",
+       "kind": "choice",
+       "prompt": "Why keep audit logs elsewhere?",
+       "options": [
+        "It is faster",
+        "They take less space in most cases",
+        "An intruder cannot erase them"
+       ],
+       "answer": 2,
+       "why": "Logs on the same server can be changed."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Upgrades and migrations without downtime."
+    }
+   ],
+   "projects": [
+    {
+     "id": "dba-p4-ha-secure-database",
+     "title": "A replicated, secured database with monitoring and a tested failover",
+     "hours": 12,
+     "problem": "Build a primary and a replica in containers, secure roles, monitor delay and disk and test a failover, recording what was lost.",
+     "useCase": "It is the mid-level capstone of reliability work.",
+     "skills": [
+      "Replication",
+      "Security",
+      "Monitoring"
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "postgresql"
+     ],
+     "materials": "Docker and PostgreSQL.",
+     "requires": [
+      "dba-4-security-auditing"
+     ],
+     "steps": [
+      {
+       "title": "Start primary and replica",
+       "detail": "Use containers on one computer and check that data reaches the replica."
+      },
+      {
+       "title": "Secure the roles",
+       "detail": "An application role, a reporting role and an admin role with checks."
+      },
+      {
+       "title": "Add monitoring",
+       "detail": "Delay, disk and connections with thresholds that need action."
+      },
+      {
+       "title": "Write the failover steps",
+       "detail": "Who does what and how clients are told."
+      },
+      {
+       "title": "Test the failover",
+       "detail": "Stop the primary, promote the replica and record the lost transactions."
+      },
+      {
+       "title": "Review the result",
+       "detail": "Compare the measured loss and time with your targets."
+      }
+     ],
+     "deliverables": [
+      "The setup files",
+      "The monitoring checks",
+      "The failover log"
+     ],
+     "expected": "The measured data loss and time are compared with stated targets and the roles are tested.",
+     "rubric": [
+      {
+       "criterion": "Replication works",
+       "weight": 25,
+       "full": "Data arrives."
+      },
+      {
+       "criterion": "Security is least privilege",
+       "weight": 25,
+       "full": "Tested roles."
+      },
+      {
+       "criterion": "Failover is tested",
+       "weight": 30,
+       "full": "Measured."
+      },
+      {
+       "criterion": "Review is honest",
+       "weight": 20,
+       "full": "Targets compared."
+      }
+     ],
+     "mistakes": [
+      "Testing failover only on paper",
+      "Using the superuser for applications"
+     ],
+     "extensions": [
+      "Add a delayed replica"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the setup without secrets.",
+     "interview": "Explain what your design loses in a crash."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can plan upgrades, recovery and the choice of the right data store.",
+   "modules": [
+    {
+     "id": "dba-5-upgrades-migrations",
+     "title": "Upgrades and migrations without downtime",
+     "why": "Changing a live database is risky, so changes are planned in small, reversible steps.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-4-security-auditing"
+     ],
+     "objectives": [
+      "Plan a major version upgrade",
+      "Use expand and contract for schema changes",
+      "Prepare a rollback"
+     ],
+     "topics": [
+      "Migration",
+      "Expand and contract",
+      "Rollback plan"
+     ],
+     "terms": [
+      {
+       "term": "Migration",
+       "meaning": "A scripted change of the schema or the data."
+      },
+      {
+       "term": "Expand and contract",
+       "meaning": "Add new structures first, move the use, then remove the old ones."
+      },
+      {
+       "term": "Rollback plan",
+       "meaning": "The steps to return to the previous state."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Test an upgrade on a copy that is restored from production backup, measure its time and keep the old version available until the new one is proven. For schema changes use expand and contract: add a nullable column, deploy code that writes both, backfill in small batches, switch reads and only then drop the old column. Large changes that lock a table need a quiet period or an online tool."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample migrates data in small batches and counts the steps. Change the values in the upgrades and migrations without downtime sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"CREATE TABLE u(id INTEGER PRIMARY KEY, full TEXT, first TEXT); INSERT INTO u(full) VALUES ('Ada Lovelace'),('Bo Ek'),('Cy Dan'),('Di Fox'),('Ed Gay');\")\nbatch, done = 2, 0\nwhile True:\n    cur = db.execute(\"UPDATE u SET first = substr(full, 1, instr(full, ' ') - 1) WHERE id IN (SELECT id FROM u WHERE first IS NULL LIMIT ?)\", (batch,))\n    if cur.rowcount == 0: break\n    done += cur.rowcount\nprint(done, db.execute(\"SELECT first FROM u\").fetchall())",
+       "lang": "python",
+       "output": "5 [('Ada',), ('Bo',), ('Cy',), ('Di',), ('Ed',)]"
+      }
+     ],
+     "example": "A column rename on a large table locks it for forty minutes, and a staged change with batches would have kept the site running.",
+     "resources": [
+      {
+       "id": "postgres-manual",
+       "use": "Read the upgrade and backup chapters"
+      },
+      {
+       "id": "mariadb-docs",
+       "use": "Compare another system upgrade guide"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-5-1-e1",
+       "task": "Write the steps to rename a column on a live system without downtime.",
+       "check": "Each step can be undone."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "skills": [
+      "Migrations",
+      "Upgrades"
+     ],
+     "assessment": [
+      {
+       "id": "dba-5-1-q1",
+       "kind": "number",
+       "prompt": "5 rows migrate in batches of 2. How many batches change rows (round up)?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Two, two and one."
+      },
+      {
+       "id": "dba-5-1-q2",
+       "kind": "choice",
+       "prompt": "What does expand and contract mean?",
+       "options": [
+        "Add new first, remove old last",
+        "Rename at once",
+        "Delete first in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Old and new work side by side."
+      },
+      {
+       "id": "dba-5-1-q3",
+       "kind": "choice",
+       "prompt": "Why test an upgrade on a restored copy?",
+       "options": [
+        "It avoids backups",
+        "It costs nothing in most cases under normal conditions",
+        "You measure time and problems safely"
+       ],
+       "answer": 2,
+       "why": "Surprises appear on a copy."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Recovery objectives for databases."
+    },
+    {
+     "id": "dba-5-dr-rpo-rto",
+     "title": "Recovery objectives for databases",
+     "why": "A recovery plan is made of numbers and has been practised, otherwise it is a hope.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-5-upgrades-migrations"
+     ],
+     "objectives": [
+      "Define RPO and RTO for a database",
+      "Choose a strategy for the targets",
+      "Run and record a recovery drill"
+     ],
+     "topics": [
+      "RPO",
+      "RTO",
+      "Recovery drill"
+     ],
+     "terms": [
+      {
+       "term": "RPO",
+       "meaning": "The most data you can lose, measured in time."
+      },
+      {
+       "term": "RTO",
+       "meaning": "The longest time to restore service."
+      },
+      {
+       "term": "Recovery drill",
+       "meaning": "A planned exercise that restores service from backups."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "If the log is archived every minute, the RPO is about one minute, and if a restore of the data takes 90 minutes, the RTO is at least that. Compare these numbers with what the business accepts, and change the design when they do not match: more frequent log shipping, a replica, or faster storage. Practise on a schedule, write down the time and update the plan when anything fails."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a design against targets. Change the values in the recovery objectives for databases sample and run it again to see how the result moves."
+       ],
+       "code": "plan = {\"rpo_min\": 5, \"restore_gb\": 400, \"speed_mb_s\": 150, \"replay_min\": 12, \"detect_min\": 10}\nrto = plan[\"restore_gb\"] * 1000 / plan[\"speed_mb_s\"] / 60 + plan[\"replay_min\"] + plan[\"detect_min\"]\nprint(\"estimated RTO:\", round(rto), \"min | target 60 ->\", \"meets\" if rto <= 60 else \"does not meet\")",
+       "lang": "python",
+       "output": "estimated RTO: 66 min | target 60 -> does not meet"
+      }
+     ],
+     "example": "A drill shows that a restore needs five hours instead of one, so the team adds a replica before a real failure.",
+     "resources": [
+      {
+       "id": "pgbackrest",
+       "use": "Read about restores and retention"
+      },
+      {
+       "id": "google-sre-emergency",
+       "use": "See incident response ideas"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-5-2-e1",
+       "task": "Run a restore drill on a test system, time each step and compare with a target that you set.",
+       "check": "The plan lists what you would change."
+      }
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "skills": [
+      "Disaster recovery",
+      "Planning"
+     ],
+     "assessment": [
+      {
+       "id": "dba-5-2-q1",
+       "kind": "number",
+       "prompt": "Restore of 400 GB at 150 MB per second takes how many minutes (round)?",
+       "answer": 44,
+       "tolerance": 1,
+       "why": "Size over speed, in minutes."
+      },
+      {
+       "id": "dba-5-2-q2",
+       "kind": "choice",
+       "prompt": "What does RPO describe?",
+       "options": [
+        "The data you can afford to lose",
+        "The user count",
+        "The backup colour in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It is measured in time."
+      },
+      {
+       "id": "dba-5-2-q3",
+       "kind": "choice",
+       "prompt": "Why practise recovery?",
+       "options": [
+        "Plans fail in ways you cannot see on paper",
+        "It is fun in most cases under normal conditions",
+        "Disks need exercise"
+       ],
+       "answer": 0,
+       "why": "A drill finds the gaps first."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: NoSQL, cloud databases and partitioning."
+    },
+    {
+     "id": "dba-5-nosql-cloud-partitioning",
+     "title": "NoSQL, cloud databases and partitioning",
+     "why": "Different data and loads need different stores, and large tables need to be split.",
+     "hours": 3,
+     "prerequisites": [
+      "dba-5-dr-rpo-rto"
+     ],
+     "objectives": [
+      "Compare document, key-value, column and relational stores",
+      "Explain partitioning and sharding",
+      "Weigh managed cloud databases"
+     ],
+     "topics": [
+      "Partition",
+      "Sharding",
+      "Managed database"
+     ],
+     "terms": [
+      {
+       "term": "Partition",
+       "meaning": "A part of a large table that holds a range or set of rows."
+      },
+      {
+       "term": "Sharding",
+       "meaning": "Spreading data over several servers."
+      },
+      {
+       "term": "Managed database",
+       "meaning": "A database that the provider operates."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A key-value store such as Redis answers simple lookups very fast, a document store such as MongoDB fits nested records, and a wide-column store such as Cassandra spreads writes over many nodes. A relational database fits data with relations and transactions and is the right default. Partitioning splits a big table by date or key so that old data can be dropped quickly, and sharding spreads data over servers at the cost of complexity. Managed services remove patching but you still own the design, backups and cost."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample routes keys to shards and shows how even the spread is. Change the values in the nosql, cloud databases and partitioning sample and run it again to see how the result moves."
+       ],
+       "code": "from collections import Counter\nimport hashlib\ndef shard(key, n=4): return int(hashlib.md5(key.encode()).hexdigest(), 16) % n\nc = Counter(shard(f\"user{i}\") for i in range(10000))\nprint(sorted(c.items()), \"max/min:\", round(max(c.values()) / min(c.values()), 2))",
+       "lang": "python",
+       "output": "[(0, 2486), (1, 2495), (2, 2558), (3, 2461)] max/min: 1.04"
+      }
+     ],
+     "example": "A team moves session data to a key-value store for speed, but keeps orders in the relational database for correctness.",
+     "resources": [
+      {
+       "id": "mongodb-docs",
+       "use": "Read the introduction"
+      },
+      {
+       "id": "redis-docs",
+       "use": "Read about data types"
+      },
+      {
+       "id": "cassandra-docs",
+       "use": "See the data model overview"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dba-5-3-e1",
+       "task": "Choose a store for three data sets of your own and give one reason and one risk for each.",
+       "check": "At least one stays relational."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Data store choice",
+      "Partitioning"
+     ],
+     "assessment": [
+      {
+       "id": "dba-5-3-q1",
+       "kind": "number",
+       "prompt": "10,000 keys are spread over 4 shards. What is the ideal number per shard?",
+       "answer": 2500,
+       "tolerance": 0,
+       "why": "Divide evenly. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "dba-5-3-q2",
+       "kind": "choice",
+       "prompt": "Which store is a good default for related data with transactions?",
+       "options": [
+        "A relational database",
+        "A file",
+        "A key-value store in most cases"
+       ],
+       "answer": 0,
+       "why": "It enforces relations."
+      },
+      {
+       "id": "dba-5-3-q3",
+       "kind": "choice",
+       "prompt": "What does a managed service not remove?",
+       "options": [
+        "Design, backups and cost",
+        "Hardware",
+        "Patching in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "You still own your data."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "dba-p5-recovery-plan-capstone",
+     "title": "A recovery plan with a drill, an upgrade rehearsal and a store comparison",
+     "hours": 12,
+     "problem": "Write a recovery plan for a database system, run a restore drill, rehearse an upgrade on a restored copy and justify the choice of stores.",
+     "useCase": "It is the capstone for architect and senior roles.",
+     "skills": [
+      "Disaster recovery",
+      "Upgrades",
+      "Architecture"
+     ],
+     "toolIds": [
+      "postgresql",
+      "python"
+     ],
+     "materials": "PostgreSQL, containers and Python.",
+     "requires": [
+      "dba-5-nosql-cloud-partitioning"
+     ],
+     "steps": [
+      {
+       "title": "State the targets",
+       "detail": "Write RPO, RTO and the cost that the business accepts."
+      },
+      {
+       "title": "Design the protection",
+       "detail": "Backups, log archive, replica and where each lives."
+      },
+      {
+       "title": "Run the restore drill",
+       "detail": "Time every step and compare with the targets."
+      },
+      {
+       "title": "Rehearse an upgrade",
+       "detail": "Restore a copy and upgrade it, with a rollback."
+      },
+      {
+       "title": "Compare data stores",
+       "detail": "Pick the stores for three workloads with trade-offs."
+      },
+      {
+       "title": "Write the plan",
+       "detail": "One short document that a new colleague can follow."
+      }
+     ],
+     "deliverables": [
+      "The recovery plan",
+      "The drill log",
+      "The upgrade notes",
+      "The comparison table"
+     ],
+     "expected": "Measured times are compared with targets and the plan includes the steps if they are not met.",
+     "rubric": [
+      {
+       "criterion": "Targets are numbers",
+       "weight": 20,
+       "full": "RPO and RTO."
+      },
+      {
+       "criterion": "Drill is real",
+       "weight": 30,
+       "full": "Timed steps."
+      },
+      {
+       "criterion": "Upgrade is rehearsed",
+       "weight": 25,
+       "full": "With rollback."
+      },
+      {
+       "criterion": "Trade-offs are honest",
+       "weight": 25,
+       "full": "Risks named."
+      }
+     ],
+     "mistakes": [
+      "Plans that were never practised",
+      "Choosing a store because it is fashionable"
+     ],
+     "extensions": [
+      "Automate the drill"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the plan without secrets.",
+     "interview": "Explain the first hour after a lost primary."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Database administrator (DBA)",
+   "stage": "entry",
+   "does": "Installs, secures, backs up and tunes databases, and answers incidents. Reachable after the Intermediate level.",
+   "skills": [
+    "SQL",
+    "PostgreSQL",
+    "Backup and restore",
+    "Monitoring"
+   ],
+   "toolIds": [
+    "postgresql",
+    "dbeaver"
+   ],
+   "interview": [
+    "How do you prove that a backup works?",
+    "How do you find a slow query?"
+   ]
+  },
+  {
+   "title": "Database reliability engineer",
+   "stage": "middle",
+   "does": "Automates operations, replication and recovery and sets reliability targets. Reachable after the Advanced level.",
+   "skills": [
+    "Replication",
+    "Automation",
+    "Capacity planning"
+   ],
+   "toolIds": [
+    "python",
+    "postgresql"
+   ],
+   "interview": [
+    "Design a failover with an RPO of zero."
+   ]
+  },
+  {
+   "title": "Data architect",
+   "stage": "senior",
+   "does": "Designs data models and choosing the right store for each need. Reachable after the Expert level.",
+   "skills": [
+    "Data modelling",
+    "Trade-offs",
+    "Governance"
+   ],
+   "toolIds": [
+    "dbeaver"
+   ],
+   "interview": [
+    "When would you choose a document store over a relational one?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Every organisation depends on data, and people who can keep it safe and fast are valued. Roles are moving from manual administration to automation and cloud platforms, so combine database depth with scripting. Vendor certifications exist and cost money, so check each issuer.",
+  "entryRoutes": [
+   "Start as a developer or analyst who writes SQL and move to operations",
+   "Build a documented lab with backups and a tested restore",
+   "Earn a vendor certification for the system your employer uses",
+   "Contribute to documentation of open-source database tools"
+  ],
+  "portfolio": [
+   "A schema with constraints and indexes and a before and after query plan",
+   "A backup and restore procedure with a measured restore time",
+   "A replicated setup with a tested failover and a written recovery plan"
+  ],
+  "certifications": [
+   {
+    "name": "Microsoft certifications (Browse Credentials)",
+    "issuer": "Microsoft",
+    "url": "https://learn.microsoft.com/en-us/credentials/browse/?credential_types=certification",
+    "note": "Useful if the employer runs Microsoft data services. The exams cost money; check the issuer."
+   },
+   {
+    "name": "Oracle Database certifications",
+    "issuer": "Oracle",
+    "note": "Named from general knowledge and not checked online. Look at the issuer site before you pay."
+   }
+  ]
+ },
+ "readiness": [
+  "I can design tables with keys and constraints",
+  "I can write joins and aggregates and explain the result",
+  "I can explain transactions and isolation with an example",
+  "I can read a query plan and add a useful index",
+  "I can back up, restore and time the restore",
+  "I can set up roles with least privilege",
+  "I can describe replication, failover and their limits",
+  "I can calculate RPO, RTO and storage growth"
+ ],
+ "specializations": [
+  "Cloud database operations",
+  "Performance engineering",
+  "Data modelling and architecture",
+  "Security and compliance"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 17,
+  "codeShown": 1,
+  "calculations": 18
+ }
+}
