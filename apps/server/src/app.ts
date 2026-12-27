@@ -891,7 +891,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
         : null,
       currentRoadmap,
       learningNext: user ? nextLearningStep(db, user.primaryFieldId) : null,
-      projects,
+      // The overview only counts them; the full list (large) is loaded by the Project Lab
+      projects: projects.map((p) => ({ id: p.id, title: p.title, status: p.status })),
       learningIntelligence: {
         skillGap,
         nextAction,

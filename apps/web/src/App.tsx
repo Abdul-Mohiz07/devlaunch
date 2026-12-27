@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { api, startPage } from './lib/api';
 import { Layout, type NavSection } from './components/Layout';
@@ -57,16 +57,10 @@ export function App() {
       setProfile(prof);
       setFieldsData(flds);
       if (prof.onboardingCompleted) {
-        const [dash, tls, projs, res] = await Promise.all([
-          api.getDashboard(),
-          api.getTools(),
-          api.getProjects(),
-          api.getResources(),
-        ]);
+        // The project list is about half a megabyte and only the quick search needs it, so it is fetched when the search first opens
+        const [dash, tls] = await Promise.all([api.getDashboard(), api.getTools()]);
         setDashboard(dash);
         setCatalogTools(tls.tools);
-        setCatalogProjects(projs.projects);
-        setCatalogResources(res.resources);
       }
     } catch (err) {
       setError((err as Error).message);
@@ -78,6 +72,21 @@ export function App() {
   useEffect(() => {
     loadAll();
   }, []);
+
+  const searchLoaded = useRef(false);
+  useEffect(() => {
+    if (!searchOpen || searchLoaded.current || !profile?.onboardingCompleted) return;
+    searchLoaded.current = true;
+    Promise.all([api.getProjects(), api.getResources()]).then(
+      ([projs, res]) => {
+        setCatalogProjects(projs.projects);
+        setCatalogResources(res.resources);
+      },
+      () => {
+        searchLoaded.current = false; // try again the next time the search opens
+      }
+    );
+  }, [searchOpen, profile?.onboardingCompleted]);
 
   const openLearning = (view: LearningView) => {
     setLearningView(view);
