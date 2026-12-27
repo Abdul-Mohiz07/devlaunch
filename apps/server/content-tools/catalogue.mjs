@@ -28,12 +28,12 @@ const written = rows.filter((r) => r.c);
 const out = ['# Catalogue of the learning content', '',
   `Made from the files of the app by \`apps/server/content-tools/catalogue.mjs\`. ${written.length} of ${fields.length} disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.`, '',
   `Total: ${sum(rows.map((r) => r.modules.length))} modules, ${sum(rows.map((r) => r.projects.length))} projects, ${sum(rows.map((r) => sum(r.modules.map((m) => m.assessment.length))))} questions, ${sum(rows.map((r) => sum(r.modules.map((m) => m.exercises.length))))} exercises.`, '',
-  '| Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Status |', '|---|---|---|---|---|---|---|---|'];
+  '| Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Edition | Status |', '|---|---|---|---|---|---|---|---|---|'];
 for (const { f, c, modules, projects, resources } of rows) {
   const by = (v) => resources.filter((r) => r.checkedVia === v).length;
   out.push(c
-    ? `| ${f.name} | ${c.levels.length} of 6 | ${modules.length} | ${projects.length} | ${sum(modules.map((m) => m.assessment.length))} | ${sum(modules.map((m) => m.exercises.length))} | ${resources.length} (${by('page')} / ${by('source')} / ${by('listing')}) | ${STATUS[disciplineStatus(f.id)]} |`
-    : `| ${f.name} | 0 of 6 | 0 | 0 | 0 | 0 | 0 | ${STATUS.not_started} |`);
+    ? `| ${f.name} | ${c.levels.length} of 6 | ${modules.length} | ${projects.length} | ${sum(modules.map((m) => m.assessment.length))} | ${sum(modules.map((m) => m.exercises.length))} | ${resources.length} (${by('page')} / ${by('source')} / ${by('listing')}) | ${c.edition === 'compact' ? 'compact' : 'full'} | ${STATUS[disciplineStatus(f.id)]} |`
+    : `| ${f.name} | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | ${STATUS.not_started} |`);
 }
 for (const { f, c, modules, projects, resources } of written) {
   out.push('', `## ${f.name}`, '', c.introduction[0], '', `Study time: about ${sum(modules.map((m) => m.hours)) + sum(projects.map((p) => p.hours))} hours with all projects.`);

@@ -19,7 +19,7 @@ export default {
       },
       lesson: [
         ['Names that carry their units', [
-          'Install Python and write the lines below into a file such as slab.py. Python reads them from top to bottom. The sign = stores the value on the right under the name on the left. Everything after # is a note for people.',
+          'Install Python and write the lines below into a file such as slab.py. Python reads them from top to bottom. In Python, a single equals sign gives a name to the value on its right. Everything after # is a note for people.',
           'Python does not know what a metre is. It multiplies millimetres with metres without any warning. So put the unit into the name, or into a note beside it. The f before the quotes allows values inside curly brackets, and :.2f shows two decimals. The slab weighs 45 kN, or 3.75 kN on each square metre.',
         ], { lang: 'python', code: `
 length_m = 4.0

@@ -149,6 +149,8 @@ export interface Curriculum {
   prerequisites: string;
   start: string;
   equipment: string;
+  /** 'compact' is the shorter first edition: fewer and shorter lessons, three questions per module, two projects. Missing: 'full' */
+  edition?: 'full' | 'compact';
   levels: CurriculumLevel[];
   careers: CareerRole[];
   career: CareerGuide;

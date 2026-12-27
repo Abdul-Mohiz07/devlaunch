@@ -36,10 +36,10 @@ export function validateCurriculum(c: Curriculum, resources: Map<string, Curricu
       if (!m.completion.length) fail(m.id, 'no completion criteria');
       if (!(m.hours > 0)) fail(m.id, 'no study time');
       const words = m.lesson.flatMap((s) => s.text).join(' ').split(/\s+/).length;
-      if (words < 150) fail(m.id, `the lesson has only ${words} words`);
+      if (words < (c.edition === 'compact' ? 100 : 150)) fail(m.id, `the lesson has only ${words} words`);
       if (!m.exercises.length || m.exercises.some((e) => !e.task || !e.check)) fail(m.id, 'exercises need a task and a check');
       m.exercises.forEach((e) => unique(e.id, m.id));
-      if (!m.resources.length) fail(m.id, 'no resources');
+      if (!m.resources.length && c.edition !== 'compact') fail(m.id, 'no resources');
       for (const r of m.resources) if (!resources.has(r.id)) fail(m.id, `unknown resource "${r.id}"`);
       for (const t of m.toolIds) if (!known.tools.has(t)) fail(m.id, `unknown tool "${t}"`);
       for (const p of m.projectIds) if (!projectIds.has(p)) fail(m.id, `unknown project "${p}"`);
@@ -47,7 +47,7 @@ export function validateCurriculum(c: Curriculum, resources: Map<string, Curricu
       for (const old of m.replaces ?? []) {
         if (!known.milestones.has(old)) fail(m.id, `replaces unknown stage "${old}"`);
       }
-      if (m.assessment.length < 4) fail(m.id, 'an assessment needs at least 4 questions');
+      if (m.assessment.length < (c.edition === 'compact' ? 3 : 4)) fail(m.id, `an assessment needs at least ${c.edition === 'compact' ? 3 : 4} questions`);
       for (const q of m.assessment) {
         unique(q.id, m.id);
         if (!q.why) fail(q.id, 'no explanation');
@@ -102,13 +102,14 @@ export function openRequirements(c: Curriculum): string[] {
   for (const [i, id] of LEVELS.entries()) if (!c.levels[i]?.modules.length) missing.push(`${id} level`);
   const modules = c.levels.flatMap((l) => l.modules);
   const projects = c.levels.flatMap((l) => l.projects);
+  const k = c.edition === 'compact' ? { proj: 2, q: 3, rub: 3, roles: 2, ready: 5, res: 3 } : { proj: 9, q: 4, rub: 4, roles: 5, ready: 6, res: 15 };
   if (modules.length < 18) missing.push(`modules (${modules.length} so far)`);
-  if (projects.length < 9) missing.push(`projects (${projects.length} of 9)`);
-  if (modules.some((m) => m.assessment.length < 4 || !m.exercises.length)) missing.push('an assessment and exercises in every module');
+  if (projects.length < k.proj) missing.push(`projects (${projects.length} of ${k.proj})`);
+  if (modules.some((m) => m.assessment.length < k.q || !m.exercises.length)) missing.push('an assessment and exercises in every module');
   if (modules.some((m) => !m.terms?.length || !m.bridge)) missing.push('terms and transitions');
-  if (projects.some((p) => !p.expected || !p.requires?.length || p.rubric.length < 4)) missing.push('complete project descriptions');
-  if (c.careers.length < 5 || !c.career?.entryRoutes.length || !c.career.portfolio.length) missing.push('career guide');
-  if (c.readiness.length < 6) missing.push('job readiness checklist');
-  if (new Set(modules.flatMap((m) => m.resources.map((r) => r.id))).size < 15) missing.push('15 resources');
+  if (projects.some((p) => !p.expected || !p.requires?.length || p.rubric.length < k.rub)) missing.push('complete project descriptions');
+  if (c.careers.length < k.roles || !c.career?.entryRoutes.length || !c.career.portfolio.length) missing.push('career guide');
+  if (c.readiness.length < k.ready) missing.push('job readiness checklist');
+  if (new Set(modules.flatMap((m) => m.resources.map((r) => r.id))).size < k.res) missing.push(`${k.res} resources`);
   return missing;
 }

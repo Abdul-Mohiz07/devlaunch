@@ -1,56 +1,56 @@
 # Catalogue of the learning content
 
-Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 8 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
+Made from the files of the app by `apps/server/content-tools/catalogue.mjs`. 13 of 45 disciplines are written. Nobody outside the project has reviewed or tried a path unless its status says so.
 
-Total: 202 modules, 87 projects, 1002 questions, 682 exercises.
+Total: 320 modules, 132 projects, 1544 questions, 1059 exercises.
 
-| Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Status |
-|---|---|---|---|---|---|---|---|
-| Artificial Intelligence | 6 of 6 | 25 | 10 | 125 | 77 | 19 (3 / 15 / 1) | Awaiting learner trial |
-| Backend Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Big Data | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Blockchain | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Cloud Computing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Computer Vision | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Cybersecurity | 6 of 6 | 25 | 11 | 125 | 75 | 20 (1 / 19 / 0) | Awaiting learner trial |
-| Data Analytics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Data Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Data Science | 6 of 6 | 27 | 11 | 127 | 85 | 20 (20 / 0 / 0) | Awaiting learner trial |
-| Database Administration | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Deep Learning | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| DevOps | 6 of 6 | 25 | 11 | 125 | 83 | 20 (1 / 18 / 1) | Awaiting learner trial |
-| Digital Forensics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Ethical Hacking | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Frontend Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Full Stack Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Game Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Generative AI | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| IT Support | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Machine Learning | 6 of 6 | 25 | 11 | 125 | 97 | 20 (12 / 8 / 0) | Awaiting learner trial |
-| Mobile Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Natural Language Processing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Networking | 6 of 6 | 25 | 11 | 125 | 85 | 20 (0 / 18 / 2) | Awaiting learner trial |
-| Quality Assurance and Testing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Software Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Systems Administration | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| UI/UX Design | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Web Development | 6 of 6 | 25 | 11 | 125 | 82 | 25 (2 / 22 / 1) | Awaiting learner trial |
-| Aerospace Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Automation | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Biomedical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Chemical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Civil Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Computer Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Electrical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Electronics Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Embedded Systems | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Environmental Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Industrial Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Internet of Things | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Mechanical Engineering | 6 of 6 | 25 | 11 | 125 | 98 | 20 (1 / 11 / 8) | Awaiting human review |
-| Mechatronics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Robotics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
-| Telecommunications | 0 of 6 | 0 | 0 | 0 | 0 | 0 | Not started |
+| Discipline | Levels | Modules | Projects | Questions | Exercises | Resources (opened / source / link only) | Edition | Status |
+|---|---|---|---|---|---|---|---|---|
+| Artificial Intelligence | 6 of 6 | 25 | 10 | 125 | 77 | 19 (3 / 15 / 1) | full | Awaiting learner trial |
+| Backend Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Big Data | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Blockchain | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Cloud Computing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Computer Vision | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Cybersecurity | 6 of 6 | 25 | 11 | 125 | 75 | 20 (1 / 19 / 0) | full | Awaiting learner trial |
+| Data Analytics | 6 of 6 | 24 | 9 | 114 | 89 | 24 (9 / 13 / 2) | compact | Awaiting learner trial |
+| Data Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Data Science | 6 of 6 | 27 | 11 | 127 | 85 | 20 (20 / 0 / 0) | full | Awaiting learner trial |
+| Database Administration | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Deep Learning | 6 of 6 | 21 | 7 | 87 | 61 | 10 (2 / 8 / 0) | compact | Awaiting learner trial |
+| DevOps | 6 of 6 | 25 | 11 | 125 | 83 | 20 (1 / 18 / 1) | full | Awaiting learner trial |
+| Digital Forensics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Ethical Hacking | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Frontend Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Full Stack Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Game Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Generative AI | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| IT Support | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Machine Learning | 6 of 6 | 25 | 11 | 125 | 97 | 20 (12 / 8 / 0) | full | Awaiting learner trial |
+| Mobile Development | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Natural Language Processing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Networking | 6 of 6 | 25 | 11 | 125 | 85 | 20 (0 / 18 / 2) | full | Awaiting learner trial |
+| Quality Assurance and Testing | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Software Engineering | 6 of 6 | 25 | 9 | 119 | 72 | 21 (2 / 18 / 1) | compact | Awaiting learner trial |
+| Systems Administration | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| UI/UX Design | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Web Development | 6 of 6 | 25 | 11 | 125 | 82 | 25 (2 / 22 / 1) | full | Awaiting learner trial |
+| Aerospace Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Automation | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Biomedical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Chemical Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Civil Engineering | 6 of 6 | 23 | 10 | 103 | 64 | 20 (1 / 12 / 7) | compact | Awaiting human review |
+| Computer Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Electrical Engineering | 6 of 6 | 25 | 10 | 119 | 91 | 17 (0 / 10 / 7) | compact | Awaiting human review |
+| Electronics Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Embedded Systems | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Environmental Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Industrial Engineering | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Internet of Things | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Mechanical Engineering | 6 of 6 | 25 | 11 | 125 | 98 | 20 (1 / 11 / 8) | full | Awaiting human review |
+| Mechatronics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Robotics | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
+| Telecommunications | 0 of 6 | 0 | 0 | 0 | 0 | 0 | - | Not started |
 
 ## Artificial Intelligence
 
@@ -207,6 +207,81 @@ Resources: [Security 101 for Beginners](https://github.com/microsoft/Security-10
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
+## Data Analytics
+
+Data analysts answer the questions of a business with its own records. How many orders came in on Saturdays, which shop loses customers, did the new offer work? They clean the data, count it carefully, show it clearly and say what to do.
+
+Study time: about 320 hours with all projects.
+
+### Orientation
+
+Turn a vague business worry into a question that data can answer, and read simple figures without being misled.
+
+- **Turn a worry into a question that data can answer** (4 h): Questions and decisions, Drivers of a number, Missing records, Answers in one sentence, The daily work of an analyst
+- **Read tables, percentages and averages correctly** (5 h): Grain of a table, Percent and percentage points, Mean and median, Weighted averages, Small groups
+- Project: **Find the busiest hours of a small shop** (7 h)
+
+### Beginner
+
+Build, clean and summarize a table in a spreadsheet, and answer simple questions from a database with SQL.
+
+- **Build a sheet that calculates by itself** (6 h): Table layout, Cell references, SUMIFS and COUNTIFS, IF, Error values, Assumption cells
+- **Clean a messy export without losing the original** (6 h): Raw and clean sheets, TRIM, LOWER, SUBSTITUTE, Text to number, Dates, Duplicates, Cleaning log
+- **Join tables with lookups and summarize with pivot tables** (6 h): XLOOKUP and VLOOKUP, Exact and approximate match, Pivot table fields, Sum or count, Share of total, Refreshing
+- **Ask a database a first question with SELECT** (6 h): Tables and columns, SELECT and FROM, WHERE, ORDER BY and LIMIT, DISTINCT, NULL
+- **Count and add up per group with GROUP BY** (6 h): Aggregate functions, GROUP BY, HAVING, COUNT variants, NULL in aggregates, Checking totals
+- Project: **Clean a shop export and build a monthly sales workbook** (14 h)
+
+### Foundation
+
+Combine several tables with SQL, build monthly and per-group reports with dates and window functions, describe variation honestly, and choose a chart that fits the question.
+
+- **Combine customers, orders and items with JOIN** (7 h): Keys, INNER JOIN, LEFT JOIN, Rows without a match, Join fan-out, Reconciliation
+- **Report by month, band and share with CASE and dates** (6 h): Date functions, Half open date ranges, CASE, Conditional aggregation, COALESCE, Shares of total
+- **Compare rows with each other using CTEs and window functions** (7 h): WITH and CTEs, OVER and PARTITION BY, ROW_NUMBER and RANK, Running totals, LAG, Removing duplicates
+- **Describe spread with quartiles and standard deviation** (6 h): Range, Standard deviation, Percentiles, Interquartile range, Outliers, Reporting spread
+- **Choose a chart that answers one question** (6 h): Comparison, trend, part of a whole, distribution, Bar and line charts, Axes, Sorting, Colour, Labels and titles
+- Project: **Answer ten questions about a retail year with SQL** (20 h)
+
+### Intermediate
+
+Model data as facts and dimensions, clean it with Python, define measures and KPIs in a BI tool, and publish a dashboard that a manager can read and trust.
+
+- **Model sales as one fact table and a few dimensions** (7 h): Grain, Fact tables, Dimension tables, Surrogate keys, Date dimension, Slowly changing attributes
+- **Clean an export with Python and pandas** (7 h): DataFrame, Types and missing values, String methods, Dates, Duplicates, Merge with validation
+- **Write measures in Power BI with DAX** (8 h): Relationships, Measures and columns, Filter context, CALCULATE, DIVIDE, Time intelligence
+- **Define a KPI so that two people calculate the same number** (6 h): KPI definition sheet, Numerator and denominator, Leading and lagging, Targets, Gaming a measure, Counter-measures
+- **Design and test a one-page dashboard** (8 h): Audience and questions, Layout, Filters and drill-down, Performance, Testing against the source, Free tools
+- Project: **Build an operations dashboard for a delivery network** (30 h)
+- Project: **Produce a monthly budget against actual report** (22 h)
+
+### Advanced
+
+Study how users move through steps and come back over time, judge differences and experiments with their uncertainty, and produce a simple seasonal forecast with a measured error.
+
+- **Measure a funnel and the retention of cohorts** (8 h): Funnel steps, Distinct users, Step and overall conversion, Cohorts, Retention table, Definitions of retention
+- **Judge a difference with its margin of error** (8 h): Interval of a rate, Difference of rates, Bootstrap, Simpson's paradox, Many slices, Practical size
+- **Read an A/B test and run experiments with stakeholders** (8 h): Test plan, Sample size rule of thumb, Sample ratio check, Reading the result, Peeking, Guardrail metrics
+- **Find seasonality and make a simple forecast with a measured error** (8 h): Trend and season, Seasonal index, Naive forecasts, Holdout test, Mean absolute error, Ranges and assumptions
+- Project: **Study the funnel and retention of a subscription shop** (24 h)
+- Project: **Plan and read a checkout experiment with stakeholders** (18 h)
+- Project: **Forecast demand for a shop and plan the staff** (20 h)
+
+### Expert
+
+You can turn an analysis into a decision, keep the data behind it trustworthy and private, and give other people numbers that mean the same thing for everybody.
+
+- **Write the one-page decision memo** (4 h): Decision memo, Range, Caveat, Recommendation
+- **Check data quality and protect people in the data** (4 h): Data quality rule, Pseudonym, Small-group suppression, Data owner
+- **Define metrics once for everybody** (4 h): Metric definition, Grain, Metric dictionary, Self-service analytics
+- Project: **A decision pack for a small business** (14 h)
+
+Roles: Junior data analyst, Business intelligence analyst, Senior analyst.
+
+Resources: [Principles of Data Science](https://openstax.org/books/principles-data-science/pages/1-introduction) (page opened); [Summarizing quantitative data](https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data) (page opened); [Workplace Software and Skills](https://openstax.org/details/books/workplace-software-skills) (public source compared); [OpenRefine](https://openrefine.org/) (public source compared); [SQL Murder Mystery](https://mystery.knightlab.com/) (public source compared); [SQLite documentation](https://sqlite.org/) (public source compared); [PostgreSQL Exercises](https://pgexercises.com/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [CS50's Introduction to Databases with SQL](https://cs50.harvard.edu/sql/) (link found, page not opened); [DuckDB documentation](https://duckdb.org/) (public source compared); [Introductory Statistics 2e](https://openstax.org/details/books/introductory-statistics-2e) (public source compared); [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) (page opened); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [dbt documentation](https://docs.getdbt.com/) (public source compared); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Metabase](https://www.metabase.com/) (public source compared); [Apache Superset](https://superset.apache.org/) (public source compared); [The Analytics Edge](https://ocw.mit.edu/courses/15-071-the-analytics-edge-spring-2017/) (link found, page not opened); [seaborn documentation](https://seaborn.pydata.org/) (public source compared); [OpenIntro Statistics](https://www.openintro.org/book/os/) (page opened); [Think Stats](https://allendowney.github.io/ThinkStats/) (public source compared); [Causal Inference for The Brave and True](https://matheusfacure.github.io/python-causality-handbook/landing-page.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
 ## Data Science
 
 Data science answers questions with data: how many meals to cook, which patients need a call, why sales fell in March. It joins programming, statistics and knowledge of the subject.
@@ -284,6 +359,76 @@ Deliver work that others can repeat, run and rely on, from the first conversatio
 Roles: Junior Data Analyst, Data Scientist, Research or Reporting Assistant, Lead Data Scientist, Machine Learning Engineer, first steps.
 
 Resources: [Principles of Data Science](https://openstax.org/books/principles-data-science/pages/1-introduction) (page opened); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [Python](https://www.kaggle.com/learn/python) (page opened); [Python for Data Analysis, 3rd edition](https://wesmckinney.com/book/) (page opened); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [Summarizing quantitative data](https://www.khanacademy.org/math/statistics-probability/summarizing-quantitative-data) (page opened); [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/) (page opened); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [OpenIntro Statistics](https://www.openintro.org/book/os/) (page opened); [Causal Inference for The Brave and True](https://matheusfacure.github.io/python-causality-handbook/landing-page.html) (page opened); [An Introduction to Statistical Learning with Applications in Python](https://www.statlearning.com/) (page opened); [Machine learning in Python with scikit-learn](https://inria.github.io/scikit-learn-mooc/) (page opened); [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html) (page opened); [Clustering](https://scikit-learn.org/stable/modules/clustering.html) (page opened); [Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) (page opened); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [Interpretable Machine Learning, 3rd edition](https://christophm.github.io/interpretable-ml-book/) (page opened); [The Turing Way: Guide for Reproducible Research](https://book.the-turing-way.org/reproducible-research) (page opened); [FastAPI Tutorial](https://fastapi.tiangolo.com/tutorial/) (page opened).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Deep Learning
+
+Deep learning trains networks with many layers to recognise images, understand text and sound, and generate new content. The ideas are old, but the tools and the data made them practical.
+
+Study time: about 261 hours with all projects.
+
+### Orientation
+
+Run a small training script, change its settings, and say what its numbers prove and what they do not prove.
+
+- **Let a network learn digits from examples** (4 h): Examples and labels, Layers and weights, Loss and correction, Seen and new data, When not to use deep learning
+- **Read and change a training script** (12 h): Variables and f-strings, Lists and loops, Functions, Classes, Error messages
+- Project: **Report where a digit network fails** (6 h)
+
+### Beginner
+
+Calculate with arrays, read a layer as a matrix product, and train a single neuron with your own gradient code.
+
+- **Put data into arrays and watch the shapes** (8 h): Shape and axis, float32 and uint8, Standardizing columns, Broadcasting, reshape and transpose
+- **Read a layer as a matrix product** (8 h): Dot product, Matrix product, Batches, Parameter count, ReLU
+- **Follow a slope downhill** (9 h): Mean squared error, Derivative as slope, Gradient descent, Learning rate, Gradient with several weights
+- **Teach one neuron to decide** (9 h): Sigmoid, Cross-entropy, Error times input, Training and test part, Limits of a straight border
+- Project: **Tell two plants apart from the size of their leaves** (14 h)
+
+### Foundation
+
+Derive backpropagation for a two-layer network, train it in NumPy and in PyTorch, and choose optimizer, initialization, normalization and regularization with measurements.
+
+- **Send the error back through a hidden layer** (10 h): Chain rule, ReLU gate, Gradient shapes, Gradient check, Softmax with cross-entropy, Batches as matrices
+- **Let PyTorch calculate the slopes** (8 h): Tensors and dtypes, requires_grad, backward, Gradient accumulation, no_grad and detach, Common autograd errors
+- **Write the training loop in PyTorch** (10 h): nn.Module, Dataset and DataLoader, The five steps, train and eval mode, Saving a state_dict, Counting parameters
+- **Choose an optimizer and a learning-rate schedule** (9 h): Narrow valleys, Momentum, Adam, Warmup and decay, Gradient clipping, Learning-rate search
+- **Keep the signals stable with initialization and normalization** (9 h): Vanishing and exploding signals, Xavier and He initialization, Batch normalization, Layer normalization, Eval mode and running statistics, Residual connections
+- **Close the gap between training data and new data** (10 h): Overfitting, Weight decay, Dropout, Early stopping, Validation and test sets, More data and augmentation
+- Project: **Write a small neural network library in NumPy** (18 h)
+- Project: **Find out what makes a small network generalize** (20 h)
+
+### Intermediate
+
+You can explain and build convolution, pooling and attention on small examples, and train a small image model and a small sequence model with PyTorch.
+
+- **Slide a filter over an image** (6 h): Kernel, Stride, Weight sharing, Pooling
+- **Train a small convolutional network** (6 h): Feature map, Flatten, Classifier head, Validation accuracy
+- **Let each word look at the others** (6 h): Embedding, Query, key, value, Attention weights, Softmax
+- Project: **A small image classifier with a fair evaluation** (14 h)
+
+### Advanced
+
+You can assemble a small transformer, fine-tune a pretrained model on a small data set, and read training curves to find out what is wrong.
+
+- **Assemble a transformer block** (6 h): Residual connection, Layer normalization, Feed-forward layer, Causal mask
+- **Fine-tune a pretrained model** (6 h): Pretrained model, Fine-tuning, Frozen layer, Model licence
+- **Read the training curves and find the fault** (5 h): Loss curve, Overfit one batch, Seed, Ablation
+- Project: **A tiny character-level language model** (18 h)
+
+### Expert
+
+You can make a model smaller and cheaper, explain how training is spread over several machines, and report a model honestly with its limits.
+
+- **Estimate memory and shrink a model by quantization** (5 h): Quantization, Scale, Mixed precision, Memory footprint
+- **Understand training on many GPUs** (5 h): Data parallelism, Gradient accumulation, Effective batch size, Sharding
+- **Report a model honestly** (4 h): Subgroup evaluation, Model card, Out-of-scope use, Energy estimate
+- Project: **Shrink a model and publish a model card** (16 h)
+
+Roles: Machine learning engineer, Deep learning engineer, Research engineer.
+
+Resources: [Artificial Intelligence for Beginners](https://github.com/microsoft/AI-For-Beginners) (public source compared); [CS50's Introduction to Programming with Python](https://cs50.harvard.edu/python) (page opened); [NumPy Tutorials](https://numpy.org/numpy-tutorials/) (public source compared); [Mathematics for Machine Learning](https://mml-book.github.io/) (public source compared); [Dive into Deep Learning](https://d2l.ai/) (public source compared); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Practical Deep Learning for Coders, the book](https://course.fast.ai/) (public source compared); [Neural Networks: Zero to Hero](https://github.com/karpathy/nn-zero-to-hero) (public source compared); [Learn the Basics](https://docs.pytorch.org/tutorials/beginner/basics/intro.html) (page opened); [CS231n: Deep Learning for Computer Vision, course notes](https://cs231n.github.io/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
@@ -521,6 +666,82 @@ Resources: [Free Computer Networking Course by Cisco: Start Learning Now](https:
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
 
+## Software Engineering
+
+Software engineers build programs that others depend on and keep them working for years. The craft covers clear code, tests, teamwork with version control, design, and the habits that keep a system reliable as it grows.
+
+Study time: about 310 hours with all projects.
+
+### Orientation
+
+Explain how a wish becomes working software, and write, run and repair a small program yourself.
+
+- **Follow one wish until it is working software** (4 h): Requirements, A first look at code, Rules that change, The circle of work, Release
+- **Write, run and repair your first program** (6 h): Terminal and folders, Variables, Text and numbers, Error messages, Small steps
+- Project: **Turn a written fee rule into a program that others trust** (5 h)
+
+### Beginner
+
+Write small Python programs with decisions, loops, functions and collections, read and write files, keep a history with Git and protect your functions with automatic tests.
+
+- **Decisions, loops and functions** (6 h): if, elif and else, Functions and return values, for loops, Running totals, Local names, Default values
+- **Lists, dictionaries and sets for real data** (6 h): Lists, Dictionaries, Sets, Sorting, Counting, Copies and references
+- **Read files, parse text and handle bad input** (6 h): Files and the with block, CSV, Exceptions, Validation, JSON, Useful error messages
+- **Keep the history of your work with Git** (6 h): Repository, Staging and commit, status, diff and log, Undoing changes, .gitignore, Commit messages
+- **Check your functions with automatic tests** (6 h): Assertions, Test cases, Border values, pytest, Failing tests, Test names
+- Project: **Read a wallet statement and report where the money went** (14 h)
+
+### Foundation
+
+Model a problem with classes, choose data structures by the work they cause, work on shared code with branches, and turn a wish into stories with checkable criteria.
+
+- **Model things with classes and objects** (7 h): Classes and objects, Invariants, Encapsulation, Composition, Inheritance, Value objects
+- **Count the work: complexity, searching and sorting** (7 h): Counting steps, Big O notation, Linear and binary search, Nested loops, Sorting, Best and worst case
+- **Stacks, queues, hash tables and trees** (8 h): Stack, Queue, Hash table, Binary search tree, Graphs and breadth-first search, Choosing a structure
+- **Branches, merges and pull requests** (7 h): Branches, Merging, Conflicts, Pull requests, Remotes, Rebase
+- **Requirements, user stories and acceptance criteria** (6 h): User stories, Acceptance criteria, Examples as tests, Non-functional requirements, Scope, A small backlog
+- Project: **Build a search-as-you-type index and prove which method scales** (18 h)
+
+### Intermediate
+
+Write readable code and improve it in safe steps, design tests of several kinds, find bugs by method, review the work of others, store data correctly in a database and offer it through a clear HTTP interface.
+
+- **Clean code and refactoring in safe steps** (7 h): Naming, Small functions, Magic numbers, Characterization tests, Code smells, Small safe steps
+- **Design tests: fakes, integration and properties** (8 h): Test pyramid, Fakes and stubs, Integration tests, Property-based testing, Flaky tests, Test coverage
+- **Find bugs by method and review code with care** (7 h): Reproduction, Narrowing down, git bisect, Reading traces and logs, Code review, Giving and taking feedback
+- **Databases for engineers: SQL, keys, indexes and transactions** (9 h): Tables and constraints, JOIN and GROUP BY, Indexes, Query plans, Transactions, Injection and parameters
+- **Design a clear HTTP API** (8 h): Resources and methods, Status codes, Validation, Idempotency, Pagination, Versioning
+- Project: **Rescue an old program with tests and small steps** (12 h)
+- Project: **Run a code review clinic with real changes** (8 h)
+- Project: **Build and test a booking service that never double-books** (30 h)
+
+### Advanced
+
+Apply design patterns and functional ideas with restraint, write safe concurrent code, design security into a system, automate integration and delivery, and describe an architecture with its trade-offs in a design document.
+
+- **Design patterns with restraint, and functional design** (8 h): Strategy, Observer, Pure functions, Immutability, Composition of functions, Rule of three
+- **Concurrency without data races** (8 h): Concurrency and parallelism, Race conditions, Locks, Deadlock, Queues, Async code
+- **Build security into the design** (8 h): Threat modelling, Password storage, Authorisation, Output escaping, Secrets, Dependencies
+- **Continuous integration and safe delivery** (8 h): Continuous integration, Pipeline as code, Fail fast, Feature flags, Canary and rollback, Pipeline hygiene
+- **Architecture styles, trade-offs and design documents** (9 h): Quality attributes, Monolith and services, Ports and adapters, Back-of-envelope estimates, Design documents, Decision records
+- Project: **Build a job runner with workers, retries and safe shutdown** (24 h)
+- Project: **Put your booking service under a secure, automatic pipeline** (16 h)
+
+### Expert
+
+You can design a change before building it, run a service against a reliability target, and keep an old code base healthy while leading others without formal authority.
+
+- **Write a design document and estimate honestly** (4 h): Design document, Non-goal, Three-point estimate, Vertical slice
+- **Run a service against a reliability target** (4 h): SLI, SLO, Error budget, Postmortem
+- **Improve old code and lead without authority** (4 h): Characterization test, Technical debt, Strangler approach, Influence without authority
+- Project: **Design and build a small service with a reliability target** (16 h)
+
+Roles: Junior software engineer, Backend developer, Software engineer, Technical lead.
+
+Resources: [Software Engineering at Google](https://abseil.io/resources/swe-book) (public source compared); [Computer Science curriculum](https://github.com/ossu/computer-science) (public source compared); [The Python Tutorial](https://docs.python.org/3/tutorial/) (page opened); [The Missing Semester of Your CS Education](https://missing.csail.mit.edu/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [Open Data Structures](https://opendatastructures.org/) (public source compared); [The Art of Command Line](https://github.com/jlevy/the-art-of-command-line) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [GitHub Docs](https://docs.github.com/) (public source compared); [pytest documentation](https://docs.pytest.org/) (public source compared); [Google Engineering Practices](https://github.com/google/eng-practices) (public source compared); [Introduction to Algorithms](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/) (link found, page not opened); [The Twelve-Factor App](https://12factor.net/) (public source compared); [Hypothesis documentation](https://hypothesis.readthedocs.io/) (public source compared); [Playwright documentation](https://playwright.dev/) (public source compared); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [The System Design Primer](https://github.com/donnemartin/system-design-primer) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [OWASP Threat Dragon](https://www.threatdragon.com/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, learner trial: open.
+
 ## Web Development
 
 Web developers build the sites through which shops sell, clinics give appointments and schools inform parents. Such a site must load on a cheap phone, work for people with disabilities, protect data and still be editable in three years.
@@ -598,6 +819,158 @@ Roles: Junior Web Developer, CMS Developer, Freelance Web Developer, Full Stack 
 Resources: [Learn web development](https://developer.mozilla.org/en-US/docs/Learn_web_development) (public source compared); [Web Development for Beginners](https://github.com/microsoft/Web-Dev-For-Beginners) (public source compared); [GitHub Docs](https://docs.github.com/) (public source compared); [The Odin Project curriculum](https://www.theodinproject.com/) (public source compared); [Web Accessibility Tutorials](https://www.w3.org/WAI/tutorials/) (public source compared); [freeCodeCamp curriculum](https://www.freecodecamp.org/) (public source compared); [The A11Y Project](https://www.a11yproject.com/) (public source compared); [web.dev](https://web.dev/) (public source compared); [MDN Web Docs](https://developer.mozilla.org/) (public source compared); [Pro Git, 2nd edition](https://git-scm.com/book/en/v2) (page opened); [The Modern JavaScript Tutorial](https://javascript.info/) (public source compared); [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) (public source compared); [TypeScript Handbook](https://www.typescriptlang.org/docs/) (public source compared); [ESLint documentation](https://eslint.org/) (public source compared); [React documentation](https://react.dev/) (public source compared); [Full Stack Open](https://fullstackopen.com/en/) (public source compared); [Vue.js documentation](https://vuejs.org/) (public source compared); [Express documentation](https://expressjs.com/) (public source compared); [Django documentation](https://docs.djangoproject.com/) (public source compared); [PostgreSQL Tutorial](https://www.postgresql.org/docs/current/tutorial.html) (page opened); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/) (public source compared); [OWASP Top 10](https://owasp.org/www-project-top-ten/) (public source compared); [Learning paths (Web Security Academy)](https://portswigger.net/web-security/learning-paths) (link found, page not opened); [Vitest documentation](https://vitest.dev/) (public source compared); [NGINX documentation](https://nginx.org/) (public source compared).
 
 Quality steps: content written: done, checks passed: done, learner trial: open.
+
+## Civil Engineering
+
+Civil engineers plan, design and look after the structures and networks that society uses: buildings, bridges, roads, water supply, drainage and flood protection. The work joins mathematics, materials, the ground and the local rules.
+
+Study time: about 310 hours with all projects.
+
+### Orientation
+
+You can follow a load from a deck into the soil, measure a small site with a level and a tape, and say how far your own numbers can be trusted.
+
+- **Follow the load of a footbridge into the ground** (4 h): Load path, Kilonewton and kilopascal, Self-weight, Tributary area, Pressure on soil, Responsibility
+- **Measure lengths, slopes and heights on a site** (6 h): Scale, Gradient, Differential levelling, Misclosure, Types of error
+- Project: **Record a small structure and its load path** (6 h)
+
+### Beginner
+
+You can write a checked calculation in Python, find support forces, work with coordinates and terrain in QGIS, and draw a part so clearly that somebody else can build it.
+
+- **Write calculations that another engineer can check** (8 h): Variables with units, Functions, Loops and conditions, Checks with assert, Calculation records
+- **Find the forces that hold a beam still** (9 h): Components, Moment, Free-body diagram, Pin, roller and fixed support, Equilibrium, Uplift
+- **Put a site on the map and read its terrain in QGIS** (10 h): Traverse, Map projection and EPSG codes, Digital elevation model, Slope, Contours, QGIS workflow
+- **Draw what the site can build, in CAD and in BIM** (9 h): Plan, section and elevation, Model space and print scale, Dimension chains, Parametric parts in FreeCAD, BIM and IFC, Revisions
+- Project: **Survey a path and design an easy gradient for it** (12 h)
+- Project: **Compare three routes for a farm road on a terrain map** (14 h)
+
+### Foundation
+
+You can turn forces into stresses, find the forces in a truss and the moments in a beam, choose a material for a job, and combine loads with a margin of safety.
+
+- **Turn a force into stress and a stretch** (8 h): Stress and the megapascal, Strain, Modulus of elasticity, Yield and ductility, Factor of safety, Thermal expansion
+- **Find the force in every member of a truss** (9 h): Truss assumptions, Method of joints, Method of sections, Zero-force members, Tension and compression, Buckling of slender members
+- **Draw shear and moment diagrams and check a beam** (10 h): Shear force, Bending moment, Relation between load, shear and moment, Bending stress and section modulus, Deflection, Serviceability
+- **Choose and test concrete, steel and asphalt** (9 h): Cement, water and aggregate, Water-cement ratio, Cube and cylinder tests, Curing, Reinforcing steel, Asphalt mixes
+- **Combine loads and keep a margin of safety** (8 h): Dead and live load, Wind and earthquake, Load combinations, Allowable stress and limit states, Strength and serviceability, Codes
+- Project: **Predict, build and break a small model truss** (14 h)
+- Project: **Check the beams of a small storeroom floor** (12 h)
+
+### Intermediate
+
+You can describe a soil and the stress in it, check a footing and a small wall, calculate flow in pipes and channels, size a drain for a storm, and explain how reinforced concrete and steel members resist bending and compression.
+
+- **Describe a soil and the stress inside it** (10 h): Soil phases and void ratio, Grain size and plasticity, Effective stress, Shear strength, Permeability, Ground investigation
+- **Check a footing and a retaining wall** (10 h): Footings, rafts and piles, Bearing capacity, Settlement, Earth pressure, Sliding and overturning, Water behind a wall
+- **Calculate flow in pipes, channels and pumps** (10 h): Pressure and head, Continuity, Head loss in pipes, Open channel flow, Froude number, Pump power and water hammer
+- **Size a drain for the rain of one storm** (10 h): Rainfall and return period, Runoff coefficient, Rational method, Time of concentration, Culvert capacity, Detention storage
+- **See how reinforced concrete resists bending** (10 h): Cracked section, Stress block, Moment capacity, Ductile and brittle failure, Shear and stirrups, Cover and detailing
+- **Check a steel beam and a steel column** (10 h): Section shapes, Yield moment, Lateral-torsional buckling, Column slenderness, Effective length, Connections, fire and corrosion
+- Project: **Size the drainage of a small catchment and its culvert** (18 h)
+- Project: **Check a footing and a retaining wall for a hillside plot** (16 h)
+
+### Advanced
+
+You can solve a truss by the matrix stiffness method in code, set out the geometry of a road, and plan a small project with its critical path and quantities.
+
+- **Solve a truss with the stiffness method** (5 h): Stiffness, Degree of freedom, Axial stiffness, Equilibrium check
+- **Set out road geometry and stopping distance** (4 h): Stopping sight distance, Reaction distance, Gradient, Friction coefficient
+- **Plan a small project and estimate quantities** (4 h): Critical path, Float, Bill of quantities, Contingency
+- Project: **A small truss solver and its check report** (14 h)
+- Project: **A plan and cost estimate for a short village road** (12 h)
+
+### Expert
+
+You can explain how structures respond to earthquakes, how inspection and site safety keep people from harm, and how to compare designs by their carbon cost.
+
+- **Understand how a building shakes** (4 h): Natural period, Ductility, Soft storey, Resonance
+- **Inspect a structure and keep a site safe** (4 h): Defect record, Risk ranking, Hierarchy of controls, Stop-work rule
+- **Compare designs by carbon and life cost** (3 h): Embodied carbon, Emission factor, Life-cycle cost, Discount rate
+- Project: **Feasibility study for a village footbridge** (18 h)
+
+Roles: Junior civil engineer, GIS or survey technician, Structural or geotechnical engineer, Project engineer.
+
+Resources: [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Think Python](https://allendowney.github.io/ThinkPython/) (public source compared); [Engineering Statics: Open and Interactive](https://engineeringstatics.org/) (public source compared); [QGIS Documentation](https://docs.qgis.org/) (public source compared); [FreeCAD documentation](https://wiki.freecad.org/) (public source compared); [Mechanics & Materials I](https://ocw.mit.edu/courses/2-001-mechanics-materials-i-fall-2006/) (page opened); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Engineering Mechanics I](https://ocw.mit.edu/courses/1-050-engineering-mechanics-i-fall-2007/pages/) (link found, page not opened); [Matplotlib documentation](https://matplotlib.org/) (public source compared); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [Resource Center Structures, Geotechnical, and Hydraulics Training](https://www.fhwa.dot.gov/resourcecenter/teams/structures-geotechnical-hydraulics/courses.cfm) (link found, page not opened); [Groundwater Hydrology](https://ocw.mit.edu/courses/1-72-groundwater-hydrology-fall-2005/) (link found, page not opened); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [Fluid Mechanics (Unified Engineering)](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/pages/fluid-mechanics/) (link found, page not opened); [Storm Water Management Model](https://www.epa.gov/water-research/storm-water-management-model-swmm) (public source compared); [BASINS Tutorials and Training](https://epa.gov/ceam/basins-tutorials-and-training) (link found, page not opened); [concreteproperties](https://concrete-properties.readthedocs.io/) (public source compared); [Mechanics and Materials II](https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/) (link found, page not opened); [PyNite](https://github.com/JWock82/Pynite) (public source compared).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
+
+## Electrical Engineering
+
+Electrical engineers design and look after the systems that generate, move and use electric energy, and the circuits that sense and control. The field runs from a small circuit board to a national grid.
+
+Study time: about 328 hours with all projects.
+
+### Orientation
+
+Explain how electrical energy reaches a socket and a phone, and calculate with units, prefixes and simple formulas without losing a zero.
+
+- **Follow electricity from the power station to your phone** (4 h): Generation, transmission and distribution, Transformer, Line losses, Frequency and balance, Safe limits for a learner
+- **Handle prefixes, formulas and rates of change** (6 h): Prefixes, Engineering notation, Rearranging formulas, kW and kWh, Slope, Estimation
+- Project: **Find out where the electricity of a home goes** (6 h)
+
+### Beginner
+
+Predict every voltage, current and power in a small direct-current circuit, measure them safely, and confirm them in a simulation.
+
+- **Connect charge, voltage, current and resistance** (6 h): Charge, Voltage between two points, Ohm's law, Resistivity, Temperature, Standard values
+- **Predict the voltages in a circuit with several parts** (7 h): Loop rule, Node rule, Series and parallel, Loaded voltage divider, Internal resistance
+- **Follow the power until it becomes heat** (6 h): Power in a resistor, Power rating, Thermal resistance, Efficiency, Battery energy
+- **Measure without danger and without fooling yourself** (6 h): Effect of current on the body, Voltage and current measurement, Input resistance, Accuracy, Proving that a circuit is dead
+- **Check a circuit in SPICE before you build it** (7 h): Netlist, Operating point, DC sweep, Prefixes in SPICE, Tolerance study
+- Project: **Write the data sheet of a battery from your own measurements** (12 h)
+
+### Foundation
+
+Calculate alternating-current circuits with complex numbers, predict how capacitors and coils change a signal over time and with frequency, and size power-factor correction for a three-phase load.
+
+- **Describe alternating voltage with phasors** (7 h): Sine wave, RMS value, Phase shift, Complex numbers, Phasors, Python cmath
+- **Predict how a capacitor or a coil delays a change** (7 h): Capacitance, Time constant, Charging and discharging, Inductance, Stored energy, Flyback diode
+- **Calculate how a circuit treats each frequency** (8 h): Reactance, Impedance, Low-pass filter, Cutoff frequency, Decibel, Resonance
+- **Separate useful power from reactive power** (7 h): Real power, Reactive power, Apparent power, Power factor, Power triangle, Capacitor correction
+- **Calculate a balanced three-phase load** (8 h): Three phases, Star and delta, Line and phase quantities, Three-phase power, Neutral current, Power factor correction
+- Project: **Design a low-pass filter for a noisy sensor signal** (10 h)
+- Project: **Correct the power factor of a small workshop on paper** (10 h)
+
+### Intermediate
+
+Choose and check a transformer, a motor, its protection and its cable on paper, find the frequencies inside a measured signal, and turn a schematic into a two-layer circuit board.
+
+- **Calculate a transformer from its plate** (8 h): Turns ratio, Flux and saturation, Rating in kVA, Core and copper losses, Impedance in percent, Vector group
+- **Predict speed, torque and current of motors and generators** (8 h): Rotating field, Slip, Torque from power and speed, Starting current, Back-EMF, Synchronous generator
+- **Understand how breakers, fuses and earthing protect** (7 h): Overload and short circuit, Fuse and breaker, Tripping curves, Earth-fault loop, Earth-leakage device, Selectivity
+- **Size a cable on paper for current, voltage drop and fault** (8 h): Design current, Current rating and derating, Voltage drop, Fault heating, Standards awareness, Limits of a paper study
+- **Find the frequencies inside a measured signal** (8 h): Sampling, Nyquist limit, Aliasing, FFT, Windowing, Digital filter
+- **Draw a schematic and lay out a two-layer board in KiCad** (9 h): Schematic, Electrical rules check, Footprints, Placement, Routing and ground plane, Design rules and Gerber files
+- Project: **Size the supply of a borewell pump motor on paper** (16 h)
+- Project: **Design a two-layer sensor board in KiCad** (20 h)
+
+### Advanced
+
+Design and test a feedback controller for a motor, calculate fault currents and voltage profiles of a small network in per-unit values, and design a switching converter with a checked efficiency.
+
+- **Design a speed controller and test it in simulation** (9 h): Plant model, Transfer function, Proportional control, PI control, Step response, Sampling delay
+- **Calculate fault currents in per-unit values** (8 h): Per-unit system, Base values, Change of base, Short-circuit power of the grid, Three-phase fault, Breaking capacity
+- **Calculate the voltage profile of a feeder** (9 h): Power balance, Slack bus, Voltage drop formula, Forward-backward sweep, Losses, Compensation
+- **Design a buck converter and check it in simulation** (10 h): Switching, Duty cycle, Inductor ripple current, Output capacitor, Losses, SPICE simulation
+- Project: **Tune a speed controller for a small motor in simulation** (16 h)
+- Project: **Study the voltage and faults of a rural 11 kV feeder** (24 h)
+- Project: **Design, simulate and review a 12 V to 5 V converter** (24 h)
+
+### Expert
+
+You can size a small solar and battery system with stated assumptions, judge the quality of a supply, and write an engineering report that shows where a licensed engineer must take over.
+
+- **Size a solar and battery system** (4 h): Peak sun hours, Depth of discharge, Autonomy, System loss factor
+- **Judge power quality and harmonics** (4 h): Harmonic, THD, Voltage dip, Filter
+- **Write the engineering report and know your limits** (3 h): Assumption, Licensed engineer, Applicable code, Peer check
+- Project: **Design study of an off-grid solar system for a small building** (16 h)
+
+Roles: Junior electrical engineer, Hardware design engineer, Power systems engineer, Controls engineer.
+
+Resources: [College Physics 2e](https://openstax.org/details/books/college-physics-2e) (public source compared); [Training and Reference Materials Library](https://www.osha.gov/training/library/materials) (link found, page not opened); [College Algebra and Algebra and Trigonometry](https://openstax.org/details/books/algebra-and-trigonometry-2e) (public source compared); [Calculus](https://openstax.org/details/books/calculus-volume-1) (public source compared); [Textbook for Electrical Engineering & Electronics](https://www.allaboutcircuits.com/textbook/) (link found, page not opened); [University Physics](https://openstax.org/details/books/university-physics-volume-1) (public source compared); [Labs (Circuits and Electronics)](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/labs/) (link found, page not opened); [Qucs-S](https://ra3xdh.github.io/) (public source compared); [Circuits and Electronics](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/) (link found, page not opened); [SciPy documentation](https://scipy.org/) (public source compared); [Fundamentals of Engineering (FE) ELECTRICAL AND COMPUTER CBT Exam](https://ncees.org/wp-content/uploads/FE-Ele-CBT-specs.pdf) (link found, page not opened); [Courses · NPTEL](https://nptel.ac.in/courses) (link found, page not opened); [Think DSP](https://github.com/AllenDowney/ThinkDSP) (public source compared); [Getting Started in KiCad](https://docs.kicad.org/) (public source compared); [Python Control Systems Library](https://python-control.org/) (public source compared); [Analysis and Design of Feedback Control Systems](https://ocw.mit.edu/courses/2-14-analysis-and-design-of-feedback-control-systems-spring-2014/resources/laboratory-assignments/) (link found, page not opened); [pandapower documentation](https://www.pandapower.org/) (public source compared).
+
+Quality steps: content written: done, checks passed: done, human review: open, learner trial: open.
 
 ## Mechanical Engineering
 

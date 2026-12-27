@@ -19,7 +19,7 @@ export function statusSteps(fieldId: string): StatusStep[] {
   const written = Boolean(c) && c!.levels.length === 6 && c!.levels.every((l) => l.modules.length);
   return [
     { step: 'content_written', needed: true, done: written, note: written ? 'All six levels are written.' : 'Not all levels are written.' },
-    { step: 'checks_passed', needed: true, done: written && open.length === 0, note: open.length ? `Still missing: ${open.join(', ')}.` : written ? 'Depth, links, answers and code samples passed the automatic checks.' : 'Waits for the content.' },
+    { step: 'checks_passed', needed: true, done: written && open.length === 0, note: open.length ? `Still missing: ${open.join(', ')}.` : written ? (c!.edition === 'compact' ? 'Passed the checks for a compact first edition: shorter lessons, three questions per module, two projects. Code samples and numbers were run.' : 'Depth, links, answers and code samples passed the automatic checks.') : 'Waits for the content.' },
     {
       step: 'human_review', needed: needsHumanReview(fieldId), done: Boolean(c?.humanReview),
       note: c?.humanReview ? `Reviewed by ${c.humanReview.reviewer} on ${c.humanReview.date}.` : needsHumanReview(fieldId) ? 'A qualified person has not reviewed this content yet. Mistakes here could hurt somebody.' : 'Not required for this discipline.',

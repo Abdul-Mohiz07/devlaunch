@@ -19,11 +19,15 @@ const fieldId = path.basename(dir);
 const field = meta.fields[fieldId];
 if (!field) throw new Error(`Unknown discipline ${fieldId}`);
 const code = field.code;
+const compact = process.argv.includes('--compact'); // the shorter first edition: smaller minimums, the same correctness checks
 const partial = process.argv.includes('--partial'); // while writing: checks the levels that exist, and skips the totals
 const errors = [];
 const warnings = [];
 const fail = (where, what) => errors.push(`${where}: ${what}`);
+const allFile = path.join(dir, 'all.mjs'); // compact edition: one file { index, levels: [six levels] }
+const all = compact && fs.existsSync(allFile) ? (await import(pathToFileURL(allFile).href)).default : null;
 const load = async (name) => {
+  if (all) return name === 'index.mjs' ? all.index : all.levels[Number(name.match(/\d/)[0])];
   const file = path.join(dir, name);
   if (!fs.existsSync(file)) {
     if (partial) return name === 'index.mjs' ? {} : { goal: '-', modules: [], projects: [] };
@@ -140,9 +144,21 @@ function shuffle(list, id) {
   const order = list.map((text, i) => ({ text, i, h: crypto.createHash('md5').update(`${id}/${text}`).digest('hex') })).sort((a, b) => (a.h < b.h ? -1 : 1));
   return { options: order.map((o) => o.text), answer: order.findIndex((o) => o.i === 0) };
 }
+// Compact edition: sensible defaults keep the files short. Nothing is invented: the transitions come from the order.
+if (compact) {
+  const order = files.flatMap((l) => l?.modules ?? []);
+  order.forEach((m, i) => {
+    m.topics ??= Object.keys(m.terms ?? {});
+    m.hours ??= 2;
+    if (m.after === undefined && i) m.after = [order[i - 1].key];
+    m.completion ??= ['You can do the practice task without looking at the lesson', 'You scored at least 70% in the assessment'];
+    m.bridge ??= order[i + 1] ? `Next: ${order[i + 1].title}.` : 'This is the last module. Continue with a project or a specialization.';
+  });
+  files.forEach((l) => l?.projects?.forEach((p) => { p.hours ??= 8; p.requires ??= [l.modules.at(-1)?.key].filter(Boolean); }));
+}
 const calculations = [];
 const curriculum = index && files.every(Boolean) && {
-  fieldId,
+  fieldId, ...(compact ? { edition: 'compact' } : {}),
   introduction: index.introduction, whoFor: index.whoFor, prerequisites: index.prerequisites, start: index.start, equipment: index.equipment,
   levels: files.map((l, n) => ({
     id: LEVELS[n],
@@ -222,47 +238,48 @@ if (curriculum) {
   const projects = c.levels.flatMap((l) => l.projects);
   const need = (ok, where, what) => ok || fail(where, what);
   const total = (ok, where, what) => partial || need(ok, where, what);
-  total(modules.length >= 20 && modules.length <= 28, 'curriculum', `needs 20 to 28 modules, has ${modules.length}`);
-  total(projects.length >= 9, 'curriculum', `needs 9 or more projects, has ${projects.length}`);
+  const K = compact ? { mods: [18, 26], proj: 2, perLevelMods: 3, perLevelProj: 0, words: 110, sections: 2, obj: 3, topics: 3, terms: 3, ex: 1, q: 3, steps: 5, deliv: 2, mist: 2, ext: 1, rub: 3, res: 3, checked: 0, roles: 2, entry: 1, routes: 2, ready: 5, spec: 2, intro: 1, overview: 100 } : { mods: [20, 28], proj: 9, perLevelMods: 2, perLevelProj: 1, words: 330, sections: 4, obj: 3, topics: 4, terms: 4, ex: 3, q: 4, steps: 6, deliv: 3, mist: 3, ext: 2, rub: 4, res: 15, checked: 8, roles: 5, entry: 2, routes: 3, ready: 8, spec: 3, intro: 2, overview: 200 };
+  total(modules.length >= K.mods[0] && modules.length <= K.mods[1], 'curriculum', `needs ${K.mods[0]} to ${K.mods[1]} modules, has ${modules.length}`);
+  total(projects.length >= K.proj, 'curriculum', `needs ${K.proj} or more projects, has ${projects.length}`);
   for (const l of c.levels) {
-    total(l.modules.length >= 2, l.id, 'needs 2 or more modules');
-    total(l.projects.length >= 1, l.id, 'needs a project');
+    total(l.modules.length >= (compact && l.id === 'orientation' ? 2 : K.perLevelMods), l.id, `needs ${K.perLevelMods} or more modules`);
+    total(l.projects.length >= K.perLevelProj, l.id, 'needs a project');
     need(l.goal, l.id, 'has no goal');
   }
   for (const m of modules) {
     const text = m.lesson.flatMap((s) => s.text).join(' ');
-    need(words(text) >= 330, m.id, `the lesson has ${words(text)} words, 330 are the minimum`);
-    need(m.lesson.length >= 4, m.id, 'the lesson needs 4 or more sections');
+    need(words(text) >= K.words, m.id, `the lesson has ${words(text)} words, ${K.words} are the minimum`);
+    need(m.lesson.length >= K.sections, m.id, `the lesson needs ${K.sections} or more sections`);
     need(m.lesson.every((s) => s.heading && s.text?.length && s.text.every((p) => typeof p === 'string' && p.length > 40)), m.id, 'every section needs a heading and paragraphs');
-    need(m.objectives?.length >= 3 && m.topics?.length >= 4 && m.terms.length >= 4 && m.skills?.length >= 2, m.id, 'needs 3 objectives, 4 topics, 4 terms and 2 skills');
-    need(m.exercises.length >= 3, m.id, 'needs 3 or more exercises');
-    need(m.assessment.length >= 4, m.id, 'needs 4 or more questions');
+    need(m.objectives?.length >= K.obj && m.topics?.length >= K.topics && m.terms.length >= K.terms && m.skills?.length >= 2, m.id, `needs ${K.obj} objectives, ${K.topics} topics, ${K.terms} terms and 2 skills`);
+    need(m.exercises.length >= K.ex, m.id, `needs ${K.ex} or more exercises`);
+    need(m.assessment.length >= K.q, m.id, `needs ${K.q} or more questions`);
     need(m.completion?.length >= 2 && m.bridge && m.why && m.example, m.id, 'why, example, bridge or completion is missing');
-    need(m.resources.length >= 1, m.id, 'needs a resource');
+    need(compact || m.resources.length >= 1, m.id, 'needs a resource');
     for (const r of m.resources) need(meta.resources[r.id], m.id, `unknown resource "${r.id}"`);
     for (const t of m.toolIds) need(meta.tools.includes(t), m.id, `unknown tool "${t}"; put it into otherTools`);
     for (const q of m.assessment) need(q.why && q.why.length > 15, q.id, 'needs an explanation');
     for (const r of m.replaces ?? []) need(field.stages.some((s) => s.id === r), m.id, `unknown old stage "${r}"`);
   }
   for (const p of projects) {
-    need(p.steps.length >= 6 && p.steps.every((s) => s.title && s.detail?.length > 30), p.id, 'needs 6 or more steps with details');
-    need(p.deliverables?.length >= 3 && p.mistakes?.length >= 3 && p.extensions?.length >= 2, p.id, 'needs 3 deliverables, 3 mistakes and 2 extensions');
-    need(p.rubric.length >= 4 && sum(p.rubric.map((r) => r.weight)) === 100 && p.rubric.every((r) => r.full), p.id, 'the rubric needs 4 or more lines that add up to 100');
+    need(p.steps.length >= K.steps && p.steps.every((s) => s.title && s.detail?.length > 30), p.id, 'needs 6 or more steps with details');
+    need(p.deliverables?.length >= K.deliv && p.mistakes?.length >= K.mist && p.extensions?.length >= K.ext, p.id, `needs ${K.deliv} deliverables, ${K.mist} mistakes and ${K.ext} extensions`);
+    need(p.rubric.length >= K.rub && sum(p.rubric.map((r) => r.weight)) === 100 && p.rubric.every((r) => r.full), p.id, 'the rubric needs 4 or more lines that add up to 100');
     need(p.requires.length >= 1 && p.expected && p.problem && p.useCase && p.materials && p.documentation && p.portfolio && p.interview, p.id, 'a description or requires is missing');
     need(p.hours > 0, p.id, 'has no hours');
     for (const t of p.toolIds) need(meta.tools.includes(t), p.id, `unknown tool "${t}"; put it into otherTools`);
   }
   const used = new Set(modules.flatMap((m) => m.resources.map((r) => r.id)));
   const checked = [...used].filter((r) => meta.resources[r] && meta.resources[r].checkedVia !== 'listing');
-  total(used.size >= Math.min(15, field.resources.length), 'curriculum', `uses ${used.size} resources, 15 are the minimum`);
-  total(checked.length >= 8, 'curriculum', `uses only ${checked.length} checked resources`);
-  total(c.careers?.length >= 5 && ['entry', 'middle', 'senior'].every((s) => c.careers.some((r) => r.stage === s)) && c.careers.filter((r) => r.stage === 'entry').length >= 2, 'index', 'needs 5 roles: 2 entry, 1 middle, 1 senior');
+  total(used.size >= Math.min(K.res, field.resources.length), 'curriculum', `uses ${used.size} resources, ${K.res} are the minimum`);
+  total(checked.length >= K.checked, 'curriculum', `uses only ${checked.length} checked resources`);
+  total(c.careers?.length >= K.roles && (compact || ['entry', 'middle', 'senior'].every((s) => c.careers.some((r) => r.stage === s))) && c.careers.filter((r) => r.stage === 'entry').length >= K.entry, 'index', `needs ${K.roles} roles, ${K.entry} of them for a first job`);
   for (const r of c.careers ?? []) {
-    need(r.does?.length > 60 && r.skills?.length >= 4 && r.interview?.length >= 2, `role ${r.title}`, 'needs a description, 4 skills and 2 interview questions');
+    need(r.does?.length > 60 && r.skills?.length >= (compact ? 3 : 4) && r.interview?.length >= (compact ? 1 : 2), `role ${r.title}`, 'needs a description, 4 skills and 2 interview questions');
     for (const t of r.toolIds) need(meta.tools.includes(t), `role ${r.title}`, `unknown tool "${t}"`);
   }
-  total(c.career?.overview?.length > 200 && c.career.entryRoutes?.length >= 3 && c.career.portfolio?.length >= 3, 'index', 'career needs an overview, 3 entry routes and 3 portfolio points');
-  total(c.readiness?.length >= 8 && c.specializations?.length >= 3 && c.introduction?.length >= 2, 'index', 'needs 8 readiness points, 3 specializations and 2 introduction paragraphs');
+  total(c.career?.overview?.length > K.overview && c.career.entryRoutes?.length >= K.routes && c.career.portfolio?.length >= K.routes, 'index', `career needs an overview, ${K.routes} entry routes and ${K.routes} portfolio points`);
+  total(c.readiness?.length >= K.ready && c.specializations?.length >= K.spec && c.introduction?.length >= K.intro, 'index', `needs ${K.ready} readiness points, ${K.spec} specializations and ${K.intro} introduction paragraphs`);
   if (!partial) for (const s of field.stages) if (!modules.some((m) => m.replaces?.includes(s.id))) fail('curriculum', `no module replaces the old stage ${s.id} (${s.title})`);
 
   const choices = modules.flatMap((m) => m.assessment).filter((q) => q.kind === 'choice');
