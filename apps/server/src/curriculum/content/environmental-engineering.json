@@ -1,0 +1,2546 @@
+{
+ "fieldId": "environmental-engineering",
+ "edition": "compact",
+ "introduction": [
+  "Environmental engineering protects water, air, soil and health while people still get the services they need. It rests on mass balances, chemistry and statistics, and on a clear view of what is measured and what is only modelled.",
+  "You begin with mass balances, units and data work in Python. Then come river quality and the oxygen sag, storm water and groundwater, drinking water and wastewater treatment, and air pollution plumes. Later levels cover waste and noise, GIS, sampling and statistics, carbon accounting, life cycle assessment, process models, health risk, energy and sanitation, and public communication. Each lesson has a calculation that you can run and check."
+ ],
+ "whoFor": "Learners who want to work on water, air, waste and climate problems, students of civil, chemical or environmental science, and professionals who move into sustainability work.",
+ "prerequisites": "School chemistry, algebra and statistics. Python is taught from the start.",
+ "start": "Begin with \"Mass balances and units\". If you know the chemistry, take the placement check and start at water quality.",
+ "equipment": "A computer with 8 to 16 GB of memory is enough, and no graphics card is needed. QGIS and Python are free. Field work with water, soil and chemicals needs training, protective equipment and local permission.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can use mass balances, units and Python to describe environmental systems.",
+   "modules": [
+    {
+     "id": "env-0-mass-balances-units",
+     "title": "Mass balances and units",
+     "why": "Nearly every environmental calculation starts from the rule that mass is not created or lost, and from clear units.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Write a steady mass balance",
+      "Convert concentration units",
+      "Compute the mixing of two streams"
+     ],
+     "topics": [
+      "Mass balance",
+      "Concentration",
+      "ppm"
+     ],
+     "terms": [
+      {
+       "term": "Mass balance",
+       "meaning": "An accounting of what enters, leaves, is made and is stored in a system."
+      },
+      {
+       "term": "Concentration",
+       "meaning": "The mass of a substance per volume of water or air."
+      },
+      {
+       "term": "ppm",
+       "meaning": "Parts per million, in water about the same as mg per litre."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A steady mass balance says that inflow equals outflow plus the loss by reaction. When two streams mix, the final concentration is the flow-weighted average, which is the sum of flow times concentration divided by the total flow. In dilute water a concentration of 1 mg/L is 1 part per million by mass. Always write the units and check that both sides of an equation have the same units before you calculate."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample mixes a river and an effluent and converts units. Change the values in the mass balances and units sample and run it again to see how the result moves."
+       ],
+       "code": "Qr, Cr = 5.0, 0.5                 # river: m3/s and mg/L of ammonia\nQe, Ce = 0.4, 25.0                # effluent\nC = (Qr * Cr + Qe * Ce) / (Qr + Qe); print(\"mixed concentration:\", round(C, 3), \"mg/L\")\nprint(\"load of the effluent:\", Qe * Ce * 86400 / 1000, \"kg/day\")\npH = 6.5; print(\"hydrogen ion at pH\", pH, \":\", 10 ** -pH, \"mol/L\")",
+       "lang": "python",
+       "output": "mixed concentration: 2.315 mg/L\nload of the effluent: 864.0 kg/day\nhydrogen ion at pH 6.5 : 3.162277660168379e-07 mol/L"
+      }
+     ],
+     "example": "A discharge permit is calculated in kg per day instead of mg per litre, and the plant is shown to be 1000 times too clean.",
+     "resources": [
+      {
+       "id": "openstax-chemistry",
+       "use": "Review concentration and moles"
+      },
+      {
+       "id": "ocw-environment-transport",
+       "use": "See transport and balances"
+      },
+      {
+       "id": "openstax-algebra",
+       "use": "Review algebra"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-0-1-e1",
+       "task": "Compute the effluent limit that keeps the river below 1.0 mg/L after mixing for the same flows.",
+       "check": "You show the algebra."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Mass balance",
+      "Units"
+     ],
+     "assessment": [
+      {
+       "id": "env-0-1-q1",
+       "kind": "number",
+       "prompt": "A river of 5 m3/s at 0.5 mg/L mixes with 0.4 m3/s at 25 mg/L. What is the mix in mg/L (3 decimals)?",
+       "answer": 2.315,
+       "tolerance": 0.001,
+       "why": "Flow weighted average."
+      },
+      {
+       "id": "env-0-1-q2",
+       "kind": "number",
+       "prompt": "A load of 0.4 m3/s at 25 mg/L is how many kg per day?",
+       "answer": 864,
+       "tolerance": 0.1,
+       "why": "mg/L equals g per m3."
+      },
+      {
+       "id": "env-0-1-q3",
+       "kind": "choice",
+       "prompt": "In dilute water 1 mg/L equals about what?",
+       "options": [
+        "1 ppm",
+        "1 percent",
+        "1 ppb"
+       ],
+       "answer": 0,
+       "why": "It is one part in a million."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Python for environmental data.",
+     "replaces": [
+      "environmental-engineering-m1"
+     ]
+    },
+    {
+     "id": "env-0-python-environmental-data",
+     "title": "Python for environmental data",
+     "why": "Monitoring data is messy, and Python tools clean, summarise and plot it reproducibly.",
+     "hours": 3,
+     "prerequisites": [
+      "env-0-mass-balances-units"
+     ],
+     "objectives": [
+      "Load and clean a table",
+      "Handle missing values and outliers",
+      "Summarise by time and site"
+     ],
+     "topics": [
+      "DataFrame",
+      "Detection limit",
+      "Resample"
+     ],
+     "terms": [
+      {
+       "term": "DataFrame",
+       "meaning": "A table of data in Python."
+      },
+      {
+       "term": "Detection limit",
+       "meaning": "The smallest value that a method can report."
+      },
+      {
+       "term": "Resample",
+       "meaning": "Change the time step of a series, for example hourly to daily."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Read the table, parse dates and check the units and the range of every column. Values reported as below the detection limit must not be turned into zero without a note, since this biases the mean. Look for outliers, check them against the log of the sampling and keep a record of what you changed. Then group by site and time and plot, and keep the script so that someone else can repeat it."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample cleans a small series and resamples it. Change the values in the python for environmental data sample and run it again to see how the result moves."
+       ],
+       "code": "import pandas as pd, numpy as np\nrng = np.random.default_rng(3)\nidx = pd.date_range(\"2025-01-01\", periods=96, freq=\"h\")\ndf = pd.DataFrame({\"no2_ugm3\": 30 + 15 * np.sin(np.arange(96) / 24 * 2 * np.pi) + rng.normal(0, 4, 96)}, index=idx)\ndf.iloc[10:14] = np.nan; df.iloc[50] = 400                       # a gap and a sensor spike\nclean = df.where(df[\"no2_ugm3\"] < 200); print(\"missing:\", int(clean.isna().sum().iloc[0]), \"of\", len(df))\ndaily = clean.resample(\"D\").mean().round(1); print(daily)",
+       "lang": "python",
+       "output": "missing: 5 of 96\n            no2_ugm3\n2025-01-01      29.6\n2025-01-02      30.2\n2025-01-03      28.6\n2025-01-04      29.7"
+      }
+     ],
+     "example": "A report shows an air quality limit exceeded, because a sensor spike of 400 was averaged in without a check.",
+     "resources": [
+      {
+       "id": "mckinney-pandas",
+       "use": "Learn data handling"
+      },
+      {
+       "id": "openstax-python",
+       "use": "Practise Python"
+      },
+      {
+       "id": "openaq",
+       "use": "See open air quality data"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-0-2-e1",
+       "task": "Clean a series with a gap and a spike, record each change in a log and compare the daily means before and after.",
+       "check": "You explain each rule."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Data cleaning",
+      "Time series"
+     ],
+     "assessment": [
+      {
+       "id": "env-0-2-q1",
+       "kind": "number",
+       "prompt": "96 hourly values cover how many days?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Hours over 24. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "env-0-2-q2",
+       "kind": "choice",
+       "prompt": "Should values below the detection limit be set to zero silently?",
+       "options": [
+        "Yes always in most cases under normal conditions",
+        "No, note and handle them",
+        "Only on Monday"
+       ],
+       "answer": 1,
+       "why": "Zero hides a bias."
+      },
+      {
+       "id": "env-0-2-q3",
+       "kind": "choice",
+       "prompt": "What is resampling?",
+       "options": [
+        "Deleting data in most cases",
+        "Changing the time step",
+        "Changing the units"
+       ],
+       "answer": 1,
+       "why": "It averages to a new interval."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Chemistry for the environment.",
+     "replaces": [
+      "environmental-engineering-m3"
+     ]
+    },
+    {
+     "id": "env-0-environmental-chemistry",
+     "title": "Chemistry for the environment",
+     "why": "pH, alkalinity, dissolved gases and reactions control how pollutants behave.",
+     "hours": 3,
+     "prerequisites": [
+      "env-0-python-environmental-data"
+     ],
+     "objectives": [
+      "Compute pH and hydrogen ion concentration",
+      "Explain buffering and alkalinity",
+      "Use first-order decay"
+     ],
+     "topics": [
+      "pH",
+      "Alkalinity",
+      "Half-life"
+     ],
+     "terms": [
+      {
+       "term": "pH",
+       "meaning": "The negative logarithm of the hydrogen ion concentration."
+      },
+      {
+       "term": "Alkalinity",
+       "meaning": "The ability of water to resist a fall in pH."
+      },
+      {
+       "term": "Half-life",
+       "meaning": "The time for a first-order quantity to fall to half."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A change of one pH unit is a tenfold change in the hydrogen ion concentration. Alkalinity from carbonates buffers acid rain and treatment chemicals, so soft waters with low alkalinity are more sensitive. Many pollutants decay at a rate proportional to their amount, so the concentration is the start value times the exponential of minus the rate times the time, and the half-life is 0.693 over the rate."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes pH values and a decay. Change the values in the chemistry for the environment sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nfor pH in (4.5, 6.5, 8.5): print(\"pH\", pH, \"-> [H+] =\", f\"{10 ** -pH:.2e}\", \"mol/L\")\nprint(\"ratio between pH 4.5 and pH 6.5:\", 10 ** (6.5 - 4.5))\nk = 0.12; print(\"half-life:\", round(math.log(2) / k, 2), \"days | remaining after 10 days:\", round(100 * math.exp(-k * 10), 1), \"%\")",
+       "lang": "python",
+       "output": "pH 4.5 -> [H+] = 3.16e-05 mol/L\npH 6.5 -> [H+] = 3.16e-07 mol/L\npH 8.5 -> [H+] = 3.16e-09 mol/L\nratio between pH 4.5 and pH 6.5: 100.0\nhalf-life: 5.78 days | remaining after 10 days: 30.1 %"
+      }
+     ],
+     "example": "A lake with low alkalinity turns acid after a few seasons of acid rain, while a nearby limestone lake does not change.",
+     "resources": [
+      {
+       "id": "openstax-chemistry",
+       "use": "Study acids, bases and equilibria"
+      },
+      {
+       "id": "openstax-biology",
+       "use": "See ecosystems and cycles"
+      },
+      {
+       "id": "ocw-climate-action",
+       "use": "See climate and chemistry links"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-0-3-e1",
+       "task": "Compute how long a pollutant with a half-life of 5 days takes to fall below 5 percent of its start value.",
+       "check": "You show the formula."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "pH",
+      "First-order decay"
+     ],
+     "assessment": [
+      {
+       "id": "env-0-3-q1",
+       "kind": "number",
+       "prompt": "A fall of 2 pH units changes [H+] by what factor?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "Each unit is ten times."
+      },
+      {
+       "id": "env-0-3-q2",
+       "kind": "number",
+       "prompt": "A rate of 0.12 per day gives a half-life of how many days (2 decimals)?",
+       "answer": 5.78,
+       "tolerance": 0.01,
+       "why": "ln 2 over k. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "env-0-3-q3",
+       "kind": "choice",
+       "prompt": "What does alkalinity do?",
+       "options": [
+        "Resists a fall in pH",
+        "Removes metals only",
+        "Raises temperature in most cases"
+       ],
+       "answer": 0,
+       "why": "It buffers acids."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: River water quality and the oxygen sag."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can model rivers, runoff and groundwater.",
+   "modules": [
+    {
+     "id": "env-1-river-oxygen-sag",
+     "title": "River water quality and the oxygen sag",
+     "why": "Organic waste uses oxygen as it decays, and the river oxygen falls to a lowest point downstream.",
+     "hours": 3,
+     "prerequisites": [
+      "env-0-environmental-chemistry"
+     ],
+     "objectives": [
+      "Compute BOD exerted over time",
+      "Apply the Streeter-Phelps model",
+      "Find the critical time and the lowest oxygen"
+     ],
+     "topics": [
+      "BOD",
+      "Reaeration",
+      "Oxygen deficit"
+     ],
+     "terms": [
+      {
+       "term": "BOD",
+       "meaning": "Biochemical oxygen demand, the oxygen used by microbes to break down waste."
+      },
+      {
+       "term": "Reaeration",
+       "meaning": "The re-entry of oxygen from air into water."
+      },
+      {
+       "term": "Oxygen deficit",
+       "meaning": "The saturation value minus the actual dissolved oxygen."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The BOD exerted after a time t is the ultimate BOD times one minus the exponential of minus the decay rate times t. In a river the waste uses oxygen at rate kd while the air restores it at rate ka, and the deficit D grows and then falls. The critical time of the lowest oxygen follows from the two rates and the starting values. Rates change with temperature, so field values must be measured."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes BOD5 and the sag curve. Change the values in the river water quality and the oxygen sag sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nL0, k = 250.0, 0.23; print(\"BOD5 =\", round(L0 * (1 - math.exp(-k * 5)), 1), \"mg/L of an ultimate\", L0)\nkd, ka, Lr, D0, DOsat = 0.2, 0.4, 20.0, 1.0, 9.0\ntc = 1 / (ka - kd) * math.log(ka / kd * (1 - D0 * (ka - kd) / (kd * Lr)))\nD = lambda t: kd * Lr / (ka - kd) * (math.exp(-kd * t) - math.exp(-ka * t)) + D0 * math.exp(-ka * t)\nprint(\"critical time:\", round(tc, 2), \"days | max deficit:\", round(D(tc), 2), \"mg/L | lowest DO:\", round(DOsat - D(tc), 2), \"mg/L\")\nfor t in (0, 1, 2, 3, 5, 8): print(\"day\", t, \"DO\", round(DOsat - D(t), 2))",
+       "lang": "python",
+       "output": "BOD5 = 170.8 mg/L of an ultimate 250.0\ncritical time: 3.21 days | max deficit: 5.26 mg/L | lowest DO: 3.74 mg/L\nday 0 DO 8.0\nday 1 DO 5.36\nday 2 DO 4.13\nday 3 DO 3.75\nday 5 DO 4.21\nday 8 DO 5.74"
+      }
+     ],
+     "example": "A town adds a second discharge just above the lowest point of an oxygen sag, and fish die in the next dry summer.",
+     "resources": [
+      {
+       "id": "ocw-water-quality",
+       "use": "Study water quality control"
+      },
+      {
+       "id": "ocw-environment-transport",
+       "use": "See transport in rivers"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use solvers for variants"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-1-1-e1",
+       "task": "Halve the waste load and report the new lowest oxygen and its time.",
+       "check": "You compare with the standard that you state."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "BOD",
+      "Oxygen sag"
+     ],
+     "assessment": [
+      {
+       "id": "env-1-1-q1",
+       "kind": "number",
+       "prompt": "BOD5 of 250 mg/L ultimate and k 0.23 per day is about how many mg/L?",
+       "answer": 170.8,
+       "tolerance": 0.2,
+       "why": "One minus exponential."
+      },
+      {
+       "id": "env-1-1-q2",
+       "kind": "number",
+       "prompt": "A saturation of 9 and a deficit of 3.8 gives a DO of how many mg/L?",
+       "answer": 5.2,
+       "tolerance": 0.001,
+       "why": "Subtract. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "env-1-1-q3",
+       "kind": "choice",
+       "prompt": "Where does the oxygen reach its lowest point?",
+       "options": [
+        "At the source",
+        "Downstream of the discharge",
+        "At the discharge only in most cases"
+       ],
+       "answer": 1,
+       "why": "Decay and reaeration balance there."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Hydrology and storm water."
+    },
+    {
+     "id": "env-1-hydrology-stormwater",
+     "title": "Hydrology and storm water",
+     "why": "Rain becomes runoff, and a small catchment can be sized with a simple method before a model is used.",
+     "hours": 3,
+     "prerequisites": [
+      "env-1-river-oxygen-sag"
+     ],
+     "objectives": [
+      "Use the rational method",
+      "Explain time of concentration",
+      "Describe a detention basin"
+     ],
+     "topics": [
+      "Runoff coefficient",
+      "Catchment",
+      "Detention"
+     ],
+     "terms": [
+      {
+       "term": "Runoff coefficient",
+       "meaning": "The share of rain that becomes surface flow."
+      },
+      {
+       "term": "Catchment",
+       "meaning": "The area that drains to one point."
+      },
+      {
+       "term": "Detention",
+       "meaning": "Temporary storage that lowers a flood peak."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The rational method gives the peak flow as the runoff coefficient times the rain intensity times the area, with a unit factor. Paved areas have a coefficient near 0.9 and gardens near 0.2, so building a car park increases the peak a great deal. The intensity is taken for a storm as long as the time of concentration. A detention basin stores the extra water and releases it slowly. The method suits small areas only, and larger ones need models such as SWMM."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares a field and the same area paved. Change the values in the hydrology and storm water sample and run it again to see how the result moves."
+       ],
+       "code": "def Q_peak(C, i_mm_h, A_ha): return C * i_mm_h * A_ha / 360          # m3/s\nfor name, C in ((\"grass\", 0.2), (\"mixed\", 0.5), (\"paved\", 0.9)): print(f\"{name:6} C {C}  peak {Q_peak(C, 80, 10):.2f} m3/s\")\nextra = Q_peak(0.9, 80, 10) - Q_peak(0.2, 80, 10); print(\"extra peak from paving:\", round(extra, 2), \"m3/s\")\nvol = extra * 30 * 60 / 2; print(\"rough storage to hold the extra for a 30 minute storm:\", round(vol), \"m3\")",
+       "lang": "python",
+       "output": "grass  C 0.2  peak 0.44 m3/s\nmixed  C 0.5  peak 1.11 m3/s\npaved  C 0.9  peak 2.00 m3/s\nextra peak from paving: 1.56 m3/s\nrough storage to hold the extra for a 30 minute storm: 1400 m3"
+      }
+     ],
+     "example": "A new shopping centre floods the street below it, because the design used the coefficient of the field that had been there before.",
+     "resources": [
+      {
+       "id": "swmm",
+       "use": "Model storm water networks"
+      },
+      {
+       "id": "epa-basins",
+       "use": "See catchment tools"
+      },
+      {
+       "id": "ocw-water-systems",
+       "use": "See water resource systems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-1-2-e1",
+       "task": "Compute the peak flow of a 4 hectare car park at 100 mm/h and the storage needed to hold the excess over 0.2 for 20 minutes.",
+       "check": "You state the assumptions."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "qgis"
+     ],
+     "skills": [
+      "Rational method",
+      "Detention"
+     ],
+     "assessment": [
+      {
+       "id": "env-1-2-q1",
+       "kind": "number",
+       "prompt": "A coefficient of 0.7, rain of 80 mm/h and 10 ha give how many m3/s (3 decimals)?",
+       "answer": 1.556,
+       "tolerance": 0.001,
+       "why": "Use the rational formula."
+      },
+      {
+       "id": "env-1-2-q2",
+       "kind": "choice",
+       "prompt": "What lowers a flood peak?",
+       "options": [
+        "More paving",
+        "Faster gutters only",
+        "A detention basin"
+       ],
+       "answer": 2,
+       "why": "It stores and slowly releases water."
+      },
+      {
+       "id": "env-1-2-q3",
+       "kind": "choice",
+       "prompt": "Paving raises the coefficient or lowers it?",
+       "options": [
+        "Raises it",
+        "No effect",
+        "Lowers it"
+       ],
+       "answer": 0,
+       "why": "Less water soaks in."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Groundwater and Darcy law."
+    },
+    {
+     "id": "env-1-groundwater-darcy",
+     "title": "Groundwater and Darcy law",
+     "why": "Groundwater moves slowly through soil, and a simple law links flow, slope and the soil.",
+     "hours": 3,
+     "prerequisites": [
+      "env-1-hydrology-stormwater"
+     ],
+     "objectives": [
+      "Apply Darcy law",
+      "Estimate travel time",
+      "Describe a well and a contamination plume"
+     ],
+     "topics": [
+      "Hydraulic conductivity",
+      "Hydraulic gradient",
+      "Aquifer"
+     ],
+     "terms": [
+      {
+       "term": "Hydraulic conductivity",
+       "meaning": "A measure of how easily water moves through soil."
+      },
+      {
+       "term": "Hydraulic gradient",
+       "meaning": "The slope of the water table."
+      },
+      {
+       "term": "Aquifer",
+       "meaning": "A rock or soil layer that holds and carries useful water."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Darcy law says that the flow is the conductivity times the gradient times the cross-section area. The real velocity of water in the pores is higher than the Darcy velocity, because only part of the area is open, so divide by the porosity. For gravel the conductivity is large, and for clay it is a million times smaller, so a spill in clay stays near the source for years. Numerical models such as MODFLOW handle real shapes."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes flow and the travel time of a contaminant. Change the values in the groundwater and darcy law sample and run it again to see how the result moves."
+       ],
+       "code": "K, i, A, n = 1e-4, 0.01, 50.0, 0.3\nprint(\"Darcy flow:\", K * i * A, \"m3/s | Darcy velocity:\", K * i, \"m/s | pore velocity:\", K * i / n, \"m/s\")\nL = 500.0; t = L / (K * i / n); print(\"travel time over 500 m:\", round(t / 86400 / 365, 2), \"years (no sorption or decay)\")\nfor name, K2 in ((\"gravel\", 1e-2), (\"sand\", 1e-4), (\"clay\", 1e-9)): print(name, \"K =\", K2, \"m/s -> flow per m2:\", K2 * i)",
+       "lang": "python",
+       "output": "Darcy flow: 5.000000000000001e-05 m3/s | Darcy velocity: 1.0000000000000002e-06 m/s | pore velocity: 3.333333333333334e-06 m/s\ntravel time over 500 m: 4.76 years (no sorption or decay)\ngravel K = 0.01 m/s -> flow per m2: 0.0001\nsand K = 0.0001 m/s -> flow per m2: 1.0000000000000002e-06\nclay K = 1e-09 m/s -> flow per m2: 1.0000000000000001e-11"
+      }
+     ],
+     "example": "A landfill leak is expected to take decades to reach a well, but it arrives in two years through a gravel lens.",
+     "resources": [
+      {
+       "id": "ocw-groundwater",
+       "use": "Study groundwater hydrology"
+      },
+      {
+       "id": "modflow",
+       "use": "Model groundwater flow"
+      },
+      {
+       "id": "ocw-unified-fluids",
+       "use": "Review fluid flow in porous media"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-1-3-e1",
+       "task": "Estimate the time for a pollutant to reach a well 300 m away in sand with a gradient of 0.005 and a porosity of 0.35.",
+       "check": "You state what you leave out."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Darcy law",
+      "Travel time"
+     ],
+     "assessment": [
+      {
+       "id": "env-1-3-q1",
+       "kind": "number",
+       "prompt": "K 1e-4 m/s, gradient 0.01 and area 50 m2 give how many m3/s?",
+       "answer": 0.00005,
+       "tolerance": 1e-9,
+       "why": "Darcy law. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "env-1-3-q2",
+       "kind": "choice",
+       "prompt": "Pore velocity is the Darcy velocity divided by what?",
+       "options": [
+        "The gradient",
+        "The area",
+        "The porosity"
+       ],
+       "answer": 2,
+       "why": "Water uses only the open pores."
+      },
+      {
+       "id": "env-1-3-q3",
+       "kind": "choice",
+       "prompt": "Which soil moves water fastest?",
+       "options": [
+        "Silt",
+        "Gravel",
+        "Clay in most cases"
+       ],
+       "answer": 1,
+       "why": "Large pores give high conductivity."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Drinking water treatment."
+    }
+   ],
+   "projects": [
+    {
+     "id": "env-p1-river-quality-study",
+     "title": "A river quality and runoff study",
+     "hours": 12,
+     "problem": "Build a Python study of a small river reach: mix an effluent with the river, compute the oxygen sag with the Streeter-Phelps model, test two treatment scenarios, estimate the runoff change from a new development and compare the results with a stated water quality target, with tests for the formulas.",
+     "useCase": "It joins balances, decay, oxygen and runoff in one checked model.",
+     "skills": [
+      "Mass balance",
+      "Modelling",
+      "Testing"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "env-1-groundwater-darcy"
+     ],
+     "steps": [
+      {
+       "title": "Define the reach and data",
+       "detail": "Flows, concentrations, rates and the source of every value."
+      },
+      {
+       "title": "Code the mixing balance",
+       "detail": "Concentration after mixing with tests for edge cases."
+      },
+      {
+       "title": "Code the oxygen sag",
+       "detail": "Critical time and lowest oxygen with a comparison to hand values."
+      },
+      {
+       "title": "Add the scenarios",
+       "detail": "Two treatment levels and a dry-year flow."
+      },
+      {
+       "title": "Add the runoff change",
+       "detail": "Rational method before and after the development."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Results against the target, uncertainty and what to measure next."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The scenario table",
+      "The report"
+     ],
+     "expected": "The model reproduces hand checks, the scenarios are compared with a target and the uncertainty of the rates is discussed.",
+     "rubric": [
+      {
+       "criterion": "Balances are right",
+       "weight": 25,
+       "full": "Hand checks."
+      },
+      {
+       "criterion": "Oxygen model works",
+       "weight": 25,
+       "full": "Tested."
+      },
+      {
+       "criterion": "Scenarios are fair",
+       "weight": 25,
+       "full": "Same basis."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Uncertainty."
+      }
+     ],
+     "mistakes": [
+      "Mixing units",
+      "Using one rate without a note"
+     ],
+     "extensions": [
+      "Add a temperature correction"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain which rate is most uncertain."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can design the main treatment processes and estimate air pollution.",
+   "modules": [
+    {
+     "id": "env-2-drinking-water-treatment",
+     "title": "Drinking water treatment",
+     "why": "Treatment removes particles and germs in steps, and each step has a simple design calculation.",
+     "hours": 3,
+     "prerequisites": [
+      "env-1-groundwater-darcy"
+     ],
+     "objectives": [
+      "Compute the settling velocity of a particle",
+      "Use surface overflow rate",
+      "Explain disinfection contact time"
+     ],
+     "topics": [
+      "Coagulation",
+      "Surface overflow rate",
+      "CT"
+     ],
+     "terms": [
+      {
+       "term": "Coagulation",
+       "meaning": "Adding a chemical so that tiny particles stick together."
+      },
+      {
+       "term": "Surface overflow rate",
+       "meaning": "The flow divided by the surface area of a settling tank."
+      },
+      {
+       "term": "CT",
+       "meaning": "The disinfectant concentration times the contact time."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Coagulation and flocculation make particles large enough to settle. The settling speed of a small sphere follows Stokes law and depends on the square of its diameter. A settling tank removes all particles whose speed is above the flow divided by the tank surface area. Filtration removes the rest, and chlorine or another disinfectant is added for a contact time so that the product of concentration and time meets the rule of the regulator. Limits and required values differ by country."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a settling speed and a tank area. Change the values in the drinking water treatment sample and run it again to see how the result moves."
+       ],
+       "code": "g, rho_s, rho_w, mu = 9.81, 2650.0, 998.0, 1.0e-3\nfor d_um in (10, 50, 100): d = d_um * 1e-6; v = g * (rho_s - rho_w) * d ** 2 / (18 * mu); print(f\"{d_um:3} um settles at {v * 1000:.3f} mm/s\")\nQ = 0.1; v_design = 0.0005; print(\"tank surface needed for Q 0.1 m3/s and a design speed of 0.5 mm/s:\", Q / v_design, \"m2\")\nC, T = 1.0, 30; print(\"CT value:\", C * T, \"mg min/L\")",
+       "lang": "python",
+       "output": " 10 um settles at 0.090 mm/s\n 50 um settles at 2.251 mm/s\n100 um settles at 9.003 mm/s\ntank surface needed for Q 0.1 m3/s and a design speed of 0.5 mm/s: 200.0 m2\nCT value: 30.0 mg min/L"
+      }
+     ],
+     "example": "A plant meets the settling design on paper and fails in storms, because the flow is twice the design flow and the tank is too small.",
+     "resources": [
+      {
+       "id": "ocw-water-systems",
+       "use": "See water systems design"
+      },
+      {
+       "id": "ocw-separation",
+       "use": "See separation processes"
+      },
+      {
+       "id": "watertap",
+       "use": "See process models for water treatment"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-2-1-e1",
+       "task": "Compute the area of a settling tank for 0.2 m3/s at a surface overflow rate of 20 m/day.",
+       "check": "You check the units."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Settling",
+      "Disinfection"
+     ],
+     "assessment": [
+      {
+       "id": "env-2-1-q1",
+       "kind": "number",
+       "prompt": "A 50 micrometre particle settles at about how many mm/s (3 decimals)?",
+       "answer": 2.251,
+       "tolerance": 0.001,
+       "why": "Stokes law. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "env-2-1-q2",
+       "kind": "number",
+       "prompt": "Tank area for 0.1 m3/s at 0.5 mm/s is how many m2?",
+       "answer": 200,
+       "tolerance": 0.01,
+       "why": "Flow over speed."
+      },
+      {
+       "id": "env-2-1-q3",
+       "kind": "number",
+       "prompt": "A chlorine of 1 mg/L for 30 minutes gives a CT of how much?",
+       "answer": 30,
+       "tolerance": 0,
+       "why": "Concentration times time."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Wastewater treatment and activated sludge."
+    },
+    {
+     "id": "env-2-wastewater-activated-sludge",
+     "title": "Wastewater treatment and activated sludge",
+     "why": "Microbes in a tank remove organic matter, and loading and sludge age are the key design numbers.",
+     "hours": 3,
+     "prerequisites": [
+      "env-2-drinking-water-treatment"
+     ],
+     "objectives": [
+      "Compute the food to microorganism ratio",
+      "Compute the sludge age",
+      "Describe primary, secondary and tertiary treatment"
+     ],
+     "topics": [
+      "MLSS",
+      "F/M",
+      "SRT"
+     ],
+     "terms": [
+      {
+       "term": "MLSS",
+       "meaning": "Mixed liquor suspended solids, the concentration of microbes in the tank."
+      },
+      {
+       "term": "F/M",
+       "meaning": "The food to microorganism ratio per day."
+      },
+      {
+       "term": "SRT",
+       "meaning": "The solids retention time, the average age of the sludge."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Primary treatment removes settleable solids, secondary treatment uses microbes to remove dissolved organic matter and tertiary steps remove nutrients or germs. In the activated sludge tank, the food to microorganism ratio is the flow times the incoming BOD divided by the tank volume times the microbe concentration. The sludge age is the mass of solids in the tank divided by the mass wasted each day. Operators control it by wasting sludge. Typical ranges differ with the process."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the loading and the sludge age. Change the values in the wastewater treatment and activated sludge sample and run it again to see how the result moves."
+       ],
+       "code": "Q, S0, V, X = 10000.0, 200.0, 2500.0, 3000.0                   # m3/d, mg/L, m3, mg/L\nprint(\"F/M:\", round(Q * S0 / (V * X), 3), \"per day | tank retention time:\", round(V / Q * 24, 1), \"h\")\nQw, Xr = 100.0, 8000.0; print(\"SRT:\", round(V * X / (Qw * Xr), 2), \"days\")\neff = 20.0; print(\"BOD removal:\", round((S0 - eff) / S0 * 100, 1), \"% for an effluent of\", eff, \"mg/L\")",
+       "lang": "python",
+       "output": "F/M: 0.267 per day | tank retention time: 6.0 h\nSRT: 9.38 days\nBOD removal: 90.0 % for an effluent of 20.0 mg/L"
+      }
+     ],
+     "example": "A plant is overloaded after a food factory opens, the microbes cannot keep up and the effluent fails its limit.",
+     "resources": [
+      {
+       "id": "ocw-reaction-engineering",
+       "use": "Study biological reactors"
+      },
+      {
+       "id": "openstax-microbiology",
+       "use": "See the microbes of treatment"
+      },
+      {
+       "id": "learncheme",
+       "use": "See process videos"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-2-2-e1",
+       "task": "Choose a wasting flow that gives a sludge age of 12 days and report the effect on the tank solids.",
+       "check": "You show the calculation."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Activated sludge",
+      "Process loading"
+     ],
+     "assessment": [
+      {
+       "id": "env-2-2-q1",
+       "kind": "number",
+       "prompt": "F/M for Q 10,000, S0 200, V 2,500 and X 3,000 is how much per day (3 decimals)?",
+       "answer": 0.267,
+       "tolerance": 0.001,
+       "why": "Food over microbes."
+      },
+      {
+       "id": "env-2-2-q2",
+       "kind": "number",
+       "prompt": "A tank of 2,500 m3 and a flow of 10,000 m3/day is how many hours of retention?",
+       "answer": 6,
+       "tolerance": 0,
+       "why": "Volume over flow."
+      },
+      {
+       "id": "env-2-2-q3",
+       "kind": "choice",
+       "prompt": "What does an operator change to set sludge age?",
+       "options": [
+        "The sensor type",
+        "The wasting rate",
+        "The pipe colour in most cases"
+       ],
+       "answer": 1,
+       "why": "More wasting means a younger sludge."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Air pollution and the Gaussian plume."
+    },
+    {
+     "id": "env-2-air-pollution-plume",
+     "title": "Air pollution and the Gaussian plume",
+     "why": "A Gaussian plume model gives a first estimate of the ground concentration downwind of a stack.",
+     "hours": 3,
+     "prerequisites": [
+      "env-2-wastewater-activated-sludge"
+     ],
+     "objectives": [
+      "Describe the Gaussian plume equation",
+      "Compute the centreline ground concentration",
+      "Name the limits of the model"
+     ],
+     "topics": [
+      "Plume",
+      "Dispersion coefficient",
+      "Stability class"
+     ],
+     "terms": [
+      {
+       "term": "Plume",
+       "meaning": "The spreading stream of pollutants from a source."
+      },
+      {
+       "term": "Dispersion coefficient",
+       "meaning": "A number that describes how wide the plume has spread."
+      },
+      {
+       "term": "Stability class",
+       "meaning": "A description of how much the air mixes vertically."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The plume has a Gaussian shape in the sideways and vertical directions. The ground level concentration on the centreline is the emission rate divided by pi times the wind speed and the two spread values, times an exponential that falls with the stack height. Taller stacks lower the nearby concentration. The model suits flat ground and steady winds, and it is a screening tool that regulators sometimes replace by more detailed models. The spread values used here are illustrative."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes concentrations at distances downwind. Change the values in the air pollution and the gaussian plume sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ndef plume(x, Q=10.0, u=4.0, H=50.0):          # g/s, m/s, m   (neutral rural spread values, illustrative)\n    sy = 0.08 * x * (1 + 0.0001 * x) ** -0.5; sz = 0.06 * x * (1 + 0.0015 * x) ** -0.5\n    return Q / (math.pi * u * sy * sz) * math.exp(-H ** 2 / (2 * sz ** 2)) * 1e6        # micrograms per m3\nfor x in (200, 500, 1000, 3000, 8000): print(f\"{x:5} m  {plume(x):7.1f} ug/m3\")\nprint(\"with a 100 m stack at 1000 m:\", round(plume(1000, H=100), 2), \"ug/m3\")",
+       "lang": "python",
+       "output": "  200 m      0.1 ug/m3\n  500 m     79.1 ug/m3\n 1000 m    115.4 ug/m3\n 3000 m     39.8 ug/m3\n 8000 m     11.7 ug/m3\nwith a 100 m stack at 1000 m: 8.54 ug/m3"
+      }
+     ],
+     "example": "A new boiler meets the limit in a calm model run, and a nearby school sees high values on days with a low and steady wind.",
+     "resources": [
+      {
+       "id": "openaq",
+       "use": "See open measured air quality data"
+      },
+      {
+       "id": "ocw-environment-transport",
+       "use": "Study dispersion"
+      },
+      {
+       "id": "openfoam",
+       "use": "See detailed flow modelling"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-2-3-e1",
+       "task": "Find the distance of the highest concentration for two stack heights using the code.",
+       "check": "You explain the change."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Plume model",
+      "Air quality"
+     ],
+     "assessment": [
+      {
+       "id": "env-2-3-q1",
+       "kind": "choice",
+       "prompt": "If emission doubles the concentration at the same point does what?",
+       "options": [
+        "Doubles",
+        "Halves in most cases",
+        "Stays"
+       ],
+       "answer": 0,
+       "why": "It is proportional to Q."
+      },
+      {
+       "id": "env-2-3-q2",
+       "kind": "choice",
+       "prompt": "If wind speed doubles the concentration does what?",
+       "options": [
+        "Halves",
+        "Stays",
+        "Doubles"
+       ],
+       "answer": 0,
+       "why": "It is inversely proportional to u."
+      },
+      {
+       "id": "env-2-3-q3",
+       "kind": "choice",
+       "prompt": "A tall stack lowers which concentration?",
+       "options": [
+        "The emission rate in most cases under normal conditions",
+        "The nearby ground concentration",
+        "The wind speed"
+       ],
+       "answer": 1,
+       "why": "The plume spreads before it reaches the ground."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Solid waste, hazardous waste and noise."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can handle waste, maps, sampling and statistics.",
+   "modules": [
+    {
+     "id": "env-3-waste-noise",
+     "title": "Solid waste, hazardous waste and noise",
+     "why": "Waste is handled by a hierarchy that starts with prevention, and noise levels add on a logarithmic scale.",
+     "hours": 3,
+     "prerequisites": [
+      "env-2-air-pollution-plume"
+     ],
+     "objectives": [
+      "Describe the waste hierarchy",
+      "Compute a waste mass flow and a recycling rate",
+      "Add noise levels in decibels"
+     ],
+     "topics": [
+      "Waste hierarchy",
+      "Leachate",
+      "Decibel"
+     ],
+     "terms": [
+      {
+       "term": "Waste hierarchy",
+       "meaning": "The order of preference: prevent, reuse, recycle, recover, dispose."
+      },
+      {
+       "term": "Leachate",
+       "meaning": "Liquid that drains from waste and carries pollutants."
+      },
+      {
+       "term": "Decibel",
+       "meaning": "A logarithmic unit for sound level."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The best waste is the waste that is never made, then come reuse, recycling, energy recovery and last disposal. A landfill needs a liner, a leachate collection system and gas control. Hazardous waste needs tracking from the place where it is made to the place where it is treated. Decibels add on a logarithmic scale, so two equal sources are only 3 decibels louder than one. Local laws set what counts as hazardous."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a recycling rate and adds noise levels. Change the values in the solid waste, hazardous waste and noise sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ngen = {\"organic\": 420, \"paper\": 130, \"plastic\": 90, \"glass\": 40, \"metal\": 30, \"other\": 90}     # tonnes per month (illustrative)\nrec = {\"paper\": 70, \"plastic\": 25, \"glass\": 28, \"metal\": 22}\nprint(\"total:\", sum(gen.values()), \"t | recycling rate:\", round(sum(rec.values()) / sum(gen.values()) * 100, 1), \"%\")\nadd = lambda *L: 10 * math.log10(sum(10 ** (l / 10) for l in L))\nprint(\"70 dB + 70 dB =\", round(add(70, 70), 1), \"dB | 70 + 80 =\", round(add(70, 80), 1), \"dB\")",
+       "lang": "python",
+       "output": "total: 800 t | recycling rate: 18.1 %\n70 dB + 70 dB = 73.0 dB | 70 + 80 = 80.4 dB"
+      }
+     ],
+     "example": "A landfill leaks into a stream years after closing, because the leachate system was never maintained.",
+     "resources": [
+      {
+       "id": "ocw-sustainable-energy",
+       "use": "See recovery of energy from waste"
+      },
+      {
+       "id": "ocw-climate-action",
+       "use": "See waste and climate links"
+      },
+      {
+       "id": "nptel-courses",
+       "use": "Find courses on waste management"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-3-1-e1",
+       "task": "Compute the effect of a food waste collection that diverts half of the organic waste.",
+       "check": "You give the new rate."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Waste hierarchy",
+      "Noise"
+     ],
+     "assessment": [
+      {
+       "id": "env-3-1-q1",
+       "kind": "number",
+       "prompt": "Two sources of 70 dB each give about how many dB (1 decimal)?",
+       "answer": 73,
+       "tolerance": 0.1,
+       "why": "Add intensities, not decibels."
+      },
+      {
+       "id": "env-3-1-q2",
+       "kind": "number",
+       "prompt": "A recycled mass of 145 t from 800 t is how many percent?",
+       "answer": 18.1,
+       "tolerance": 0.1,
+       "why": "Share of the total."
+      },
+      {
+       "id": "env-3-1-q3",
+       "kind": "choice",
+       "prompt": "Which is the most preferred in the hierarchy?",
+       "options": [
+        "Recovery",
+        "Disposal in most cases",
+        "Prevention"
+       ],
+       "answer": 2,
+       "why": "The best waste is never made."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: GIS and spatial analysis with QGIS."
+    },
+    {
+     "id": "env-3-gis-qgis",
+     "title": "GIS and spatial analysis with QGIS",
+     "why": "Maps show where problems are, and a few spatial calculations answer most questions about distance and area.",
+     "hours": 3,
+     "prerequisites": [
+      "env-3-waste-noise"
+     ],
+     "objectives": [
+      "Describe layers, projections and attributes",
+      "Compute distance and area from coordinates",
+      "Plan a simple QGIS workflow"
+     ],
+     "topics": [
+      "Layer",
+      "CRS",
+      "Buffer"
+     ],
+     "terms": [
+      {
+       "term": "Layer",
+       "meaning": "A set of map features of one kind, such as rivers or wells."
+      },
+      {
+       "term": "CRS",
+       "meaning": "Coordinate reference system, the system that gives coordinates meaning."
+      },
+      {
+       "term": "Buffer",
+       "meaning": "A zone drawn at a set distance around a feature."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A GIS stores features with attributes in layers, and each layer needs a known coordinate system. Distances and areas are only right in a projection suited to the area, since latitude and longitude are angles. A typical analysis loads the wells and the river layers, sets a common projection, makes a buffer around the river and counts the wells inside it. The code below shows the same ideas in Python, and QGIS steps are described and not run here."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a great-circle distance, a polygon area and a buffer test. Change the values in the gis and spatial analysis with qgis sample and run it again to see how the result moves."
+       ],
+       "code": "import math\ndef haversine(lat1, lon1, lat2, lon2):\n    R = 6371.0; p1, p2 = math.radians(lat1), math.radians(lat2); dphi = p2 - p1; dl = math.radians(lon2 - lon1)\n    a = math.sin(dphi / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2; return 2 * R * math.asin(math.sqrt(a))\nprint(\"distance:\", round(haversine(33.68, 73.05, 31.52, 74.36), 1), \"km\")\npoly = [(0, 0), (400, 0), (400, 250), (0, 250)]; area = abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]))) / 2\nprint(\"field area:\", area, \"m2 =\", area / 1e4, \"ha\")\nriver_x = 300; wells = [(120, 40), (260, 100), (390, 200)]; print(\"wells within 60 m of the river:\", [w for w in wells if abs(w[0] - river_x) <= 60])",
+       "lang": "python",
+       "output": "distance: 269.7 km\nfield area: 100000.0 m2 = 10.0 ha\nwells within 60 m of the river: [(260, 100)]"
+      }
+     ],
+     "example": "A map of wells near a pollution source is wrong by 30 metres, because the layers used different coordinate systems.",
+     "resources": [
+      {
+       "id": "qgis-docs",
+       "use": "Follow the QGIS manual"
+      },
+      {
+       "id": "epa-basins",
+       "use": "See an environmental GIS toolkit"
+      },
+      {
+       "id": "ocw-water-systems",
+       "use": "See spatial water analysis"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-3-2-e1",
+       "task": "List the QGIS steps to find the households within 200 m of a drain from two layers, with the projection choice.",
+       "check": "You name each tool."
+      }
+     ],
+     "toolIds": [
+      "qgis",
+      "python"
+     ],
+     "skills": [
+      "GIS",
+      "Spatial calculation"
+     ],
+     "assessment": [
+      {
+       "id": "env-3-2-q1",
+       "kind": "number",
+       "prompt": "A field of 400 m by 250 m is how many hectares?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Square metres over 10,000."
+      },
+      {
+       "id": "env-3-2-q2",
+       "kind": "choice",
+       "prompt": "Why project the layers before measuring distance?",
+       "options": [
+        "Files are large",
+        "Colours differ in most cases",
+        "Angles are not metres"
+       ],
+       "answer": 2,
+       "why": "A suitable projection gives true distances."
+      },
+      {
+       "id": "env-3-2-q3",
+       "kind": "choice",
+       "prompt": "What is a buffer?",
+       "options": [
+        "A colour scale",
+        "A saved file in most cases under normal conditions",
+        "A zone at a set distance around a feature"
+       ],
+       "answer": 2,
+       "why": "It selects what is near."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sampling, statistics and monitoring.",
+     "replaces": [
+      "environmental-engineering-m2"
+     ]
+    },
+    {
+     "id": "env-3-sampling-statistics",
+     "title": "Sampling, statistics and monitoring",
+     "why": "Good monitoring depends on a sampling plan and statistics that respect small and skewed data.",
+     "hours": 3,
+     "prerequisites": [
+      "env-3-gis-qgis"
+     ],
+     "objectives": [
+      "Design a sampling plan",
+      "Compare two groups with a test",
+      "Report uncertainty"
+     ],
+     "topics": [
+      "Replicate",
+      "Confidence interval",
+      "Blank"
+     ],
+     "terms": [
+      {
+       "term": "Replicate",
+       "meaning": "A repeated sample under the same conditions."
+      },
+      {
+       "term": "Confidence interval",
+       "meaning": "A range that likely holds the true value."
+      },
+      {
+       "term": "Blank",
+       "meaning": "A clean sample used to check for contamination."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A sampling plan says where, when, how many and how, and includes blanks and replicates to find contamination and variation. Environmental data is often skewed and has few values, so use medians and nonparametric tests when needed. Report a confidence interval and not only the mean. A result near a limit needs an uncertainty statement before anyone says the limit is exceeded."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares upstream and downstream data with a test. Change the values in the sampling, statistics and monitoring sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nfrom scipy import stats\nrng = np.random.default_rng(5)\nup = rng.lognormal(1.0, 0.4, 12); down = rng.lognormal(1.35, 0.4, 12)\nt = stats.ttest_ind(np.log(up), np.log(down), equal_var=False); mw = stats.mannwhitneyu(up, down)\nprint(\"medians:\", round(float(np.median(up)), 2), round(float(np.median(down)), 2), \"| t-test p:\", round(float(t.pvalue), 4), \"| Mann-Whitney p:\", round(float(mw.pvalue), 4))\nci = stats.t.interval(0.95, 11, loc=np.mean(down), scale=stats.sem(down)); print(\"95% interval of the downstream mean:\", [round(float(v), 2) for v in ci])",
+       "lang": "python",
+       "output": "medians: 2.65 3.11 | t-test p: 0.1251 | Mann-Whitney p: 0.1749\n95% interval of the downstream mean: [2.67, 4.48]"
+      }
+     ],
+     "example": "A site is declared above the limit on one sample, and the repeat samples show the first value was contamination of the bottle.",
+     "resources": [
+      {
+       "id": "openstax-statistics",
+       "use": "Review tests and intervals"
+      },
+      {
+       "id": "openintro-stats",
+       "use": "Study statistics with data"
+      },
+      {
+       "id": "scipy-docs",
+       "use": "Use statistical functions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-3-3-e1",
+       "task": "Plan a monthly sampling programme for a stream with three sites, replicates, blanks and a statistical test, and give the number of samples per year.",
+       "check": "You count them."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Sampling",
+      "Statistics"
+     ],
+     "assessment": [
+      {
+       "id": "env-3-3-q1",
+       "kind": "number",
+       "prompt": "Three sites, 12 months and 2 replicates give how many samples?",
+       "answer": 72,
+       "tolerance": 0,
+       "why": "Multiply. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "env-3-3-q2",
+       "kind": "choice",
+       "prompt": "What does a blank detect?",
+       "options": [
+        "Temperature",
+        "Contamination",
+        "Flow in most cases"
+       ],
+       "answer": 1,
+       "why": "It is a clean sample."
+      },
+      {
+       "id": "env-3-3-q3",
+       "kind": "choice",
+       "prompt": "Why report a confidence interval?",
+       "options": [
+        "It hides the mean",
+        "It shows the uncertainty",
+        "It makes the report longer"
+       ],
+       "answer": 1,
+       "why": "The mean alone looks more certain."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Climate and the carbon footprint."
+    }
+   ],
+   "projects": [
+    {
+     "id": "env-p3-monitoring-analysis",
+     "title": "A monitoring data analysis with maps and statistics",
+     "hours": 12,
+     "problem": "Take an open or simulated monitoring data set for a river or for air quality. Clean it, record every change, summarise by site and season, test the difference between two sites, map the sites with distances and areas and write a short report that states the uncertainty and the limits of the data.",
+     "useCase": "It practises the full route from raw data to a defensible statement.",
+     "skills": [
+      "Data cleaning",
+      "Statistics",
+      "GIS"
+     ],
+     "toolIds": [
+      "python",
+      "qgis",
+      "git"
+     ],
+     "materials": "Python, QGIS and Git.",
+     "requires": [
+      "env-3-sampling-statistics"
+     ],
+     "steps": [
+      {
+       "title": "Collect the data",
+       "detail": "Source, units, dates and the detection limits of each variable."
+      },
+      {
+       "title": "Clean and log",
+       "detail": "Missing values, spikes and below-limit values with a change log."
+      },
+      {
+       "title": "Summarise and plot",
+       "detail": "Medians, intervals and seasonal plots for each site."
+      },
+      {
+       "title": "Test differences",
+       "detail": "One parametric and one nonparametric test with the reasons."
+      },
+      {
+       "title": "Map the sites",
+       "detail": "Distances to sources and a buffer analysis in QGIS or Python."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Findings, uncertainty and the sampling that would improve the answer."
+      }
+     ],
+     "deliverables": [
+      "The notebook",
+      "The map and plots",
+      "The report"
+     ],
+     "expected": "Every change to the data is logged, the tests suit the data and the report states what the data cannot show.",
+     "rubric": [
+      {
+       "criterion": "Data handling",
+       "weight": 25,
+       "full": "Log kept."
+      },
+      {
+       "criterion": "Statistics suit the data",
+       "weight": 25,
+       "full": "Reasons given."
+      },
+      {
+       "criterion": "Map is correct",
+       "weight": 25,
+       "full": "Projection checked."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Uncertainty."
+      }
+     ],
+     "mistakes": [
+      "Zeroing below-limit values",
+      "Only a mean"
+     ],
+     "extensions": [
+      "Add a trend test"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the notebook and the report.",
+     "interview": "Explain how you handled values below the detection limit."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can account for carbon, compare options and model processes.",
+   "modules": [
+    {
+     "id": "env-4-carbon-footprint",
+     "title": "Climate and the carbon footprint",
+     "why": "A carbon footprint multiplies activity data by emission factors, and the boundary decides the answer.",
+     "hours": 3,
+     "prerequisites": [
+      "env-3-sampling-statistics"
+     ],
+     "objectives": [
+      "Compute emissions from activity and factors",
+      "Explain scopes and boundaries",
+      "Compare reduction options"
+     ],
+     "topics": [
+      "Emission factor",
+      "Scope",
+      "CO2e"
+     ],
+     "terms": [
+      {
+       "term": "Emission factor",
+       "meaning": "The emissions per unit of an activity, such as kg of CO2 per kWh."
+      },
+      {
+       "term": "Scope",
+       "meaning": "A group of emissions: direct, purchased energy and the rest of the chain."
+      },
+      {
+       "term": "CO2e",
+       "meaning": "CO2 equivalent, a common unit for different gases."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The footprint is the sum of the activity amounts times their emission factors, expressed as CO2 equivalent. Scope 1 is direct emissions, scope 2 is purchased electricity and scope 3 covers the rest of the chain. The boundary that you choose often changes the answer more than a precise factor does. Factors differ by country and by year, so use a current published source. The factors below are illustrative."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a small footprint and tests two reductions. Change the values in the climate and the carbon footprint sample and run it again to see how the result moves."
+       ],
+       "code": "activity = {\"electricity_kWh\": 120000, \"natural_gas_m3\": 18000, \"diesel_L\": 9000, \"commuting_km\": 250000}\nfactor = {\"electricity_kWh\": 0.45, \"natural_gas_m3\": 2.0, \"diesel_L\": 2.7, \"commuting_km\": 0.17}      # kg CO2e per unit, illustrative\nparts = {k: activity[k] * factor[k] / 1000 for k in activity}\ntotal = sum(parts.values()); print({k: round(v, 1) for k, v in parts.items()}, \"| total\", round(total, 1), \"t CO2e\")\nprint(\"solar covering 30% of electricity saves:\", round(parts[\"electricity_kWh\"] * 0.3, 1), \"t | cutting commuting by 20%:\", round(parts[\"commuting_km\"] * 0.2, 1), \"t\")",
+       "lang": "python",
+       "output": "{'electricity_kWh': 54.0, 'natural_gas_m3': 36.0, 'diesel_L': 24.3, 'commuting_km': 42.5} | total 156.8 t CO2e\nsolar covering 30% of electricity saves: 16.2 t | cutting commuting by 20%: 8.5 t"
+      }
+     ],
+     "example": "A company claims large cuts, but the claim leaves out the supply chain where most emissions arise.",
+     "resources": [
+      {
+       "id": "ocw-climate-action",
+       "use": "See climate action hands on"
+      },
+      {
+       "id": "ocw-sustainable-energy",
+       "use": "See energy and emissions"
+      },
+      {
+       "id": "brightway",
+       "use": "See life cycle software"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-4-1-e1",
+       "task": "Calculate the footprint of a small office from your own assumed data and name the boundary and the three largest items.",
+       "check": "You list the factors used."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "jupyterlab"
+     ],
+     "skills": [
+      "Carbon accounting",
+      "Boundaries"
+     ],
+     "assessment": [
+      {
+       "id": "env-4-1-q1",
+       "kind": "number",
+       "prompt": "120,000 kWh at 0.45 kg per kWh gives how many tonnes CO2e?",
+       "answer": 54,
+       "tolerance": 0.01,
+       "why": "Activity times factor."
+      },
+      {
+       "id": "env-4-1-q2",
+       "kind": "choice",
+       "prompt": "Which scope covers purchased electricity?",
+       "options": [
+        "Scope 4",
+        "Scope 2",
+        "Scope 1"
+       ],
+       "answer": 1,
+       "why": "Scope 2 is purchased energy."
+      },
+      {
+       "id": "env-4-1-q3",
+       "kind": "choice",
+       "prompt": "Why must the boundary be stated?",
+       "options": [
+        "It changes the result",
+        "It colours the report",
+        "It sets the unit"
+       ],
+       "answer": 0,
+       "why": "Different boundaries give different totals."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Life cycle assessment and environmental impact."
+    },
+    {
+     "id": "env-4-lca-eia",
+     "title": "Life cycle assessment and environmental impact",
+     "why": "Life cycle assessment compares options over their whole life, and impact assessment checks a project before it is built.",
+     "hours": 3,
+     "prerequisites": [
+      "env-4-carbon-footprint"
+     ],
+     "objectives": [
+      "Set the goal, the functional unit and the boundary",
+      "Compare two products over the life cycle",
+      "Explain an environmental impact assessment"
+     ],
+     "topics": [
+      "Functional unit",
+      "Life cycle assessment",
+      "Impact assessment"
+     ],
+     "terms": [
+      {
+       "term": "Functional unit",
+       "meaning": "The service that two options must provide equally."
+      },
+      {
+       "term": "Life cycle assessment",
+       "meaning": "A method that adds the impacts of a product from raw material to disposal."
+      },
+      {
+       "term": "Impact assessment",
+       "meaning": "A study of the effects of a project on the environment before approval."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A life cycle assessment starts with the goal and a functional unit, such as drinking one litre of water, so that options are compared on equal terms. The inventory lists the inputs and outputs of each stage, and the impacts are added by factors. A reusable bottle has a higher production impact and a lower impact per use after enough uses. An environmental impact assessment is a formal study of a project, with baseline, effects, alternatives and a plan to reduce harm, and its rules differ by country."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds the break-even number of uses of a reusable bottle. Change the values in the life cycle assessment and environmental impact sample and run it again to see how the result moves."
+       ],
+       "code": "single = dict(make=0.08, use=0.0, end=0.01); reusable = dict(make=1.2, use=0.02, end=0.05)   # kg CO2e, illustrative\nper_single = sum(single.values())\nfor n in (5, 20, 50, 100):\n    per_reuse = (reusable[\"make\"] + reusable[\"end\"]) / n + reusable[\"use\"]\n    print(f\"{n:3} uses: reusable {per_reuse:.3f} vs single {per_single:.3f} kg CO2e per use ->\", \"reusable better\" if per_reuse < per_single else \"single better\")\nprint(\"break-even uses:\", round((reusable[\"make\"] + reusable[\"end\"]) / (per_single - reusable[\"use\"]), 1))",
+       "lang": "python",
+       "output": "  5 uses: reusable 0.270 vs single 0.090 kg CO2e per use -> single better\n 20 uses: reusable 0.083 vs single 0.090 kg CO2e per use -> reusable better\n 50 uses: reusable 0.045 vs single 0.090 kg CO2e per use -> reusable better\n100 uses: reusable 0.033 vs single 0.090 kg CO2e per use -> reusable better\nbreak-even uses: 17.9"
+      }
+     ],
+     "example": "A switch to a new material lowers one impact and doubles another, and only a full life cycle view shows the trade.",
+     "resources": [
+      {
+       "id": "brightway",
+       "use": "Use life cycle software"
+      },
+      {
+       "id": "ocw-climate-action",
+       "use": "See impact analysis"
+      },
+      {
+       "id": "ocw-system-dynamics",
+       "use": "See feedback in systems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-4-2-e1",
+       "task": "Set the goal, functional unit and boundary of a comparison of paper and cloth bags and list the data that you would need.",
+       "check": "You mark the unknowns."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Life cycle assessment",
+      "Impact assessment"
+     ],
+     "assessment": [
+      {
+       "id": "env-4-2-q1",
+       "kind": "number",
+       "prompt": "A reusable bottle with 1.25 kg of impact and a saving of 0.07 kg per use breaks even after how many uses (1 decimal)?",
+       "answer": 17.9,
+       "tolerance": 0.1,
+       "why": "Fixed impact over saving."
+      },
+      {
+       "id": "env-4-2-q2",
+       "kind": "choice",
+       "prompt": "What must the two options have in common?",
+       "options": [
+        "The same price in most cases",
+        "The same functional unit",
+        "The same colour"
+       ],
+       "answer": 1,
+       "why": "They must give the same service."
+      },
+      {
+       "id": "env-4-2-q3",
+       "kind": "choice",
+       "prompt": "What is an impact assessment for?",
+       "options": [
+        "To study effects before a project is approved",
+        "To print maps",
+        "To sell the project in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It looks at harm and alternatives early."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Process models: reactors and dynamics."
+    },
+    {
+     "id": "env-4-process-modelling",
+     "title": "Process models: reactors and dynamics",
+     "why": "A mass balance with a reaction becomes a model that predicts how a tank or a lake responds over time.",
+     "hours": 3,
+     "prerequisites": [
+      "env-4-lca-eia"
+     ],
+     "objectives": [
+      "Write the balance of a mixed tank",
+      "Simulate its response to a step",
+      "Compare simulation and steady state"
+     ],
+     "topics": [
+      "CSTR",
+      "Residence time",
+      "Steady state"
+     ],
+     "terms": [
+      {
+       "term": "CSTR",
+       "meaning": "A continuous stirred tank reactor, a perfectly mixed tank with flow."
+      },
+      {
+       "term": "Residence time",
+       "meaning": "The volume divided by the flow."
+      },
+      {
+       "term": "Steady state",
+       "meaning": "The condition in which nothing changes with time."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "For a mixed tank, the rate of change of the concentration is the flow over the volume times the difference between the inflow and tank concentration, minus the reaction rate. At steady state the concentration is the inflow concentration divided by one plus the rate times the residence time. A simulation with small time steps shows how fast the tank approaches that value, and the same form describes a lake or a river reach."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a tank response to a step in the inflow. Change the values in the process models: reactors and dynamics sample and run it again to see how the result moves."
+       ],
+       "code": "Q, V, k, Cin = 50.0, 500.0, 0.5, 10.0                   # m3/d, m3, 1/d, mg/L\ntau = V / Q; Css = Cin / (1 + k * tau); print(\"residence time:\", tau, \"d | steady state:\", round(Css, 3), \"mg/L\")\nC, dt = 0.0, 0.01\nfor step in range(1, 4001):\n    C += dt * (Q / V * (Cin - C) - k * C)\n    if step in (100, 500, 1000, 2000, 4000): print(\"day\", round(step * dt, 1), \"C =\", round(C, 3))",
+       "lang": "python",
+       "output": "residence time: 10.0 d | steady state: 1.667 mg/L\nday 1.0 C = 0.754\nday 5.0 C = 1.584\nday 10.0 C = 1.663\nday 20.0 C = 1.667\nday 40.0 C = 1.667"
+      }
+     ],
+     "example": "A lake is expected to recover in a year, and it takes ten, because its residence time was underestimated.",
+     "resources": [
+      {
+       "id": "ocw-system-dynamics",
+       "use": "Study dynamic systems"
+      },
+      {
+       "id": "ocw-reaction-engineering",
+       "use": "Study reactors"
+      },
+      {
+       "id": "ocw-environment-transport",
+       "use": "Study transport"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-4-3-e1",
+       "task": "Double the reaction rate and report the new steady state and the time to reach 90 percent of it.",
+       "check": "You show both."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Reactor models",
+      "Dynamics"
+     ],
+     "assessment": [
+      {
+       "id": "env-4-3-q1",
+       "kind": "number",
+       "prompt": "A residence time of 500 m3 over 50 m3/d is how many days?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Volume over flow."
+      },
+      {
+       "id": "env-4-3-q2",
+       "kind": "number",
+       "prompt": "Steady state for Cin 10, k 0.5 and tau 10 is how many mg/L (3 decimals)?",
+       "answer": 1.667,
+       "tolerance": 0.001,
+       "why": "Divide by one plus k tau."
+      },
+      {
+       "id": "env-4-3-q3",
+       "kind": "choice",
+       "prompt": "What does a longer residence time do for a decaying pollutant?",
+       "options": [
+        "Nothing",
+        "Lowers the exit concentration",
+        "Raises it in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "There is more time to react."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Health risk assessment, standards and permits.",
+     "replaces": [
+      "environmental-engineering-m4"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "expert",
+   "goal": "You can assess health risk, plan energy and sanitation and communicate with the public.",
+   "modules": [
+    {
+     "id": "env-5-health-risk-law",
+     "title": "Health risk assessment, standards and permits",
+     "why": "Risk assessment links exposure to health effects, and standards and permits turn the result into rules.",
+     "hours": 3,
+     "prerequisites": [
+      "env-4-process-modelling"
+     ],
+     "objectives": [
+      "Compute a simple exposure dose and hazard quotient",
+      "Explain why standards differ",
+      "Describe the role of a permit"
+     ],
+     "topics": [
+      "Exposure dose",
+      "Hazard quotient",
+      "Permit"
+     ],
+     "terms": [
+      {
+       "term": "Exposure dose",
+       "meaning": "The mass of a substance taken in per kg of body weight per day."
+      },
+      {
+       "term": "Hazard quotient",
+       "meaning": "The exposure dose divided by a safe reference dose."
+      },
+      {
+       "term": "Permit",
+       "meaning": "A legal approval with conditions for an activity that may affect the environment."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A basic exposure dose is the concentration times the intake rate times the exposure frequency and duration, divided by body weight and averaging time. The hazard quotient divides it by a reference dose, and a value above 1 means that the dose is above the level that is considered safe. Standards are set by law and differ between countries, and permits state limits, monitoring and reporting. Always use the current local standard and the rule of the regulator, since the numbers here are illustrative."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a dose and a hazard quotient for a water contaminant. Change the values in the health risk assessment, standards and permits sample and run it again to see how the result moves."
+       ],
+       "code": "C, IR, EF, ED, BW, AT = 0.02, 2.0, 350, 30, 70, 30 * 365       # mg/L, L/day, days/yr, years, kg, days\ndose = C * IR * EF * ED / (BW * AT); RfD = 0.003               # mg/kg/day (illustrative reference dose)\nprint(\"dose:\", round(dose, 5), \"mg/kg/day | hazard quotient:\", round(dose / RfD, 2), \"->\", \"above 1: act and study further\" if dose / RfD > 1 else \"below 1\")\nchild = C * 1.0 * EF * 6 / (15 * 6 * 365); print(\"child dose:\", round(child, 5), \"mg/kg/day | quotient:\", round(child / RfD, 2))",
+       "lang": "python",
+       "output": "dose: 0.00055 mg/kg/day | hazard quotient: 0.18 -> below 1\nchild dose: 0.00128 mg/kg/day | quotient: 0.43"
+      }
+     ],
+     "example": "A well is declared safe by an average and a child drinking more per kilogram of body weight is above the reference dose.",
+     "resources": [
+      {
+       "id": "ocw-water-quality",
+       "use": "See health based water quality"
+      },
+      {
+       "id": "ocw-technical-communication",
+       "use": "Write clear risk statements"
+      },
+      {
+       "id": "fhwa-structures-training",
+       "use": "See an example of a technical standards library"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-5-1-e1",
+       "task": "Compute the hazard quotient for a child and an adult and explain why the child is higher.",
+       "check": "You show the inputs."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Risk assessment",
+      "Permits"
+     ],
+     "assessment": [
+      {
+       "id": "env-5-1-q1",
+       "kind": "number",
+       "prompt": "A dose of 0.0098 mg/kg/day and a reference dose of 0.003 give a hazard quotient of how much (2 decimals)?",
+       "answer": 3.27,
+       "tolerance": 0.01,
+       "why": "Dose over reference."
+      },
+      {
+       "id": "env-5-1-q2",
+       "kind": "choice",
+       "prompt": "A hazard quotient above 1 means what?",
+       "options": [
+        "The dose passes the reference level",
+        "The water is safe in most cases under normal conditions",
+        "The test failed"
+       ],
+       "answer": 0,
+       "why": "It signals a possible concern."
+      },
+      {
+       "id": "env-5-1-q3",
+       "kind": "choice",
+       "prompt": "What does a permit state?",
+       "options": [
+        "The colour of the plant",
+        "The price of water in most cases",
+        "Limits and monitoring duties"
+       ],
+       "answer": 2,
+       "why": "It sets conditions."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Renewable energy and sanitation."
+    },
+    {
+     "id": "env-5-renewable-sanitation",
+     "title": "Renewable energy and sanitation",
+     "why": "Clean energy and safe sanitation are two of the largest ways that environmental engineering improves lives.",
+     "hours": 3,
+     "prerequisites": [
+      "env-5-health-risk-law"
+     ],
+     "objectives": [
+      "Estimate solar energy output",
+      "Compare energy options by cost and emissions",
+      "Plan basic sanitation for a community"
+     ],
+     "topics": [
+      "Performance ratio",
+      "Capacity factor",
+      "On-site sanitation"
+     ],
+     "terms": [
+      {
+       "term": "Performance ratio",
+       "meaning": "The share of ideal solar output that a system really delivers."
+      },
+      {
+       "term": "Capacity factor",
+       "meaning": "The share of the maximum output that a plant delivers over a year."
+      },
+      {
+       "term": "On-site sanitation",
+       "meaning": "A toilet system that treats or stores waste at the home or in the area."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The yearly output of a solar array is its area times the yearly solar energy per area times the module efficiency times the performance ratio. A wind or solar plant has a capacity factor well below 100 percent, so the energy is less than the product of the rated power and the hours in a year. For sanitation in low-income areas the main aims are to stop contact with faeces and to protect water sources: a pit latrine must be far enough from wells and sized for the sludge that accumulates. Local conditions and culture decide what works."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates the solar output and the pit volume. Change the values in the renewable energy and sanitation sample and run it again to see how the result moves."
+       ],
+       "code": "area, H, eff, pr = 10.0, 1700.0, 0.20, 0.80            # m2, kWh/m2/year, module efficiency, performance ratio\nprint(\"solar yield:\", area * H * eff * pr, \"kWh/year\")\nrated_kw, cf = 1000.0, 0.25; print(\"wind farm of 1 MW at capacity factor 0.25:\", rated_kw * 8760 * cf / 1e6, \"GWh/year\")\npeople, years, rate = 6, 10, 0.04                       # m3 per person per year of accumulation (illustrative)\nprint(\"pit volume for\", people, \"people over\", years, \"years:\", people * years * rate, \"m3\")",
+       "lang": "python",
+       "output": "solar yield: 2720.0 kWh/year\nwind farm of 1 MW at capacity factor 0.25: 2.19 GWh/year\npit volume for 6 people over 10 years: 2.4 m3"
+      }
+     ],
+     "example": "A village builds latrines close to a well to save pipe, and the well water becomes unsafe within a season.",
+     "resources": [
+      {
+       "id": "pvlib",
+       "use": "Model solar output in Python"
+      },
+      {
+       "id": "pypsa",
+       "use": "Model energy systems"
+      },
+      {
+       "id": "ocw-sustainable-energy",
+       "use": "Study sustainable energy"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-5-2-e1",
+       "task": "Compute the panel area for a clinic that needs 6,000 kWh per year and state the assumptions.",
+       "check": "You add a margin."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Solar estimate",
+      "Sanitation planning"
+     ],
+     "assessment": [
+      {
+       "id": "env-5-2-q1",
+       "kind": "number",
+       "prompt": "10 m2, 1,700 kWh/m2, 0.20 efficiency and 0.80 ratio give how many kWh per year?",
+       "answer": 2720,
+       "tolerance": 0.1,
+       "why": "Multiply the factors."
+      },
+      {
+       "id": "env-5-2-q2",
+       "kind": "number",
+       "prompt": "A 1 MW plant at a capacity factor of 0.25 makes how many MWh per year?",
+       "answer": 2190,
+       "tolerance": 0.1,
+       "why": "Rated power times hours times factor."
+      },
+      {
+       "id": "env-5-2-q3",
+       "kind": "choice",
+       "prompt": "What is the first aim of safe sanitation?",
+       "options": [
+        "Use paint",
+        "Stop contact with faeces and protect water",
+        "Make the toilet cheap only in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It prevents the spread of disease."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Communicating with the public and planning your career."
+    },
+    {
+     "id": "env-5-capstone-communication",
+     "title": "Communicating with the public and planning your career",
+     "why": "The best analysis fails if people cannot understand it, so clear writing and honest uncertainty are part of the job.",
+     "hours": 3,
+     "prerequisites": [
+      "env-5-renewable-sanitation"
+     ],
+     "objectives": [
+      "Explain a technical result to a non-technical reader",
+      "Present uncertainty and options fairly",
+      "Plan study and a portfolio"
+     ],
+     "topics": [
+      "Plain language",
+      "Uncertainty statement",
+      "Portfolio"
+     ],
+     "terms": [
+      {
+       "term": "Plain language",
+       "meaning": "Writing that a general reader can follow without special knowledge."
+      },
+      {
+       "term": "Uncertainty statement",
+       "meaning": "A short statement of what is not known and how it affects the result."
+      },
+      {
+       "term": "Portfolio",
+       "meaning": "A set of projects that show your skills."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start a public message with what the reader needs to know and do, use units that people understand, and compare a number with a familiar reference. State the uncertainty plainly and say what will be measured next. Avoid false precision, and do not hide a bad result. For your career, publish your projects with data, code and a short plain summary, and keep learning one modelling tool, one GIS tool and one statistics tool well."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample turns a result into a plain statement with its uncertainty. Change the values in the communicating with the public and planning your career sample and run it again to see how the result moves."
+       ],
+       "code": "result, low, high, limit = 8.2, 6.9, 9.8, 10.0\nshare = (high - result) / (high - low)\nmsg = f\"Measured nitrate was {result} mg/L, with a likely range of {low} to {high}. The limit is {limit}. The value is below the limit, and the top of the range is close to it, so we will sample again next month.\"\nprint(msg); print(\"margin to the limit at the top of the range:\", round(limit - high, 1), \"mg/L\")",
+       "lang": "python",
+       "output": "Measured nitrate was 8.2 mg/L, with a likely range of 6.9 to 9.8. The limit is 10.0. The value is below the limit, and the top of the range is close to it, so we will sample again next month.\nmargin to the limit at the top of the range: 0.2 mg/L"
+      }
+     ],
+     "example": "A report says that water is perfectly safe with no uncertainty statement, and trust falls after a later test shows a higher value.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise technical writing"
+      },
+      {
+       "id": "ocw-climate-action",
+       "use": "See public climate projects"
+      },
+      {
+       "id": "nptel-courses",
+       "use": "Plan further study"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "env-5-3-e1",
+       "task": "Write a 150 word public notice for a boil-water advisory with what to do, why and when you will update.",
+       "check": "It uses plain language."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "skills": [
+      "Plain language",
+      "Portfolio"
+     ],
+     "assessment": [
+      {
+       "id": "env-5-3-q1",
+       "kind": "number",
+       "prompt": "A limit of 10 and an upper estimate of 9.8 leave a margin of how many mg/L (1 decimal)?",
+       "answer": 0.2,
+       "tolerance": 0.01,
+       "why": "Subtract. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "env-5-3-q2",
+       "kind": "choice",
+       "prompt": "What should a public message start with?",
+       "options": [
+        "A long history in most cases under normal conditions",
+        "What readers need to know and do",
+        "A table of symbols"
+       ],
+       "answer": 1,
+       "why": "Action comes first."
+      },
+      {
+       "id": "env-5-3-q3",
+       "kind": "choice",
+       "prompt": "Should uncertainty be hidden?",
+       "options": [
+        "No, state it plainly",
+        "Yes always in most cases",
+        "Only in tables"
+       ],
+       "answer": 0,
+       "why": "Honesty builds trust."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "env-p5-environmental-capstone",
+     "title": "A water, carbon and life cycle study for a community or site",
+     "hours": 12,
+     "problem": "Choose a community, school or small factory. Estimate its water balance and a discharge or runoff effect, compute its carbon footprint with a stated boundary, compare two improvement options with a life cycle view, test one process model and write a short public summary with uncertainty and the limits of every number.",
+     "useCase": "It is the capstone that joins balances, models, accounting and communication.",
+     "skills": [
+      "Integration",
+      "Analysis",
+      "Communication"
+     ],
+     "toolIds": [
+      "python",
+      "qgis",
+      "git"
+     ],
+     "materials": "Python, QGIS and Git.",
+     "requires": [
+      "env-5-capstone-communication"
+     ],
+     "steps": [
+      {
+       "title": "Define the site and questions",
+       "detail": "Boundary, data sources and the decisions that the study supports."
+      },
+      {
+       "title": "Build the water balance",
+       "detail": "Inputs, outputs and one model of a tank or a river reach with tests."
+      },
+      {
+       "title": "Compute the footprint",
+       "detail": "Activity data, factors with sources and scopes."
+      },
+      {
+       "title": "Compare two options",
+       "detail": "A life cycle view with functional unit and break-even analysis."
+      },
+      {
+       "title": "Test the sensitivity",
+       "detail": "Change the three least certain inputs and rank their effects."
+      },
+      {
+       "title": "Write both reports",
+       "detail": "A technical report with data and a one-page public summary."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The tables and map",
+      "The two reports"
+     ],
+     "expected": "The numbers are traceable, options are compared fairly, the sensitivity study is complete and the public summary is clear and honest.",
+     "rubric": [
+      {
+       "criterion": "Balances and models",
+       "weight": 25,
+       "full": "Tested."
+      },
+      {
+       "criterion": "Accounting is traceable",
+       "weight": 25,
+       "full": "Sources."
+      },
+      {
+       "criterion": "Comparison is fair",
+       "weight": 25,
+       "full": "Same unit."
+      },
+      {
+       "criterion": "Communication",
+       "weight": 25,
+       "full": "Plain and honest."
+      }
+     ],
+     "mistakes": [
+      "Unstated boundary",
+      "No sensitivity"
+     ],
+     "extensions": [
+      "Add a cost comparison"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the summary.",
+     "interview": "Explain the biggest uncertainty in your study."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Environmental engineer",
+   "stage": "entry",
+   "does": "Designs and checks treatment, monitoring and control systems for water, air and waste. Reachable after the Advanced level.",
+   "skills": [
+    "Mass balances",
+    "Treatment design",
+    "Python",
+    "Reporting"
+   ],
+   "toolIds": [
+    "python",
+    "qgis"
+   ],
+   "interview": [
+    "How do you check a mass balance?",
+    "How would you size a settling tank?"
+   ]
+  },
+  {
+   "title": "Hydrology analyst",
+   "stage": "entry",
+   "does": "Models rainfall, runoff, rivers and groundwater. Reachable after the Intermediate level.",
+   "skills": [
+    "Hydrology",
+    "GIS",
+    "Statistics",
+    "Python"
+   ],
+   "toolIds": [
+    "python",
+    "qgis"
+   ],
+   "interview": [
+    "How do you estimate a design flood?",
+    "How do you handle missing rainfall data?"
+   ]
+  },
+  {
+   "title": "Sustainability systems engineer",
+   "stage": "middle",
+   "does": "Measures carbon and resource use and plans reductions with life cycle methods. Reachable after the Expert level.",
+   "skills": [
+    "Carbon accounting",
+    "Life cycle assessment",
+    "Data analysis",
+    "Communication"
+   ],
+   "toolIds": [
+    "python",
+    "jupyterlab"
+   ],
+   "interview": [
+    "How do you set the boundary of a footprint?",
+    "How do you explain uncertainty to a manager?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Environmental employers include water utilities, consultancies, regulators, industry, municipalities and development agencies. They value engineers who can check a number, explain its uncertainty and write for a non-technical reader. A portfolio with a river model, a monitoring analysis and a carbon and life cycle study, each with open data and tests, is strong evidence. Permits and licences depend on your country. Content here is written by an author, and no qualified engineer has reviewed it yet. Limits, factors and legal terms are illustrative; use current local standards in real work.",
+  "entryRoutes": [
+   "Environmental, civil or chemical engineering degree",
+   "Science degree with a data and GIS add-on",
+   "Municipal and utility technician roles with a path to design",
+   "Consultancy graduate programmes"
+  ],
+  "portfolio": [
+   "A river oxygen model with a calibrated scenario",
+   "A monitoring data analysis with statistics and maps",
+   "A carbon and life cycle comparison with stated boundaries"
+  ],
+  "certifications": [
+   {
+    "name": "Fundamentals of Engineering (FE) exam",
+    "issuer": "NCEES",
+    "url": "https://ncees.org/exams/fe-exam/",
+    "note": "The first step to licensing in the USA. The page named a 110-question computer exam at 225 US dollars; check the current price."
+   },
+   {
+    "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+    "issuer": "The engineering council of the country",
+    "note": "National engineering registration. Named from general knowledge and not checked online; ask the engineering council of your country."
+   }
+  ]
+ },
+ "readiness": [
+  "I can write and check a mass balance",
+  "I can convert between mg/L, ppm and molar units",
+  "I can model dissolved oxygen in a river",
+  "I can estimate runoff with the rational method",
+  "I can size a settling process and a disinfection contact",
+  "I can compute an activated sludge loading",
+  "I can apply a Gaussian plume estimate and know its limits",
+  "I can compare two options with a life cycle view"
+ ],
+ "specializations": [
+  "Water and wastewater",
+  "Air quality",
+  "Waste and remediation",
+  "Climate and sustainability"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 26
+ }
+}

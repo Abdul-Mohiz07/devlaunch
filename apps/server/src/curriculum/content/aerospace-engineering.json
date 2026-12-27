@@ -231,9 +231,9 @@
        "kind": "choice",
        "prompt": "Why reduce the time step?",
        "options": [
-        "To make the code shorter in most cases",
-        "To see if the answer changes",
-        "To change units"
+        "To change units",
+        "To see whether the answer still changes",
+        "To make the code shorter in most cases under normal conditions"
        ],
        "answer": 1,
        "why": "A converged answer does not depend on the step."
@@ -586,11 +586,11 @@
        "kind": "choice",
        "prompt": "At best L/D the two drag parts are what?",
        "options": [
+        "Zero in most cases under normal conditions",
         "Infinite",
-        "Equal",
-        "Zero"
+        "Equal to each other"
        ],
-       "answer": 1,
+       "answer": 2,
        "why": "This is the minimum of the sum."
       }
      ],
@@ -702,10 +702,10 @@
        "prompt": "A lower fuel consumption does what to range?",
        "options": [
         "No change",
-        "Increases it",
-        "Decreases it"
+        "Decreases it",
+        "It increases"
        ],
-       "answer": 1,
+       "answer": 2,
        "why": "Range is inversely proportional."
       }
      ],
@@ -1373,8 +1373,8 @@
        "prompt": "A higher circular orbit has what speed?",
        "options": [
         "The same",
-        "Lower",
-        "Higher"
+        "Lower than before",
+        "Higher in most cases"
        ],
        "answer": 1,
        "why": "Speed falls with radius."
@@ -1495,9 +1495,9 @@
        "kind": "choice",
        "prompt": "What does a spacecraft use to lose heat?",
        "options": [
-        "Wind",
-        "Radiation",
-        "Convection"
+        "Convection in most cases",
+        "Thermal radiation",
+        "Wind"
        ],
        "answer": 1,
        "why": "There is no air in space."
