@@ -570,11 +570,11 @@
        "kind": "choice",
        "prompt": "What slows a stage with skew?",
        "options": [
+        "The slowest single partition",
         "The disk label",
-        "The slowest partition",
-        "The fastest partition"
+        "The fastest partition in most cases"
        ],
-       "answer": 1,
+       "answer": 0,
        "why": "Everyone waits for the last task."
       },
       {
@@ -927,11 +927,11 @@
        "kind": "choice",
        "prompt": "When is a broadcast join best?",
        "options": [
-        "Both sides are huge",
-        "One side is small",
-        "There is no key"
+        "Both sides are huge in most cases",
+        "There is no key",
+        "One side is small enough"
        ],
-       "answer": 1,
+       "answer": 2,
        "why": "The big side stays where it is."
       },
       {
@@ -1369,7 +1369,7 @@
        "prompt": "Where is order guaranteed?",
        "options": [
         "Across all partitions",
-        "Inside a partition",
+        "Inside one partition",
         "Nowhere"
        ],
        "answer": 1,
@@ -1605,9 +1605,9 @@
        "kind": "choice",
        "prompt": "Can a Bloom filter say no for an item that was added?",
        "options": [
-        "Yes, often",
-        "No, never",
-        "Only on Monday"
+        "Only on Monday",
+        "No, it never does",
+        "Yes, often in most cases"
        ],
        "answer": 1,
        "why": "It has no false negatives."
@@ -2274,11 +2274,11 @@
        "kind": "choice",
        "prompt": "What is blast radius?",
        "options": [
-        "The size of a disk in most cases",
-        "How much one failure affects",
+        "How much a single failure affects",
+        "The size of a disk in most cases under normal conditions",
         "A server colour"
        ],
-       "answer": 1,
+       "answer": 0,
        "why": "It shows the scope of damage."
       },
       {
