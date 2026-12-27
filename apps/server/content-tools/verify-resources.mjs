@@ -18,7 +18,7 @@ const dist = pathToFileURL(path.join(root, 'apps/server/dist/curriculum/')).href
 const { RESOURCES } = await import(dist + 'resources.js');
 const { CURRICULA } = await import(dist + 'index.js');
 const recordFile = path.join(root, 'docs/curriculum/resource-verification.json');
-const STATUSES = ['VERIFIED_OPEN', 'VERIFIED_REDIRECT', 'ACCESS_RESTRICTED', 'PAID', 'BROKEN', 'UNVERIFIED'];
+const STATUSES = ['VERIFIED_OPEN', 'VERIFIED_REDIRECT', 'ACCESS_RESTRICTED', 'PAID', 'BROKEN', 'TIMEOUT', 'UNVERIFIED'];
 const record = fs.existsSync(recordFile) ? JSON.parse(fs.readFileSync(recordFile, 'utf8')) : { note: '', resources: {} };
 const save = () => {
   fs.mkdirSync(path.dirname(recordFile), { recursive: true });

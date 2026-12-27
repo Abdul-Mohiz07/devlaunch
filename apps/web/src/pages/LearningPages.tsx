@@ -1,3 +1,4 @@
+import { extLink } from '../lib/extLink';
 import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
@@ -277,9 +278,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     {linkedResources.map((r: any) => (
                       <a
                         key={r.id}
-                        href={r.url}
-                        target="_blank"
-                        rel="noreferrer"
+                        {...extLink(r.url)}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#060913] border border-slate-800 text-cyan-300 hover:border-cyan-500/40"
                       >
                         <BookOpen className="w-3 h-3" />
@@ -637,9 +636,7 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
                 <p className="text-xs text-slate-400 mt-2">{r.description}</p>
               </div>
               <a
-                href={r.url}
-                target="_blank"
-                rel="noreferrer"
+                {...extLink(r.url)}
                 className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:underline"
               >
                 Open Resource <ExternalLink className="w-3.5 h-3.5" />

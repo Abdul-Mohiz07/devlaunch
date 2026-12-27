@@ -1,3 +1,4 @@
+import { extLink } from '../lib/extLink';
 import React, { useEffect, useState } from 'react';
 import {
   Wrench,
@@ -351,17 +352,13 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-3">
                   <a
-                    href={tool.officialWebsite}
-                    target="_blank"
-                    rel="noreferrer"
+                    {...extLink(tool.officialWebsite)}
                     className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-300"
                   >
                     Official Site <ExternalLink className="w-3 h-3" />
                   </a>
                   <a
-                    href={tool.docsUrl}
-                    target="_blank"
-                    rel="noreferrer"
+                    {...extLink(tool.docsUrl)}
                     className="inline-flex items-center gap-1 text-slate-400 hover:text-cyan-300"
                   >
                     Docs <ExternalLink className="w-3 h-3" />

@@ -1,9 +1,10 @@
+# Needs: python playwright, Chrome (env CHROME), axe-core (env AXE = path to axe.min.js; npm i axe-core)
 import subprocess,os,tempfile,time,json,re,sys
 from playwright.sync_api import sync_playwright
-R='/tmp/pub/apps/';T='a'*64;d=tempfile.mkdtemp();DB=d+'/devlaunch.db'
+R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..'))+'/';T='a'*64;d=tempfile.mkdtemp();DB=d+'/devlaunch.db'
 env={**os.environ,'PORT':'4786','DEVLAUNCH_SESSION_TOKEN':T,'DEVLAUNCH_DB_PATH':DB,'DEVLAUNCH_STATIC_DIR':R+'web/dist'}
 s=subprocess.Popen(['node',R+'server/dist/index.js'],env=env,stderr=subprocess.DEVNULL,stdout=subprocess.DEVNULL);time.sleep(3)
-AX=open('/root/work/ui/node_modules/axe-core/axe.min.js').read();B='http://127.0.0.1:4786/#token='+T
+AX=open(os.environ.get('AXE','node_modules/axe-core/axe.min.js')).read();B='http://127.0.0.1:4786/#token='+T
 res={'pass':0,'fail':[],'axe_pages':0,'axe_bad':[]}
 def ok(n,c=True,extra=''):
   if c: res['pass']+=1
@@ -14,7 +15,7 @@ def axe(g,n):
   if v or o>0: res['axe_bad'].append([n,v,o]);print('AXE',n,json.dumps(v)[:500],'overflow',o)
 try:
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/google-chrome');c=b.new_context(viewport={'width':1320,'height':860});g=c.new_page();errs=[];cons=[]
+  b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'));c=b.new_context(viewport={'width':1320,'height':860});g=c.new_page();errs=[];cons=[]
   g.on('pageerror',lambda e:errs.append(str(e)));g.on('console',lambda m:cons.append(m.text) if m.type=='error' else None);g.on('dialog',lambda x:x.accept())
   g.goto(B)
   g.get_by_role('button',name='Continue').click();g.get_by_role('button',name='Continue').click();g.get_by_role('button',name='Launch DevLaunch').click();g.wait_for_timeout(400)

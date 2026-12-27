@@ -3,8 +3,8 @@
 One discipline is one folder with seven files: `index.mjs` and `level-0.mjs` to `level-5.mjs`. The tool `apps/server/content-tools/compile.mjs` turns them into `apps/server/src/curriculum/content/<field-id>.json`, which ships with the app. It runs your code, recalculates your numbers and refuses weak content.
 
 ```
-node /tmp/pub/apps/server/content-tools/compile.mjs <folder>          # check only
-node /tmp/pub/apps/server/content-tools/compile.mjs <folder> --show   # also print what every code sample prints
+node apps/server/content-tools/compile.mjs <folder>          # check only
+node apps/server/content-tools/compile.mjs <folder> --show   # also print what every code sample prints
 ```
 
 ## The reader

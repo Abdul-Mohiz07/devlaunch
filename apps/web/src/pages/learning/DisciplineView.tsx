@@ -1,3 +1,4 @@
+import { extLink } from '../../lib/extLink';
 import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
@@ -172,7 +173,7 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
             <ul className="space-y-1.5">
               {d.career.certifications.map((c: any) => (
                 <li key={c.name} className="text-slate-300">
-                  {c.url ? <a href={c.url} target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-4">{c.name}</a> : <span className="text-slate-100">{c.name}</span>}
+                  {c.url ? <a {...extLink(c.url)} className="text-cyan-300 underline underline-offset-4">{c.name}</a> : <span className="text-slate-100">{c.name}</span>}
                   <span className="text-slate-400"> by {c.issuer}. </span>{c.note}{!c.url && <span className="text-slate-400"> Not checked online by DevLaunch.</span>}
                 </li>
               ))}
@@ -254,7 +255,7 @@ export const ResourceLibrary: React.FC<{ resources: any[]; fieldName?: (id: stri
 const CHECKED: Record<string, string> = { page: 'Page opened and compared on', source: 'Compared with the provider’s public source on', listing: 'Link found, but the page was not opened yet:' };
 export const ResourceItem: React.FC<{ r: any; onSaved?: (saved: boolean) => void }> = ({ r, onSaved }) => (
   <li className="py-3 space-y-1">
-    <a href={r.url} target="_blank" rel="noreferrer" className="text-cyan-300 underline underline-offset-4">{r.title}</a>
+    <a {...extLink(r.url)} className="text-cyan-300 underline underline-offset-4">{r.title}</a>
     <span className="text-slate-400"> by {r.provider}</span>{' '}
     <SaveButton type="course" id={r.id} saved={r.bookmarked} title={r.title} onChange={onSaved} />
     {r.use && <p className="text-slate-300">{r.use}</p>}

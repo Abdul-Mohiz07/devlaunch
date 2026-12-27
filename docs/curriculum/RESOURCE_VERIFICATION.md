@@ -11,6 +11,7 @@ Different addresses in the library: **463**. Uses by a discipline (one address u
 | ACCESS_RESTRICTED | 0 | 0 | 0 |
 | PAID | 0 | 0 | 0 |
 | BROKEN | 0 | 0 | 0 |
+| TIMEOUT | 0 | 0 | 0 |
 | UNVERIFIED | 442 | 887 | 1740 |
 
 Replaced with another address: 0.
@@ -19,53 +20,53 @@ Automated checks: NOT_RUN 463.
 
 ## By discipline (lesson links)
 
-| Discipline | Links | Resources | VERIFIED_OPEN | VERIFIED_REDIRECT | ACCESS_RESTRICTED | PAID | BROKEN | UNVERIFIED |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| aerospace-engineering | 54 | 39 | 1 | 0 | 0 | 0 | 0 | 53 |
-| artificial-intelligence | 52 | 20 | 7 | 0 | 0 | 0 | 0 | 45 |
-| automation | 44 | 24 | 1 | 0 | 0 | 0 | 0 | 43 |
-| backend-development | 43 | 32 | 4 | 0 | 0 | 0 | 0 | 39 |
-| big-data | 37 | 16 | 0 | 0 | 0 | 0 | 0 | 37 |
-| biomedical-engineering | 55 | 28 | 6 | 0 | 0 | 0 | 0 | 49 |
-| blockchain | 36 | 16 | 0 | 0 | 0 | 0 | 0 | 36 |
-| chemical-engineering | 54 | 31 | 0 | 0 | 0 | 0 | 0 | 54 |
-| civil-engineering | 31 | 23 | 3 | 0 | 0 | 0 | 0 | 28 |
-| cloud-computing | 38 | 20 | 0 | 0 | 0 | 0 | 0 | 38 |
-| computer-engineering | 44 | 19 | 0 | 0 | 0 | 0 | 0 | 44 |
-| computer-vision | 34 | 19 | 5 | 0 | 0 | 0 | 0 | 29 |
-| cybersecurity | 36 | 21 | 1 | 0 | 0 | 0 | 0 | 35 |
-| data-analytics | 39 | 26 | 14 | 0 | 0 | 0 | 0 | 25 |
-| data-engineering | 39 | 23 | 9 | 0 | 0 | 0 | 0 | 30 |
-| data-science | 48 | 20 | 48 | 0 | 0 | 0 | 0 | 0 |
-| database-administration | 38 | 16 | 3 | 0 | 0 | 0 | 0 | 35 |
-| deep-learning | 21 | 10 | 4 | 0 | 0 | 0 | 0 | 17 |
-| devops | 36 | 20 | 1 | 0 | 0 | 0 | 0 | 35 |
-| digital-forensics | 38 | 20 | 0 | 0 | 0 | 0 | 0 | 38 |
-| electrical-engineering | 44 | 17 | 0 | 0 | 0 | 0 | 0 | 44 |
-| electronics-engineering | 42 | 19 | 0 | 0 | 0 | 0 | 0 | 42 |
-| embedded-systems | 40 | 20 | 2 | 0 | 0 | 0 | 0 | 38 |
-| environmental-engineering | 55 | 34 | 2 | 0 | 0 | 0 | 0 | 53 |
-| ethical-hacking | 41 | 16 | 0 | 0 | 0 | 0 | 0 | 41 |
-| frontend-development | 38 | 24 | 0 | 0 | 0 | 0 | 0 | 38 |
-| full-stack-development | 35 | 22 | 2 | 0 | 0 | 0 | 0 | 33 |
-| game-development | 42 | 16 | 0 | 0 | 0 | 0 | 0 | 42 |
-| generative-ai | 33 | 19 | 2 | 0 | 0 | 0 | 0 | 31 |
-| industrial-engineering | 55 | 26 | 8 | 0 | 0 | 0 | 0 | 47 |
-| internet-of-things | 43 | 20 | 0 | 0 | 0 | 0 | 0 | 43 |
-| it-support | 41 | 20 | 0 | 0 | 0 | 0 | 0 | 41 |
-| machine-learning | 49 | 21 | 31 | 0 | 0 | 0 | 0 | 18 |
-| mechanical-engineering | 46 | 21 | 3 | 0 | 0 | 0 | 0 | 43 |
-| mechatronics | 48 | 33 | 1 | 0 | 0 | 0 | 0 | 47 |
-| mobile-development | 37 | 16 | 0 | 0 | 0 | 0 | 0 | 37 |
-| natural-language-processing | 31 | 18 | 6 | 0 | 0 | 0 | 0 | 25 |
-| networking | 58 | 20 | 0 | 0 | 0 | 0 | 0 | 58 |
-| qa-testing | 35 | 18 | 3 | 0 | 0 | 0 | 0 | 32 |
-| robotics | 45 | 24 | 2 | 0 | 0 | 0 | 0 | 43 |
-| software-engineering | 52 | 23 | 9 | 0 | 0 | 0 | 0 | 43 |
-| systems-administration | 39 | 25 | 0 | 0 | 0 | 0 | 0 | 39 |
-| telecommunications | 46 | 23 | 0 | 0 | 0 | 0 | 0 | 46 |
-| ui-ux-design | 39 | 13 | 0 | 0 | 0 | 0 | 0 | 39 |
-| web-development | 69 | 25 | 2 | 0 | 0 | 0 | 0 | 67 |
+| Discipline | Links | Resources | VERIFIED_OPEN | VERIFIED_REDIRECT | ACCESS_RESTRICTED | PAID | BROKEN | TIMEOUT | UNVERIFIED |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| aerospace-engineering | 54 | 39 | 1 | 0 | 0 | 0 | 0 | 0 | 53 |
+| artificial-intelligence | 52 | 20 | 7 | 0 | 0 | 0 | 0 | 0 | 45 |
+| automation | 44 | 24 | 1 | 0 | 0 | 0 | 0 | 0 | 43 |
+| backend-development | 43 | 32 | 4 | 0 | 0 | 0 | 0 | 0 | 39 |
+| big-data | 37 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 37 |
+| biomedical-engineering | 55 | 28 | 6 | 0 | 0 | 0 | 0 | 0 | 49 |
+| blockchain | 36 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 36 |
+| chemical-engineering | 54 | 31 | 0 | 0 | 0 | 0 | 0 | 0 | 54 |
+| civil-engineering | 31 | 23 | 3 | 0 | 0 | 0 | 0 | 0 | 28 |
+| cloud-computing | 38 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 38 |
+| computer-engineering | 44 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 44 |
+| computer-vision | 34 | 19 | 5 | 0 | 0 | 0 | 0 | 0 | 29 |
+| cybersecurity | 36 | 21 | 1 | 0 | 0 | 0 | 0 | 0 | 35 |
+| data-analytics | 39 | 26 | 14 | 0 | 0 | 0 | 0 | 0 | 25 |
+| data-engineering | 39 | 23 | 9 | 0 | 0 | 0 | 0 | 0 | 30 |
+| data-science | 48 | 20 | 48 | 0 | 0 | 0 | 0 | 0 | 0 |
+| database-administration | 38 | 16 | 3 | 0 | 0 | 0 | 0 | 0 | 35 |
+| deep-learning | 21 | 10 | 4 | 0 | 0 | 0 | 0 | 0 | 17 |
+| devops | 36 | 20 | 1 | 0 | 0 | 0 | 0 | 0 | 35 |
+| digital-forensics | 38 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 38 |
+| electrical-engineering | 44 | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 44 |
+| electronics-engineering | 42 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 42 |
+| embedded-systems | 40 | 20 | 2 | 0 | 0 | 0 | 0 | 0 | 38 |
+| environmental-engineering | 55 | 34 | 2 | 0 | 0 | 0 | 0 | 0 | 53 |
+| ethical-hacking | 41 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 41 |
+| frontend-development | 38 | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 38 |
+| full-stack-development | 35 | 22 | 2 | 0 | 0 | 0 | 0 | 0 | 33 |
+| game-development | 42 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 42 |
+| generative-ai | 33 | 19 | 2 | 0 | 0 | 0 | 0 | 0 | 31 |
+| industrial-engineering | 55 | 26 | 8 | 0 | 0 | 0 | 0 | 0 | 47 |
+| internet-of-things | 43 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 43 |
+| it-support | 41 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 41 |
+| machine-learning | 49 | 21 | 31 | 0 | 0 | 0 | 0 | 0 | 18 |
+| mechanical-engineering | 46 | 21 | 3 | 0 | 0 | 0 | 0 | 0 | 43 |
+| mechatronics | 48 | 33 | 1 | 0 | 0 | 0 | 0 | 0 | 47 |
+| mobile-development | 37 | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 37 |
+| natural-language-processing | 31 | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 25 |
+| networking | 58 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 58 |
+| qa-testing | 35 | 18 | 3 | 0 | 0 | 0 | 0 | 0 | 32 |
+| robotics | 45 | 24 | 2 | 0 | 0 | 0 | 0 | 0 | 43 |
+| software-engineering | 52 | 23 | 9 | 0 | 0 | 0 | 0 | 0 | 43 |
+| systems-administration | 39 | 25 | 0 | 0 | 0 | 0 | 0 | 0 | 39 |
+| telecommunications | 46 | 23 | 0 | 0 | 0 | 0 | 0 | 0 | 46 |
+| ui-ux-design | 39 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 39 |
+| web-development | 69 | 25 | 2 | 0 | 0 | 0 | 0 | 0 | 67 |
 
 ## How to verify
 
