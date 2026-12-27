@@ -1,0 +1,2595 @@
+{
+ "fieldId": "cloud-computing",
+ "edition": "compact",
+ "introduction": [
+  "Cloud computing means renting computing, storage and services over the internet instead of buying machines. It lets a team start in minutes and grow with demand, and it moves many decisions from buying hardware to designing for cost, security and failure.",
+  "This path is neutral between Amazon Web Services, Microsoft Azure and Google Cloud. You learn the ideas that every provider shares: regions, identity, networks, storage, compute, serverless, containers, infrastructure as code, monitoring and recovery. Practice uses local tools, emulators and free tiers with budgets, because a forgotten resource can produce a surprise bill."
+ ],
+ "whoFor": "Learners who want to become cloud engineers, developers who deploy applications, and system administrators who move to the cloud.",
+ "prerequisites": "Basic computer skills and some programming help. Level one covers networking and Linux basics.",
+ "start": "Begin with \"What the cloud is and is not\". If you already deploy applications, take the placement check.",
+ "equipment": "A computer with 8 to 16 GB of memory, Docker, Python and a terminal. A cloud account is optional: use local emulators first, and if you create an account, set a budget and alerts before anything else.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can say what the cloud is, how a request travels there and how Linux and networks fit in.",
+   "modules": [
+    {
+     "id": "cld-0-what-cloud-is",
+     "title": "What the cloud is and is not",
+     "why": "The cloud is other peoples computers with an API and a price, and knowing that explains most of its trade-offs.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Define the cloud with its main properties",
+      "Explain shared responsibility",
+      "Name regions and zones"
+     ],
+     "topics": [
+      "Cloud",
+      "Region",
+      "Shared responsibility"
+     ],
+     "terms": [
+      {
+       "term": "Cloud",
+       "meaning": "Computing resources that you rent on demand through an interface."
+      },
+      {
+       "term": "Region",
+       "meaning": "A geographic area with several data centres."
+      },
+      {
+       "term": "Shared responsibility",
+       "meaning": "The split of security duties between provider and customer."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The cloud offers on-demand self-service, pay by use and elastic capacity. The provider secures the buildings, hardware and the base platform, and you secure your data, identities and configuration. Resources live in regions, and a region has several zones that fail separately, so spreading over zones keeps a service running when one zone fails."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the monthly cost of renting a server compared with buying one, with made-up round numbers."
+       ],
+       "code": "buy = 3000; years = 4; ops_per_month = 60          # purchase, lifetime, power and care per month\nrent_per_hour = 0.10; hours = 730\nprint(\"buy per month:\", round(buy / (years * 12) + ops_per_month, 2), \"| rent always on:\", round(rent_per_hour * hours, 2), \"| rent 8h on weekdays:\", round(rent_per_hour * 8 * 22, 2))",
+       "lang": "python",
+       "output": "buy per month: 122.5 | rent always on: 73.0 | rent 8h on weekdays: 17.6"
+      }
+     ],
+     "example": "A startup rents servers for a launch week and releases them, paying for seven days instead of buying machines it would not need again.",
+     "resources": [
+      {
+       "id": "system-design",
+       "use": "Read the introduction"
+      },
+      {
+       "id": "azure-docs",
+       "use": "See the fundamentals of one provider"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-0-1-e1",
+       "task": "Compute the break-even where renting costs as much as owning for your own numbers.",
+       "check": "You can explain what the model leaves out."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Cloud concepts",
+      "Shared responsibility"
+     ],
+     "assessment": [
+      {
+       "id": "cld-0-1-q1",
+       "kind": "number",
+       "prompt": "A server costs 0.10 per hour and runs 730 hours. What is the monthly cost?",
+       "answer": 73,
+       "tolerance": 0,
+       "why": "Rate times hours."
+      },
+      {
+       "id": "cld-0-1-q2",
+       "kind": "choice",
+       "prompt": "Who secures the customer data in the cloud?",
+       "options": [
+        "Only the provider",
+        "Nobody",
+        "The customer"
+       ],
+       "answer": 2,
+       "why": "The customer controls the data and its access."
+      },
+      {
+       "id": "cld-0-1-q3",
+       "kind": "choice",
+       "prompt": "Why spread a service over zones?",
+       "options": [
+        "It is cheaper in most cases under normal conditions",
+        "One zone failure does not stop it",
+        "It is required by law"
+       ],
+       "answer": 1,
+       "why": "Zones fail separately."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Linux and the command line for cloud work."
+    },
+    {
+     "id": "cld-0-linux-for-cloud",
+     "title": "Linux and the command line for cloud work",
+     "why": "Most cloud servers run Linux, and the shell is the tool for everything from files to logs.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-0-what-cloud-is"
+     ],
+     "objectives": [
+      "Navigate files and read logs",
+      "Use permissions and processes",
+      "Pipe commands together"
+     ],
+     "topics": [
+      "Shell",
+      "Permission",
+      "Pipe"
+     ],
+     "terms": [
+      {
+       "term": "Shell",
+       "meaning": "A program that runs commands that you type."
+      },
+      {
+       "term": "Permission",
+       "meaning": "A rule about who can read, write or run a file."
+      },
+      {
+       "term": "Pipe",
+       "meaning": "Sending the output of one command to the input of another."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A server often has only a terminal. You list files, read logs, search with grep and count with a pipe, for example counting how many requests returned an error. File permissions have three parts, owner, group and others, each with read, write and execute, written as numbers such as 640. A private key must be readable only by its owner."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample reads a log and counts errors, as a pipeline would. Change the values in the linux and the command line for cloud work sample and run it again to see how the result moves."
+       ],
+       "code": "log = \"\"\"10.0.0.5 GET /index 200\n10.0.0.7 GET /api 500\n10.0.0.5 POST /api 201\n10.0.0.9 GET /api 500\n10.0.0.7 GET /index 200\"\"\"\nrows = [l.split() for l in log.splitlines()]\nprint(\"errors:\", sum(1 for r in rows if r[3].startswith(\"5\")), \"| by ip:\", {ip: sum(1 for r in rows if r[0] == ip) for ip in sorted({r[0] for r in rows})})\nmode = 0o640; print(oct(mode), \"owner rw, group r, others none\")",
+       "lang": "python",
+       "output": "errors: 2 | by ip: {'10.0.0.5': 2, '10.0.0.7': 2, '10.0.0.9': 1}\n0o640 owner rw, group r, others none"
+      }
+     ],
+     "example": "A server runs out of disk, and a tester finds a 20 GB log file in minutes with du, sort and head.",
+     "resources": [
+      {
+       "id": "linux-journey",
+       "use": "Learn the basics step by step"
+      },
+      {
+       "id": "go-tour",
+       "use": "Read a language common in cloud tools"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-0-2-e1",
+       "task": "Write the shell pipeline that does the same as the sample on a real log file.",
+       "check": "Your command prints the count of errors."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Linux",
+      "Command line"
+     ],
+     "assessment": [
+      {
+       "id": "cld-0-2-q1",
+       "kind": "number",
+       "prompt": "Permission 640 gives the owner read and write. How many numeric parts does it have?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Owner, group and others."
+      },
+      {
+       "id": "cld-0-2-q2",
+       "kind": "choice",
+       "prompt": "Why must a private key be readable only by its owner?",
+       "options": [
+        "It runs faster",
+        "The shell requires it",
+        "Others could steal it"
+       ],
+       "answer": 2,
+       "why": "Anyone who reads it can act as the owner."
+      },
+      {
+       "id": "cld-0-2-q3",
+       "kind": "number",
+       "prompt": "How many errors are in the sample log?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Two lines have a 5xx code."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: IP addresses and subnets.",
+     "replaces": [
+      "cloud-computing-m1"
+     ]
+    },
+    {
+     "id": "cld-0-ip-subnets-cloud",
+     "title": "IP addresses and subnets",
+     "why": "Every cloud network is built from address ranges, and a few calculations decide how many machines fit.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-0-linux-for-cloud"
+     ],
+     "objectives": [
+      "Read CIDR notation",
+      "Compute the size of a subnet",
+      "Split a network into subnets"
+     ],
+     "topics": [
+      "CIDR",
+      "Subnet",
+      "Private address"
+     ],
+     "terms": [
+      {
+       "term": "CIDR",
+       "meaning": "A way to write an address range such as 10.0.0.0/16."
+      },
+      {
+       "term": "Subnet",
+       "meaning": "A smaller part of a network."
+      },
+      {
+       "term": "Private address",
+       "meaning": "An address that is not reachable from the public internet."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The number after the slash tells how many bits are fixed, so a /16 has 65,536 addresses and a /24 has 256. Providers reserve a few addresses in each subnet, so fewer are usable. Plan the ranges so that they do not overlap with other networks that you may connect later, and keep private ranges such as 10.0.0.0/8 for internal use."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample splits a range with the standard library. Change the values in the ip addresses and subnets sample and run it again to see how the result moves."
+       ],
+       "code": "import ipaddress\nnet = ipaddress.ip_network(\"10.0.0.0/16\")\nsubs = list(net.subnets(new_prefix=20))\nprint(net.num_addresses, len(subs), subs[0], subs[0].num_addresses)\nprint(ipaddress.ip_address(\"10.0.5.9\") in subs[0], ipaddress.ip_network(\"10.0.0.0/24\").overlaps(ipaddress.ip_network(\"10.0.0.128/25\")))",
+       "lang": "python",
+       "output": "65536 16 10.0.0.0/20 4096\nTrue True"
+      }
+     ],
+     "example": "A company uses the same range at the office and in the cloud, and the two cannot be linked until one network is renumbered.",
+     "resources": [
+      {
+       "id": "cnp3",
+       "use": "Read about addressing in the networking text"
+      },
+      {
+       "id": "linux-journey",
+       "use": "Review network commands"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-0-3-e1",
+       "task": "Plan a network with a public, an application and a database subnet in each of two zones.",
+       "check": "The six ranges do not overlap."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "IP addressing",
+      "Subnetting"
+     ],
+     "assessment": [
+      {
+       "id": "cld-0-3-q1",
+       "kind": "number",
+       "prompt": "How many addresses has a /24 network?",
+       "answer": 256,
+       "tolerance": 0,
+       "why": "Eight host bits give 256."
+      },
+      {
+       "id": "cld-0-3-q2",
+       "kind": "number",
+       "prompt": "Into how many /20 subnets can a /16 be split?",
+       "answer": 16,
+       "tolerance": 0,
+       "why": "Four more bits. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "cld-0-3-q3",
+       "kind": "choice",
+       "prompt": "Why avoid overlapping ranges?",
+       "options": [
+        "It saves cost in most cases under normal conditions",
+        "Networks that overlap cannot be connected",
+        "It is a law"
+       ],
+       "answer": 1,
+       "why": "Routing needs unique ranges."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Choosing compute: machines, containers or functions."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can place compute, storage and databases and estimate what they cost.",
+   "modules": [
+    {
+     "id": "cld-1-compute-options",
+     "title": "Choosing compute: machines, containers or functions",
+     "why": "The same program can run on a virtual machine, in a container or as a function, and each choice trades control against effort and cost.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-0-ip-subnets-cloud"
+     ],
+     "objectives": [
+      "Compare virtual machines, containers and functions",
+      "Choose by load pattern",
+      "Explain a cold start"
+     ],
+     "topics": [
+      "Virtual machine",
+      "Container",
+      "Function"
+     ],
+     "terms": [
+      {
+       "term": "Virtual machine",
+       "meaning": "A full computer that is simulated and rented."
+      },
+      {
+       "term": "Container",
+       "meaning": "A packaged process with its libraries."
+      },
+      {
+       "term": "Function",
+       "meaning": "Code that runs on demand without a server that you manage."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A virtual machine gives full control and needs patching and capacity planning. A container starts faster and uses fewer resources, and an orchestrator runs many of them. A function runs only when called and costs nothing when idle, but it has time limits and a start delay called a cold start. Steady load favours machines or containers, and spiky or rare load favours functions."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares monthly cost for a steady and a spiky load. Change the values in the choosing compute: machines, containers or functions sample and run it again to see how the result moves."
+       ],
+       "code": "vm = 0.05 * 730                       # always on\ndef fn(req, ms=200, per_gb_s=0.0000167, mem=0.5, per_million=0.20): return req * ms / 1000 * mem * per_gb_s + req / 1e6 * per_million\nfor req in (100_000, 5_000_000, 100_000_000): print(f\"{req:>11,} req/month: function {fn(req):8.2f} vs vm {vm:.2f}\")",
+       "lang": "python",
+       "output": "    100,000 req/month: function     0.19 vs vm 36.50\n  5,000,000 req/month: function     9.35 vs vm 36.50\n100,000,000 req/month: function   187.00 vs vm 36.50"
+      }
+     ],
+     "example": "A report job runs 10 minutes a day. As a function it costs a few cents a month, while a machine would run all day.",
+     "resources": [
+      {
+       "id": "docker-docs",
+       "use": "Learn containers"
+      },
+      {
+       "id": "twelve-factor",
+       "use": "Read the principles for cloud applications"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-1-1-e1",
+       "task": "Find the monthly request count at which the function costs as much as the machine in your numbers.",
+       "check": "You report the number and name one thing the model leaves out."
+      }
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "python"
+     ],
+     "skills": [
+      "Compute choice",
+      "Cost modelling"
+     ],
+     "assessment": [
+      {
+       "id": "cld-1-1-q1",
+       "kind": "number",
+       "prompt": "A machine costs 0.05 per hour for 730 hours. What is the monthly cost?",
+       "answer": 36.5,
+       "tolerance": 0.01,
+       "why": "Rate times hours."
+      },
+      {
+       "id": "cld-1-1-q2",
+       "kind": "choice",
+       "prompt": "Which load suits a function best?",
+       "options": [
+        "Constant heavy load in most cases",
+        "Rare or spiky requests",
+        "A database"
+       ],
+       "answer": 1,
+       "why": "You pay nothing when idle."
+      },
+      {
+       "id": "cld-1-1-q3",
+       "kind": "choice",
+       "prompt": "What is a cold start?",
+       "options": [
+        "A delay when a new instance starts",
+        "A cooling problem in most cases under normal conditions",
+        "A password reset"
+       ],
+       "answer": 0,
+       "why": "The first call after idle is slower."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Storage types and classes."
+    },
+    {
+     "id": "cld-1-storage-classes",
+     "title": "Storage types and classes",
+     "why": "Data lives in block, file or object storage, and the class you pick decides price, speed and durability.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-1-compute-options"
+     ],
+     "objectives": [
+      "Compare block, file and object storage",
+      "Choose a class by access pattern",
+      "Compute a storage bill"
+     ],
+     "topics": [
+      "Object storage",
+      "Durability",
+      "Lifecycle rule"
+     ],
+     "terms": [
+      {
+       "term": "Object storage",
+       "meaning": "Storage for files accessed by name over an interface."
+      },
+      {
+       "term": "Durability",
+       "meaning": "The chance that data is not lost over time."
+      },
+      {
+       "term": "Lifecycle rule",
+       "meaning": "A rule that moves or deletes data as it ages."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Block storage is a disk for a machine, file storage is a shared folder and object storage holds large numbers of files cheaply with high durability. Frequently used data stays in a fast class, and old data moves to a cheaper class with slower or costlier access by a lifecycle rule. Remember that downloading data out of the cloud can have its own charge."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample costs a year of data with and without a lifecycle rule, using illustrative prices. Change the values in the storage types and classes sample and run it again to see how the result moves."
+       ],
+       "code": "gb = 5000; hot, cold = 0.023, 0.004                # illustrative price per GB-month\nmonths = 12\nno_rule = gb * hot * months\nrule = sum(gb * (hot if m < 3 else cold) for m in range(months))\nprint(round(no_rule), round(rule), f\"saving {round((1 - rule / no_rule) * 100)}%\")",
+       "lang": "python",
+       "output": "1380 525 saving 62%"
+      }
+     ],
+     "example": "A company keeps five years of logs in the fastest class. A lifecycle rule to a cold class saves most of the bill.",
+     "resources": [
+      {
+       "id": "finops",
+       "use": "Read the framework for cost"
+      },
+      {
+       "id": "system-design",
+       "use": "See storage choices in designs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-1-2-e1",
+       "task": "Write a lifecycle rule in words for a bucket of logs and name what you keep for a year.",
+       "check": "Old data moves to a cheaper class and then expires."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Storage",
+      "Cost control"
+     ],
+     "assessment": [
+      {
+       "id": "cld-1-2-q1",
+       "kind": "number",
+       "prompt": "5,000 GB at 0.023 per GB-month cost how much per month?",
+       "answer": 115,
+       "tolerance": 0,
+       "why": "Size times price."
+      },
+      {
+       "id": "cld-1-2-q2",
+       "kind": "choice",
+       "prompt": "Which storage fits millions of photos?",
+       "options": [
+        "Memory",
+        "A single disk in most cases",
+        "Object storage"
+       ],
+       "answer": 2,
+       "why": "It scales cheaply for files."
+      },
+      {
+       "id": "cld-1-2-q3",
+       "kind": "choice",
+       "prompt": "What does a lifecycle rule do?",
+       "options": [
+        "Encrypts data in most cases under normal conditions",
+        "Speeds up disks",
+        "Moves or deletes data as it ages"
+       ],
+       "answer": 2,
+       "why": "It saves cost over time."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Managed databases and backups.",
+     "replaces": [
+      "cloud-computing-m2"
+     ]
+    },
+    {
+     "id": "cld-1-managed-databases",
+     "title": "Managed databases and backups",
+     "why": "A managed database removes patching and backups from your list, but you still choose the engine, size and recovery settings.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-1-storage-classes"
+     ],
+     "objectives": [
+      "Choose a relational or key-value store",
+      "Explain replicas and backups",
+      "Compute the storage and cost of a table"
+     ],
+     "topics": [
+      "Managed service",
+      "Replica",
+      "Point-in-time recovery"
+     ],
+     "terms": [
+      {
+       "term": "Managed service",
+       "meaning": "A service where the provider runs the software."
+      },
+      {
+       "term": "Replica",
+       "meaning": "A copy of a database that follows the primary."
+      },
+      {
+       "term": "Point-in-time recovery",
+       "meaning": "Restoring a database to a chosen moment."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Use a relational database when you need joins and transactions, and a key-value store for simple, very fast lookups at scale. A replica serves reads and takes over if the primary fails, and automated backups with point-in-time recovery let you undo a mistake. Test a restore, because a backup that has never been restored is only a hope."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates the size of a table and a year of backups. Change the values in the managed databases and backups sample and run it again to see how the result moves."
+       ],
+       "code": "rows = 20_000_000; row_bytes = 180; index_factor = 1.4\nsize_gb = rows * row_bytes * index_factor / 1e9\nprint(\"table with indexes:\", round(size_gb, 1), \"GB | 7 daily backups kept:\", round(size_gb * 7, 1), \"GB worst case\")",
+       "lang": "python",
+       "output": "table with indexes: 5.0 GB | 7 daily backups kept: 35.3 GB worst case"
+      }
+     ],
+     "example": "A developer drops a table by mistake, and point-in-time recovery restores it to five minutes earlier.",
+     "resources": [
+      {
+       "id": "system-design",
+       "use": "Read about databases and replication"
+      },
+      {
+       "id": "azure-docs",
+       "use": "See managed database options"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-1-3-e1",
+       "task": "Compute the storage of your own data model and the retention that you need.",
+       "check": "You state the recovery point that this gives."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "postgresql"
+     ],
+     "skills": [
+      "Managed databases",
+      "Backups"
+     ],
+     "assessment": [
+      {
+       "id": "cld-1-3-q1",
+       "kind": "number",
+       "prompt": "20 million rows of 180 bytes without indexes are how many GB?",
+       "answer": 3.6,
+       "tolerance": 0.05,
+       "why": "Rows times bytes."
+      },
+      {
+       "id": "cld-1-3-q2",
+       "kind": "choice",
+       "prompt": "What does a replica provide?",
+       "options": [
+        "A backup of the code",
+        "Read capacity and a failover target",
+        "More tables in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It follows the primary."
+      },
+      {
+       "id": "cld-1-3-q3",
+       "kind": "choice",
+       "prompt": "What proves a backup works?",
+       "options": [
+        "Its size in most cases",
+        "A tested restore",
+        "Its name"
+       ],
+       "answer": 1,
+       "why": "Only a restore confirms it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Identity and least privilege."
+    }
+   ],
+   "projects": [
+    {
+     "id": "cld-p1-first-cloud-design",
+     "title": "A cost and network design for a small web application",
+     "hours": 12,
+     "problem": "Design the network, compute, storage and database for a small web application on paper and with code checks, including an address plan, a cost estimate and a budget.",
+     "useCase": "It shows that you think about cost and structure before clicking.",
+     "skills": [
+      "Networking",
+      "Compute choice",
+      "Cost modelling"
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "materials": "Python and a diagram tool.",
+     "requires": [
+      "cld-1-managed-databases"
+     ],
+     "steps": [
+      {
+       "title": "Describe the application",
+       "detail": "List users, traffic, data size and availability needs."
+      },
+      {
+       "title": "Plan the network",
+       "detail": "Compute address ranges for two zones and three tiers."
+      },
+      {
+       "title": "Choose services",
+       "detail": "Pick compute, storage and database types with reasons."
+      },
+      {
+       "title": "Estimate cost",
+       "detail": "Build a table with usage, price and monthly cost."
+      },
+      {
+       "title": "Set protection",
+       "detail": "Write a budget and three alert thresholds."
+      },
+      {
+       "title": "Review",
+       "detail": "Find the three biggest cost drivers and one saving for each."
+      }
+     ],
+     "deliverables": [
+      "The diagram",
+      "The address plan",
+      "The cost table"
+     ],
+     "expected": "Another person can follow your reasoning and the cost table adds up from the stated assumptions.",
+     "rubric": [
+      {
+       "criterion": "Network plan is correct",
+       "weight": 25,
+       "full": "No overlaps."
+      },
+      {
+       "criterion": "Choices are reasoned",
+       "weight": 25,
+       "full": "Trade-offs shown."
+      },
+      {
+       "criterion": "Cost estimate is transparent",
+       "weight": 30,
+       "full": "Assumptions listed."
+      },
+      {
+       "criterion": "Budget and alerts defined",
+       "weight": 20,
+       "full": "Thresholds."
+      }
+     ],
+     "mistakes": [
+      "No budget alert",
+      "Forgetting data transfer costs"
+     ],
+     "extensions": [
+      "Compare two providers"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the design and the table.",
+     "interview": "Explain your three largest cost drivers."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can control access, secure data and write infrastructure as code.",
+   "modules": [
+    {
+     "id": "cld-2-iam-least-privilege",
+     "title": "Identity and least privilege",
+     "why": "Most cloud breaches involve identity, and giving only the rights that are needed is the main defence.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-1-managed-databases"
+     ],
+     "objectives": [
+      "Describe users, roles and policies",
+      "Write an allow and deny rule",
+      "Evaluate whether a request is permitted"
+     ],
+     "topics": [
+      "Identity",
+      "Policy",
+      "Least privilege"
+     ],
+     "terms": [
+      {
+       "term": "Identity",
+       "meaning": "A user, group or service that can act."
+      },
+      {
+       "term": "Policy",
+       "meaning": "A document that lists allowed and denied actions."
+      },
+      {
+       "term": "Least privilege",
+       "meaning": "Granting only what is needed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A policy says which identities may perform which actions on which resources. A deny overrides an allow, and anything not allowed is denied by default. Give services roles with a short-lived credential instead of fixed keys, and avoid wildcards such as allow all actions on all resources. Review unused rights regularly."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample evaluates a request against a small policy list. Change the values in the identity and least privilege sample and run it again to see how the result moves."
+       ],
+       "code": "policies = [(\"allow\", \"storage:read\", \"bucket/reports/*\"), (\"allow\", \"storage:write\", \"bucket/uploads/*\"), (\"deny\", \"storage:*\", \"bucket/reports/secret/*\")]\nimport fnmatch\ndef permitted(action, resource):\n    allowed = False\n    for effect, a, r in policies:\n        if fnmatch.fnmatch(action, a) and fnmatch.fnmatch(resource, r):\n            if effect == \"deny\": return False\n            allowed = True\n    return allowed\nprint(permitted(\"storage:read\", \"bucket/reports/q1\"), permitted(\"storage:read\", \"bucket/reports/secret/x\"), permitted(\"storage:write\", \"bucket/reports/q1\"))",
+       "lang": "python",
+       "output": "True False False"
+      }
+     ],
+     "example": "A build server holds a key with administrator rights, and a leak of the key gives an attacker the whole account. A role limited to one folder would have limited the damage.",
+     "resources": [
+      {
+       "id": "azure-docs",
+       "use": "Read about identity and roles"
+      },
+      {
+       "id": "trivy",
+       "use": "Scan for misconfigurations"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-2-1-e1",
+       "task": "Write a policy for a service that only reads one folder and test two forbidden requests.",
+       "check": "Both forbidden requests are refused."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "IAM",
+      "Least privilege"
+     ],
+     "assessment": [
+      {
+       "id": "cld-2-1-q1",
+       "kind": "number",
+       "prompt": "How many of the three requests in the sample are permitted?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Only the first read."
+      },
+      {
+       "id": "cld-2-1-q2",
+       "kind": "choice",
+       "prompt": "What does a deny do against an allow?",
+       "options": [
+        "It overrides the allow",
+        "It adds rights",
+        "It is ignored in most cases"
+       ],
+       "answer": 0,
+       "why": "An explicit deny wins."
+      },
+      {
+       "id": "cld-2-1-q3",
+       "kind": "choice",
+       "prompt": "Why prefer roles over fixed keys?",
+       "options": [
+        "Keys are shorter in most cases",
+        "Credentials are short lived",
+        "Roles cost less"
+       ],
+       "answer": 1,
+       "why": "A leak is useful for a short time only."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Encryption, keys and logging.",
+     "replaces": [
+      "cloud-computing-m3"
+     ]
+    },
+    {
+     "id": "cld-2-data-protection",
+     "title": "Encryption, keys and logging",
+     "why": "Data must be protected at rest and in transit, and logs must show who did what.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-2-iam-least-privilege"
+     ],
+     "objectives": [
+      "Explain encryption at rest and in transit",
+      "Describe key management",
+      "Turn on audit logging"
+     ],
+     "topics": [
+      "Encryption at rest",
+      "Encryption in transit",
+      "Audit log"
+     ],
+     "terms": [
+      {
+       "term": "Encryption at rest",
+       "meaning": "Data is stored in encrypted form."
+      },
+      {
+       "term": "Encryption in transit",
+       "meaning": "Data is encrypted while it travels."
+      },
+      {
+       "term": "Audit log",
+       "meaning": "A record of who performed which action."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Use TLS for all traffic and encryption at rest with keys that a key service manages and rotates. Keep keys separate from the data and limit who can use them. Turn on audit logs for the account and ship them to a store that administrators cannot easily change, because during an incident you need to see what happened."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a configuration list for gaps. Change the values in the encryption, keys and logging sample and run it again to see how the result moves."
+       ],
+       "code": "resources = [{\"name\": \"uploads\", \"encrypted\": True, \"public\": False, \"logging\": True}, {\"name\": \"backups\", \"encrypted\": False, \"public\": False, \"logging\": True}, {\"name\": \"site\", \"encrypted\": True, \"public\": True, \"logging\": False}]\nfor r in resources:\n    issues = [k for k, bad in ((\"not encrypted\", not r[\"encrypted\"]), (\"public\", r[\"public\"] and r[\"name\"] != \"site\"), (\"no logging\", not r[\"logging\"])) if bad]\n    print(r[\"name\"], issues or \"ok\")",
+       "lang": "python",
+       "output": "uploads ok\nbackups ['not encrypted']\nsite ['no logging']"
+      }
+     ],
+     "example": "A public storage bucket exposes backups for months, and an automatic check for public access would have flagged it on day one.",
+     "resources": [
+      {
+       "id": "trivy",
+       "use": "Scan infrastructure code and images"
+      },
+      {
+       "id": "google-sre-emergency",
+       "use": "Read about incident response"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-2-2-e1",
+       "task": "Write a checklist of ten settings for a storage bucket and run it on a test bucket.",
+       "check": "You fix at least one finding."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Encryption",
+      "Audit logging"
+     ],
+     "assessment": [
+      {
+       "id": "cld-2-2-q1",
+       "kind": "number",
+       "prompt": "A checklist has ten items and seven pass. How many findings are there?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Ten minus seven."
+      },
+      {
+       "id": "cld-2-2-q2",
+       "kind": "choice",
+       "prompt": "Why keep keys separate from data?",
+       "options": [
+        "It is faster in most cases under normal conditions",
+        "Stolen data stays unreadable",
+        "Keys are large"
+       ],
+       "answer": 1,
+       "why": "The attacker needs both."
+      },
+      {
+       "id": "cld-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why ship logs to a protected store?",
+       "options": [
+        "Logs are secret in most cases under normal conditions",
+        "Attackers cannot erase their traces",
+        "It is cheaper"
+       ],
+       "answer": 1,
+       "why": "Trustworthy records matter in an incident."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Network security and load balancing."
+    },
+    {
+     "id": "cld-2-network-security-lb",
+     "title": "Network security and load balancing",
+     "why": "Traffic should reach only what must be public, and a load balancer is the usual single front door.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-2-data-protection"
+     ],
+     "objectives": [
+      "Explain security groups and default deny",
+      "Place tiers in public and private subnets",
+      "Describe health checks on a load balancer"
+     ],
+     "topics": [
+      "Security group",
+      "Public subnet",
+      "Health check"
+     ],
+     "terms": [
+      {
+       "term": "Security group",
+       "meaning": "A set of rules that allow traffic to a resource."
+      },
+      {
+       "term": "Public subnet",
+       "meaning": "A subnet with a route to the internet."
+      },
+      {
+       "term": "Health check",
+       "meaning": "A regular test that a target can serve requests."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Put the load balancer in a public subnet and keep application servers and databases in private subnets. Allow only the ports that are needed and only from the tier before, for example the database accepts traffic only from the application tier. The load balancer checks each target and sends traffic only to healthy ones, and terminates the encrypted connection."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks rules against a tier plan. Change the values in the network security and load balancing sample and run it again to see how the result moves."
+       ],
+       "code": "rules = [(\"internet\", \"lb\", 443), (\"lb\", \"app\", 8080), (\"app\", \"db\", 5432), (\"internet\", \"db\", 5432)]\nallowed_paths = {(\"internet\", \"lb\"), (\"lb\", \"app\"), (\"app\", \"db\")}\nprint([r for r in rules if (r[0], r[1]) not in allowed_paths], \"break the tier plan\")",
+       "lang": "python",
+       "output": "[('internet', 'db', 5432)] break the tier plan"
+      }
+     ],
+     "example": "A database port is open to the world for a test and stays open for a year. A rule that allows only the application tier would have closed it.",
+     "resources": [
+      {
+       "id": "cnp3",
+       "use": "Read about network layers"
+      },
+      {
+       "id": "azure-docs",
+       "use": "See virtual network concepts"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-2-3-e1",
+       "task": "Write the allowed paths for your own three tiers and check a rule list against them.",
+       "check": "The database has no path from the internet."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Network security",
+      "Load balancing"
+     ],
+     "assessment": [
+      {
+       "id": "cld-2-3-q1",
+       "kind": "number",
+       "prompt": "Four rules exist and one breaks the plan. How many follow it?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Four minus one. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "cld-2-3-q2",
+       "kind": "choice",
+       "prompt": "Where should a database live?",
+       "options": [
+        "In a public subnet",
+        "On the load balancer",
+        "In a private subnet"
+       ],
+       "answer": 2,
+       "why": "It should not be reachable from the internet."
+      },
+      {
+       "id": "cld-2-3-q3",
+       "kind": "choice",
+       "prompt": "What does a health check do?",
+       "options": [
+        "Creates backups",
+        "Removes failing targets from rotation",
+        "Encrypts traffic in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "The balancer sends traffic to healthy targets only."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Infrastructure as code."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can write infrastructure as code, run containers and react to events.",
+   "modules": [
+    {
+     "id": "cld-3-infrastructure-as-code",
+     "title": "Infrastructure as code",
+     "why": "Writing infrastructure as files makes it repeatable, reviewable and testable, and a plan shows changes before they happen.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-2-network-security-lb"
+     ],
+     "objectives": [
+      "Describe infrastructure in declarative code",
+      "Read a plan",
+      "Manage state and drift"
+     ],
+     "topics": [
+      "Declarative",
+      "Plan",
+      "Drift"
+     ],
+     "terms": [
+      {
+       "term": "Declarative",
+       "meaning": "You describe the target and the tool finds the steps."
+      },
+      {
+       "term": "Plan",
+       "meaning": "A preview of what a change will create, update or delete."
+      },
+      {
+       "term": "Drift",
+       "meaning": "Differences between the code and the real infrastructure."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Tools such as Terraform and OpenTofu describe resources in files, compare them with the recorded state and print a plan before changing anything. Review the plan like code: look for deletions and replacements. Keep state in a shared, locked place, never store secrets in the code and detect drift by running the plan regularly. The example below is shown and not run."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The configuration below describes a storage bucket and a budget variable. Change the values in the infrastructure as code sample and run it again to see how the result moves."
+       ],
+       "code": "variable \"env\" { type = string }\n\nresource \"storage_bucket\" \"logs\" {\n  name          = \"app-logs-${var.env}\"\n  force_destroy = false\n  versioning    = true\n  lifecycle_rule {\n    age_days = 90\n    action   = \"archive\"\n  }\n}",
+       "lang": "hcl"
+      }
+     ],
+     "example": "A team recreates a whole test environment from code in twenty minutes after a mistake, where manual setup took days.",
+     "resources": [
+      {
+       "id": "terraform-docs",
+       "use": "Read the language and state guides"
+      },
+      {
+       "id": "opentofu-docs",
+       "use": "See the open source alternative"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-3-1-e1",
+       "task": "Write a plan description of what would change if you renamed a resource and explain the risk.",
+       "check": "You see that a rename can replace and delete."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "git"
+     ],
+     "skills": [
+      "Infrastructure as code",
+      "Plan review"
+     ],
+     "assessment": [
+      {
+       "id": "cld-3-1-q1",
+       "kind": "number",
+       "prompt": "A plan shows 2 to create, 1 to change and 1 to destroy. How many actions are there?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Add the numbers."
+      },
+      {
+       "id": "cld-3-1-q2",
+       "kind": "choice",
+       "prompt": "Why read the plan before applying?",
+       "options": [
+        "It shows deletions and replacements",
+        "It hides cost",
+        "It speeds up apply in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Surprises are visible first."
+      },
+      {
+       "id": "cld-3-1-q3",
+       "kind": "choice",
+       "prompt": "What is drift?",
+       "options": [
+        "Fast growth in most cases under normal conditions",
+        "Real infrastructure differs from the code",
+        "A slow network"
+       ],
+       "answer": 1,
+       "why": "Manual changes cause it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Containers and orchestration.",
+     "replaces": [
+      "cloud-computing-m4"
+     ]
+    },
+    {
+     "id": "cld-3-containers-orchestration",
+     "title": "Containers and orchestration",
+     "why": "Containers package a service, and an orchestrator keeps the right number of them running.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-3-infrastructure-as-code"
+     ],
+     "objectives": [
+      "Describe an image and a deployment",
+      "Explain desired state and self-healing",
+      "Set resource requests and limits"
+     ],
+     "topics": [
+      "Orchestrator",
+      "Desired state",
+      "Resource limit"
+     ],
+     "terms": [
+      {
+       "term": "Orchestrator",
+       "meaning": "A system that runs and heals many containers."
+      },
+      {
+       "term": "Desired state",
+       "meaning": "The description of what should be running."
+      },
+      {
+       "term": "Resource limit",
+       "meaning": "The most CPU or memory a container may use."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "You tell the orchestrator that three copies of an image should run, and it starts them, replaces any that fail and spreads them over machines. Requests tell it how much a container needs to be placed, and limits stop one container from starving others. Rolling updates replace copies one by one, so the service stays available."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates self-healing toward a desired count. Change the values in the containers and orchestration sample and run it again to see how the result moves."
+       ],
+       "code": "desired = 3; running = 3\nevents = [\"crash\", \"crash\", \"heal\", \"heal\", \"heal\"]\nfor e in events:\n    running += -1 if e == \"crash\" else 0\n    if running < desired: running += 1 if e == \"heal\" else 0\n    print(e, \"-> running\", running)",
+       "lang": "python",
+       "output": "crash -> running 2\ncrash -> running 1\nheal -> running 2\nheal -> running 3\nheal -> running 3"
+      }
+     ],
+     "example": "A node fails at night, and the orchestrator restarts its containers on other nodes before anyone wakes up.",
+     "resources": [
+      {
+       "id": "kubernetes-docs",
+       "use": "Read the concepts"
+      },
+      {
+       "id": "kind",
+       "use": "Run a practice cluster locally"
+      },
+      {
+       "id": "helm",
+       "use": "See packaging of deployments"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-3-2-e1",
+       "task": "Write the desired state of a service with three replicas and a rolling update.",
+       "check": "It never has fewer than two copies serving."
+      }
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "vscode"
+     ],
+     "skills": [
+      "Containers",
+      "Orchestration"
+     ],
+     "assessment": [
+      {
+       "id": "cld-3-2-q1",
+       "kind": "number",
+       "prompt": "A deployment wants 3 copies and 1 crashes. How many does the orchestrator start?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "It replaces the missing one."
+      },
+      {
+       "id": "cld-3-2-q2",
+       "kind": "choice",
+       "prompt": "Why set limits?",
+       "options": [
+        "They are required to start",
+        "Limits speed up images in most cases under normal conditions",
+        "One container cannot starve the others"
+       ],
+       "answer": 2,
+       "why": "Shared machines need fair use."
+      },
+      {
+       "id": "cld-3-2-q3",
+       "kind": "choice",
+       "prompt": "Why update with a rolling update?",
+       "options": [
+        "It is cheaper in most cases under normal conditions",
+        "It avoids testing",
+        "The service stays available"
+       ],
+       "answer": 2,
+       "why": "Copies are replaced one at a time."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Serverless functions and events.",
+     "replaces": [
+      "cloud-computing-m5"
+     ]
+    },
+    {
+     "id": "cld-3-serverless-events",
+     "title": "Serverless functions and events",
+     "why": "Functions react to events such as a file upload or a message, and design for retries and limits makes them reliable.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-3-containers-orchestration"
+     ],
+     "objectives": [
+      "Describe an event-driven design",
+      "Handle duplicate events safely",
+      "Respect time and memory limits"
+     ],
+     "topics": [
+      "Event",
+      "Idempotent handler",
+      "Timeout"
+     ],
+     "terms": [
+      {
+       "term": "Event",
+       "meaning": "A message that something happened."
+      },
+      {
+       "term": "Idempotent handler",
+       "meaning": "A handler that gives the same result when an event is delivered twice."
+      },
+      {
+       "term": "Timeout",
+       "meaning": "The longest run time of a function."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A file upload can trigger a function that makes a thumbnail, with no server to run. Events are usually delivered at least once, so the handler must cope with duplicates, for example by recording the id of what it has processed. Functions have a time limit, so long work is split into steps or handed to a queue, and failed events go to a dead-letter queue for inspection."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample processes events with a duplicate and a failure. Change the values in the serverless functions and events sample and run it again to see how the result moves."
+       ],
+       "code": "done, dead, out = set(), [], []\nevents = [{\"id\": \"e1\", \"n\": 4}, {\"id\": \"e2\", \"n\": -1}, {\"id\": \"e1\", \"n\": 4}, {\"id\": \"e3\", \"n\": 9}]\nfor e in events:\n    if e[\"id\"] in done: continue\n    try:\n        if e[\"n\"] < 0: raise ValueError(\"bad\")\n        out.append(e[\"n\"] ** 2); done.add(e[\"id\"])\n    except ValueError: dead.append(e[\"id\"])\nprint(out, \"dead letters:\", dead)",
+       "lang": "python",
+       "output": "[16, 81] dead letters: ['e2']"
+      }
+     ],
+     "example": "An image function is called twice for one upload and sends two emails. A processed-id record removes the duplicate.",
+     "resources": [
+      {
+       "id": "localstack",
+       "use": "Emulate cloud services locally"
+      },
+      {
+       "id": "twelve-factor",
+       "use": "Read about stateless processes"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-3-3-e1",
+       "task": "Describe the events, the handler and the dead-letter queue for a thumbnail service.",
+       "check": "A repeated event creates only one thumbnail."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Serverless",
+      "Event-driven design"
+     ],
+     "assessment": [
+      {
+       "id": "cld-3-3-q1",
+       "kind": "number",
+       "prompt": "Four events arrive, one is a duplicate and one fails. How many are processed successfully?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Duplicates are skipped and failures go aside."
+      },
+      {
+       "id": "cld-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why must handlers be idempotent?",
+       "options": [
+        "Events can be delivered more than once",
+        "Handlers are slow in most cases under normal conditions",
+        "Events are secret"
+       ],
+       "answer": 0,
+       "why": "Duplicates would repeat the effect."
+      },
+      {
+       "id": "cld-3-3-q3",
+       "kind": "choice",
+       "prompt": "What is a dead-letter queue for?",
+       "options": [
+        "Storing code in most cases under normal conditions",
+        "Inspecting events that kept failing",
+        "Making backups"
+       ],
+       "answer": 1,
+       "why": "Failed events are kept for a person to examine."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Scaling and availability."
+    }
+   ],
+   "projects": [
+    {
+     "id": "cld-p3-iac-three-tier",
+     "title": "A three-tier application defined as code with checks",
+     "hours": 12,
+     "problem": "Define a network, a compute tier and a database for a small application as code, validate it with a plan and a scanner, and document the cost and recovery.",
+     "useCase": "Employers look for exactly this combination of design and code.",
+     "skills": [
+      "Infrastructure as code",
+      "IAM",
+      "Security checks"
+     ],
+     "toolIds": [
+      "vscode",
+      "git"
+     ],
+     "materials": "A code editor, a scanner and optionally an emulator.",
+     "requires": [
+      "cld-3-serverless-events"
+     ],
+     "steps": [
+      {
+       "title": "Draw the design",
+       "detail": "Three tiers, two zones, and the data flow."
+      },
+      {
+       "title": "Write the code",
+       "detail": "Network, compute and database as files with variables."
+      },
+      {
+       "title": "Add least privilege",
+       "detail": "A role per tier with only the needed actions."
+      },
+      {
+       "title": "Scan and plan",
+       "detail": "Run a scanner and read the plan for risky changes."
+      },
+      {
+       "title": "Estimate cost",
+       "detail": "Add a table and a budget with alerts."
+      },
+      {
+       "title": "Clean up",
+       "detail": "Write the steps to destroy all resources and test them locally."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The plan output",
+      "The cost table",
+      "The cleanup notes"
+     ],
+     "expected": "A reviewer can read the plan and the scan result, and the destroy steps leave nothing running.",
+     "rubric": [
+      {
+       "criterion": "Code is clear and parameterised",
+       "weight": 25,
+       "full": "Variables, no secrets."
+      },
+      {
+       "criterion": "Least privilege is applied",
+       "weight": 25,
+       "full": "Roles per tier."
+      },
+      {
+       "criterion": "Scan and plan are reviewed",
+       "weight": 25,
+       "full": "Findings handled."
+      },
+      {
+       "criterion": "Cost and cleanup are defined",
+       "weight": 25,
+       "full": "No surprise bill."
+      }
+     ],
+     "mistakes": [
+      "Secrets in code",
+      "Forgetting to destroy resources"
+     ],
+     "extensions": [
+      "Add a second environment"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository without account details.",
+     "interview": "Explain one risky line in your plan."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can scale a service, watch it and keep its cost under control.",
+   "modules": [
+    {
+     "id": "cld-4-scaling-availability",
+     "title": "Scaling and availability",
+     "why": "A service scales by adding copies, and its availability is a number that you can compute and promise.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-3-serverless-events"
+     ],
+     "objectives": [
+      "Compute availability of serial and parallel parts",
+      "Convert availability to downtime",
+      "Explain horizontal scaling and load balancing"
+     ],
+     "topics": [
+      "Availability",
+      "Load balancer",
+      "Error budget"
+     ],
+     "terms": [
+      {
+       "term": "Availability",
+       "meaning": "The share of time a service works."
+      },
+      {
+       "term": "Load balancer",
+       "meaning": "A component that spreads requests over copies."
+      },
+      {
+       "term": "Error budget",
+       "meaning": "The amount of failure that a target allows."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Parts in a chain multiply their availability, and parallel copies fail only when all fail. A target of 99.9 percent allows about 43 minutes of downtime in a month, and 99.99 percent allows about 4. A load balancer spreads traffic and removes unhealthy copies, and horizontal scaling adds copies when load grows. Each extra nine costs much more."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes availability and downtime. Change the values in the scaling and availability sample and run it again to see how the result moves."
+       ],
+       "code": "chain = 0.999 * 0.999 * 0.9995\npair = 1 - (1 - 0.99) ** 2\nprint(\"chain:\", round(chain * 100, 3), \"% | two copies of 99%:\", round(pair * 100, 2), \"%\")\nfor a in (0.99, 0.999, 0.9999): print(a, \"->\", round((1 - a) * 30 * 24 * 60, 1), \"min per month\")",
+       "lang": "python",
+       "output": "chain: 99.75 % | two copies of 99%: 99.99 %\n0.99 -> 432.0 min per month\n0.999 -> 43.2 min per month\n0.9999 -> 4.3 min per month"
+      }
+     ],
+     "example": "A team promises 99.99 percent but depends on a database with 99.9 percent, and the maths shows the promise cannot be kept.",
+     "resources": [
+      {
+       "id": "google-sre-book",
+       "use": "Read about service level objectives"
+      },
+      {
+       "id": "system-design",
+       "use": "Study scaling patterns"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-4-1-e1",
+       "task": "Compute the availability of a design with a load balancer, two application copies and one database.",
+       "check": "The database limits the result."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Availability",
+      "Scaling"
+     ],
+     "assessment": [
+      {
+       "id": "cld-4-1-q1",
+       "kind": "number",
+       "prompt": "A service has an availability of 99.9 percent. How many minutes of downtime are allowed in a 30-day month (1 decimal)?",
+       "answer": 43.2,
+       "tolerance": 0.1,
+       "why": "One part in a thousand of the minutes."
+      },
+      {
+       "id": "cld-4-1-q2",
+       "kind": "number",
+       "prompt": "Two independent copies each have 99 percent. What is the combined availability in percent?",
+       "answer": 99.99,
+       "tolerance": 0.001,
+       "why": "Both must fail at once."
+      },
+      {
+       "id": "cld-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does a load balancer do?",
+       "options": [
+        "Stores files in most cases under normal conditions",
+        "Encrypts data",
+        "Spreads requests and removes unhealthy copies"
+       ],
+       "answer": 2,
+       "why": "It routes only to healthy targets."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Monitoring and observability."
+    },
+    {
+     "id": "cld-4-monitoring-observability",
+     "title": "Monitoring and observability",
+     "why": "You cannot run what you cannot see, so metrics, logs and traces with alerts on user impact are part of the design.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-4-scaling-availability"
+     ],
+     "objectives": [
+      "Name the golden signals",
+      "Write an alert on user impact",
+      "Compute a burn rate"
+     ],
+     "topics": [
+      "Metric",
+      "Trace",
+      "Burn rate"
+     ],
+     "terms": [
+      {
+       "term": "Metric",
+       "meaning": "A number measured over time."
+      },
+      {
+       "term": "Trace",
+       "meaning": "The path of one request through services."
+      },
+      {
+       "term": "Burn rate",
+       "meaning": "How fast the error budget is used."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Watch latency, traffic, errors and saturation. Alert when users are affected, for example when the error rate exceeds the target for several minutes, not on every spike. The burn rate compares the current error rate with the allowed rate: a burn rate of 10 means the monthly budget will be gone in three days. Traces show which service slows a request."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a burn rate. Change the values in the monitoring and observability sample and run it again to see how the result moves."
+       ],
+       "code": "slo = 0.999; allowed = 1 - slo\nerrors, requests = 90, 30000\nrate = errors / requests\nprint(\"error rate:\", rate, \"| burn rate:\", round(rate / allowed, 1), \"-> budget gone in\", round(30 / (rate / allowed), 1), \"days\")",
+       "lang": "python",
+       "output": "error rate: 0.003 | burn rate: 3.0 -> budget gone in 10.0 days"
+      }
+     ],
+     "example": "A slow database affects one in twenty requests. A latency alert on the 95th percentile fires while averages still look fine.",
+     "resources": [
+      {
+       "id": "prometheus-docs",
+       "use": "Learn metrics and alerting"
+      },
+      {
+       "id": "opentelemetry",
+       "use": "See traces and logs"
+      },
+      {
+       "id": "google-sre-workbook",
+       "use": "Read about alerting on SLOs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-4-2-e1",
+       "task": "Write two alerts for a service of yours and the numbers at which they fire.",
+       "check": "Both tie to what users feel."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "skills": [
+      "Monitoring",
+      "SLOs"
+     ],
+     "assessment": [
+      {
+       "id": "cld-4-2-q1",
+       "kind": "number",
+       "prompt": "An error rate of 0.003 against an allowed 0.001 gives which burn rate?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Current rate over allowed rate."
+      },
+      {
+       "id": "cld-4-2-q2",
+       "kind": "choice",
+       "prompt": "What does a burn rate of 3 mean for a 30-day budget?",
+       "options": [
+        "It is gone in about 10 days",
+        "It lasts 90 days in most cases",
+        "Nothing"
+       ],
+       "answer": 0,
+       "why": "Thirty divided by three."
+      },
+      {
+       "id": "cld-4-2-q3",
+       "kind": "choice",
+       "prompt": "Why alert on user impact?",
+       "options": [
+        "Servers cannot be measured",
+        "Other alerts create noise",
+        "It is simpler"
+       ],
+       "answer": 1,
+       "why": "Alerts must lead to action."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Cost monitoring, budgets and alerts."
+    },
+    {
+     "id": "cld-4-cost-budgets-alerts",
+     "title": "Cost monitoring, budgets and alerts",
+     "why": "A cloud bill can grow quietly, so budgets, alerts and a habit of cleaning up are part of every project.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-4-monitoring-observability"
+     ],
+     "objectives": [
+      "Set a budget with alert thresholds",
+      "Find the biggest cost drivers",
+      "Plan cleanup of experiments"
+     ],
+     "topics": [
+      "Budget",
+      "Cost driver",
+      "Forecast"
+     ],
+     "terms": [
+      {
+       "term": "Budget",
+       "meaning": "A spending limit with alerts."
+      },
+      {
+       "term": "Cost driver",
+       "meaning": "A resource or usage that causes a large share of the bill."
+      },
+      {
+       "term": "Forecast",
+       "meaning": "An estimate of the month end spending from the pace so far."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Set a budget before you create anything, with alerts at 50, 80 and 100 percent of it, and send them to a person who reads them. Look at the bill by service and by tag to find the drivers, and delete test resources after every session. A forecast multiplies the spending so far by the days in the month divided by the days elapsed, and it helps to find a surprise early."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample forecasts the month end bill. Change the values in the cost monitoring, budgets and alerts sample and run it again to see how the result moves."
+       ],
+       "code": "spent, day, days = 42.0, 9, 30\nforecast = spent / day * days\nbudget = 100\nprint(\"forecast:\", round(forecast, 2), \"| of budget:\", round(forecast / budget * 100), \"%\", \"-> ALERT\" if forecast > budget * 0.8 else \"\")",
+       "lang": "python",
+       "output": "forecast: 140.0 | of budget: 140 % -> ALERT"
+      }
+     ],
+     "example": "A student leaves a large database running over a holiday, and a budget alert at 50 percent would have caught it on day two.",
+     "resources": [
+      {
+       "id": "finops",
+       "use": "Read the principles of cost management"
+      },
+      {
+       "id": "localstack",
+       "use": "Practise locally at no cost"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-4-3-e1",
+       "task": "Set up a budget with three thresholds for a test account, or write them as a plan if you have no account.",
+       "check": "Alerts go to a mailbox that you read."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Cost control",
+      "Budgets"
+     ],
+     "assessment": [
+      {
+       "id": "cld-4-3-q1",
+       "kind": "number",
+       "prompt": "42 spent in 9 days. What is the forecast for 30 days?",
+       "answer": 140,
+       "tolerance": 0,
+       "why": "Daily pace times 30."
+      },
+      {
+       "id": "cld-4-3-q2",
+       "kind": "choice",
+       "prompt": "When should you set a budget?",
+       "options": [
+        "Before creating resources",
+        "Never",
+        "After the first bill in most cases"
+       ],
+       "answer": 0,
+       "why": "Alerts protect from the start."
+      },
+      {
+       "id": "cld-4-3-q3",
+       "kind": "choice",
+       "prompt": "What should you do after a practice session?",
+       "options": [
+        "Leave them on in most cases",
+        "Increase the budget",
+        "Delete the resources"
+       ],
+       "answer": 2,
+       "why": "Idle resources cost money."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Disaster recovery: RPO and RTO."
+    }
+   ],
+   "projects": [
+    {
+     "id": "cld-p4-serverless-monitored",
+     "title": "A serverless and container service with monitoring, a budget and a load test",
+     "hours": 12,
+     "problem": "Run a small service as a container and as a function locally or in a free tier, add metrics and an alert, and compare cost and speed.",
+     "useCase": "It shows that you can choose and operate more than one style.",
+     "skills": [
+      "Containers",
+      "Serverless",
+      "Monitoring",
+      "Cost"
+     ],
+     "toolIds": [
+      "docker-desktop",
+      "python"
+     ],
+     "materials": "Docker, Python and a load tool.",
+     "requires": [
+      "cld-4-cost-budgets-alerts"
+     ],
+     "steps": [
+      {
+       "title": "Build the service",
+       "detail": "One small API with a health route."
+      },
+      {
+       "title": "Package it twice",
+       "detail": "As a container and as a function handler."
+      },
+      {
+       "title": "Add metrics",
+       "detail": "Request count, errors and latency."
+      },
+      {
+       "title": "Load test",
+       "detail": "Apply load and record the 95th percentile for both."
+      },
+      {
+       "title": "Compare cost",
+       "detail": "Compute the monthly cost of each at three traffic levels."
+      },
+      {
+       "title": "Write the decision",
+       "detail": "Which style for which traffic, with numbers."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The metrics",
+      "The comparison table",
+      "The decision note"
+     ],
+     "expected": "The table shows where the cost lines cross and the alert fires in a test.",
+     "rubric": [
+      {
+       "criterion": "Both styles work",
+       "weight": 25,
+       "full": "Local or free tier."
+      },
+      {
+       "criterion": "Metrics and alert are useful",
+       "weight": 25,
+       "full": "User impact."
+      },
+      {
+       "criterion": "Comparison is quantitative",
+       "weight": 30,
+       "full": "Cost and latency."
+      },
+      {
+       "criterion": "Decision is honest",
+       "weight": 20,
+       "full": "Assumptions named."
+      }
+     ],
+     "mistakes": [
+      "Comparing without the same load",
+      "Leaving resources running"
+     ],
+     "extensions": [
+      "Add tracing"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and table.",
+     "interview": "Explain at what traffic you would switch styles."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can design for failure, review architectures and govern cost and security at scale.",
+   "modules": [
+    {
+     "id": "cld-5-disaster-recovery",
+     "title": "Disaster recovery: RPO and RTO",
+     "why": "A recovery plan is only real when its targets are numbers and it has been tested.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-4-cost-budgets-alerts"
+     ],
+     "objectives": [
+      "Define RPO and RTO",
+      "Choose a recovery strategy for a target",
+      "Test a recovery"
+     ],
+     "topics": [
+      "RPO",
+      "RTO",
+      "Failover"
+     ],
+     "terms": [
+      {
+       "term": "RPO",
+       "meaning": "Recovery point objective: the most data you can lose, measured in time."
+      },
+      {
+       "term": "RTO",
+       "meaning": "Recovery time objective: the longest time to restore service."
+      },
+      {
+       "term": "Failover",
+       "meaning": "Switching to a standby system."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "If backups run every hour, you may lose up to an hour of data, so the RPO is one hour. If restoring takes three hours, the RTO is three hours. Strategies range from backup and restore, cheap and slow, through a standby that is kept warm, to active copies in two regions, costly and fast. Pick the cheapest strategy that meets the targets and test it on a schedule."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks strategies against targets. Change the values in the disaster recovery: rpo and rto sample and run it again to see how the result moves."
+       ],
+       "code": "strategies = {\"backup and restore\": (24, 8, 1), \"warm standby\": (1, 0.5, 3), \"active in two regions\": (0.01, 0.05, 6)}   # RPO h, RTO h, relative cost\nneed_rpo, need_rto = 2, 1\nok = {k: v[2] for k, v in strategies.items() if v[0] <= need_rpo and v[1] <= need_rto}\nprint(\"meet the targets:\", ok, \"-> cheapest:\", min(ok, key=ok.get))",
+       "lang": "python",
+       "output": "meet the targets: {'warm standby': 3, 'active in two regions': 6} -> cheapest: warm standby"
+      }
+     ],
+     "example": "A company finds in a test that restoring takes nine hours, while the promise was two, and changes its design before a real incident.",
+     "resources": [
+      {
+       "id": "google-sre-book",
+       "use": "Read the chapters on reliability"
+      },
+      {
+       "id": "system-design",
+       "use": "See replication and failover"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-5-1-e1",
+       "task": "Set an RPO and RTO for a system of yours and run a restore test, timing it.",
+       "check": "The measured time is compared with the target."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Disaster recovery",
+      "Resilience"
+     ],
+     "assessment": [
+      {
+       "id": "cld-5-1-q1",
+       "kind": "number",
+       "prompt": "Backups run every 4 hours. What is the worst-case RPO in hours?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Data since the last backup can be lost."
+      },
+      {
+       "id": "cld-5-1-q2",
+       "kind": "choice",
+       "prompt": "What does RTO measure?",
+       "options": [
+        "The size of the backup in most cases",
+        "The price",
+        "The time to restore service"
+       ],
+       "answer": 2,
+       "why": "It is the allowed outage."
+      },
+      {
+       "id": "cld-5-1-q3",
+       "kind": "choice",
+       "prompt": "Which strategy is usually cheapest?",
+       "options": [
+        "Warm standby",
+        "Active in two regions",
+        "Backup and restore"
+       ],
+       "answer": 2,
+       "why": "It has the slowest recovery."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Architecture reviews and cost governance."
+    },
+    {
+     "id": "cld-5-architecture-review-finops",
+     "title": "Architecture reviews and cost governance",
+     "why": "Reviews catch weak designs early, and cost governance keeps spending visible and owned.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-5-disaster-recovery"
+     ],
+     "objectives": [
+      "Review a design against pillars",
+      "Tag resources and allocate cost",
+      "Find savings from usage data"
+     ],
+     "topics": [
+      "Architecture review",
+      "Tag",
+      "Rightsizing"
+     ],
+     "terms": [
+      {
+       "term": "Architecture review",
+       "meaning": "A structured examination of a design against quality goals."
+      },
+      {
+       "term": "Tag",
+       "meaning": "A label on a resource such as team or project."
+      },
+      {
+       "term": "Rightsizing",
+       "meaning": "Matching resource size to real use."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A review asks about reliability, security, performance, cost and operations for each part of the design, and records risks with owners. Tag every resource with owner and project so that a bill can be split and unknown items can be traced. Rightsizing compares the size of a machine with its real use, and a machine at 8 percent CPU is a candidate for a smaller size."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds rightsizing candidates. Change the values in the architecture reviews and cost governance sample and run it again to see how the result moves."
+       ],
+       "code": "fleet = {\"web-1\": (2, 55), \"web-2\": (2, 48), \"batch-1\": (8, 6), \"db-1\": (4, 62), \"test-1\": (4, 3)}   # vCPU, average CPU %\nfor n, (cpu, use) in fleet.items(): print(n, cpu, \"vCPU\", use, \"%\", \"-> smaller size?\" if use < 15 else \"\")\nsaving = sum(c * 0.03 * 730 * 0.5 for n, (c, u) in fleet.items() if u < 15)\nprint(\"estimated saving per month:\", round(saving, 2))",
+       "lang": "python",
+       "output": "web-1 2 vCPU 55 % \nweb-2 2 vCPU 48 % \nbatch-1 8 vCPU 6 % -> smaller size?\ndb-1 4 vCPU 62 % \ntest-1 4 vCPU 3 % -> smaller size?\nestimated saving per month: 131.4"
+      }
+     ],
+     "example": "A monthly report by tag shows that test environments cost more than production, and a shutdown schedule saves a quarter of the bill.",
+     "resources": [
+      {
+       "id": "finops",
+       "use": "Read the framework principles"
+      },
+      {
+       "id": "system-design",
+       "use": "Use the primer as a review guide"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-5-2-e1",
+       "task": "Review a design of yours with five questions and record two risks with owners.",
+       "check": "Each risk has a date to be handled."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Architecture review",
+      "FinOps"
+     ],
+     "assessment": [
+      {
+       "id": "cld-5-2-q1",
+       "kind": "number",
+       "prompt": "Machines at 6 percent and 3 percent CPU are candidates. How many machines in the fleet are?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "batch-1 and test-1."
+      },
+      {
+       "id": "cld-5-2-q2",
+       "kind": "choice",
+       "prompt": "Why tag resources?",
+       "options": [
+        "To encrypt them",
+        "To trace and split costs",
+        "To make them faster in most cases"
+       ],
+       "answer": 1,
+       "why": "Unlabelled spending has no owner."
+      },
+      {
+       "id": "cld-5-2-q3",
+       "kind": "choice",
+       "prompt": "What does rightsizing do?",
+       "options": [
+        "Removes backups",
+        "Matches size to real use",
+        "Doubles capacity in most cases"
+       ],
+       "answer": 1,
+       "why": "It reduces waste."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Migration, hybrid cloud and sustainability."
+    },
+    {
+     "id": "cld-5-migration-hybrid-sustainability",
+     "title": "Migration, hybrid cloud and sustainability",
+     "why": "Moving existing systems is mostly a planning problem, and some workloads stay on premises for good reasons.",
+     "hours": 3,
+     "prerequisites": [
+      "cld-5-architecture-review-finops"
+     ],
+     "objectives": [
+      "Name migration strategies",
+      "Explain hybrid and data gravity",
+      "Consider energy and region choice"
+     ],
+     "topics": [
+      "Rehost",
+      "Refactor",
+      "Data gravity"
+     ],
+     "terms": [
+      {
+       "term": "Rehost",
+       "meaning": "Moving a system as it is."
+      },
+      {
+       "term": "Refactor",
+       "meaning": "Changing a system to use cloud services."
+      },
+      {
+       "term": "Data gravity",
+       "meaning": "The way large data attracts the services that use it."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Rehosting is the fastest and keeps the old design, refactoring costs more and gains more, and retiring a system avoids the move altogether. Hybrid setups keep some data on premises for law or latency and connect it securely. Moving terabytes takes time: 10 terabytes over a 1 gigabit link needs more than a day at best. Regions and efficient sizing also affect energy use."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates data transfer time. Change the values in the migration, hybrid cloud and sustainability sample and run it again to see how the result moves."
+       ],
+       "code": "tb = 10; link_gbps = 1; efficiency = 0.7\nhours = tb * 8 * 1000 / link_gbps / efficiency / 3600\nprint(\"transfer time:\", round(hours, 1), \"hours =\", round(hours / 24, 1), \"days\")",
+       "lang": "python",
+       "output": "transfer time: 31.7 hours = 1.3 days"
+      }
+     ],
+     "example": "A company retires three unused systems before the move and cuts the migration scope by a fifth.",
+     "resources": [
+      {
+       "id": "google-sre-book",
+       "use": "Read about change management"
+      },
+      {
+       "id": "azure-docs",
+       "use": "See migration guides of one provider"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "cld-5-3-e1",
+       "task": "Classify five systems of an organisation as retire, rehost or refactor with a reason each.",
+       "check": "At least one is retired."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Migration",
+      "Hybrid cloud"
+     ],
+     "assessment": [
+      {
+       "id": "cld-5-3-q1",
+       "kind": "number",
+       "prompt": "10 TB is how many gigabits (1 TB = 8,000 gigabits)?",
+       "answer": 80000,
+       "tolerance": 0,
+       "why": "Terabytes times 8,000."
+      },
+      {
+       "id": "cld-5-3-q2",
+       "kind": "choice",
+       "prompt": "Which strategy keeps the old design?",
+       "options": [
+        "Retire",
+        "Refactor",
+        "Rehost"
+       ],
+       "answer": 2,
+       "why": "It moves the system as it is."
+      },
+      {
+       "id": "cld-5-3-q3",
+       "kind": "choice",
+       "prompt": "Why keep some data on premises?",
+       "options": [
+        "It is always cheaper in most cases",
+        "Clouds cannot store data",
+        "Law or latency may require it"
+       ],
+       "answer": 2,
+       "why": "Rules and physics differ by case."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "cld-p5-resilient-architecture",
+     "title": "A resilient, reviewed architecture with a recovery test and cost governance",
+     "hours": 12,
+     "problem": "Design a system with an availability target, an RPO and RTO, a review record and cost tags, and test a recovery of a local copy.",
+     "useCase": "It is the architect-level capstone.",
+     "skills": [
+      "Resilience",
+      "Architecture review",
+      "Cost governance"
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "materials": "Python, Docker and a diagram tool.",
+     "requires": [
+      "cld-5-migration-hybrid-sustainability"
+     ],
+     "steps": [
+      {
+       "title": "State the targets",
+       "detail": "Write availability, RPO, RTO and a budget."
+      },
+      {
+       "title": "Design the system",
+       "detail": "Draw it with zones, replicas and backups."
+      },
+      {
+       "title": "Compute the numbers",
+       "detail": "Availability of the design and the cost per month."
+      },
+      {
+       "title": "Run a recovery test",
+       "detail": "Restore a local database from backup and time it."
+      },
+      {
+       "title": "Review the design",
+       "detail": "Record five risks with owners and dates."
+      },
+      {
+       "title": "Write the decision record",
+       "detail": "Why this design and what it gives up."
+      }
+     ],
+     "deliverables": [
+      "The design",
+      "The calculations",
+      "The recovery test",
+      "The review record"
+     ],
+     "expected": "The measured recovery time is compared with the target and the review record has owners.",
+     "rubric": [
+      {
+       "criterion": "Targets are numbers",
+       "weight": 20,
+       "full": "Availability, RPO, RTO."
+      },
+      {
+       "criterion": "Design meets the targets",
+       "weight": 30,
+       "full": "Calculated."
+      },
+      {
+       "criterion": "Recovery is tested",
+       "weight": 25,
+       "full": "Measured time."
+      },
+      {
+       "criterion": "Review is real",
+       "weight": 25,
+       "full": "Risks with owners."
+      }
+     ],
+     "mistakes": [
+      "Targets without tests",
+      "Ignoring the cost of resilience"
+     ],
+     "extensions": [
+      "Add a second region on paper"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the design and the test notes.",
+     "interview": "Explain why your design is not more resilient."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Cloud engineer",
+   "stage": "entry",
+   "does": "Builds and operates cloud infrastructure with code, monitors it and keeps cost under control. Reachable after the Intermediate level.",
+   "skills": [
+    "Linux",
+    "Networking",
+    "Infrastructure as code",
+    "Identity"
+   ],
+   "toolIds": [
+    "docker-desktop",
+    "git"
+   ],
+   "interview": [
+    "Explain the shared responsibility model.",
+    "How do you give a service least privilege?"
+   ]
+  },
+  {
+   "title": "Cloud architect",
+   "stage": "senior",
+   "does": "Designs systems for availability, security and cost and reviews the designs of others. Reachable after the Expert level.",
+   "skills": [
+    "Architecture",
+    "Resilience",
+    "Cost modelling"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "Design a system with a recovery time of one hour."
+   ]
+  },
+  {
+   "title": "Cloud security specialist",
+   "stage": "middle",
+   "does": "Reviews identity, network and data protection and responds to findings. Reachable after the Advanced level.",
+   "skills": [
+    "IAM",
+    "Encryption",
+    "Logging",
+    "Compliance"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you find over-privileged roles?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Nearly every company runs some part of its systems in the cloud, so skills here are in demand. Employers like to see infrastructure written as code, a clear cost explanation and an understanding of security, not only console clicking. Provider certifications are widely recognised but cost money and change over time, so check the issuer.",
+  "entryRoutes": [
+   "Build and document two small cloud projects with code in a public repository",
+   "Start in IT support, systems administration or development and move to cloud",
+   "Earn one associate-level certification after hands-on practice",
+   "Contribute to open-source infrastructure tools"
+  ],
+  "portfolio": [
+   "A three-tier application defined as code with a diagram and a cost estimate",
+   "A serverless project with monitoring and a budget alert",
+   "A recovery test with measured recovery time"
+  ],
+  "certifications": [
+   {
+    "name": "Terraform Associate",
+    "issuer": "HashiCorp",
+    "url": "https://developer.hashicorp.com/certifications/terraform-associate",
+    "note": "Shows basic knowledge of Terraform. The exam costs money, so check the issuer first."
+   },
+   {
+    "name": "Associate Cloud Engineer Certification",
+    "issuer": "Google Cloud",
+    "url": "https://cloud.google.com/learn/certification/cloud-engineer",
+    "note": "An associate-level exam for one provider; practice on that provider first and check the price."
+   },
+   {
+    "name": "Certified Kubernetes Administrator (CKA)",
+    "issuer": "Cloud Native Computing Foundation and The Linux Foundation",
+    "url": "https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/",
+    "note": "For roles that run Kubernetes. It is a practical exam; check the issuer and the cost."
+   }
+  ]
+ },
+ "readiness": [
+  "I can explain regions, zones and shared responsibility",
+  "I can write a least-privilege policy and test it",
+  "I can design a network with subnets and compute the address ranges",
+  "I can estimate monthly cost from usage",
+  "I can calculate availability and an error budget",
+  "I can define infrastructure as code and review a plan",
+  "I can run a service in a container and in a serverless function",
+  "I can state an RPO and RTO and test a recovery"
+ ],
+ "specializations": [
+  "Cloud security",
+  "Platform and Kubernetes engineering",
+  "FinOps and cost engineering",
+  "Site reliability engineering"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 17,
+  "codeShown": 1,
+  "calculations": 21
+ }
+}

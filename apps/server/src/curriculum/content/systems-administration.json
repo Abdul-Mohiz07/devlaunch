@@ -1,0 +1,2600 @@
+{
+ "fieldId": "systems-administration",
+ "edition": "compact",
+ "introduction": [
+  "Systems administrators keep the servers and services of an organisation running: accounts, storage, networks, updates, backups and the many small things that users only notice when they fail. The work rewards patience, written procedures and a habit of testing before trusting.",
+  "You start with how an operating system works and the Linux command line, then users and permissions, services, storage, networking, scripting in Bash and PowerShell, Windows Server and directories, virtualization, monitoring, backups and automation. Practice happens in virtual machines on your own computer, never on a production system."
+ ],
+ "whoFor": "Learners who want to run servers, support staff who want to move into infrastructure, and developers who need to understand where their code runs.",
+ "prerequisites": "Comfort with using a computer. No programming is assumed; scripting is introduced step by step.",
+ "start": "Begin with \"How a computer runs programs\". If you already use a Linux shell, take the placement check.",
+ "equipment": "A computer with 8 to 16 GB of memory and virtualization enabled in the firmware, VirtualBox and a Linux image. Windows Server practice uses an evaluation image where the licence allows it; check the terms.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can explain how an operating system runs programs and use the command line.",
+   "modules": [
+    {
+     "id": "sys-0-how-os-runs-programs",
+     "title": "How a computer runs programs",
+     "why": "Administrators fix problems faster when they know what the system does with processes, memory and files.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Describe a process and its states",
+      "Explain memory and swap",
+      "Explain the file system tree"
+     ],
+     "topics": [
+      "Process",
+      "Kernel",
+      "Swap"
+     ],
+     "terms": [
+      {
+       "term": "Process",
+       "meaning": "A running program with its own memory."
+      },
+      {
+       "term": "Kernel",
+       "meaning": "The core of the operating system that controls hardware."
+      },
+      {
+       "term": "Swap",
+       "meaning": "Disk space used when memory is full."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The kernel starts processes, gives each some memory and shares the processor between them. When memory runs out, the system moves data to swap on the disk, which is much slower, so a server that swaps heavily feels frozen. Files are organised in a tree that starts at one root, and devices and settings appear as files as well."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample reads the state of the processes and memory of the machine that runs it. Change the values in the how a computer runs programs sample and run it again to see how the result moves."
+       ],
+       "code": "import os\nprint(\"processes visible:\", len([d for d in os.listdir(\"/proc\") if d.isdigit()]) > 0)\nmem = dict(l.split(\":\") for l in open(\"/proc/meminfo\").read().splitlines()[:3])\nkb = {k: int(v.split()[0]) for k, v in mem.items()}\nprint(\"memory used share of total:\", round((1 - kb[\"MemAvailable\"] / kb[\"MemTotal\"]) * 100) in range(0, 101))",
+       "lang": "python",
+       "output": "processes visible: True\nmemory used share of total: True"
+      }
+     ],
+     "example": "A web server becomes very slow at noon, and the administrator sees that swap use is high, which points to too little memory and not to a network problem.",
+     "resources": [
+      {
+       "id": "linux-journey",
+       "use": "Follow the first steps"
+      },
+      {
+       "id": "ostep-projects",
+       "use": "See projects on operating systems for deeper study"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-0-1-e1",
+       "task": "List the processes on a practice machine and find the one that uses the most memory.",
+       "check": "You name its owner and command."
+      }
+     ],
+     "toolIds": [
+      "virtualbox",
+      "python"
+     ],
+     "skills": [
+      "Operating systems",
+      "Processes and memory"
+     ],
+     "assessment": [
+      {
+       "id": "sys-0-1-q1",
+       "kind": "number",
+       "prompt": "A server has 16 GB of memory and 4 GB are available. What share is in use in percent?",
+       "answer": 75,
+       "tolerance": 0,
+       "why": "Used memory over total."
+      },
+      {
+       "id": "sys-0-1-q2",
+       "kind": "choice",
+       "prompt": "Why is swap slow?",
+       "options": [
+        "It uses the network in most cases under normal conditions",
+        "It uses the disk instead of memory",
+        "It is encrypted"
+       ],
+       "answer": 1,
+       "why": "Disks are far slower than memory."
+      },
+      {
+       "id": "sys-0-1-q3",
+       "kind": "choice",
+       "prompt": "Where does the file tree start?",
+       "options": [
+        "At the root",
+        "At the network",
+        "At the desktop"
+       ],
+       "answer": 0,
+       "why": "All paths descend from one root."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The Linux shell.",
+     "replaces": [
+      "systems-administration-m1"
+     ]
+    },
+    {
+     "id": "sys-0-linux-shell-basics",
+     "title": "The Linux shell",
+     "why": "The shell is the main tool of an administrator, and a few commands and habits cover most daily work.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-0-how-os-runs-programs"
+     ],
+     "objectives": [
+      "Navigate and inspect files",
+      "Search text with grep and pipes",
+      "Use manual pages and history"
+     ],
+     "topics": [
+      "Pipe",
+      "Redirect",
+      "Manual page"
+     ],
+     "terms": [
+      {
+       "term": "Pipe",
+       "meaning": "A connection from the output of one command to the input of the next."
+      },
+      {
+       "term": "Redirect",
+       "meaning": "Sending output to a file."
+      },
+      {
+       "term": "Manual page",
+       "meaning": "Built-in documentation for a command."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Move with cd and list with ls, read files with cat and less and search them with grep. A pipe joins commands, so counting lines that contain an error is a short chain. Use the manual page and the help option before you search the web, and think before you run a command with a recursive delete. A careful administrator first lists what a pattern matches."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample does the work of a small pipeline in Python. Change the values in the the linux shell sample and run it again to see how the result moves."
+       ],
+       "code": "log = [\"ok start\", \"error disk full\", \"ok request\", \"error timeout\", \"ok request\", \"error disk full\"]\nerrors = [l for l in log if \"error\" in l]\nfrom collections import Counter\nprint(len(errors), Counter(errors).most_common())",
+       "lang": "python",
+       "output": "3 [('error disk full', 2), ('error timeout', 1)]"
+      }
+     ],
+     "example": "An administrator finds the one failing service in a 200 MB log in seconds with grep and a count.",
+     "resources": [
+      {
+       "id": "linux-journey",
+       "use": "Practise the commands"
+      },
+      {
+       "id": "command-line-art",
+       "use": "Collect tips for the shell"
+      },
+      {
+       "id": "missing-semester",
+       "use": "Study the shell lecture"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-0-2-e1",
+       "task": "Write the shell pipeline that prints each distinct error with its count, sorted.",
+       "check": "It uses grep, sort and uniq."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Shell",
+      "Text processing"
+     ],
+     "assessment": [
+      {
+       "id": "sys-0-2-q1",
+       "kind": "number",
+       "prompt": "A log has six lines and three contain error. How many do not?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Six minus three."
+      },
+      {
+       "id": "sys-0-2-q2",
+       "kind": "choice",
+       "prompt": "What does a pipe do?",
+       "options": [
+        "Starts a server",
+        "Sends output to the next command",
+        "Deletes files in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It chains commands together."
+      },
+      {
+       "id": "sys-0-2-q3",
+       "kind": "choice",
+       "prompt": "What should you do before a recursive delete?",
+       "options": [
+        "Reboot",
+        "List what the pattern matches",
+        "Run it as administrator at once"
+       ],
+       "answer": 1,
+       "why": "A careful check prevents data loss."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Users, groups and permissions."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can manage users, services and storage on a Linux server.",
+   "modules": [
+    {
+     "id": "sys-1-users-permissions-linux",
+     "title": "Users, groups and permissions",
+     "why": "Access control starts with who owns a file and who may read, write or run it.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-0-linux-shell-basics"
+     ],
+     "objectives": [
+      "Read a permission string",
+      "Compute the numeric mode",
+      "Apply least privilege with groups"
+     ],
+     "topics": [
+      "Owner and group",
+      "Mode",
+      "sudo"
+     ],
+     "terms": [
+      {
+       "term": "Owner and group",
+       "meaning": "The user and the group that a file belongs to."
+      },
+      {
+       "term": "Mode",
+       "meaning": "The permission bits for owner, group and others."
+      },
+      {
+       "term": "sudo",
+       "meaning": "A command that runs another command with higher rights after a check."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A file has permissions for the owner, the group and others, each made of read (4), write (2) and execute (1). So rw-r----- is 6 for the owner, 4 for the group and 0 for others, written 640. Give access through groups instead of single users, avoid mode 777 and use sudo for single commands, not a permanent administrator login."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample converts permission strings to numbers. Change the values in the users, groups and permissions sample and run it again to see how the result moves."
+       ],
+       "code": "def mode(s): return \"\".join(str(sum(v for c, v in zip(s[i:i+3], (4, 2, 1)) if c != \"-\")) for i in (0, 3, 6))\nfor s in (\"rwxr-xr-x\", \"rw-r-----\", \"rwxrwxrwx\", \"rw-------\"): print(s, mode(s))",
+       "lang": "python",
+       "output": "rwxr-xr-x 755\nrw-r----- 640\nrwxrwxrwx 777\nrw------- 600"
+      }
+     ],
+     "example": "A web folder with mode 777 is changed by a compromised script. Mode 750 with the right group would have blocked the change.",
+     "resources": [
+      {
+       "id": "linux-journey",
+       "use": "Study users and permissions"
+      },
+      {
+       "id": "missing-semester",
+       "use": "See the security lecture"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-1-1-e1",
+       "task": "Create a group, add two users and a shared folder where only the group can write.",
+       "check": "A third user cannot write there."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Permissions",
+      "Access control"
+     ],
+     "assessment": [
+      {
+       "id": "sys-1-1-q1",
+       "kind": "number",
+       "prompt": "What number is rwx for the owner?",
+       "answer": 7,
+       "tolerance": 0,
+       "why": "Read, write and execute."
+      },
+      {
+       "id": "sys-1-1-q2",
+       "kind": "choice",
+       "prompt": "What mode is rw-r-----?",
+       "options": [
+        "444",
+        "777",
+        "640"
+       ],
+       "answer": 2,
+       "why": "Six for the owner, four for the group, zero for others."
+      },
+      {
+       "id": "sys-1-1-q3",
+       "kind": "choice",
+       "prompt": "Why avoid mode 777?",
+       "options": [
+        "It is too short in most cases",
+        "Everyone can change the file",
+        "It is slow"
+       ],
+       "answer": 1,
+       "why": "It gives all users write access."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Services and logs with systemd."
+    },
+    {
+     "id": "sys-1-services-systemd",
+     "title": "Services and logs with systemd",
+     "why": "Servers run services, and an administrator must start, stop and diagnose them and read their logs.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-1-users-permissions-linux"
+     ],
+     "objectives": [
+      "Start and enable a service",
+      "Read a unit file",
+      "Diagnose a failed service from its log"
+     ],
+     "topics": [
+      "Service",
+      "Unit file",
+      "Journal"
+     ],
+     "terms": [
+      {
+       "term": "Service",
+       "meaning": "A background program that provides a function."
+      },
+      {
+       "term": "Unit file",
+       "meaning": "A description of how systemd runs a service."
+      },
+      {
+       "term": "Journal",
+       "meaning": "The central log of systemd."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A unit file says what to run, as which user, when to start and how to restart it. Enabling a service starts it at boot, and starting it runs it now. When a service fails, read its status and the last lines of its journal first: most failures come from a wrong path, a wrong permission or a port that is already in use. The unit file below is shown and not run."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The unit describes a small service that restarts on failure. Change the values in the services and logs with systemd sample and run it again to see how the result moves."
+       ],
+       "code": "[Unit]\nDescription=Report service\nAfter=network.target\n\n[Service]\nUser=report\nExecStart=/usr/bin/python3 /opt/report/app.py\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target",
+       "lang": "ini"
+      }
+     ],
+     "example": "A service fails after an update because its working folder has a wrong owner. The journal line names it.",
+     "resources": [
+      {
+       "id": "systemd-docs",
+       "use": "Read the service documentation"
+      },
+      {
+       "id": "linux-journey",
+       "use": "See the section on services"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-1-2-e1",
+       "task": "Create a simple service in a virtual machine and break it on purpose in two ways.",
+       "check": "You find each cause from the journal."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "systemd",
+      "Troubleshooting"
+     ],
+     "assessment": [
+      {
+       "id": "sys-1-2-q1",
+       "kind": "number",
+       "prompt": "A service restarts at most five times a minute. How many restarts is that per hour?",
+       "answer": 300,
+       "tolerance": 0,
+       "why": "Five times sixty."
+      },
+      {
+       "id": "sys-1-2-q2",
+       "kind": "choice",
+       "prompt": "What does enabling a service do?",
+       "options": [
+        "Starts it at boot",
+        "Deletes it in most cases",
+        "Hides it"
+       ],
+       "answer": 0,
+       "why": "It sets up the start at boot."
+      },
+      {
+       "id": "sys-1-2-q3",
+       "kind": "choice",
+       "prompt": "Where do you look first for a failed service?",
+       "options": [
+        "The wallpaper",
+        "Its status and journal",
+        "The mouse settings in most cases"
+       ],
+       "answer": 1,
+       "why": "They show the error."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Storage, file systems and RAID.",
+     "replaces": [
+      "systems-administration-m2"
+     ]
+    },
+    {
+     "id": "sys-1-storage-raid-capacity",
+     "title": "Storage, file systems and RAID",
+     "why": "Disks fail, so you plan for it and you must be able to calculate usable space and the cost of redundancy.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-1-services-systemd"
+     ],
+     "objectives": [
+      "Compute usable capacity for RAID levels",
+      "Explain what RAID does and does not protect",
+      "Read disk use"
+     ],
+     "topics": [
+      "RAID",
+      "Parity",
+      "File system"
+     ],
+     "terms": [
+      {
+       "term": "RAID",
+       "meaning": "A way to combine disks for speed or redundancy."
+      },
+      {
+       "term": "Parity",
+       "meaning": "Extra data that lets the array rebuild a lost disk."
+      },
+      {
+       "term": "File system",
+       "meaning": "The structure that organises data on a disk."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "RAID 0 stripes data for speed and has no redundancy. RAID 1 mirrors disks, RAID 5 uses the space of one disk for parity and survives one failure, and RAID 6 uses two disks and survives two. RAID protects against a disk failure and not against deletion, corruption or fire, so it is not a backup. Watch free space, because a full disk stops many services."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes usable space for each level. Change the values in the storage, file systems and raid sample and run it again to see how the result moves."
+       ],
+       "code": "def usable(level, n, size):\n    return {\"0\": n * size, \"1\": size, \"5\": (n - 1) * size, \"6\": (n - 2) * size, \"10\": n // 2 * size}[level]\nfor lvl in (\"0\", \"1\", \"5\", \"6\", \"10\"): print(\"RAID\", lvl, \"with 6 x 4 TB:\" if lvl not in (\"1\",) else \"mirror 6 x 4 TB:\", usable(lvl, 6, 4), \"TB\")",
+       "lang": "python",
+       "output": "RAID 0 with 6 x 4 TB: 24 TB\nRAID 1 mirror 6 x 4 TB: 4 TB\nRAID 5 with 6 x 4 TB: 20 TB\nRAID 6 with 6 x 4 TB: 16 TB\nRAID 10 with 6 x 4 TB: 12 TB"
+      }
+     ],
+     "example": "A file server with RAID 5 loses one disk and keeps working, but the same night an administrator deletes a share by mistake, and only a backup helps.",
+     "resources": [
+      {
+       "id": "linux-journey",
+       "use": "Read about disks and file systems"
+      },
+      {
+       "id": "ostep-projects",
+       "use": "See file system projects"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-1-3-e1",
+       "task": "Plan the storage for 12 TB of data with growth of 30 percent a year for three years.",
+       "check": "Your plan names the RAID level and the total disks."
+      }
+     ],
+     "toolIds": [
+      "virtualbox",
+      "python"
+     ],
+     "skills": [
+      "Storage",
+      "RAID"
+     ],
+     "assessment": [
+      {
+       "id": "sys-1-3-q1",
+       "kind": "number",
+       "prompt": "Six 4 TB disks in RAID 5. How many TB are usable?",
+       "answer": 20,
+       "tolerance": 0,
+       "why": "One disk of parity."
+      },
+      {
+       "id": "sys-1-3-q2",
+       "kind": "number",
+       "prompt": "Six 4 TB disks in RAID 6. How many TB are usable?",
+       "answer": 16,
+       "tolerance": 0,
+       "why": "Two disks of parity."
+      },
+      {
+       "id": "sys-1-3-q3",
+       "kind": "choice",
+       "prompt": "Is RAID a backup?",
+       "options": [
+        "Yes, always in most cases under normal conditions",
+        "No, deletion is copied to all disks",
+        "Only RAID 0"
+       ],
+       "answer": 1,
+       "why": "Mirrors repeat every change, including mistakes."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Networking and SSH on a server."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can secure remote access and write safe scripts for Linux and Windows.",
+   "modules": [
+    {
+     "id": "sys-2-server-networking-ssh",
+     "title": "Networking and SSH on a server",
+     "why": "You reach and secure servers over the network, so addresses, ports and key-based SSH are daily tools.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-1-storage-raid-capacity"
+     ],
+     "objectives": [
+      "Read an address and a route",
+      "List listening ports",
+      "Set up key-based SSH login"
+     ],
+     "topics": [
+      "Port",
+      "SSH",
+      "Key pair"
+     ],
+     "terms": [
+      {
+       "term": "Port",
+       "meaning": "A number that identifies a service on a machine."
+      },
+      {
+       "term": "SSH",
+       "meaning": "An encrypted way to log in to a remote machine."
+      },
+      {
+       "term": "Key pair",
+       "meaning": "A private and a public key used instead of a password."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Every service listens on a port, such as 22 for SSH and 443 for secure web. List the listening ports and close what you do not need. Log in with SSH keys: keep the private key on your machine, put the public key on the server, and then disable password login. Restrict who can reach port 22 with a firewall."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks the ports that are open on this machine and flags the unexpected ones. Change the values in the networking and ssh on a server sample and run it again to see how the result moves."
+       ],
+       "code": "import socket\nexpected = {22, 443}\ndef is_open(port):\n    s = socket.socket(); s.settimeout(0.2)\n    try: return s.connect_ex((\"127.0.0.1\", port)) == 0\n    finally: s.close()\ntest = [22, 80, 443, 3306]\nprint({p: is_open(p) for p in test}, \"| unexpected open ports would be flagged:\", [p for p in test if is_open(p) and p not in expected])",
+       "lang": "python",
+       "output": "{22: False, 80: False, 443: False, 3306: False} | unexpected open ports would be flagged: []"
+      }
+     ],
+     "example": "A test database listens on all addresses with a default password, and an attacker finds it in a scan. Closing the port and binding to localhost ends the risk.",
+     "resources": [
+      {
+       "id": "nmap-docs",
+       "use": "Learn to scan your own lab"
+      },
+      {
+       "id": "wireshark-docs",
+       "use": "Look at traffic in a lab"
+      },
+      {
+       "id": "iperf",
+       "use": "Measure throughput in a lab"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-2-1-e1",
+       "task": "Set up key login to a virtual machine and then turn off password login.",
+       "check": "A password attempt is refused."
+      }
+     ],
+     "toolIds": [
+      "virtualbox",
+      "python"
+     ],
+     "skills": [
+      "SSH",
+      "Network services"
+     ],
+     "assessment": [
+      {
+       "id": "sys-2-1-q1",
+       "kind": "number",
+       "prompt": "Which port does SSH use by default?",
+       "answer": 22,
+       "tolerance": 0,
+       "why": "SSH listens on 22."
+      },
+      {
+       "id": "sys-2-1-q2",
+       "kind": "choice",
+       "prompt": "Why use keys instead of passwords?",
+       "options": [
+        "Keys are shorter in most cases",
+        "Passwords are illegal",
+        "Guessing a key is far harder"
+       ],
+       "answer": 2,
+       "why": "A private key is not sent over the network."
+      },
+      {
+       "id": "sys-2-1-q3",
+       "kind": "choice",
+       "prompt": "What should you do with unneeded open ports?",
+       "options": [
+        "Close them",
+        "Ignore them",
+        "Open more"
+       ],
+       "answer": 0,
+       "why": "Each open port is a possible way in."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Bash scripts that are safe to run."
+    },
+    {
+     "id": "sys-2-bash-safe-scripts",
+     "title": "Bash scripts that are safe to run",
+     "why": "A script repeats your decisions at speed, so it must fail early, quote its variables and report what it did.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-2-server-networking-ssh"
+     ],
+     "objectives": [
+      "Write a script with strict mode",
+      "Quote variables",
+      "Handle errors and log actions"
+     ],
+     "topics": [
+      "Exit code",
+      "Quoting",
+      "Idempotent"
+     ],
+     "terms": [
+      {
+       "term": "Exit code",
+       "meaning": "A number that tells whether a command succeeded."
+      },
+      {
+       "term": "Quoting",
+       "meaning": "Putting variables in quotes so spaces do not split them."
+      },
+      {
+       "term": "Idempotent",
+       "meaning": "Safe to run more than once."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start a script with strict settings so that an error stops it, an unset variable is an error and a failure inside a pipe is seen. Quote variables, because a name with a space can turn a delete of one folder into a delete of two. Make scripts idempotent, so running them twice gives the same result, and print what they do. The script below is shown and checked with a linter on your machine."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows a safe cleanup script. Change the values in the bash scripts that are safe to run sample and run it again to see how the result moves."
+       ],
+       "code": "#!/usr/bin/env bash\nset -euo pipefail\n\ndir=\"${1:?usage: cleanup.sh DIR}\"\n[[ -d \"$dir\" ]] || { echo \"not a directory: $dir\" >&2; exit 1; }\ncount=$(find \"$dir\" -type f -name '*.tmp' -mtime +7 | wc -l)\necho \"removing $count old temporary files from $dir\"\nfind \"$dir\" -type f -name '*.tmp' -mtime +7 -delete",
+       "lang": "bash"
+      }
+     ],
+     "example": "A cleanup script with an unquoted variable deletes a parent folder when the name is empty. Strict mode and a check stop it.",
+     "resources": [
+      {
+       "id": "shellcheck",
+       "use": "Check scripts for mistakes"
+      },
+      {
+       "id": "missing-semester",
+       "use": "Study shell scripting"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-2-2-e1",
+       "task": "Run a linter on a script of yours and fix every finding.",
+       "check": "The linter reports no warnings."
+      }
+     ],
+     "toolIds": [
+      "virtualbox",
+      "vscode"
+     ],
+     "skills": [
+      "Bash",
+      "Safe scripting"
+     ],
+     "assessment": [
+      {
+       "id": "sys-2-2-q1",
+       "kind": "number",
+       "prompt": "A script removes files older than 7 days. A file is 10 days old. Is it removed (1 = yes, 0 = no)?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Ten days is more than seven."
+      },
+      {
+       "id": "sys-2-2-q2",
+       "kind": "choice",
+       "prompt": "What does strict mode do?",
+       "options": [
+        "Stops the script on an error",
+        "Hides output",
+        "Speeds it up in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Failures are not ignored."
+      },
+      {
+       "id": "sys-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why quote variables?",
+       "options": [
+        "Names with spaces do not split",
+        "It makes them shorter in most cases",
+        "It is a style only"
+       ],
+       "answer": 0,
+       "why": "Unquoted values are split by spaces."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: PowerShell for administration."
+    },
+    {
+     "id": "sys-2-powershell-admin",
+     "title": "PowerShell for administration",
+     "why": "PowerShell passes objects, not text, so you can filter and report on the machine with short, readable commands.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-2-bash-safe-scripts"
+     ],
+     "objectives": [
+      "Use cmdlets and the pipeline",
+      "Filter and select properties",
+      "Test with WhatIf before changing"
+     ],
+     "topics": [
+      "Cmdlet",
+      "Object pipeline",
+      "WhatIf"
+     ],
+     "terms": [
+      {
+       "term": "Cmdlet",
+       "meaning": "A PowerShell command in the form Verb-Noun."
+      },
+      {
+       "term": "Object pipeline",
+       "meaning": "A pipeline that passes objects with properties."
+      },
+      {
+       "term": "WhatIf",
+       "meaning": "A switch that shows what would happen without doing it."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A command such as Get-Service returns objects, and you filter them with Where-Object and choose columns with Select-Object. Many commands that change things accept WhatIf, which prints the plan, so try it first. Run scripts with the least rights needed and sign or review scripts before they run in production. The sample is shown and not run, because the checks use Linux."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The command lists stopped services that should start automatically. Change the values in the powershell for administration sample and run it again to see how the result moves."
+       ],
+       "code": "Get-Service |\n  Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -ne 'Running' } |\n  Select-Object Name, Status, StartType |\n  Sort-Object Name\n\nGet-ChildItem C:\\Logs -Filter *.log |\n  Where-Object LastWriteTime -lt (Get-Date).AddDays(-30) |\n  Remove-Item -WhatIf",
+       "lang": "powershell"
+      }
+     ],
+     "example": "An administrator previews a bulk change with WhatIf and sees that it would affect 400 accounts, not 40, and fixes the filter before running it.",
+     "resources": [
+      {
+       "id": "powershell-docs",
+       "use": "Read the getting started guide"
+      },
+      {
+       "id": "winget",
+       "use": "See package management on Windows"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-2-3-e1",
+       "task": "Write a command that lists the ten largest files in a folder and test it with WhatIf where it changes anything.",
+       "check": "The output shows names and sizes."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "PowerShell",
+      "Automation"
+     ],
+     "assessment": [
+      {
+       "id": "sys-2-3-q1",
+       "kind": "number",
+       "prompt": "A folder has 120 log files and 45 are older than 30 days. How many remain after a cleanup?",
+       "answer": 75,
+       "tolerance": 0,
+       "why": "The old ones are removed."
+      },
+      {
+       "id": "sys-2-3-q2",
+       "kind": "choice",
+       "prompt": "What does WhatIf do?",
+       "options": [
+        "Runs faster in most cases",
+        "Hides errors",
+        "Shows what would happen"
+       ],
+       "answer": 2,
+       "why": "It previews the change."
+      },
+      {
+       "id": "sys-2-3-q3",
+       "kind": "choice",
+       "prompt": "What does the pipeline pass in PowerShell?",
+       "options": [
+        "Objects",
+        "Only text",
+        "Pictures"
+       ],
+       "answer": 0,
+       "why": "Objects keep their properties."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Directories, DNS and DHCP.",
+     "replaces": [
+      "systems-administration-m3"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "sys-p2-home-lab-linux",
+     "title": "A documented Linux server lab with services, storage and SSH",
+     "hours": 12,
+     "problem": "Build a virtual Linux server that runs a web service and a file share, with groups, key-based SSH, a firewall and a short runbook.",
+     "useCase": "It is the first portfolio piece of an administrator.",
+     "skills": [
+      "Linux",
+      "Services",
+      "Permissions",
+      "Documentation"
+     ],
+     "toolIds": [
+      "virtualbox",
+      "vscode"
+     ],
+     "materials": "VirtualBox and a Linux image.",
+     "requires": [
+      "sys-2-powershell-admin"
+     ],
+     "steps": [
+      {
+       "title": "Plan the lab",
+       "detail": "Write what runs, who uses it and what must be protected."
+      },
+      {
+       "title": "Install and update",
+       "detail": "Create the machine and apply updates."
+      },
+      {
+       "title": "Create access",
+       "detail": "Users, groups and a shared folder with least privilege."
+      },
+      {
+       "title": "Run services",
+       "detail": "A web service as a systemd unit with restart and logs."
+      },
+      {
+       "title": "Secure it",
+       "detail": "SSH keys, a firewall that allows only needed ports and a port scan from outside."
+      },
+      {
+       "title": "Write the runbook",
+       "detail": "Steps to rebuild it and what to check when it fails."
+      }
+     ],
+     "deliverables": [
+      "The virtual machine notes",
+      "The unit and firewall files",
+      "The runbook"
+     ],
+     "expected": "Another person can rebuild the lab from your runbook and a scan shows only the allowed ports.",
+     "rubric": [
+      {
+       "criterion": "Access is least privilege",
+       "weight": 25,
+       "full": "Groups and modes."
+      },
+      {
+       "criterion": "Services are robust",
+       "weight": 25,
+       "full": "Restart and logs."
+      },
+      {
+       "criterion": "Security is verified",
+       "weight": 25,
+       "full": "Scan result."
+      },
+      {
+       "criterion": "Runbook is usable",
+       "weight": 25,
+       "full": "Rebuild steps."
+      }
+     ],
+     "mistakes": [
+      "Using mode 777",
+      "No record of what was changed"
+     ],
+     "extensions": [
+      "Add a second server"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the runbook without private details.",
+     "interview": "Explain how you would find out why the web service failed."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can run directory services, virtual machines and monitoring.",
+   "modules": [
+    {
+     "id": "sys-3-directory-dns-dhcp",
+     "title": "Directories, DNS and DHCP",
+     "why": "Identity and name services tie a network together: users sign in once, names resolve and addresses are handed out.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-2-powershell-admin"
+     ],
+     "objectives": [
+      "Explain what a directory does",
+      "Explain DNS records and DHCP leases",
+      "Plan a DHCP scope"
+     ],
+     "topics": [
+      "Directory",
+      "DNS",
+      "DHCP lease"
+     ],
+     "terms": [
+      {
+       "term": "Directory",
+       "meaning": "A central database of users, groups and machines."
+      },
+      {
+       "term": "DNS",
+       "meaning": "The system that turns names into addresses."
+      },
+      {
+       "term": "DHCP lease",
+       "meaning": "A temporary address given to a device."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A directory such as Active Directory stores users and groups, and joined machines let people sign in with one account and receive policies. DNS records map names to addresses, and many sign-in problems are really DNS problems. DHCP gives each device an address for a lease time from a scope, and the scope must be larger than the number of devices, with some addresses reserved for servers."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample plans a DHCP scope with the standard library. Change the values in the directories, dns and dhcp sample and run it again to see how the result moves."
+       ],
+       "code": "import ipaddress\nnet = ipaddress.ip_network(\"192.168.10.0/24\")\nhosts = list(net.hosts()); servers = hosts[:20]; pool = hosts[20:-5]\nprint(\"usable:\", len(hosts), \"| servers:\", len(servers), \"| dhcp pool:\", len(pool), \"| devices 180 fit:\", 180 <= len(pool))",
+       "lang": "python",
+       "output": "usable: 254 | servers: 20 | dhcp pool: 229 | devices 180 fit: True"
+      }
+     ],
+     "example": "Sign-in fails for a whole branch and the cause is a DNS server that went down, not the directory itself.",
+     "resources": [
+      {
+       "id": "windows-server-docs",
+       "use": "Read about directory and DNS roles"
+      },
+      {
+       "id": "nmap-docs",
+       "use": "Check services in a lab"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-3-1-e1",
+       "task": "Plan the address ranges for an office with 120 devices and 10 servers.",
+       "check": "The pool leaves at least 20 percent free."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Directory services",
+      "DNS and DHCP"
+     ],
+     "assessment": [
+      {
+       "id": "sys-3-1-q1",
+       "kind": "number",
+       "prompt": "A /24 has 254 usable hosts. 20 are for servers and 5 are reserved. How many are in the pool?",
+       "answer": 229,
+       "tolerance": 0,
+       "why": "Subtract the reserved ranges."
+      },
+      {
+       "id": "sys-3-1-q2",
+       "kind": "choice",
+       "prompt": "What does DNS do?",
+       "options": [
+        "Backs up files",
+        "Turns names into addresses",
+        "Encrypts disks in most cases"
+       ],
+       "answer": 1,
+       "why": "Name lookup. Compare it with the other options."
+      },
+      {
+       "id": "sys-3-1-q3",
+       "kind": "choice",
+       "prompt": "Why reserve addresses for servers?",
+       "options": [
+        "Servers need stable addresses",
+        "To save money in most cases under normal conditions",
+        "DHCP forbids servers"
+       ],
+       "answer": 0,
+       "why": "Others depend on their address."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Virtualization and containers for administrators."
+    },
+    {
+     "id": "sys-3-virtualization-containers-admin",
+     "title": "Virtualization and containers for administrators",
+     "why": "Virtual machines and containers let you use hardware well, and capacity maths shows how far you can go.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-3-directory-dns-dhcp"
+     ],
+     "objectives": [
+      "Compare machines and containers",
+      "Plan CPU and memory overcommit",
+      "Take and restore snapshots carefully"
+     ],
+     "topics": [
+      "Hypervisor",
+      "Overcommit",
+      "Snapshot"
+     ],
+     "terms": [
+      {
+       "term": "Hypervisor",
+       "meaning": "Software that runs virtual machines."
+      },
+      {
+       "term": "Overcommit",
+       "meaning": "Giving virtual machines more resources in total than the host has."
+      },
+      {
+       "term": "Snapshot",
+       "meaning": "A saved state of a virtual machine."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A hypervisor shares one host between many virtual machines. CPU can be overcommitted because machines are rarely busy at once, but memory should not be, because swapping hurts everyone. A snapshot is not a backup and grows over time, so delete old ones. Containers share the kernel and start in seconds, which suits many small services."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks whether a plan fits a host. Change the values in the virtualization and containers for administrators sample and run it again to see how the result moves."
+       ],
+       "code": "host = {\"cores\": 16, \"ram_gb\": 128}\nvms = [(4, 16)] * 5 + [(8, 32)] * 2 + [(2, 8)] * 4\ncpu = sum(c for c, _ in vms); ram = sum(r for _, r in vms)\nprint(\"vcpu:\", cpu, \"ratio:\", round(cpu / host[\"cores\"], 2), \"| ram:\", ram, \"of\", host[\"ram_gb\"], \"->\", \"fits\" if ram <= host[\"ram_gb\"] * 0.9 else \"too much\")",
+       "lang": "python",
+       "output": "vcpu: 44 ratio: 2.75 | ram: 176 of 128 -> too much"
+      }
+     ],
+     "example": "A host runs 40 machines and swaps all day, and moving some to a second host brings the response times back.",
+     "resources": [
+      {
+       "id": "docker-docs",
+       "use": "Learn containers"
+      },
+      {
+       "id": "k3s-docs",
+       "use": "Try a lightweight cluster in a lab"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-3-2-e1",
+       "task": "Plan the virtual machines for a small office and compute the host that you need.",
+       "check": "Memory is not overcommitted."
+      }
+     ],
+     "toolIds": [
+      "virtualbox",
+      "docker-desktop"
+     ],
+     "skills": [
+      "Virtualization",
+      "Capacity planning"
+     ],
+     "assessment": [
+      {
+       "id": "sys-3-2-q1",
+       "kind": "number",
+       "prompt": "Five machines of 16 GB, two of 32 GB and four of 8 GB need how many GB of memory?",
+       "answer": 176,
+       "tolerance": 0,
+       "why": "Add the groups. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "sys-3-2-q2",
+       "kind": "choice",
+       "prompt": "Why should memory not be overcommitted?",
+       "options": [
+        "It is not possible",
+        "It costs more electricity in most cases",
+        "Swapping slows every machine"
+       ],
+       "answer": 2,
+       "why": "Hosts that swap become slow."
+      },
+      {
+       "id": "sys-3-2-q3",
+       "kind": "choice",
+       "prompt": "Is a snapshot a backup?",
+       "options": [
+        "Only for containers",
+        "No, it lives with the machine",
+        "Yes, always in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "If the host fails, the snapshot fails too."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Monitoring, logs and alerts."
+    },
+    {
+     "id": "sys-3-monitoring-logs-alerts",
+     "title": "Monitoring, logs and alerts",
+     "why": "A good alert tells a person something that needs action, and the rest belongs on a dashboard.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-3-virtualization-containers-admin"
+     ],
+     "objectives": [
+      "Choose metrics for a server",
+      "Write an alert with a threshold and a duration",
+      "Centralise logs"
+     ],
+     "topics": [
+      "Metric",
+      "Threshold",
+      "Alert fatigue"
+     ],
+     "terms": [
+      {
+       "term": "Metric",
+       "meaning": "A number that is measured regularly."
+      },
+      {
+       "term": "Threshold",
+       "meaning": "The value at which an alert starts."
+      },
+      {
+       "term": "Alert fatigue",
+       "meaning": "People ignoring alerts because there are too many."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Watch CPU, memory, disk, network and the services that matter, and alert on what needs action, for example a disk that will be full in four hours, not a short CPU spike. Add a duration to avoid false alarms. Central logs let you search across machines and survive the loss of one. Review alerts regularly and remove those that nobody acts on."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample predicts when a disk will be full. Change the values in the monitoring, logs and alerts sample and run it again to see how the result moves."
+       ],
+       "code": "used = [610, 630, 652, 676, 700]      # GB at the last five days, disk of 800 GB\nrate = (used[-1] - used[0]) / (len(used) - 1)\nprint(\"growth per day:\", rate, \"GB | days until full:\", round((800 - used[-1]) / rate, 1))",
+       "lang": "python",
+       "output": "growth per day: 22.5 GB | days until full: 4.4"
+      }
+     ],
+     "example": "An alert at 90 percent disk use fires every night for a log that is rotated, so the team changes it to a growth-based alert.",
+     "resources": [
+      {
+       "id": "prometheus-docs",
+       "use": "Learn metrics and alerts"
+      },
+      {
+       "id": "grafana-docs",
+       "use": "Build dashboards"
+      },
+      {
+       "id": "osquery",
+       "use": "Query the state of machines like a database"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-3-3-e1",
+       "task": "Write three alerts for a server and what the person should do when each fires.",
+       "check": "Each alert is followed by a clear action."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "skills": [
+      "Monitoring",
+      "Alerting"
+     ],
+     "assessment": [
+      {
+       "id": "sys-3-3-q1",
+       "kind": "number",
+       "prompt": "The disk grows 22.5 GB a day and has 100 GB free. In how many days is it full (1 decimal)?",
+       "answer": 4.4,
+       "tolerance": 0.05,
+       "why": "Free space over daily growth."
+      },
+      {
+       "id": "sys-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why add a duration to an alert?",
+       "options": [
+        "Short spikes do not wake people",
+        "It is required by law in most cases",
+        "It saves disk"
+       ],
+       "answer": 0,
+       "why": "False alarms are reduced."
+      },
+      {
+       "id": "sys-3-3-q3",
+       "kind": "choice",
+       "prompt": "What is alert fatigue?",
+       "options": [
+        "A tired server in most cases under normal conditions",
+        "A slow network",
+        "People ignore too many alerts"
+       ],
+       "answer": 2,
+       "why": "Noise hides real problems."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Web servers and certificates.",
+     "replaces": [
+      "systems-administration-m4"
+     ]
+    },
+    {
+     "id": "sys-3-web-servers-certificates",
+     "title": "Web servers and certificates",
+     "why": "Most services you run are reached through a web server, and expired certificates are one of the most common avoidable outages.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-3-monitoring-logs-alerts"
+     ],
+     "objectives": [
+      "Explain a reverse proxy",
+      "Describe what a certificate proves",
+      "Track certificate expiry"
+     ],
+     "topics": [
+      "Reverse proxy",
+      "Certificate",
+      "Expiry"
+     ],
+     "terms": [
+      {
+       "term": "Reverse proxy",
+       "meaning": "A server that forwards requests to other servers."
+      },
+      {
+       "term": "Certificate",
+       "meaning": "A signed document that ties a name to a public key."
+      },
+      {
+       "term": "Expiry",
+       "meaning": "The date after which a certificate is no longer valid."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A web server such as Nginx can serve files or forward requests to an application, and it often ends the encrypted connection. A certificate proves that the key belongs to the name, and it is signed by an authority that clients trust. Every certificate expires, so automate renewal and watch the dates, because an expired certificate stops users at once."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds certificates that expire soon. Change the values in the web servers and certificates sample and run it again to see how the result moves."
+       ],
+       "code": "from datetime import date\ncerts = {\"www\": date(2027, 1, 20), \"api\": date(2027, 3, 2), \"mail\": date(2026, 12, 31)}\ntoday = date(2026, 12, 27)\nfor n, d in certs.items(): print(n, (d - today).days, \"days\", \"-> RENEW\" if (d - today).days < 30 else \"\")",
+       "lang": "python",
+       "output": "www 24 days -> RENEW\napi 65 days \nmail 4 days -> RENEW"
+      }
+     ],
+     "example": "A company site goes down on a holiday because a certificate expired, and a 30-day alert would have caught it.",
+     "resources": [
+      {
+       "id": "nginx-docs",
+       "use": "Read the beginner guide"
+      },
+      {
+       "id": "systemd-docs",
+       "use": "See how services restart"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-3-4-e1",
+       "task": "Write a check that warns 30 days before expiry and test it with a short-lived test certificate.",
+       "check": "The warning fires on time."
+      }
+     ],
+     "toolIds": [
+      "virtualbox"
+     ],
+     "skills": [
+      "Web servers",
+      "Certificates"
+     ],
+     "assessment": [
+      {
+       "id": "sys-3-4-q1",
+       "kind": "number",
+       "prompt": "A certificate expires on day 90 and today is day 62. How many days remain?",
+       "answer": 28,
+       "tolerance": 0,
+       "why": "Subtract the dates."
+      },
+      {
+       "id": "sys-3-4-q2",
+       "kind": "choice",
+       "prompt": "What does a certificate prove?",
+       "options": [
+        "The disk is safe",
+        "The server is fast in most cases",
+        "The key belongs to the name"
+       ],
+       "answer": 2,
+       "why": "A trusted authority signed it."
+      },
+      {
+       "id": "sys-3-4-q3",
+       "kind": "choice",
+       "prompt": "Why automate renewal?",
+       "options": [
+        "It saves disk in most cases under normal conditions",
+        "It changes names",
+        "Expired certificates stop users"
+       ],
+       "answer": 2,
+       "why": "People forget dates."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Patching and configuration management."
+    }
+   ],
+   "projects": [
+    {
+     "id": "sys-p3-automation-scripts",
+     "title": "Scripts for accounts and reports, with a test and safety checks",
+     "hours": 12,
+     "problem": "Write a Bash or PowerShell script that creates accounts from a list and another that reports disk use and old files, with dry-run, logging and tests on a virtual machine.",
+     "useCase": "It shows that you can automate safely.",
+     "skills": [
+      "Scripting",
+      "Safety",
+      "Reporting"
+     ],
+     "toolIds": [
+      "virtualbox",
+      "vscode"
+     ],
+     "materials": "VirtualBox and an editor.",
+     "requires": [
+      "sys-3-web-servers-certificates"
+     ],
+     "steps": [
+      {
+       "title": "Define the tasks",
+       "detail": "Write inputs, outputs and what must never happen."
+      },
+      {
+       "title": "Write the account script",
+       "detail": "Read a list, validate it and create accounts idempotently."
+      },
+      {
+       "title": "Add a dry run",
+       "detail": "Show what would change and log every action."
+      },
+      {
+       "title": "Write the report script",
+       "detail": "Disk use, largest folders and old files."
+      },
+      {
+       "title": "Test on a clean machine",
+       "detail": "Run twice and check the result is the same."
+      },
+      {
+       "title": "Review with a linter",
+       "detail": "Fix all warnings and write a short guide."
+      }
+     ],
+     "deliverables": [
+      "The scripts",
+      "The test log",
+      "A short guide"
+     ],
+     "expected": "Running the script twice causes no change on the second run and the dry run lists every planned action.",
+     "rubric": [
+      {
+       "criterion": "Scripts are safe",
+       "weight": 30,
+       "full": "Strict mode and checks."
+      },
+      {
+       "criterion": "Dry run and logs exist",
+       "weight": 25,
+       "full": "Every action recorded."
+      },
+      {
+       "criterion": "Tests are repeatable",
+       "weight": 25,
+       "full": "Second run is quiet."
+      },
+      {
+       "criterion": "Guide is clear",
+       "weight": 20,
+       "full": "Usage and risks."
+      }
+     ],
+     "mistakes": [
+      "No dry run",
+      "Hard-coded paths"
+     ],
+     "extensions": [
+      "Add email reports"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the scripts and guide.",
+     "interview": "Explain how you prevent deleting the wrong folder."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can keep systems patched and consistent and protect data with backups.",
+   "modules": [
+    {
+     "id": "sys-4-patching-config-management",
+     "title": "Patching and configuration management",
+     "why": "Fifty servers that were changed by hand drift apart, so changes are described as code and applied the same way everywhere.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-3-web-servers-certificates"
+     ],
+     "objectives": [
+      "Plan a patch cycle with testing and rollback",
+      "Describe configuration as code",
+      "Detect configuration drift"
+     ],
+     "topics": [
+      "Patch",
+      "Configuration management",
+      "Drift"
+     ],
+     "terms": [
+      {
+       "term": "Patch",
+       "meaning": "An update that fixes flaws or bugs."
+      },
+      {
+       "term": "Configuration management",
+       "meaning": "Describing and enforcing the desired state of machines by code."
+      },
+      {
+       "term": "Drift",
+       "meaning": "Differences between machines that should be the same."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Apply patches first to a test group, watch for problems and then roll out in waves with a rollback plan, and apply urgent security patches faster. A tool such as Ansible describes the desired state in files and applies it over SSH, and running it again changes nothing if the state is right. Compare machines regularly to find drift, which causes the it works on one server problem."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds drift in package versions. Change the values in the patching and configuration management sample and run it again to see how the result moves."
+       ],
+       "code": "fleet = {\"web1\": {\"nginx\": \"1.24\", \"openssl\": \"3.0.13\"}, \"web2\": {\"nginx\": \"1.24\", \"openssl\": \"3.0.13\"}, \"web3\": {\"nginx\": \"1.22\", \"openssl\": \"3.0.11\"}}\nref = fleet[\"web1\"]\nfor n, pk in fleet.items(): print(n, [k for k in ref if pk[k] != ref[k]] or \"in line\")",
+       "lang": "python",
+       "output": "web1 in line\nweb2 in line\nweb3 ['nginx', 'openssl']"
+      }
+     ],
+     "example": "A patch breaks a service on the test group, and the other 40 servers are never touched until the cause is found.",
+     "resources": [
+      {
+       "id": "ansible-docs",
+       "use": "Read the getting started guides"
+      },
+      {
+       "id": "windows-server-docs",
+       "use": "See the update guidance"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-4-1-e1",
+       "task": "Write the three waves of a patch plan for twelve servers and the rollback step.",
+       "check": "The first wave is a test group."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "virtualbox"
+     ],
+     "skills": [
+      "Patching",
+      "Configuration management"
+     ],
+     "assessment": [
+      {
+       "id": "sys-4-1-q1",
+       "kind": "number",
+       "prompt": "One of three servers differs from the reference. What share of the fleet has drifted in percent (1 decimal)?",
+       "answer": 33.3,
+       "tolerance": 0.1,
+       "why": "One out of three."
+      },
+      {
+       "id": "sys-4-1-q2",
+       "kind": "choice",
+       "prompt": "Why patch a test group first?",
+       "options": [
+        "It is slower in most cases under normal conditions",
+        "Patches are optional",
+        "Problems show up with limited impact"
+       ],
+       "answer": 2,
+       "why": "A bad patch hits fewer machines."
+      },
+      {
+       "id": "sys-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does running a configuration tool twice show?",
+       "options": [
+        "It fails",
+        "The second run changes nothing",
+        "It doubles the changes in most cases"
+       ],
+       "answer": 1,
+       "why": "The desired state is already reached."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Backups and the 3-2-1 rule."
+    },
+    {
+     "id": "sys-4-backups-321",
+     "title": "Backups and the 3-2-1 rule",
+     "why": "Backups are only real when you can restore from them, and the 3-2-1 rule protects against many failures.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-4-patching-config-management"
+     ],
+     "objectives": [
+      "Apply the 3-2-1 rule",
+      "Compute backup size and time",
+      "Test a restore"
+     ],
+     "topics": [
+      "3-2-1 rule",
+      "Full and incremental",
+      "Restore test"
+     ],
+     "terms": [
+      {
+       "term": "3-2-1 rule",
+       "meaning": "Keep three copies on two media, with one copy offsite."
+      },
+      {
+       "term": "Full and incremental",
+       "meaning": "A full copy of everything and a copy of changes since the last one."
+      },
+      {
+       "term": "Restore test",
+       "meaning": "A trial restore that proves the backup works."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Keep three copies of the data on two different kinds of media and one copy somewhere else, so a fire, a ransomware attack or a mistake does not remove all of them. Full backups are large, and incremental backups are small but need the chain to restore. The time to copy is size divided by speed, and the restore time decides how long users wait. Test restores on a schedule and record the time."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a backup plan. Change the values in the backups and the 3-2-1 rule sample and run it again to see how the result moves."
+       ],
+       "code": "data_gb = 800; change = 0.03; speed_mb_s = 100\nfull_h = data_gb * 1000 / speed_mb_s / 3600\ninc_gb = data_gb * change\nprint(\"full:\", round(full_h, 1), \"h | incremental per day:\", inc_gb, \"GB (\", round(inc_gb * 1000 / speed_mb_s / 60, 1), \"min ) | week of 1 full + 6 incr:\", data_gb + 6 * inc_gb, \"GB\")",
+       "lang": "python",
+       "output": "full: 2.2 h | incremental per day: 24.0 GB ( 4.0 min ) | week of 1 full + 6 incr: 944.0 GB"
+      }
+     ],
+     "example": "Ransomware encrypts a file server and its mounted backup. An offline copy from the third location restores the data.",
+     "resources": [
+      {
+       "id": "linux-journey",
+       "use": "Review file tools"
+      },
+      {
+       "id": "google-sre-emergency",
+       "use": "Read about handling incidents"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-4-2-e1",
+       "task": "Restore three files from a backup to a different folder and measure the time.",
+       "check": "The restored files match the originals by hash."
+      }
+     ],
+     "toolIds": [
+      "virtualbox",
+      "python"
+     ],
+     "skills": [
+      "Backups",
+      "Restore testing"
+     ],
+     "assessment": [
+      {
+       "id": "sys-4-2-q1",
+       "kind": "number",
+       "prompt": "Backups of 800 GB at 100 MB per second take how many hours (1 decimal)?",
+       "answer": 2.2,
+       "tolerance": 0.05,
+       "why": "Size over speed, in hours."
+      },
+      {
+       "id": "sys-4-2-q2",
+       "kind": "choice",
+       "prompt": "What does the 3-2-1 rule say?",
+       "options": [
+        "Three copies, two media, one offsite",
+        "Two copies, one disk",
+        "One copy, one place in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Variety protects against different failures."
+      },
+      {
+       "id": "sys-4-2-q3",
+       "kind": "choice",
+       "prompt": "What proves a backup works?",
+       "options": [
+        "A green icon",
+        "A restore test",
+        "Its size in most cases"
+       ],
+       "answer": 1,
+       "why": "Only restoring shows it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Hardening and security basics."
+    },
+    {
+     "id": "sys-4-hardening-security",
+     "title": "Hardening and security basics",
+     "why": "Most intrusions use known weaknesses, so a short checklist applied to every server removes a large part of the risk.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-4-backups-321"
+     ],
+     "objectives": [
+      "Apply a hardening checklist",
+      "Use least privilege and updates",
+      "Read authentication logs"
+     ],
+     "topics": [
+      "Hardening",
+      "Attack surface",
+      "Brute force"
+     ],
+     "terms": [
+      {
+       "term": "Hardening",
+       "meaning": "Reducing the ways a system can be attacked."
+      },
+      {
+       "term": "Attack surface",
+       "meaning": "The set of places an attacker could try."
+      },
+      {
+       "term": "Brute force",
+       "meaning": "Trying many passwords."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Remove software and accounts that you do not use, apply updates, restrict administrator rights, allow only needed ports and log in with keys or multi-factor. Read the authentication log: many failed logins from one address point to a guessing attack, and a block after a few failures, with an alert, limits it. Keep a baseline so that changes stand out."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds suspicious addresses in a log. Change the values in the hardening and security basics sample and run it again to see how the result moves."
+       ],
+       "code": "from collections import Counter\nfails = [\"203.0.113.9\"] * 40 + [\"198.51.100.4\"] * 3 + [\"203.0.113.50\"] * 25\nfor ip, n in Counter(fails).most_common():\n    print(ip, n, \"-> block and alert\" if n >= 10 else \"-> watch\")",
+       "lang": "python",
+       "output": "203.0.113.9 40 -> block and alert\n203.0.113.50 25 -> block and alert\n198.51.100.4 3 -> watch"
+      }
+     ],
+     "example": "A server with password login and a weak account is guessed within a day, while a twin with keys only is untouched.",
+     "resources": [
+      {
+       "id": "wazuh",
+       "use": "Explore host monitoring in a lab"
+      },
+      {
+       "id": "cs50-cybersecurity",
+       "use": "Review security basics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-4-3-e1",
+       "task": "Run a hardening checklist of ten items on a virtual machine and fix three findings.",
+       "check": "You record before and after."
+      }
+     ],
+     "toolIds": [
+      "virtualbox",
+      "python"
+     ],
+     "skills": [
+      "Hardening",
+      "Log analysis"
+     ],
+     "assessment": [
+      {
+       "id": "sys-4-3-q1",
+       "kind": "number",
+       "prompt": "An address has 40 failed logins in a short time. How many failed logins in total are in the sample?",
+       "answer": 68,
+       "tolerance": 0,
+       "why": "Add the three groups."
+      },
+      {
+       "id": "sys-4-3-q2",
+       "kind": "choice",
+       "prompt": "What reduces the attack surface?",
+       "options": [
+        "Removing unused software and ports",
+        "Opening more ports",
+        "Adding more tools in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Fewer exposed parts give fewer chances."
+      },
+      {
+       "id": "sys-4-3-q3",
+       "kind": "choice",
+       "prompt": "What does a baseline help with?",
+       "options": [
+        "Longer passwords",
+        "Seeing unexpected changes",
+        "Faster disks in most cases"
+       ],
+       "answer": 1,
+       "why": "Differences stand out against it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Disaster recovery, change management and capacity."
+    }
+   ],
+   "projects": [
+    {
+     "id": "sys-p4-monitored-patched-fleet",
+     "title": "A small fleet with monitoring, patch waves and configuration as code",
+     "hours": 12,
+     "problem": "Build three virtual servers, define their configuration as code, monitor disk and services, simulate a patch wave and detect drift.",
+     "useCase": "It shows the mid-level skills of consistency and visibility.",
+     "skills": [
+      "Configuration management",
+      "Monitoring",
+      "Patching"
+     ],
+     "toolIds": [
+      "virtualbox",
+      "python"
+     ],
+     "materials": "VirtualBox, Python and an automation tool.",
+     "requires": [
+      "sys-4-hardening-security"
+     ],
+     "steps": [
+      {
+       "title": "Define the desired state",
+       "detail": "Packages, users and one service as code."
+      },
+      {
+       "title": "Apply to three servers",
+       "detail": "Run it twice and show that the second run changes nothing."
+      },
+      {
+       "title": "Add monitoring",
+       "detail": "Disk growth, a service check and one alert with a duration."
+      },
+      {
+       "title": "Simulate drift",
+       "detail": "Change one server by hand and detect it."
+      },
+      {
+       "title": "Run a patch wave",
+       "detail": "Test group first, then the rest, with a rollback note."
+      },
+      {
+       "title": "Write the report",
+       "detail": "What drifted, what alerts fired and what you changed."
+      }
+     ],
+     "deliverables": [
+      "The configuration files",
+      "The monitoring setup",
+      "The patch plan",
+      "The report"
+     ],
+     "expected": "The second run is quiet, drift is found and the patch plan names a rollback.",
+     "rubric": [
+      {
+       "criterion": "Configuration is idempotent",
+       "weight": 30,
+       "full": "Second run quiet."
+      },
+      {
+       "criterion": "Monitoring is useful",
+       "weight": 25,
+       "full": "Actionable alert."
+      },
+      {
+       "criterion": "Drift is detected",
+       "weight": 20,
+       "full": "Shown."
+      },
+      {
+       "criterion": "Patch plan is safe",
+       "weight": 25,
+       "full": "Waves and rollback."
+      }
+     ],
+     "mistakes": [
+      "Manual changes that are not recorded",
+      "Alerts without actions"
+     ],
+     "extensions": [
+      "Add a fourth server"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the files and report.",
+     "interview": "Explain how you would patch 200 servers."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can plan recovery, change and capacity for a whole environment.",
+   "modules": [
+    {
+     "id": "sys-5-dr-change-capacity",
+     "title": "Disaster recovery, change management and capacity",
+     "why": "Planned changes, written recovery steps and honest capacity numbers are what keep a small team out of trouble.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-4-hardening-security"
+     ],
+     "objectives": [
+      "Write a change with a rollback",
+      "State RPO and RTO for a system",
+      "Forecast capacity"
+     ],
+     "topics": [
+      "Change request",
+      "RTO",
+      "Capacity planning"
+     ],
+     "terms": [
+      {
+       "term": "Change request",
+       "meaning": "A written plan for a change with impact and rollback."
+      },
+      {
+       "term": "RTO",
+       "meaning": "The longest accepted time to restore service."
+      },
+      {
+       "term": "Capacity planning",
+       "meaning": "Forecasting how much resource will be needed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Write every change down with what, why, when, the expected impact, the test and the rollback. For each system, agree how much data may be lost and how long recovery may take, and then check whether backups and procedures meet them. Forecast capacity from trends, add a margin and plan purchases before a limit is reached, not after."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample forecasts when a pool will be full. Change the values in the disaster recovery, change management and capacity sample and run it again to see how the result moves."
+       ],
+       "code": "usage = [52, 56, 61, 66, 72]            # percent used, one point per month\ngrowth = (usage[-1] - usage[0]) / (len(usage) - 1)\nmonths = (85 - usage[-1]) / growth      # alarm at 85 percent\nprint(\"growth per month:\", growth, \"points | months until 85 percent:\", round(months, 1))",
+       "lang": "python",
+       "output": "growth per month: 5.0 points | months until 85 percent: 2.6"
+      }
+     ],
+     "example": "A forecast shows that storage will be full in four months, and the purchase is approved in time, while last year the same disk filled at a bad moment.",
+     "resources": [
+      {
+       "id": "google-sre-book",
+       "use": "Read about change and release"
+      },
+      {
+       "id": "google-sre-workbook",
+       "use": "See practical examples"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-5-1-e1",
+       "task": "Write a change request for a real update on a lab machine with a rollback you tried.",
+       "check": "The rollback works in the lab."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Change management",
+      "Capacity planning"
+     ],
+     "assessment": [
+      {
+       "id": "sys-5-1-q1",
+       "kind": "number",
+       "prompt": "Usage rises 5 points a month and is at 72. In how many months does it reach 87?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Fifteen points at five a month."
+      },
+      {
+       "id": "sys-5-1-q2",
+       "kind": "choice",
+       "prompt": "What must every change include?",
+       "options": [
+        "A surprise",
+        "A rollback plan",
+        "A new password for everyone"
+       ],
+       "answer": 1,
+       "why": "You must be able to undo it."
+      },
+      {
+       "id": "sys-5-1-q3",
+       "kind": "choice",
+       "prompt": "Why forecast capacity?",
+       "options": [
+        "To buy before the limit",
+        "To look busy in most cases",
+        "It is optional"
+       ],
+       "answer": 0,
+       "why": "Late purchases cause outages."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: High availability for servers."
+    },
+    {
+     "id": "sys-5-high-availability",
+     "title": "High availability for servers",
+     "why": "Important services run on more than one machine so that a single failure does not stop them.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-5-dr-change-capacity"
+     ],
+     "objectives": [
+      "Compute availability of redundant parts",
+      "Explain failover and quorum",
+      "Find single points of failure"
+     ],
+     "topics": [
+      "Single point of failure",
+      "Failover",
+      "Quorum"
+     ],
+     "terms": [
+      {
+       "term": "Single point of failure",
+       "meaning": "A part whose failure stops the whole service."
+      },
+      {
+       "term": "Failover",
+       "meaning": "Switching to a standby when the active part fails."
+      },
+      {
+       "term": "Quorum",
+       "meaning": "The majority of nodes needed to make decisions."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Two independent servers that each work 99 percent of the time give about 99.99 percent when either can serve. A cluster needs a majority to avoid two halves that both think they are in charge, so clusters usually have an odd number of nodes. List every part in the path, including power, network and the database, and find those that exist only once."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes combined availability. Change the values in the high availability for servers sample and run it again to see how the result moves."
+       ],
+       "code": "def parallel(a, n): return 1 - (1 - a) ** n\ndef serial(*p):\n    r = 1\n    for x in p: r *= x\n    return r\nweb = parallel(0.99, 2); db = parallel(0.995, 2)\nprint(round(web * 100, 3), round(db * 100, 3), \"total:\", round(serial(web, db, 0.9999) * 100, 3), \"%\")",
+       "lang": "python",
+       "output": "99.99 99.997 total: 99.978 %"
+      }
+     ],
+     "example": "Two web servers share one power strip and one switch, so they fail together despite the redundancy.",
+     "resources": [
+      {
+       "id": "google-sre-book",
+       "use": "Read about reliability"
+      },
+      {
+       "id": "k3s-docs",
+       "use": "Try a small cluster in a lab"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-5-2-e1",
+       "task": "Draw a service path of yours and mark each single point of failure.",
+       "check": "You propose a fix for the worst one."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "High availability",
+      "Failure analysis"
+     ],
+     "assessment": [
+      {
+       "id": "sys-5-2-q1",
+       "kind": "number",
+       "prompt": "Two servers of 99 percent each in parallel give which availability in percent?",
+       "answer": 99.99,
+       "tolerance": 0.001,
+       "why": "Both must fail together."
+      },
+      {
+       "id": "sys-5-2-q2",
+       "kind": "number",
+       "prompt": "A cluster has 5 nodes. How many are needed for a majority?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "More than half. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "sys-5-2-q3",
+       "kind": "choice",
+       "prompt": "What is a single point of failure?",
+       "options": [
+        "A part with no backup",
+        "A password",
+        "A fast server in most cases"
+       ],
+       "answer": 0,
+       "why": "Its failure stops the service."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Documentation and runbooks."
+    },
+    {
+     "id": "sys-5-documentation-runbooks",
+     "title": "Documentation and runbooks",
+     "why": "A system that only one person understands is a risk, so procedures are written down and kept current.",
+     "hours": 3,
+     "prerequisites": [
+      "sys-5-high-availability"
+     ],
+     "objectives": [
+      "Write a runbook that another person can follow",
+      "Keep an inventory",
+      "Review documents after incidents"
+     ],
+     "topics": [
+      "Runbook",
+      "Inventory",
+      "Postmortem"
+     ],
+     "terms": [
+      {
+       "term": "Runbook",
+       "meaning": "A set of steps for a routine task or a known problem."
+      },
+      {
+       "term": "Inventory",
+       "meaning": "A list of systems, owners and versions."
+      },
+      {
+       "term": "Postmortem",
+       "meaning": "A review of an incident without blame."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A good runbook says when to use it, what to check first, the exact steps, how to confirm success and how to undo the change. Keep an inventory with owner, purpose and version of every system, and review it regularly. After an incident write down what happened, why it was possible and which changes will prevent it, focusing on the system and not on a person."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks that every runbook has the required sections. Change the values in the documentation and runbooks sample and run it again to see how the result moves."
+       ],
+       "code": "required = [\"when to use\", \"steps\", \"verify\", \"rollback\"]\nbooks = {\"restart-web\": [\"when to use\", \"steps\", \"verify\", \"rollback\"], \"restore-db\": [\"when to use\", \"steps\"], \"add-user\": [\"steps\", \"verify\"]}\nfor n, secs in books.items(): print(n, \"missing:\", [r for r in required if r not in secs] or \"none\")",
+       "lang": "python",
+       "output": "restart-web missing: none\nrestore-db missing: ['verify', 'rollback']\nadd-user missing: ['when to use', 'rollback']"
+      }
+     ],
+     "example": "The only administrator is ill and a colleague restores a server from the runbook in an hour.",
+     "resources": [
+      {
+       "id": "glpi",
+       "use": "See asset and ticket management"
+      },
+      {
+       "id": "google-sre-workbook",
+       "use": "Read about postmortems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "sys-5-3-e1",
+       "task": "Write a runbook for restoring a file from backup and ask a colleague to follow it without help.",
+       "check": "They succeed, or you fix the gaps."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Documentation",
+      "Runbooks"
+     ],
+     "assessment": [
+      {
+       "id": "sys-5-3-q1",
+       "kind": "number",
+       "prompt": "A runbook needs four sections and restore-db has two. How many are missing?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Four minus two. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "sys-5-3-q2",
+       "kind": "choice",
+       "prompt": "Why write a rollback section?",
+       "options": [
+        "Changes may need to be undone",
+        "It makes the page longer in most cases",
+        "It is a rule of Linux"
+       ],
+       "answer": 0,
+       "why": "Every change can fail."
+      },
+      {
+       "id": "sys-5-3-q3",
+       "kind": "choice",
+       "prompt": "What does a postmortem focus on?",
+       "options": [
+        "The system, not blame",
+        "The person in most cases",
+        "The price"
+       ],
+       "answer": 0,
+       "why": "Blame hides causes."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "sys-p5-recovery-and-hardening",
+     "title": "A hardened server with a tested restore and a recovery plan",
+     "hours": 12,
+     "problem": "Harden a virtual server, back it up with the 3-2-1 rule, destroy and restore it, record the time and write a recovery plan with RPO and RTO.",
+     "useCase": "It closes the path with proof that you can protect and recover systems.",
+     "skills": [
+      "Hardening",
+      "Backups",
+      "Recovery"
+     ],
+     "toolIds": [
+      "virtualbox",
+      "python"
+     ],
+     "materials": "VirtualBox and Python.",
+     "requires": [
+      "sys-5-documentation-runbooks"
+     ],
+     "steps": [
+      {
+       "title": "Baseline the server",
+       "detail": "Record services, ports, users and updates."
+      },
+      {
+       "title": "Harden it",
+       "detail": "Apply a checklist and record every change."
+      },
+      {
+       "title": "Back it up",
+       "detail": "Use the 3-2-1 rule and write where each copy is."
+      },
+      {
+       "title": "Destroy and restore",
+       "detail": "Rebuild from backup and time the restore."
+      },
+      {
+       "title": "Write the recovery plan",
+       "detail": "RPO, RTO, steps and the people to call."
+      },
+      {
+       "title": "Review the result",
+       "detail": "Compare the measured time with the targets."
+      }
+     ],
+     "deliverables": [
+      "The checklist",
+      "The backup and restore log",
+      "The recovery plan"
+     ],
+     "expected": "The restored server works and the measured time is compared with the target.",
+     "rubric": [
+      {
+       "criterion": "Hardening is documented",
+       "weight": 25,
+       "full": "Before and after."
+      },
+      {
+       "criterion": "Backups follow the rule",
+       "weight": 25,
+       "full": "Three copies, two media, one away."
+      },
+      {
+       "criterion": "Restore is measured",
+       "weight": 30,
+       "full": "Real time."
+      },
+      {
+       "criterion": "Plan is usable",
+       "weight": 20,
+       "full": "Clear steps."
+      }
+     ],
+     "mistakes": [
+      "Backups that were never restored",
+      "No record of changes"
+     ],
+     "extensions": [
+      "Add an automated restore test"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the plan and logs without secrets.",
+     "interview": "Explain what you would do in the first hour of a ransomware attack."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Systems administrator",
+   "stage": "entry",
+   "does": "Maintains servers, accounts, updates and backups, and answers incidents. Reachable after the Intermediate level.",
+   "skills": [
+    "Linux",
+    "Windows Server",
+    "Scripting",
+    "Backups"
+   ],
+   "toolIds": [
+    "virtualbox",
+    "vscode"
+   ],
+   "interview": [
+    "How do you grant a user access safely?",
+    "How do you know a backup works?"
+   ]
+  },
+  {
+   "title": "Linux administrator",
+   "stage": "entry",
+   "does": "Runs Linux servers, services and automation, and hardens them. Reachable after the Intermediate level.",
+   "skills": [
+    "Bash",
+    "systemd",
+    "Networking",
+    "Security basics"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "Walk me through diagnosing a full disk."
+   ]
+  },
+  {
+   "title": "Infrastructure engineer",
+   "stage": "middle",
+   "does": "Builds and automates infrastructure with code, monitoring and capacity planning. Reachable after the Advanced level.",
+   "skills": [
+    "Automation",
+    "Virtualization",
+    "Monitoring",
+    "Capacity planning"
+   ],
+   "toolIds": [
+    "docker-desktop",
+    "python"
+   ],
+   "interview": [
+    "How do you keep 50 servers consistent?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Every organisation with computers needs people who keep them running, and the role often grows into cloud, security or reliability engineering. Employers look for hands-on skill, documentation and calm troubleshooting. Entry-level certifications are common and cost money, so check each issuer before paying.",
+  "entryRoutes": [
+   "Start in IT support and take over server tasks",
+   "Build a home lab in virtual machines and document it",
+   "Earn an entry-level vendor-neutral certification after practice",
+   "Volunteer for the systems of a club or a school"
+  ],
+  "portfolio": [
+   "A documented lab with a directory, file server and backups",
+   "Scripts that automate account creation and report on disk use",
+   "A recovery test with measured restore time"
+  ],
+  "certifications": [
+   {
+    "name": "CompTIA certifications",
+    "issuer": "CompTIA",
+    "url": "https://www.comptia.org/en-us/",
+    "note": "Vendor-neutral IT credentials at several levels. The exams cost money; check the issuer and choose the level that fits."
+   },
+   {
+    "name": "Cisco Certified Network Associate (CCNA)",
+    "issuer": "Cisco",
+    "url": "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccna.html",
+    "note": "Useful when the job includes networking. It costs money; check the issuer first."
+   },
+   {
+    "name": "Terraform Associate",
+    "issuer": "HashiCorp",
+    "url": "https://developer.hashicorp.com/certifications/terraform-associate",
+    "note": "For roles that manage infrastructure as code; the exam costs money."
+   }
+  ]
+ },
+ "readiness": [
+  "I can explain processes, memory, files and services",
+  "I can manage users, groups and permissions on Linux and Windows",
+  "I can read logs and fix a service that will not start",
+  "I can calculate RAID capacity and plan storage",
+  "I can write a safe Bash or PowerShell script",
+  "I can join machines to a directory and apply policies",
+  "I can apply the 3-2-1 backup rule and test a restore",
+  "I can document a change with a rollback plan"
+ ],
+ "specializations": [
+  "Cloud and DevOps",
+  "Security operations",
+  "Windows enterprise administration",
+  "Site reliability engineering"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 15,
+  "codeShown": 3,
+  "calculations": 20
+ }
+}
