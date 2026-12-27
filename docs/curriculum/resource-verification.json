@@ -139,15 +139,19 @@
   },
   "odin": {
    "url": "https://www.theodinproject.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; an account only saves progress"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Your Career in Web Development Starts Here | The Odin Project\"",
+   "declaredAccess": "Free; an account only saves progress",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "freecodecamp": {
    "url": "https://www.freecodecamp.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; an account saves progress"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Learn to Code for Free | freeCodeCamp\"",
+   "declaredAccess": "Free; an account saves progress",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "javascript-info": {
    "url": "https://javascript.info/",
@@ -167,27 +171,35 @@
   },
   "typescript-handbook": {
    "url": "https://www.typescriptlang.org/docs/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"TypeScript: The starting point for learning TypeScript\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "aria-apg": {
    "url": "https://www.w3.org/WAI/ARIA/apg/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"ARIA Authoring Practices Guide | W3C\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "wai-tutorials": {
    "url": "https://www.w3.org/WAI/tutorials/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Tutorials | Web Accessibility Initiative (WAI) | W3C\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "wcag": {
    "url": "https://www.w3.org/WAI/standards-guidelines/wcag/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"WCAG 2 Overview | W3C\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "playwright-docs": {
    "url": "https://playwright.dev/",
@@ -295,9 +307,11 @@
   },
   "shellcheck": {
    "url": "https://www.shellcheck.net/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free, in the browser or as a program"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"ShellCheck - shell script analysis tool\"",
+   "declaredAccess": "Free, in the browser or as a program",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "powershell-docs": {
    "url": "https://learn.microsoft.com/powershell/",
@@ -373,9 +387,11 @@
   },
   "threat-dragon": {
    "url": "https://www.threatdragon.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://www.threatdragon.com/#/ titled \"OWASP Threat Dragon\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "juice-shop": {
    "url": "https://owasp.org/www-project-juice-shop/",
@@ -419,9 +435,11 @@
   },
   "zeek": {
    "url": "https://zeek.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Zeek: The Open Source Network Monitor\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "suricata": {
    "url": "https://suricata.io/",
@@ -441,9 +459,11 @@
   },
   "wireshark-docs": {
    "url": "https://www.wireshark.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Wireshark - Go Deep\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "metasploit": {
    "url": "https://docs.metasploit.com/",
@@ -455,9 +475,11 @@
   },
   "wazuh": {
    "url": "https://wazuh.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source; the cloud service is paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Wazuh - Open Source XDR. Open Source SIEM.\"",
+   "declaredAccess": "Free and open source; the cloud service is paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "osquery": {
    "url": "https://osquery.io/",
@@ -469,9 +491,11 @@
   },
   "volatility": {
    "url": "https://volatilityfoundation.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"The Volatility Foundation | Open-Source Memory Forensics\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "autopsy": {
    "url": "https://github.com/sleuthkit/autopsy",
@@ -491,9 +515,11 @@
   },
   "yara": {
    "url": "https://virustotal.github.io/yara/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"YARA - The pattern matching swiss knife for malware researchers\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "velociraptor": {
    "url": "https://docs.velociraptor.app/",
@@ -537,9 +563,11 @@
   },
   "postgres-manual": {
    "url": "https://www.postgresql.org/docs/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PostgreSQL: Documentation\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pgexercises": {
    "url": "https://pgexercises.com/",
@@ -567,9 +595,11 @@
   },
   "mongodb-docs": {
    "url": "https://www.mongodb.com/docs/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read; the community server is free, and the cloud service has a free and paid tiers"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Welcome to the MongoDB Docs\"",
+   "declaredAccess": "Free to read; the community server is free, and the cloud service has a free and paid tiers",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "redis-docs": {
    "url": "https://redis.io/docs/",
@@ -677,9 +707,11 @@
   },
   "metabase": {
    "url": "https://www.metabase.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The open source edition is free; cloud and enterprise plans are paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Open source AI analytics you can verify | Metabase\"",
+   "declaredAccess": "The open source edition is free; cloud and enterprise plans are paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openrefine": {
    "url": "https://openrefine.org/",
@@ -763,9 +795,11 @@
   },
   "hf-audio": {
    "url": "https://huggingface.co/learn/audio-course",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://huggingface.co/learn/audio-course/chapter0/introduction titled \"Welcome to the Hugging Face Audio course (earlier attempt was rate-limited with HTTP 429, retried later)\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "d2l": {
    "url": "https://d2l.ai/",
@@ -809,9 +843,11 @@
   },
   "cvat": {
    "url": "https://www.cvat.ai/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The open source version is free; the online service has paid plans"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Data Annotation Platform for Vision & Audio AI | CVAT\"",
+   "declaredAccess": "The open source version is free; the online service has paid plans",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "supervision": {
    "url": "https://supervision.roboflow.com/",
@@ -839,9 +875,11 @@
   },
   "nltk-book": {
    "url": "https://www.nltk.org/book/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read online"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"NLTK Book\"",
+   "declaredAccess": "Free to read online",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ms-ml": {
    "url": "https://github.com/microsoft/ML-For-Beginners",
@@ -925,9 +963,11 @@
   },
   "prompt-guide": {
    "url": "https://www.promptingguide.ai/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Prompt Engineering Guide\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openai-cookbook": {
    "url": "https://cookbook.openai.com/",
@@ -1131,15 +1171,19 @@
   },
   "prisma-docs": {
    "url": "https://www.prisma.io/docs",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "The library is free; hosted services have paid plans"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Get started with Prisma | Prisma Documentation\"",
+   "declaredAccess": "The library is free; hosted services have paid plans",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "rabbitmq-docs": {
    "url": "https://www.rabbitmq.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"RabbitMQ: One broker to queue them all\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "go-tour": {
    "url": "https://go.dev/tour/",
@@ -1175,15 +1219,19 @@
   },
   "vue-docs": {
    "url": "https://vuejs.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free, with a tutorial"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Vue.js - The Progressive JavaScript Framework\"",
+   "declaredAccess": "Free, with a tutorial",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "vite-docs": {
    "url": "https://vite.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Vite | Next Generation Frontend Tooling\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "tailwind-docs": {
    "url": "https://tailwindcss.com/docs",
@@ -1339,9 +1387,11 @@
   },
   "selenium-docs": {
    "url": "https://www.selenium.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Selenium\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cypress-docs": {
    "url": "https://docs.cypress.io/",
@@ -1401,15 +1451,19 @@
   },
   "finops": {
    "url": "https://www.finops.org/framework/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free to read; the certification is paid"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"FinOps Framework Overview\"",
+   "declaredAccess": "Free to read; the certification is paid",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cnp3": {
    "url": "https://www.computer-networking.info/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Computer Networking: Principles, Protocols and Practice\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "frr": {
    "url": "https://frrouting.org/",
@@ -1469,9 +1523,11 @@
   },
   "raspberrypi-docs": {
    "url": "https://www.raspberrypi.com/documentation/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free; hardware costs money"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Raspberry Pi Documentation\"",
+   "declaredAccess": "Free; hardware costs money",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "esp-idf": {
    "url": "https://docs.espressif.com/projects/esp-idf/",
@@ -1499,9 +1555,11 @@
   },
   "quantum-leaps": {
    "url": "https://www.state-machine.com/video-course",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free videos and code"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://www.state-machine.com/video-course/ titled \"Modern Embedded Systems Programming Video Course | Quantum Leaps\"",
+   "declaredAccess": "Free videos and code",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "bootlin": {
    "url": "https://github.com/bootlin/training-materials",
@@ -1553,9 +1611,11 @@
   },
   "home-assistant": {
    "url": "https://www.home-assistant.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home Assistant\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "riscv-manual": {
    "url": "https://github.com/riscv/riscv-isa-manual",
@@ -1575,21 +1635,27 @@
   },
   "yosys": {
    "url": "https://yosyshq.net/yosys/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Yosys Open SYnthesis Suite :: About\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cocotb": {
    "url": "https://www.cocotb.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"cocotb | Python verification framework\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "gem5": {
    "url": "https://www.gem5.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"gem5: The gem5 simulator system\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pysdr": {
    "url": "https://pysdr.org/",
@@ -1601,9 +1667,11 @@
   },
   "gnuradio": {
    "url": "https://www.gnuradio.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"GNU Radio - Free & Open Source Software Radio\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "open5gs": {
    "url": "https://open5gs.org/",
@@ -1703,9 +1771,11 @@
   },
   "underactuated": {
    "url": "https://underactuated.csail.mit.edu/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Underactuated Robotics\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openplc": {
    "url": "https://github.com/thiagoralves/OpenPLC_v3",
@@ -1741,9 +1811,11 @@
   },
   "freecad-docs": {
    "url": "https://wiki.freecad.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"FreeCAD Documentation (after an automatic wait page that cleared by itself)\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openscad": {
    "url": "https://openscad.org/",
@@ -1779,15 +1851,19 @@
   },
   "coolprop": {
    "url": "https://www.coolprop.org",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://coolprop.org/ titled \"Welcome to CoolProp documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "dolfinx-tutorial": {
    "url": "https://jorgensd.github.io/dolfinx-tutorial/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://jsdokken.com/dolfinx-tutorial/stable/index.html titled \"The FEniCSx tutorial (jorgensd.github.io redirects to jsdokken.com)\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "su2": {
    "url": "https://su2code.github.io/",
@@ -1919,15 +1995,19 @@
   },
   "swmm": {
    "url": "https://www.epa.gov/water-research/storm-water-management-model-swmm",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Storm Water Management Model (SWMM) | US EPA\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "modflow": {
    "url": "https://www.usgs.gov/software/modflow-6-usgs-modular-hydrologic-model",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"MODFLOW 6: USGS Modular Hydrologic Model | U.S. Geological Survey\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "openaq": {
    "url": "https://docs.openaq.org/",
@@ -1947,9 +2027,11 @@
   },
   "watertap": {
    "url": "https://watertap.readthedocs.io/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://watertap.readthedocs.io/en/latest/ titled \"Welcome to WaterTAP's documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "dwsim": {
    "url": "https://github.com/DanWBR/dwsim",
@@ -2001,9 +2083,11 @@
   },
   "slicer": {
    "url": "https://www.slicer.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source; not approved for clinical use"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://slicer.org/ titled \"3D Slicer image computing platform\"",
+   "declaredAccess": "Free and open source; not approved for clinical use",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pydicom": {
    "url": "https://pydicom.github.io/",
@@ -2237,9 +2321,11 @@
   },
   "webdev": {
    "url": "https://web.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"web.dev page text read (Guidance to build modern web experiences that work on any browser)\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "mariadb-docs": {
    "url": "https://mariadb.org/",
@@ -2267,9 +2353,11 @@
   },
   "pgbouncer": {
    "url": "https://www.pgbouncer.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PgBouncer - lightweight connection pooler for PostgreSQL\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "dbeaver-docs": {
    "url": "https://dbeaver.io/",
@@ -2327,9 +2415,11 @@
   },
   "raylib": {
    "url": "https://www.raylib.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"raylib\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "libgdx": {
    "url": "https://libgdx.com/",
@@ -2349,9 +2439,11 @@
   },
   "tiled": {
    "url": "https://www.mapeditor.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Tiled | Flexible level editor\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "learnopengl": {
    "url": "https://learnopengl.com/",
@@ -2465,9 +2557,11 @@
   },
   "ventoy": {
    "url": "https://www.ventoy.net/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://www.ventoy.net/en/index.html titled \"Ventoy\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "memtest": {
    "url": "https://memtest.org/",
@@ -2495,9 +2589,11 @@
   },
   "sleuthkit": {
    "url": "https://www.sleuthkit.org/sleuthkit/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"The Sleuth Kit\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "timesketch": {
    "url": "https://timesketch.org/",
@@ -2549,15 +2645,19 @@
   },
   "transformers-docs": {
    "url": "https://huggingface.co/docs/transformers",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://huggingface.co/docs/transformers/index titled \"Transformers documentation (earlier attempt rate-limited with HTTP 429, retried later)\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "sentence-transformers": {
    "url": "https://www.sbert.net/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"SentenceTransformers Documentation\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "gensim-docs": {
    "url": "https://radimrehurek.com/gensim/",
@@ -2649,9 +2749,11 @@
   },
   "ns3": {
    "url": "https://www.nsnam.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"ns-3 | a discrete-event network simulator\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "penpot": {
    "url": "https://penpot.app/",
@@ -2663,9 +2765,11 @@
   },
   "a11y-project": {
    "url": "https://www.a11yproject.com/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home - The A11Y Project\"",
+   "declaredAccess": "Free",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "material-web": {
    "url": "https://github.com/material-components/material-web",
@@ -2677,9 +2781,11 @@
   },
   "pandapower": {
    "url": "https://www.pandapower.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"pandapower\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "pypsa": {
    "url": "https://pypsa.org/",
@@ -2731,9 +2837,11 @@
   },
   "kamailio": {
    "url": "https://www.kamailio.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://www.kamailio.org/w/ titled \"The Kamailio SIP Server Project\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "platformio": {
    "url": "https://github.com/platformio/platformio-core",
@@ -2793,9 +2901,11 @@
   },
   "vitest": {
    "url": "https://vitest.dev/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Vitest | Next Generation testing framework\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "hypothesis-docs": {
    "url": "https://hypothesis.readthedocs.io/",
@@ -2839,9 +2949,11 @@
   },
   "fast-downward": {
    "url": "https://www.fast-downward.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a named source page was seen; the page itself was not opened",
-   "declaredAccess": "Free and open source"
+   "status": "VERIFIED_REDIRECT",
+   "evidence": "Opened; moved to https://www.fast-downward.org/latest/ titled \"Fast Downward (after a \"Redirecting\" page)\"",
+   "declaredAccess": "Free and open source",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "plotly-docs": {
    "url": "https://plotly.com/python/",
@@ -3131,15 +3243,19 @@
   },
   "nasa-bga": {
    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Beginners Guide to Aeronautics | NASA Glenn\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nasa-bga-tours": {
    "url": "https://www.grc.nasa.gov/www/k-12/airplane/guided.htm",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Guided Tours of the BGA (NASA Glenn)\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "epa-basins": {
    "url": "https://epa.gov/ceam/basins-tutorials-and-training",
@@ -3159,15 +3275,19 @@
   },
   "nand2tetris": {
    "url": "https://www.nand2tetris.org/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Home | nand2tetris\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "nand2tetris-projects": {
    "url": "https://www.nand2tetris.org/course",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Projects | nand2tetris\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "aac-textbook": {
    "url": "https://www.allaboutcircuits.com/textbook/",
@@ -3191,15 +3311,19 @@
   },
   "netacad-networking-basics": {
    "url": "https://www.netacad.com/courses/networking-basics?courseLang=en-US",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "The result title calls the course free; whether an account is needed was not shown."
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Page titled \"Free Computer Networking Course by Cisco\" (enrolment and account not tested)\"",
+   "declaredAccess": "The result title calls the course free; whether an account is needed was not shown.",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "netacad-hardware-basics": {
    "url": "https://www.netacad.com/courses/computer-hardware-basics?courseLang=en-US",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Page titled \"Computer Hardware Basics | Free Course on Components\" (enrolment and account not tested)\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "inductive-university": {
    "url": "https://inductiveuniversity.com/",
@@ -3211,33 +3335,43 @@
   },
   "fe-mechanical-spec": {
    "url": "https://ncees.org/wp-content/uploads/FE-Mec-CBT-specs.pdf",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PDF opens: NCEES FE Mechanical CBT Exam Specifications, 4 pages. Document says effective beginning with the January 2014 examinations, so it may be an old edition; check against the current NCEES page\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fe-electrical-spec": {
    "url": "https://ncees.org/wp-content/uploads/FE-Ele-CBT-specs.pdf",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PDF opens: NCEES FE Electrical and Computer CBT Exam Specifications. Document says effective beginning with the January 2014 examinations, so it may be an old edition\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fe-industrial-spec": {
    "url": "https://ncees.org/wp-content/uploads/FE-Ind-CBT-specs.pdf",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PDF opens: NCEES FE Industrial and Systems CBT Exam Specifications (PDF title says January 2012). Document says effective January 2014, so it may be an old edition\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fe-chemical-spec": {
    "url": "https://ncees.org/wp-content/uploads/FE-Che-CBT-specs.pdf",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PDF opens: NCEES FE Chemical CBT Exam Specifications. Document says effective beginning with the July 2020 examinations; may have been replaced since\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "fe-other-spec": {
    "url": "https://ncees.org/wp-content/uploads/FE-Other-Disciplines-CBT-specs.pdf",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"PDF opens: NCEES FE Other Disciplines CBT Exam Specifications. Document says effective beginning with the July 2020 examinations; may have been replaced since\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "ocw-robotics": {
    "url": "https://ocw.mit.edu/courses/2-12-introduction-to-robotics-fall-2005/",
@@ -3369,15 +3503,19 @@
   },
   "messer-sy0-701": {
    "url": "https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"CompTIA Security+ SY0-701 Training Course - Professor Messer\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "messer-sy0-801": {
    "url": "https://www.professormesser.com/sy0-801-certification-course/sy0-801-security-plus-course/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"Security+ SY0-801 Training Videos - Professor Messer\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "cs50-cybersecurity": {
    "url": "https://cs50.harvard.edu/cybersecurity/",
@@ -3445,9 +3583,11 @@
   },
   "nng-ux-basics": {
    "url": "https://www.nngroup.com/articles/ux-basics-study-guide/",
-   "status": "UNVERIFIED",
-   "evidence": "Only a listing was seen; the page itself was not opened",
-   "declaredAccess": "Look at the page for the present price and sign-up rules"
+   "status": "VERIFIED_OPEN",
+   "evidence": "Page title \"UX Basics: Study Guide - NN/G\"",
+   "declaredAccess": "Look at the page for the present price and sign-up rules",
+   "markedOn": "2026-12-27",
+   "method": "opened in a real browser pane and read"
   },
   "laws-of-ux": {
    "url": "https://lawsofux.com/",
@@ -3512,14 +3652,14 @@
   "totalDisciplineUses": 976,
   "byStatus": {
    "VERIFIED_OPEN": {
-    "resources": 317,
-    "lessonLinks": 1400,
-    "disciplineUses": 708
+    "resources": 376,
+    "lessonLinks": 1624,
+    "disciplineUses": 827
    },
    "VERIFIED_REDIRECT": {
-    "resources": 67,
-    "lessonLinks": 229,
-    "disciplineUses": 112
+    "resources": 78,
+    "lessonLinks": 251,
+    "disciplineUses": 128
    },
    "ACCESS_RESTRICTED": {
     "resources": 0,
@@ -3542,9 +3682,9 @@
     "disciplineUses": 0
    },
    "UNVERIFIED": {
-    "resources": 79,
-    "lessonLinks": 291,
-    "disciplineUses": 156
+    "resources": 9,
+    "lessonLinks": 45,
+    "disciplineUses": 21
    }
   },
   "automatedChecks": {

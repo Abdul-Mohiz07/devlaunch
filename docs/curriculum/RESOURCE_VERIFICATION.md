@@ -6,13 +6,13 @@ Different addresses in the library: **463**. Uses by a discipline (one address u
 
 | Status | Addresses | Discipline uses | Lesson links |
 |---|---:|---:|---:|
-| VERIFIED_OPEN | 317 | 708 | 1400 |
-| VERIFIED_REDIRECT | 67 | 112 | 229 |
+| VERIFIED_OPEN | 376 | 827 | 1624 |
+| VERIFIED_REDIRECT | 78 | 128 | 251 |
 | ACCESS_RESTRICTED | 0 | 0 | 0 |
 | PAID | 0 | 0 | 0 |
 | BROKEN | 0 | 0 | 0 |
 | TIMEOUT | 0 | 0 | 0 |
-| UNVERIFIED | 79 | 156 | 291 |
+| UNVERIFIED | 9 | 21 | 45 |
 
 Replaced with another address: 0.
 
@@ -22,51 +22,51 @@ Automated checks: NOT_RUN 463.
 
 | Discipline | Links | Resources | VERIFIED_OPEN | VERIFIED_REDIRECT | ACCESS_RESTRICTED | PAID | BROKEN | TIMEOUT | UNVERIFIED |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| aerospace-engineering | 54 | 39 | 47 | 1 | 0 | 0 | 0 | 0 | 6 |
-| artificial-intelligence | 52 | 20 | 44 | 7 | 0 | 0 | 0 | 0 | 1 |
-| automation | 44 | 24 | 31 | 2 | 0 | 0 | 0 | 0 | 11 |
-| backend-development | 43 | 32 | 33 | 5 | 0 | 0 | 0 | 0 | 5 |
+| aerospace-engineering | 54 | 39 | 53 | 1 | 0 | 0 | 0 | 0 | 0 |
+| artificial-intelligence | 52 | 20 | 44 | 8 | 0 | 0 | 0 | 0 | 0 |
+| automation | 44 | 24 | 33 | 2 | 0 | 0 | 0 | 0 | 9 |
+| backend-development | 43 | 32 | 38 | 5 | 0 | 0 | 0 | 0 | 0 |
 | big-data | 37 | 16 | 35 | 2 | 0 | 0 | 0 | 0 | 0 |
-| biomedical-engineering | 55 | 28 | 50 | 1 | 0 | 0 | 0 | 0 | 4 |
+| biomedical-engineering | 55 | 28 | 51 | 2 | 0 | 0 | 0 | 0 | 2 |
 | blockchain | 36 | 16 | 31 | 5 | 0 | 0 | 0 | 0 | 0 |
-| chemical-engineering | 54 | 31 | 45 | 3 | 0 | 0 | 0 | 0 | 6 |
-| civil-engineering | 31 | 23 | 22 | 3 | 0 | 0 | 0 | 0 | 6 |
-| cloud-computing | 38 | 20 | 27 | 6 | 0 | 0 | 0 | 0 | 5 |
-| computer-engineering | 44 | 19 | 30 | 1 | 0 | 0 | 0 | 0 | 13 |
-| computer-vision | 34 | 19 | 26 | 4 | 0 | 0 | 0 | 0 | 4 |
-| cybersecurity | 36 | 21 | 26 | 3 | 0 | 0 | 0 | 0 | 7 |
-| data-analytics | 39 | 26 | 36 | 0 | 0 | 0 | 0 | 0 | 3 |
-| data-engineering | 39 | 23 | 37 | 0 | 0 | 0 | 0 | 0 | 2 |
+| chemical-engineering | 54 | 31 | 46 | 7 | 0 | 0 | 0 | 0 | 1 |
+| civil-engineering | 31 | 23 | 24 | 3 | 0 | 0 | 0 | 0 | 4 |
+| cloud-computing | 38 | 20 | 32 | 6 | 0 | 0 | 0 | 0 | 0 |
+| computer-engineering | 44 | 19 | 43 | 1 | 0 | 0 | 0 | 0 | 0 |
+| computer-vision | 34 | 19 | 28 | 5 | 0 | 0 | 0 | 0 | 1 |
+| cybersecurity | 36 | 21 | 32 | 4 | 0 | 0 | 0 | 0 | 0 |
+| data-analytics | 39 | 26 | 39 | 0 | 0 | 0 | 0 | 0 | 0 |
+| data-engineering | 39 | 23 | 39 | 0 | 0 | 0 | 0 | 0 | 0 |
 | data-science | 48 | 20 | 48 | 0 | 0 | 0 | 0 | 0 | 0 |
-| database-administration | 38 | 16 | 21 | 2 | 0 | 0 | 0 | 0 | 15 |
+| database-administration | 38 | 16 | 36 | 2 | 0 | 0 | 0 | 0 | 0 |
 | deep-learning | 21 | 10 | 21 | 0 | 0 | 0 | 0 | 0 | 0 |
-| devops | 36 | 20 | 23 | 11 | 0 | 0 | 0 | 0 | 2 |
-| digital-forensics | 38 | 20 | 25 | 4 | 0 | 0 | 0 | 0 | 9 |
-| electrical-engineering | 44 | 17 | 30 | 1 | 0 | 0 | 0 | 0 | 13 |
-| electronics-engineering | 42 | 19 | 33 | 0 | 0 | 0 | 0 | 0 | 9 |
-| embedded-systems | 40 | 20 | 24 | 9 | 0 | 0 | 0 | 0 | 7 |
-| environmental-engineering | 55 | 34 | 45 | 6 | 0 | 0 | 0 | 0 | 4 |
-| ethical-hacking | 41 | 16 | 25 | 15 | 0 | 0 | 0 | 0 | 1 |
-| frontend-development | 38 | 24 | 18 | 7 | 0 | 0 | 0 | 0 | 13 |
-| full-stack-development | 35 | 22 | 22 | 7 | 0 | 0 | 0 | 0 | 6 |
-| game-development | 42 | 16 | 26 | 12 | 0 | 0 | 0 | 0 | 4 |
-| generative-ai | 33 | 19 | 17 | 12 | 0 | 0 | 0 | 0 | 4 |
-| industrial-engineering | 55 | 26 | 42 | 6 | 0 | 0 | 0 | 0 | 7 |
-| internet-of-things | 43 | 20 | 27 | 8 | 0 | 0 | 0 | 0 | 8 |
-| it-support | 41 | 20 | 21 | 13 | 0 | 0 | 0 | 0 | 7 |
+| devops | 36 | 20 | 25 | 11 | 0 | 0 | 0 | 0 | 0 |
+| digital-forensics | 38 | 20 | 34 | 4 | 0 | 0 | 0 | 0 | 0 |
+| electrical-engineering | 44 | 17 | 35 | 1 | 0 | 0 | 0 | 0 | 8 |
+| electronics-engineering | 42 | 19 | 36 | 0 | 0 | 0 | 0 | 0 | 6 |
+| embedded-systems | 40 | 20 | 27 | 12 | 0 | 0 | 0 | 0 | 1 |
+| environmental-engineering | 55 | 34 | 47 | 7 | 0 | 0 | 0 | 0 | 1 |
+| ethical-hacking | 41 | 16 | 26 | 15 | 0 | 0 | 0 | 0 | 0 |
+| frontend-development | 38 | 24 | 31 | 7 | 0 | 0 | 0 | 0 | 0 |
+| full-stack-development | 35 | 22 | 28 | 7 | 0 | 0 | 0 | 0 | 0 |
+| game-development | 42 | 16 | 28 | 12 | 0 | 0 | 0 | 0 | 2 |
+| generative-ai | 33 | 19 | 20 | 13 | 0 | 0 | 0 | 0 | 0 |
+| industrial-engineering | 55 | 26 | 45 | 6 | 0 | 0 | 0 | 0 | 4 |
+| internet-of-things | 43 | 20 | 35 | 8 | 0 | 0 | 0 | 0 | 0 |
+| it-support | 41 | 20 | 27 | 14 | 0 | 0 | 0 | 0 | 0 |
 | machine-learning | 49 | 21 | 48 | 1 | 0 | 0 | 0 | 0 | 0 |
-| mechanical-engineering | 46 | 21 | 36 | 1 | 0 | 0 | 0 | 0 | 9 |
-| mechatronics | 48 | 33 | 37 | 5 | 0 | 0 | 0 | 0 | 6 |
-| mobile-development | 37 | 16 | 34 | 2 | 0 | 0 | 0 | 0 | 1 |
-| natural-language-processing | 31 | 18 | 16 | 7 | 0 | 0 | 0 | 0 | 8 |
-| networking | 58 | 20 | 34 | 4 | 0 | 0 | 0 | 0 | 20 |
-| qa-testing | 35 | 18 | 17 | 15 | 0 | 0 | 0 | 0 | 3 |
-| robotics | 45 | 24 | 33 | 8 | 0 | 0 | 0 | 0 | 4 |
-| software-engineering | 52 | 23 | 41 | 8 | 0 | 0 | 0 | 0 | 3 |
-| systems-administration | 39 | 25 | 32 | 4 | 0 | 0 | 0 | 0 | 3 |
-| telecommunications | 46 | 23 | 32 | 0 | 0 | 0 | 0 | 0 | 14 |
-| ui-ux-design | 39 | 13 | 24 | 1 | 0 | 0 | 0 | 0 | 14 |
-| web-development | 69 | 25 | 28 | 17 | 0 | 0 | 0 | 0 | 24 |
+| mechanical-engineering | 46 | 21 | 40 | 4 | 0 | 0 | 0 | 0 | 2 |
+| mechatronics | 48 | 33 | 40 | 5 | 0 | 0 | 0 | 0 | 3 |
+| mobile-development | 37 | 16 | 35 | 2 | 0 | 0 | 0 | 0 | 0 |
+| natural-language-processing | 31 | 18 | 22 | 9 | 0 | 0 | 0 | 0 | 0 |
+| networking | 58 | 20 | 54 | 4 | 0 | 0 | 0 | 0 | 0 |
+| qa-testing | 35 | 18 | 20 | 15 | 0 | 0 | 0 | 0 | 0 |
+| robotics | 45 | 24 | 36 | 9 | 0 | 0 | 0 | 0 | 0 |
+| software-engineering | 52 | 23 | 43 | 9 | 0 | 0 | 0 | 0 | 0 |
+| systems-administration | 39 | 25 | 35 | 4 | 0 | 0 | 0 | 0 | 0 |
+| telecommunications | 46 | 23 | 44 | 1 | 0 | 0 | 0 | 0 | 1 |
+| ui-ux-design | 39 | 13 | 38 | 1 | 0 | 0 | 0 | 0 | 0 |
+| web-development | 69 | 25 | 52 | 17 | 0 | 0 | 0 | 0 | 0 |
 
 ## How to verify
 
@@ -77,28 +77,12 @@ Automated checks: NOT_RUN 463.
 
 ## Open the pages with the largest use first
 
-- postgres-manual: used in 18 lessons, https://www.postgresql.org/docs/
 - aac-textbook: used in 16 lessons, https://www.allaboutcircuits.com/textbook/
-- cnp3: used in 13 lessons, https://www.computer-networking.info/
 - osha-library: used in 12 lessons, https://www.osha.gov/training/library/materials
-- webdev: used in 11 lessons, https://web.dev/
-- wireshark-docs: used in 9 lessons, https://www.wireshark.org/
-- netacad-networking-basics: used in 9 lessons, https://www.netacad.com/courses/networking-basics?courseLang=en-US
-- nng-ux-basics: used in 9 lessons, https://www.nngroup.com/articles/ux-basics-study-guide/
-- a11y-project: used in 7 lessons, https://www.a11yproject.com/
-- odin: used in 6 lessons, https://www.theodinproject.com/
-- wai-tutorials: used in 6 lessons, https://www.w3.org/WAI/tutorials/
-- freecad-docs: used in 6 lessons, https://wiki.freecad.org/
-- coolprop: used in 6 lessons, https://www.coolprop.org
-- nand2tetris: used in 6 lessons, https://www.nand2tetris.org/
 - aac-plc: used in 6 lessons, https://www.allaboutcircuits.com/textbook/digital/chpt-6/programmable-logic-controllers-plc/
-- fe-electrical-spec: used in 6 lessons, https://ncees.org/wp-content/uploads/FE-Ele-CBT-specs.pdf
-- freecodecamp: used in 5 lessons, https://www.freecodecamp.org/
-- ns3: used in 5 lessons, https://www.nsnam.org/
-- fe-industrial-spec: used in 5 lessons, https://ncees.org/wp-content/uploads/FE-Ind-CBT-specs.pdf
-- typescript-handbook: used in 4 lessons, https://www.typescriptlang.org/docs/
-- wcag: used in 4 lessons, https://www.w3.org/WAI/standards-guidelines/wcag/
-- zeek: used in 4 lessons, https://zeek.org/
-- finops: used in 4 lessons, https://www.finops.org/framework/
-- raspberrypi-docs: used in 4 lessons, https://www.raspberrypi.com/documentation/
-- home-assistant: used in 4 lessons, https://www.home-assistant.io/
+- fhwa-structures-training: used in 4 lessons, https://www.fhwa.dot.gov/resourcecenter/teams/structures-geotechnical-hydraulics/courses.cfm
+- monai: used in 3 lessons, https://monai.io/
+- pygame: used in 1 lessons, https://www.pygame.org/
+- phaser: used in 1 lessons, https://phaser.io/
+- osha-construction: used in 1 lessons, https://www.osha.gov/construction/training/outreach-presentations
+- fhwa-local-aid-catalog: used in 1 lessons, https://www.fhwa.dot.gov/clas/pdfs/clas-training-catalog_jul2025_508.pdf
