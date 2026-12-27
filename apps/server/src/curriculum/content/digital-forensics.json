@@ -1,0 +1,2505 @@
+{
+ "fieldId": "digital-forensics",
+ "edition": "compact",
+ "introduction": [
+  "Digital forensics is the careful work of finding, preserving and explaining digital evidence. Courts, employers and incident teams rely on the results, so the method matters as much as the answer: every step must be documented, repeatable and respectful of the privacy of the people involved.",
+  "You learn evidence handling and chain of custody, hashes, imaging, file systems, file signatures and carving, metadata, artifacts of Windows and Linux, timelines, log correlation, network and memory analysis, incident response, reporting and testimony. All practice uses files that you create yourself or published practice images, never data of real people."
+ ],
+ "whoFor": "Learners who want to work in forensics or incident response, security analysts who need evidence skills, and IT staff who may be asked to preserve data.",
+ "prerequisites": "Basic computer skills and some comfort with the command line. Python is introduced with small samples.",
+ "start": "Begin with \"Evidence and chain of custody\". Skipping it is the most common reason that evidence is rejected.",
+ "equipment": "A computer with 16 to 32 GB of memory and free disk space for practice images. Work only on your own files or published practice images; never examine a device or account without legal authority.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You understand evidence, the law and integrity, and can make a safe copy.",
+   "modules": [
+    {
+     "id": "dfr-0-evidence-custody-law",
+     "title": "Evidence, chain of custody and legal limits",
+     "why": "Evidence is useful only if it was collected lawfully and its history can be shown.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Define digital evidence and its volatility",
+      "Record chain of custody",
+      "State legal and privacy limits"
+     ],
+     "topics": [
+      "Chain of custody",
+      "Volatile data",
+      "Authority"
+     ],
+     "terms": [
+      {
+       "term": "Chain of custody",
+       "meaning": "A record of who held the evidence, when and why."
+      },
+      {
+       "term": "Volatile data",
+       "meaning": "Data that is lost when power is removed."
+      },
+      {
+       "term": "Authority",
+       "meaning": "The legal right to examine a device or account."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Digital evidence can change by being looked at, so the examiner records every action and every person who handled it. Volatile data such as memory is more fragile than data on a disk, and the order of collection follows that. Examine only what you are authorised to examine, keep personal data that is irrelevant to the case out of your notes and ask a lawyer about the rules of your country, because this lesson is not legal advice."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a chain of custody log and checks it for gaps. Change the values in the evidence, chain of custody and legal limits sample and run it again to see how the result moves."
+       ],
+       "code": "log = [(\"2026-12-20 09:00\", \"ana\", \"seized laptop\", \"locker A\"), (\"2026-12-20 11:30\", \"ana\", \"transfer to lab\", \"lab 2\"), (\"2026-12-22 08:15\", \"bo\", \"imaged\", \"lab 2\"), (\"2026-12-23 10:00\", \"cy\", \"removed from lab\", \"unknown\")]\nfor i, (t, who, what, where) in enumerate(log, 1):\n    print(i, t, who, what, where, \"<- GAP: location unknown\" if where == \"unknown\" else \"\")",
+       "lang": "python",
+       "output": "1 2026-12-20 09:00 ana seized laptop locker A \n2 2026-12-20 11:30 ana transfer to lab lab 2 \n3 2026-12-22 08:15 bo imaged lab 2 \n4 2026-12-23 10:00 cy removed from lab unknown <- GAP: location unknown"
+      }
+     ],
+     "example": "A laptop is left on a desk for a day, and the defence argues that anyone could have changed it, so the evidence is rejected.",
+     "resources": [
+      {
+       "id": "security-101",
+       "use": "Read the basics of security and privacy"
+      },
+      {
+       "id": "autopsy",
+       "use": "See how a case is organised in a forensic tool"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-0-1-e1",
+       "task": "Write the chain of custody form fields for a case and fill one in for a USB stick of your own.",
+       "check": "No step is without a person and a time."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Chain of custody",
+      "Legal awareness"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-0-1-q1",
+       "kind": "number",
+       "prompt": "A chain of custody has 4 entries and 1 has an unknown location. How many are complete?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Four minus one. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "dfr-0-1-q2",
+       "kind": "choice",
+       "prompt": "Which data is most volatile?",
+       "options": [
+        "A printed page",
+        "A backed-up disk",
+        "Memory"
+       ],
+       "answer": 2,
+       "why": "It is lost when power is removed."
+      },
+      {
+       "id": "dfr-0-1-q3",
+       "kind": "choice",
+       "prompt": "May you examine a device without authority?",
+       "options": [
+        "Yes, if it is old",
+        "Yes, if curious",
+        "No"
+       ],
+       "answer": 2,
+       "why": "Authority is required."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Hashes and integrity."
+    },
+    {
+     "id": "dfr-0-hashes-integrity",
+     "title": "Hashes and integrity",
+     "why": "A hash is the fingerprint that proves a copy equals the original and has not changed since.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-0-evidence-custody-law"
+     ],
+     "objectives": [
+      "Explain a cryptographic hash",
+      "Compute and compare hashes",
+      "Describe collisions and why MD5 alone is weak"
+     ],
+     "topics": [
+      "Hash",
+      "Integrity",
+      "Collision"
+     ],
+     "terms": [
+      {
+       "term": "Hash",
+       "meaning": "A fixed-size fingerprint of data."
+      },
+      {
+       "term": "Integrity",
+       "meaning": "The assurance that data has not changed."
+      },
+      {
+       "term": "Collision",
+       "meaning": "Two different inputs with the same hash."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A hash function turns any data into a short fingerprint, and a change of a single bit changes the fingerprint completely. Compute a hash of the original and of the copy and compare them, then record both in the notes. Prefer SHA-256, because MD5 and SHA-1 have known collision attacks, and some labs record two algorithms."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample hashes a file and shows that one changed byte changes the hash. Change the values in the hashes and integrity sample and run it again to see how the result moves."
+       ],
+       "code": "import hashlib\ndata = bytes(range(256)) * 100\nh1 = hashlib.sha256(data).hexdigest()\nchanged = bytearray(data); changed[1000] ^= 1\nh2 = hashlib.sha256(bytes(changed)).hexdigest()\ndiff = sum(a != b for a, b in zip(h1, h2))\nprint(h1[:16], h2[:16], \"| characters differing of 64:\", diff, \"| md5:\", hashlib.md5(data).hexdigest()[:12])",
+       "lang": "python",
+       "output": "22c27b0217525961 8df8bc9b28561f65 | characters differing of 64: 59 | md5: c73a756d7c65"
+      }
+     ],
+     "example": "An image is copied to a second disk and the hashes match, which is recorded and later shown in court.",
+     "resources": [
+      {
+       "id": "cyberchef",
+       "use": "Try hashes in a browser with your own data"
+      },
+      {
+       "id": "exiftool",
+       "use": "See metadata tools that complement hashes"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-0-2-e1",
+       "task": "Create a small file, hash it, copy it and verify the copy.",
+       "check": "You record the hash and the time."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Hashing",
+      "Integrity checks"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-0-2-q1",
+       "kind": "number",
+       "prompt": "A SHA-256 hash has 64 hexadecimal characters. How many bits is that?",
+       "answer": 256,
+       "tolerance": 0,
+       "why": "Each hex character is four bits."
+      },
+      {
+       "id": "dfr-0-2-q2",
+       "kind": "choice",
+       "prompt": "What does a changed hash show?",
+       "options": [
+        "The disk is full",
+        "The file is old",
+        "The data changed"
+       ],
+       "answer": 2,
+       "why": "Even one bit changes the fingerprint."
+      },
+      {
+       "id": "dfr-0-2-q3",
+       "kind": "choice",
+       "prompt": "Why prefer SHA-256 over MD5?",
+       "options": [
+        "MD5 is longer in most cases under normal conditions",
+        "MD5 has known collision attacks",
+        "SHA-256 is slower to type"
+       ],
+       "answer": 1,
+       "why": "Collisions weaken proof."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Imaging and write blockers."
+    },
+    {
+     "id": "dfr-0-imaging-write-blockers",
+     "title": "Imaging and write blockers",
+     "why": "The first rule is not to change the original, so you work on a verified copy.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-0-hashes-integrity"
+     ],
+     "objectives": [
+      "Explain a forensic image",
+      "Describe a write blocker",
+      "Verify an image against the source"
+     ],
+     "topics": [
+      "Forensic image",
+      "Write blocker",
+      "Acquisition"
+     ],
+     "terms": [
+      {
+       "term": "Forensic image",
+       "meaning": "A bit-for-bit copy of a storage device."
+      },
+      {
+       "term": "Write blocker",
+       "meaning": "A device or setting that stops writes to the source."
+      },
+      {
+       "term": "Acquisition",
+       "meaning": "The process of making the copy."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A forensic image copies every sector, including deleted data and unused space, so it is more than copying the files. A hardware write blocker or a read-only setting stops the system from writing to the source while you read it. After copying, hash the source and the image, and compare; keep the original sealed and examine only the copy. Time and size also matter: copying a 1 TB disk at 100 MB per second takes about three hours."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample images a self-made file in blocks and verifies the copy. Change the values in the imaging and write blockers sample and run it again to see how the result moves."
+       ],
+       "code": "import hashlib, os, tempfile\nsrc = os.path.join(tempfile.mkdtemp(), \"source.bin\"); open(src, \"wb\").write(os.urandom(1_000_000))\nimg = src + \".img\"; h_src = hashlib.sha256(); h_img = hashlib.sha256()\nwith open(src, \"rb\") as f, open(img, \"wb\") as o:\n    while chunk := f.read(65536):\n        h_src.update(chunk); o.write(chunk); h_img.update(chunk)\nprint(\"equal:\", h_src.hexdigest() == hashlib.sha256(open(img, \"rb\").read()).hexdigest(), \"| size:\", os.path.getsize(img))\nprint(\"1 TB at 100 MB/s:\", round(1e6 / 100 / 3600, 1), \"hours\")",
+       "lang": "python",
+       "output": "equal: True | size: 1000000\n1 TB at 100 MB/s: 2.8 hours"
+      }
+     ],
+     "example": "An examiner plugs a drive into a normal computer, which changes timestamps on it, and a write blocker would have avoided this.",
+     "resources": [
+      {
+       "id": "autopsy",
+       "use": "Read the guide on adding data sources"
+      },
+      {
+       "id": "sleuthkit",
+       "use": "See the command-line tools for images"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-0-3-e1",
+       "task": "Write the acquisition steps for a USB stick of your own, including the hash before and after.",
+       "check": "The source is never mounted for writing."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Imaging",
+      "Verification"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-0-3-q1",
+       "kind": "number",
+       "prompt": "Imaging 1 TB at 100 MB per second takes how many hours (1 decimal)?",
+       "answer": 2.8,
+       "tolerance": 0.05,
+       "why": "Size over speed, in hours."
+      },
+      {
+       "id": "dfr-0-3-q2",
+       "kind": "choice",
+       "prompt": "What does a write blocker prevent?",
+       "options": [
+        "Reading in most cases",
+        "Writes to the source",
+        "Hashing"
+       ],
+       "answer": 1,
+       "why": "The original must stay unchanged."
+      },
+      {
+       "id": "dfr-0-3-q3",
+       "kind": "choice",
+       "prompt": "What do you do after imaging?",
+       "options": [
+        "Compare the hashes",
+        "Delete the source in most cases",
+        "Format the image"
+       ],
+       "answer": 0,
+       "why": "Matching hashes prove the copy."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: File systems, deleted files and slack space.",
+     "replaces": [
+      "digital-forensics-m2"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can read file systems, recover files by signature and use metadata.",
+   "modules": [
+    {
+     "id": "dfr-1-file-systems-deleted",
+     "title": "File systems, deleted files and slack space",
+     "why": "A deleted file often still exists on disk, and knowing how file systems work explains why.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-0-imaging-write-blockers"
+     ],
+     "objectives": [
+      "Describe clusters and a file table",
+      "Explain why deleted data can remain",
+      "Define slack space"
+     ],
+     "topics": [
+      "Cluster",
+      "File table",
+      "Slack space"
+     ],
+     "terms": [
+      {
+       "term": "Cluster",
+       "meaning": "The smallest unit of space that a file system allocates."
+      },
+      {
+       "term": "File table",
+       "meaning": "The list that maps file names to their clusters."
+      },
+      {
+       "term": "Slack space",
+       "meaning": "Unused space at the end of the last cluster of a file."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A file system stores a table of names and the clusters that hold each file. Deleting a file usually marks the entry and clusters as free and leaves the contents until they are overwritten. A file of 5,000 bytes in 4,096-byte clusters uses two clusters, so 3,192 bytes of slack remain at the end and may hold older data. Files in the examples are made by you; never examine other people data without authority."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample models a tiny file table and shows the effect of deletion. Change the values in the file systems, deleted files and slack space sample and run it again to see how the result moves."
+       ],
+       "code": "cluster = 4096\ndisk = {i: b\"\" for i in range(8)}; table = {}\ndef write(name, data):\n    n = -(-len(data) // cluster); free = [c for c in disk if all(c not in v for v in table.values())][:n]\n    for k, c in enumerate(free): disk[c] = data[k * cluster:(k + 1) * cluster]\n    table[name] = free\nwrite(\"a.txt\", b\"A\" * 5000); write(\"b.txt\", b\"B\" * 3000)\nprint(\"slack of a.txt:\", len(table[\"a.txt\"]) * cluster - 5000)\ndel table[\"a.txt\"]                                    # delete: only the table entry goes\nprint(\"data still on disk:\", sum(len(v) for v in disk.values() if v.startswith(b\"A\")), \"bytes of A\")",
+       "lang": "python",
+       "output": "slack of a.txt: 3192\ndata still on disk: 5000 bytes of A"
+      }
+     ],
+     "example": "A user deletes a document, and an examiner still finds its clusters because nothing overwrote them yet.",
+     "resources": [
+      {
+       "id": "sleuthkit",
+       "use": "Read about file system analysis"
+      },
+      {
+       "id": "autopsy",
+       "use": "See deleted files in a case view"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-1-1-e1",
+       "task": "Compute the slack for five file sizes with a cluster of 4,096 bytes.",
+       "check": "You say which size wastes most."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "File systems",
+      "Deleted data"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-1-1-q1",
+       "kind": "number",
+       "prompt": "A 5,000-byte file uses 4,096-byte clusters. How many bytes of slack remain?",
+       "answer": 3192,
+       "tolerance": 0,
+       "why": "Two clusters minus the size."
+      },
+      {
+       "id": "dfr-1-1-q2",
+       "kind": "choice",
+       "prompt": "What usually happens on deletion?",
+       "options": [
+        "The disk is formatted",
+        "The data is erased at once",
+        "The entry is marked free"
+       ],
+       "answer": 2,
+       "why": "Contents remain until overwritten."
+      },
+      {
+       "id": "dfr-1-1-q3",
+       "kind": "choice",
+       "prompt": "Why can slack matter?",
+       "options": [
+        "It may hold older data",
+        "It is encrypted",
+        "It is faster in most cases"
+       ],
+       "answer": 0,
+       "why": "Leftovers can remain."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: File signatures and carving.",
+     "replaces": [
+      "digital-forensics-m1"
+     ]
+    },
+    {
+     "id": "dfr-1-signatures-carving",
+     "title": "File signatures and carving",
+     "why": "When the file table is gone, the first bytes of a file still tell what type it is, and files can be carved out.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-1-file-systems-deleted"
+     ],
+     "objectives": [
+      "Recognise magic numbers",
+      "Carve files from raw bytes",
+      "Validate the carved result"
+     ],
+     "topics": [
+      "Magic number",
+      "Carving",
+      "Footer"
+     ],
+     "terms": [
+      {
+       "term": "Magic number",
+       "meaning": "A byte pattern at the start of a file that identifies its type."
+      },
+      {
+       "term": "Carving",
+       "meaning": "Recovering files from raw data without a file table."
+      },
+      {
+       "term": "Footer",
+       "meaning": "A byte pattern that marks the end of a file type."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A PNG image starts with the bytes 89 50 4E 47 and a JPEG with FF D8 FF and ends with FF D9. A carving program searches raw data for such headers and footers and cuts out what lies between. Fragmented files are hard to carve and results must be validated, for example by opening them and comparing hashes. The sample builds its own disk blob, so no personal data is involved."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample hides two small files in random bytes and carves them out. Change the values in the file signatures and carving sample and run it again to see how the result moves."
+       ],
+       "code": "import os, hashlib\nos.urandom(1)\njpg = b\"\\xff\\xd8\\xff\\xe0\" + b\"JFIF-demo-data\" * 10 + b\"\\xff\\xd9\"\npng = b\"\\x89PNG\\r\\n\\x1a\\n\" + b\"png-demo-data\" * 12 + b\"IEND\\xaeB\\x60\\x82\"\nblob = os.urandom(300) + jpg + os.urandom(200) + png + os.urandom(100)\ndef carve(blob, head, tail):\n    out, i = [], 0\n    while (s := blob.find(head, i)) != -1:\n        e = blob.find(tail, s)\n        if e == -1: break\n        out.append(blob[s:e + len(tail)]); i = e + len(tail)\n    return out\nfound = carve(blob, b\"\\xff\\xd8\\xff\", b\"\\xff\\xd9\") + carve(blob, b\"\\x89PNG\", b\"IEND\\xaeB\\x60\\x82\")\nprint(len(found), [hashlib.sha256(f).hexdigest()[:8] for f in found], found[0] == jpg, found[1] == png)",
+       "lang": "python",
+       "output": "2 ['7e5c4aee', '2e2d0ee9'] True True"
+      }
+     ],
+     "example": "A formatted card still holds photos, and carving by header and footer recovers most of them.",
+     "resources": [
+      {
+       "id": "sleuthkit",
+       "use": "See the tools for recovery"
+      },
+      {
+       "id": "cyberchef",
+       "use": "Look at bytes of your own files"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-1-2-e1",
+       "task": "Extend the carver to a third file type of your own making and test it on a blob that you build.",
+       "check": "You verify with hashes."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "File signatures",
+      "Carving"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-1-2-q1",
+       "kind": "number",
+       "prompt": "A blob contains 2 files and a carver finds both. What is the recovery rate in percent?",
+       "answer": 100,
+       "tolerance": 0,
+       "why": "Found over present."
+      },
+      {
+       "id": "dfr-1-2-q2",
+       "kind": "choice",
+       "prompt": "What is a magic number?",
+       "options": [
+        "Bytes at the start that identify the type",
+        "A password in most cases under normal conditions",
+        "A disk size"
+       ],
+       "answer": 0,
+       "why": "Headers name the type."
+      },
+      {
+       "id": "dfr-1-2-q3",
+       "kind": "choice",
+       "prompt": "Why validate carved files?",
+       "options": [
+        "It is a rule in most cases under normal conditions",
+        "Results can be wrong or fragmented",
+        "Files are secret"
+       ],
+       "answer": 1,
+       "why": "Carving can cut the wrong range."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Metadata in files and documents."
+    },
+    {
+     "id": "dfr-1-metadata-exif",
+     "title": "Metadata in files and documents",
+     "why": "Files carry hidden details such as time, device and software, and these help an investigation and can also expose privacy.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-1-signatures-carving"
+     ],
+     "objectives": [
+      "Read basic metadata",
+      "Explain time stamps and time zones",
+      "Treat personal metadata with care"
+     ],
+     "topics": [
+      "Metadata",
+      "EXIF",
+      "Time zone offset"
+     ],
+     "terms": [
+      {
+       "term": "Metadata",
+       "meaning": "Data about data, such as who created a file and when."
+      },
+      {
+       "term": "EXIF",
+       "meaning": "Camera information stored in image files."
+      },
+      {
+       "term": "Time zone offset",
+       "meaning": "The difference between local time and UTC."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Images store the camera model, the time and sometimes the location, and documents store the author and the program. Times can be in local time or UTC, and mixing them breaks timelines, so convert every time to UTC and note the original. Metadata can be edited, so treat it as a clue and not as proof, and remove personal metadata from files that you share. ExifTool reads many formats."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample converts times from different zones to UTC and orders them. Change the values in the metadata in files and documents sample and run it again to see how the result moves."
+       ],
+       "code": "from datetime import datetime, timezone, timedelta\nitems = [(\"photo\", \"2026-12-20 18:05:00\", 5), (\"doc saved\", \"2026-12-20 13:10:00\", 0), (\"email sent\", \"2026-12-20 18:20:00\", 5)]   # local text time, hours ahead of UTC\nutc = sorted((datetime.strptime(t, \"%Y-%m-%d %H:%M:%S\").replace(tzinfo=timezone(timedelta(hours=o))).astimezone(timezone.utc), n) for n, t, o in items)\nfor t, n in utc: print(t.strftime(\"%H:%M UTC\"), n)",
+       "lang": "python",
+       "output": "13:05 UTC photo\n13:10 UTC doc saved\n13:20 UTC email sent"
+      }
+     ],
+     "example": "A photo posted online contains the location of a home, and removing the metadata before posting protects the family.",
+     "resources": [
+      {
+       "id": "exiftool",
+       "use": "Read the tag guide"
+      },
+      {
+       "id": "security-101",
+       "use": "Read about privacy habits"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-1-3-e1",
+       "task": "Create a document and a photo of your own, read their metadata and list what a stranger could learn.",
+       "check": "You decide what to remove before sharing."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Metadata",
+      "Time handling"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-1-3-q1",
+       "kind": "number",
+       "prompt": "A time of 18:05 at 5 hours ahead of UTC is which hour in UTC?",
+       "answer": 13,
+       "tolerance": 0,
+       "why": "Subtract the offset."
+      },
+      {
+       "id": "dfr-1-3-q2",
+       "kind": "choice",
+       "prompt": "Why convert to UTC?",
+       "options": [
+        "Times from different zones can be compared",
+        "It makes files smaller in most cases under normal conditions",
+        "It encrypts them"
+       ],
+       "answer": 0,
+       "why": "One scale avoids mistakes."
+      },
+      {
+       "id": "dfr-1-3-q3",
+       "kind": "choice",
+       "prompt": "Is metadata proof?",
+       "options": [
+        "Yes, always in most cases",
+        "No, it can be edited",
+        "Only for images"
+       ],
+       "answer": 1,
+       "why": "Treat it as a clue."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Windows artifacts: event logs, registry and prefetch."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can read common Windows, Linux and browser artifacts and parse mail headers.",
+   "modules": [
+    {
+     "id": "dfr-2-windows-artifacts",
+     "title": "Windows artifacts: event logs, registry and prefetch",
+     "why": "Windows records what happens in many places, and each place answers a different question.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-1-metadata-exif"
+     ],
+     "objectives": [
+      "Name the main Windows artifacts",
+      "Read a login event log record",
+      "Explain what execution traces show and do not show"
+     ],
+     "topics": [
+      "Event log",
+      "Registry",
+      "Prefetch"
+     ],
+     "terms": [
+      {
+       "term": "Event log",
+       "meaning": "A record of system and security events."
+      },
+      {
+       "term": "Registry",
+       "meaning": "The database of settings of Windows."
+      },
+      {
+       "term": "Prefetch",
+       "meaning": "Files that record the start of programs."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The security event log records logons, with an event number, a time and an account, and the registry stores settings such as recently used files and installed software. Prefetch files record that a program was run, how many times and when, which shows execution but not who ran it or why. Combine artifacts, and say what each one proves, because one trace alone is rarely enough. Use only your own practice systems or published images."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample counts failed and successful logons from a small log excerpt. Change the values in the windows artifacts: event logs, registry and prefetch sample and run it again to see how the result moves."
+       ],
+       "code": "events = [(\"2026-12-20 08:00\", 4624, \"ana\"), (\"2026-12-20 08:03\", 4625, \"root\"), (\"2026-12-20 08:03\", 4625, \"root\"), (\"2026-12-20 08:04\", 4625, \"root\"), (\"2026-12-20 08:06\", 4624, \"ana\"), (\"2026-12-20 23:40\", 4624, \"svc-backup\")]\nfrom collections import Counter\nc = Counter((e[1], e[2]) for e in events)\nprint(\"successful:\", sum(v for (code, _), v in c.items() if code == 4624), \"failed:\", sum(v for (code, _), v in c.items() if code == 4625), \"| night logon:\", [e for e in events if e[0][11:13] >= \"22\"])",
+       "lang": "python",
+       "output": "successful: 3 failed: 3 | night logon: [('2026-12-20 23:40', 4624, 'svc-backup')]"
+      }
+     ],
+     "example": "A login at 23:40 from a service account is found next to a new scheduled task, and together they raise a question that one alone would not.",
+     "resources": [
+      {
+       "id": "sysinternals",
+       "use": "See tools that show system activity"
+      },
+      {
+       "id": "artifacts",
+       "use": "Browse the catalogue of artifacts"
+      },
+      {
+       "id": "hayabusa",
+       "use": "Look at how event log rules are written"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-2-1-e1",
+       "task": "Describe which artifact would answer: \"was this program run, and when?\" and what it cannot answer.",
+       "check": "You name two sources."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Windows artifacts",
+      "Event logs"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-2-1-q1",
+       "kind": "number",
+       "prompt": "Event 4625 appears 3 times and 4624 appears 3 times. How many logon events are there?",
+       "answer": 6,
+       "tolerance": 0,
+       "why": "Add the counts. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "dfr-2-1-q2",
+       "kind": "choice",
+       "prompt": "What does a prefetch file show?",
+       "options": [
+        "The disk size",
+        "That a program was run",
+        "Who read the mail in most cases"
+       ],
+       "answer": 1,
+       "why": "It records execution traces."
+      },
+      {
+       "id": "dfr-2-1-q3",
+       "kind": "choice",
+       "prompt": "Why combine artifacts?",
+       "options": [
+        "It is a rule of Windows",
+        "One trace is rarely enough",
+        "It is shorter in most cases"
+       ],
+       "answer": 1,
+       "why": "Corroboration strengthens findings."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Linux artifacts: logs, history and persistence."
+    },
+    {
+     "id": "dfr-2-linux-artifacts",
+     "title": "Linux artifacts: logs, history and persistence",
+     "why": "Linux keeps traces in logs and configuration, and knowing the usual places is half of the examination.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-2-windows-artifacts"
+     ],
+     "objectives": [
+      "Find authentication and system logs",
+      "Read shell history with caution",
+      "List places where programs start automatically"
+     ],
+     "topics": [
+      "Authentication log",
+      "Cron",
+      "Persistence"
+     ],
+     "terms": [
+      {
+       "term": "Authentication log",
+       "meaning": "A log of logins and privilege changes."
+      },
+      {
+       "term": "Cron",
+       "meaning": "A scheduler that runs commands at set times."
+      },
+      {
+       "term": "Persistence",
+       "meaning": "A way that a program keeps running after a restart."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "On Linux, logins and sudo use appear in the authentication log, and services write to the journal. Shell history can show commands, but it is easy to edit or disable, so absence proves nothing. Programs that start automatically live in cron entries, service units and start-up scripts, and an unexpected one deserves attention. Document the path and the time of each file you read."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds unusual cron entries in a list. Change the values in the linux artifacts: logs, history and persistence sample and run it again to see how the result moves."
+       ],
+       "code": "cron = [\"0 2 * * * /usr/local/bin/backup.sh\", \"*/5 * * * * /tmp/.x/update\", \"30 3 * * 1 /usr/bin/apt-get update\"]\nfor line in cron:\n    cmd = line.split(None, 5)[5]\n    odd = cmd.startswith(\"/tmp/\") or \"/.\" in cmd\n    print(\"REVIEW\" if odd else \"ok    \", cmd)",
+       "lang": "python",
+       "output": "ok     /usr/local/bin/backup.sh\nREVIEW /tmp/.x/update\nok     /usr/bin/apt-get update"
+      }
+     ],
+     "example": "A cron entry in a temporary folder runs every five minutes and is the first sign that a lab machine was changed.",
+     "resources": [
+      {
+       "id": "osquery",
+       "use": "Query system state as tables"
+      },
+      {
+       "id": "artifacts",
+       "use": "See Linux artifact descriptions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-2-2-e1",
+       "task": "List five locations on a Linux machine where a program can start automatically.",
+       "check": "You say how each can be checked."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "virtualbox"
+     ],
+     "skills": [
+      "Linux artifacts",
+      "Persistence review"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-2-2-q1",
+       "kind": "number",
+       "prompt": "Three cron entries exist and one is odd. How many are normal?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Three minus one."
+      },
+      {
+       "id": "dfr-2-2-q2",
+       "kind": "choice",
+       "prompt": "Does empty shell history prove nothing was run?",
+       "options": [
+        "Yes in most cases under normal conditions",
+        "No, it can be disabled or cleared",
+        "Only on Fridays"
+       ],
+       "answer": 1,
+       "why": "Absence of a trace is not proof."
+      },
+      {
+       "id": "dfr-2-2-q3",
+       "kind": "choice",
+       "prompt": "What is persistence?",
+       "options": [
+        "Surviving a restart",
+        "A fast disk in most cases",
+        "A password"
+       ],
+       "answer": 0,
+       "why": "It keeps programs running."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Browser history and email headers."
+    },
+    {
+     "id": "dfr-2-browser-mail-artifacts",
+     "title": "Browser history and email headers",
+     "why": "Browsing records and message headers answer who, when and from where, within limits.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-2-linux-artifacts"
+     ],
+     "objectives": [
+      "Read browser history tables",
+      "Parse email headers",
+      "Explain the limits of header evidence"
+     ],
+     "topics": [
+      "Browser history",
+      "Email header",
+      "Received line"
+     ],
+     "terms": [
+      {
+       "term": "Browser history",
+       "meaning": "A database of visited pages with times."
+      },
+      {
+       "term": "Email header",
+       "meaning": "Lines that record the route and sender of a message."
+      },
+      {
+       "term": "Received line",
+       "meaning": "A header added by each mail server on the route."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Browsers store history in small databases with times in special formats that must be converted. Email headers contain Received lines added by each server, read from bottom to top for the route, and fields such as From and Message-ID can be forged, so the examiner trusts the lines that were added by servers that are known and checks them against logs. Browsing records are very private: collect only what the case needs."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample parses a test header and orders the route. Change the values in the browser history and email headers sample and run it again to see how the result moves."
+       ],
+       "code": "header = \"\"\"Received: from mx2.example.net by inbox.example.org; Sat, 20 Dec 2026 12:07:00 +0000\nReceived: from relay.example.net by mx2.example.net; Sat, 20 Dec 2026 12:06:55 +0000\nReceived: from [10.1.1.8] by relay.example.net; Sat, 20 Dec 2026 12:06:50 +0000\nFrom: \"Bank\" <alerts@example.net>\nMessage-ID: <abc@example.net>\"\"\"\nhops = [l for l in header.splitlines() if l.startswith(\"Received:\")][::-1]\nfor i, h in enumerate(hops, 1): print(i, h.split(\"by\")[0].replace(\"Received: from \", \"\").strip(), \"->\", h.split(\"by\")[1].split(\";\")[0].strip())",
+       "lang": "python",
+       "output": "1 [10.1.1.8] -> relay.example.net\n2 relay.example.net -> mx2.example.net\n3 mx2.example.net -> inbox.example.org"
+      }
+     ],
+     "example": "A message looks like it came from a bank, but the lowest Received line shows a private address, which is a clue and not yet proof.",
+     "resources": [
+      {
+       "id": "artifacts",
+       "use": "See browser artifact descriptions"
+      },
+      {
+       "id": "cyberchef",
+       "use": "Decode timestamp formats"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-2-3-e1",
+       "task": "Write down which header lines an attacker can forge and which are added by the receiving server.",
+       "check": "You give one check for each."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Browser artifacts",
+      "Email headers"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-2-3-q1",
+       "kind": "number",
+       "prompt": "A message has 3 Received lines. How many servers are on the route including the first?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "One line per hop."
+      },
+      {
+       "id": "dfr-2-3-q2",
+       "kind": "choice",
+       "prompt": "In which order do you read Received lines for the route?",
+       "options": [
+        "From bottom to top",
+        "From top to bottom",
+        "Alphabetically"
+       ],
+       "answer": 0,
+       "why": "The latest hop is added on top."
+      },
+      {
+       "id": "dfr-2-3-q3",
+       "kind": "choice",
+       "prompt": "Why collect only needed browsing data?",
+       "options": [
+        "It is very private",
+        "It is always public",
+        "It is small"
+       ],
+       "answer": 0,
+       "why": "Privacy limits apply."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Timelines."
+    }
+   ],
+   "projects": [
+    {
+     "id": "dfr-p2-case-from-practice-image",
+     "title": "A case write-up from a self-made practice image",
+     "hours": 12,
+     "problem": "Create a practice image with a few files and events, acquire and hash it, recover a deleted file and a carved image, read metadata and artifacts and write a case note with custody, hashes and findings.",
+     "useCase": "It shows the full basic workflow and the habits of a careful examiner.",
+     "skills": [
+      "Acquisition",
+      "Recovery",
+      "Documentation"
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "materials": "Python.",
+     "requires": [
+      "dfr-2-browser-mail-artifacts"
+     ],
+     "steps": [
+      {
+       "title": "Create the practice data",
+       "detail": "A folder with documents, an image and a log that you generate yourself."
+      },
+      {
+       "title": "Acquire and hash",
+       "detail": "Make the image and record both hashes and the time."
+      },
+      {
+       "title": "Write the custody record",
+       "detail": "Who handled it, when and where, with no gaps."
+      },
+      {
+       "title": "Recover and carve",
+       "detail": "Find a deleted file and a hidden image and validate them."
+      },
+      {
+       "title": "Read the traces",
+       "detail": "Metadata and log entries with all times converted to UTC."
+      },
+      {
+       "title": "Write the case note",
+       "detail": "Facts, inferences and limits in separate sections."
+      }
+     ],
+     "deliverables": [
+      "The image hashes",
+      "The custody record",
+      "The case note"
+     ],
+     "expected": "A second examiner can repeat your steps and get the same hashes and files.",
+     "rubric": [
+      {
+       "criterion": "Integrity is shown",
+       "weight": 25,
+       "full": "Hashes match."
+      },
+      {
+       "criterion": "Recovery is validated",
+       "weight": 25,
+       "full": "Hashes of recovered files."
+      },
+      {
+       "criterion": "Custody is complete",
+       "weight": 20,
+       "full": "No gaps."
+      },
+      {
+       "criterion": "Facts and inferences are separate",
+       "weight": 30,
+       "full": "Clear sections."
+      }
+     ],
+     "mistakes": [
+      "Mixing facts and guesses",
+      "Working on the original"
+     ],
+     "extensions": [
+      "Add a second image to compare"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the case note without personal data.",
+     "interview": "Explain how you prove your copy is exact."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can build timelines, correlate logs and read network traffic.",
+   "modules": [
+    {
+     "id": "dfr-3-timelines",
+     "title": "Timelines",
+     "why": "A timeline puts events from many sources in one order, and it is the main way to see what happened.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-2-browser-mail-artifacts"
+     ],
+     "objectives": [
+      "Normalise times to UTC",
+      "Merge events from several sources",
+      "Mark facts and inferences"
+     ],
+     "topics": [
+      "Timeline",
+      "Normalisation",
+      "Super timeline"
+     ],
+     "terms": [
+      {
+       "term": "Timeline",
+       "meaning": "A list of events ordered by time."
+      },
+      {
+       "term": "Normalisation",
+       "meaning": "Converting data to one common format."
+      },
+      {
+       "term": "Super timeline",
+       "meaning": "A timeline that merges many artifact types."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Collect events from the file system, logs, browser records and other artifacts and convert all times to UTC with the source noted. Sort them, and look for bursts, gaps and sequences, such as a download followed by a new program and then a connection. Mark each line as an observed fact or an inference, because a timeline invites stories, and the story must stay behind the evidence. Tools such as Plaso build large timelines automatically."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample merges three sources into one timeline and finds the burst. Change the values in the timelines sample and run it again to see how the result moves."
+       ],
+       "code": "from datetime import datetime\nfs = [(\"2026-12-20 12:01:10\", \"fs\", \"file created downloads/setup.exe\")]\nlogs = [(\"2026-12-20 12:01:40\", \"log\", \"process started setup.exe\"), (\"2026-12-20 12:02:05\", \"log\", \"outbound connection 203.0.113.5:443\")]\nbrowser = [(\"2026-12-20 12:00:55\", \"browser\", \"visited download page\")]\nrows = sorted(fs + logs + browser, key=lambda r: datetime.fromisoformat(r[0]))\nprev = None\nfor t, s, e in rows:\n    dt = datetime.fromisoformat(t); gap = (dt - prev).total_seconds() if prev else 0; prev = dt\n    print(t, f\"{s:8}\", e, f\"(+{int(gap)}s)\")",
+       "lang": "python",
+       "output": "2026-12-20 12:00:55 browser  visited download page (+0s)\n2026-12-20 12:01:10 fs       file created downloads/setup.exe (+15s)\n2026-12-20 12:01:40 log      process started setup.exe (+30s)\n2026-12-20 12:02:05 log      outbound connection 203.0.113.5:443 (+25s)"
+      }
+     ],
+     "example": "A timeline shows a download, a new process and an outbound connection within one minute, which focuses the whole examination.",
+     "resources": [
+      {
+       "id": "plaso",
+       "use": "Read how large timelines are built"
+      },
+      {
+       "id": "timesketch",
+       "use": "See collaborative timeline analysis"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-3-1-e1",
+       "task": "Build a timeline of at least ten events from your own practice data and mark each as fact or inference.",
+       "check": "Every line has a source."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Timeline analysis",
+      "Normalisation"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-3-1-q1",
+       "kind": "number",
+       "prompt": "Events at 12:00:55, 12:01:10 and 12:01:40 span how many seconds?",
+       "answer": 45,
+       "tolerance": 0,
+       "why": "From first to last."
+      },
+      {
+       "id": "dfr-3-1-q2",
+       "kind": "choice",
+       "prompt": "Why mark inferences?",
+       "options": [
+        "The story must stay behind the evidence",
+        "It hides errors",
+        "It is shorter in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Readers must see what is proven."
+      },
+      {
+       "id": "dfr-3-1-q3",
+       "kind": "choice",
+       "prompt": "Which time standard do you use?",
+       "options": [
+        "Any",
+        "UTC",
+        "Local time of the examiner"
+       ],
+       "answer": 1,
+       "why": "It avoids confusion."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Log correlation and detection rules.",
+     "replaces": [
+      "digital-forensics-m4"
+     ]
+    },
+    {
+     "id": "dfr-3-log-correlation",
+     "title": "Log correlation and detection rules",
+     "why": "One log rarely tells the whole story, but several that agree do.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-3-timelines"
+     ],
+     "objectives": [
+      "Join logs by user and time",
+      "Write a simple detection rule",
+      "Handle clock differences"
+     ],
+     "topics": [
+      "Correlation",
+      "Detection rule",
+      "Clock skew"
+     ],
+     "terms": [
+      {
+       "term": "Correlation",
+       "meaning": "Linking events from different sources that belong together."
+      },
+      {
+       "term": "Detection rule",
+       "meaning": "A pattern that flags suspicious events."
+      },
+      {
+       "term": "Clock skew",
+       "meaning": "A difference between the clocks of two systems."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Join events by user, address and time window across the logs of a firewall, a server and an application. Systems may disagree on the time by seconds or minutes, so find the offset first from an event that both logged. A detection rule describes a pattern such as five failed logins followed by a success within ten minutes. Rule formats like Sigma let teams share such rules."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds a failed-then-success pattern in a combined log. Change the values in the log correlation and detection rules sample and run it again to see how the result moves."
+       ],
+       "code": "events = [(0, \"ana\", \"fail\"), (20, \"ana\", \"fail\"), (40, \"ana\", \"fail\"), (60, \"ana\", \"fail\"), (80, \"ana\", \"fail\"), (120, \"ana\", \"success\"), (400, \"bo\", \"success\")]   # seconds, user, result\ndef rule(ev, fails=5, window=600):\n    out = []\n    for t, u, r in ev:\n        if r == \"success\":\n            recent = [1 for t2, u2, r2 in ev if u2 == u and r2 == \"fail\" and 0 <= t - t2 <= window]\n            if len(recent) >= fails: out.append((t, u))\n    return out\nprint(\"alerts:\", rule(events))",
+       "lang": "python",
+       "output": "alerts: [(120, 'ana')]"
+      }
+     ],
+     "example": "A successful login after many failures from one address is found by joining the web log and the authentication log.",
+     "resources": [
+      {
+       "id": "sigma",
+       "use": "Read the rule format"
+      },
+      {
+       "id": "chainsaw",
+       "use": "See rules applied to event logs"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-3-2-e1",
+       "task": "Write one rule in plain words for your practice data and test it on data with and without the pattern.",
+       "check": "It fires only on the pattern."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Log correlation",
+      "Detection rules"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-3-2-q1",
+       "kind": "number",
+       "prompt": "A rule needs 5 failures and the user has 5 failures and then a success. How many alerts fire?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "The success after five failures."
+      },
+      {
+       "id": "dfr-3-2-q2",
+       "kind": "choice",
+       "prompt": "What is clock skew?",
+       "options": [
+        "A difference between system clocks",
+        "A slow disk in most cases under normal conditions",
+        "A wrong password"
+       ],
+       "answer": 0,
+       "why": "Times from systems differ."
+      },
+      {
+       "id": "dfr-3-2-q3",
+       "kind": "choice",
+       "prompt": "What should you do first about skew?",
+       "options": [
+        "Delete logs",
+        "Ignore it in most cases under normal conditions",
+        "Find the offset from a shared event"
+       ],
+       "answer": 2,
+       "why": "Alignment comes before joining."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Network forensics."
+    },
+    {
+     "id": "dfr-3-network-forensics",
+     "title": "Network forensics",
+     "why": "Packet captures and flow logs show what really crossed the network, and they cannot be edited on the host.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-3-log-correlation"
+     ],
+     "objectives": [
+      "Read a packet capture at a high level",
+      "Summarise conversations",
+      "Explain the limits of encrypted traffic"
+     ],
+     "topics": [
+      "Packet capture",
+      "Flow",
+      "DNS query"
+     ],
+     "terms": [
+      {
+       "term": "Packet capture",
+       "meaning": "A recording of network traffic."
+      },
+      {
+       "term": "Flow",
+       "meaning": "A summary of a conversation between two addresses."
+      },
+      {
+       "term": "DNS query",
+       "meaning": "A request that turns a name into an address."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A capture records packets with times, addresses, ports and content, and a flow summary shows who talked to whom and how much. With encryption you usually see addresses, sizes, times and names in DNS or handshake data, not the content. Unusual patterns include regular small connections to one address and large uploads at night. Capture only on networks that you own or are authorised to monitor, and treat the capture as private data."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample summarises a small flow list and flags a large upload. Change the values in the network forensics sample and run it again to see how the result moves."
+       ],
+       "code": "flows = [(\"10.0.0.5\", \"203.0.113.9\", 443, 120_000), (\"10.0.0.5\", \"198.51.100.2\", 53, 900), (\"10.0.0.7\", \"203.0.113.9\", 443, 48_000_000), (\"10.0.0.5\", \"203.0.113.9\", 443, 130_000)]\nfrom collections import defaultdict\ntot = defaultdict(int)\nfor s, d, p, b in flows: tot[(s, d)] += b\nfor k, v in sorted(tot.items(), key=lambda x: -x[1]): print(k, round(v / 1e6, 2), \"MB\", \"<- large upload: review\" if v > 10e6 else \"\")",
+       "lang": "python",
+       "output": "('10.0.0.7', '203.0.113.9') 48.0 MB <- large upload: review\n('10.0.0.5', '203.0.113.9') 0.25 MB \n('10.0.0.5', '198.51.100.2') 0.0 MB"
+      }
+     ],
+     "example": "A host sends 48 MB to one address at night and a review of the flow shows that a backup job was reconfigured.",
+     "resources": [
+      {
+       "id": "wireshark-docs",
+       "use": "Read the user guide"
+      },
+      {
+       "id": "zeek",
+       "use": "See how network logs are produced"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-3-3-e1",
+       "task": "Capture ten minutes of your own lab traffic and list the three busiest conversations.",
+       "check": "You note which are expected."
+      }
+     ],
+     "toolIds": [
+      "wireshark",
+      "python"
+     ],
+     "skills": [
+      "Packet analysis",
+      "Flow summaries"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-3-3-q1",
+       "kind": "number",
+       "prompt": "Flows of 120,000 and 130,000 bytes between one pair total how many KB?",
+       "answer": 250,
+       "tolerance": 0,
+       "why": "Add the bytes, then divide."
+      },
+      {
+       "id": "dfr-3-3-q2",
+       "kind": "choice",
+       "prompt": "What do you usually see in encrypted traffic?",
+       "options": [
+        "The content",
+        "Addresses, sizes and times",
+        "Passwords in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Content is hidden."
+      },
+      {
+       "id": "dfr-3-3-q3",
+       "kind": "choice",
+       "prompt": "Where may you capture?",
+       "options": [
+        "Only on networks you own or may monitor",
+        "At a café",
+        "Anywhere in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Authorisation is required."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Memory forensics.",
+     "replaces": [
+      "digital-forensics-m3"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "advanced",
+   "goal": "You can examine memory, cloud and mobile sources and run a first response.",
+   "modules": [
+    {
+     "id": "dfr-4-memory-forensics",
+     "title": "Memory forensics",
+     "why": "Memory holds what is running right now, including things that never reach the disk.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-3-network-forensics"
+     ],
+     "objectives": [
+      "Explain what a memory image contains",
+      "List what to look for",
+      "State the order of volatility"
+     ],
+     "topics": [
+      "Memory image",
+      "Process list",
+      "Order of volatility"
+     ],
+     "terms": [
+      {
+       "term": "Memory image",
+       "meaning": "A copy of the contents of RAM."
+      },
+      {
+       "term": "Process list",
+       "meaning": "The programs that were running."
+      },
+      {
+       "term": "Order of volatility",
+       "meaning": "The order in which data should be collected, from most to least fragile."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A memory image contains the running processes, network connections, loaded libraries and sometimes keys and passwords. Collect memory first on a live system, because it is lost at shutdown, then the disk. In analysis, compare the process list with what is normal: odd parent-child relations and programs started from temporary folders deserve attention. Tools such as Volatility read an image; practise only with published images."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample compares a process list with a simple baseline. Change the values in the memory forensics sample and run it again to see how the result moves."
+       ],
+       "code": "baseline = {\"init\": \"system\", \"sshd\": \"init\", \"nginx\": \"init\", \"cron\": \"init\"}\nseen = [(\"init\", \"system\"), (\"sshd\", \"init\"), (\"nginx\", \"init\"), (\"cron\", \"init\"), (\"kworker2\", \"bash\"), (\"bash\", \"sshd\")]\nfor name, parent in seen:\n    if name not in baseline: print(\"NOT IN BASELINE:\", name, \"parent\", parent)\n    elif baseline[name] != parent: print(\"PARENT DIFFERS:\", name, parent)",
+       "lang": "python",
+       "output": "NOT IN BASELINE: kworker2 parent bash\nNOT IN BASELINE: bash parent sshd"
+      }
+     ],
+     "example": "A program that exists only in memory is found because the process list shows a parent that makes no sense.",
+     "resources": [
+      {
+       "id": "volatility",
+       "use": "Read the documentation and use published images"
+      },
+      {
+       "id": "yara",
+       "use": "See pattern rules for files and memory"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-4-1-e1",
+       "task": "Write the order of volatility for a laptop and a phone in your own words.",
+       "check": "Memory comes before disk."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Memory analysis",
+      "Order of volatility"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-4-1-q1",
+       "kind": "number",
+       "prompt": "A baseline has 4 processes and 6 are seen. How many are not in the baseline?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Seen minus baseline."
+      },
+      {
+       "id": "dfr-4-1-q2",
+       "kind": "choice",
+       "prompt": "What is collected first on a live system?",
+       "options": [
+        "The paper manual",
+        "The disk",
+        "Memory"
+       ],
+       "answer": 2,
+       "why": "It is the most volatile."
+      },
+      {
+       "id": "dfr-4-1-q3",
+       "kind": "choice",
+       "prompt": "What can memory hold that disks do not?",
+       "options": [
+        "The manual",
+        "Running state and keys",
+        "Old photos in most cases"
+       ],
+       "answer": 1,
+       "why": "Data that never reached the disk."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Cloud and mobile sources."
+    },
+    {
+     "id": "dfr-4-cloud-mobile-sources",
+     "title": "Cloud and mobile sources",
+     "why": "Much evidence today lives in accounts and phones, and access depends on law and cooperation.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-4-memory-forensics"
+     ],
+     "objectives": [
+      "Describe cloud log sources",
+      "Explain challenges of mobile devices",
+      "State the legal route to data"
+     ],
+     "topics": [
+      "Audit log",
+      "Encryption by default",
+      "Legal process"
+     ],
+     "terms": [
+      {
+       "term": "Audit log",
+       "meaning": "A log of actions in an account."
+      },
+      {
+       "term": "Encryption by default",
+       "meaning": "Devices that keep data encrypted until the owner signs in."
+      },
+      {
+       "term": "Legal process",
+       "meaning": "A formal request that authorises access to data."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Cloud services keep audit logs of sign-ins and actions, and the owner or the provider under legal process can export them. Phones encrypt data by default, so examination depends on legal access to the device while it is open for use or data from the account, and the method must be recorded precisely because it may change the device. Both raise strong privacy concerns, so follow the law and policy strictly. This lesson is an overview and not legal advice."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample summarises a small audit log by user and action. Change the values in the cloud and mobile sources sample and run it again to see how the result moves."
+       ],
+       "code": "audit = [(\"ana\", \"login\", \"10.0.0.5\"), (\"ana\", \"download\", \"10.0.0.5\"), (\"bo\", \"login\", \"203.0.113.77\"), (\"bo\", \"share-externally\", \"203.0.113.77\"), (\"bo\", \"download\", \"203.0.113.77\")]\nfrom collections import Counter\nprint(Counter(a for _, a, _ in audit), \"| external sharing by:\", [u for u, a, _ in audit if a == \"share-externally\"])",
+       "lang": "python",
+       "output": "Counter({'login': 2, 'download': 2, 'share-externally': 1}) | external sharing by: ['bo']"
+      }
+     ],
+     "example": "A leak is traced to a file shared with an outside address, and the audit log gives the time, the account and the address.",
+     "resources": [
+      {
+       "id": "velociraptor",
+       "use": "See endpoint collection at scale"
+      },
+      {
+       "id": "osquery",
+       "use": "Query endpoints for state"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-4-2-e1",
+       "task": "List the log sources of one cloud account that you own and the time they are kept.",
+       "check": "You note which would be lost soonest."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Cloud evidence",
+      "Mobile overview"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-4-2-q1",
+       "kind": "number",
+       "prompt": "An audit log has 5 entries and 2 are downloads. How many are not downloads?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Five minus two. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "dfr-4-2-q2",
+       "kind": "choice",
+       "prompt": "Why are phones hard to examine?",
+       "options": [
+        "They are old",
+        "They are small in most cases under normal conditions",
+        "Data is encrypted by default"
+       ],
+       "answer": 2,
+       "why": "Access needs legal and technical routes."
+      },
+      {
+       "id": "dfr-4-2-q3",
+       "kind": "choice",
+       "prompt": "What authorises provider data?",
+       "options": [
+        "Legal process",
+        "A friendly email",
+        "Curiosity"
+       ],
+       "answer": 0,
+       "why": "Providers need lawful requests."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Incident response and malware triage as a concept."
+    },
+    {
+     "id": "dfr-4-incident-response-triage",
+     "title": "Incident response and malware triage as a concept",
+     "why": "During an incident you must stop damage and keep evidence at the same time.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-4-cloud-mobile-sources"
+     ],
+     "objectives": [
+      "Follow the phases of incident response",
+      "Collect volatile data safely",
+      "Triage a suspicious file at concept level"
+     ],
+     "topics": [
+      "Containment",
+      "Triage",
+      "Indicator"
+     ],
+     "terms": [
+      {
+       "term": "Containment",
+       "meaning": "Limiting the spread of an incident."
+      },
+      {
+       "term": "Triage",
+       "meaning": "Quick sorting to decide what needs attention first."
+      },
+      {
+       "term": "Indicator",
+       "meaning": "A trace such as a hash or address that points to an incident."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Incident response moves through preparation, detection, containment, eradication, recovery and lessons learned. Contain by isolating the system from the network and not by turning it off, so memory is kept, then collect volatile data and take images. Triage of a suspicious file means hashing it, checking it against known indicators and examining it only in an isolated lab, never on a normal computer. This path does not teach writing or running malware."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks files against a list of known-bad hashes. Change the values in the incident response and malware triage as a concept sample and run it again to see how the result moves."
+       ],
+       "code": "import hashlib\nknown_bad = {hashlib.sha256(b\"sample-bad-content\").hexdigest()}\nfiles = {\"report.docx\": b\"hello\", \"setup.exe\": b\"sample-bad-content\", \"notes.txt\": b\"meeting\"}\nfor n, c in files.items(): print(n, \"MATCH known bad\" if hashlib.sha256(c).hexdigest() in known_bad else \"no match\")",
+       "lang": "python",
+       "output": "report.docx no match\nsetup.exe MATCH known bad\nnotes.txt no match"
+      }
+     ],
+     "example": "A team powers off an infected server, loses the memory and cannot show which program ran.",
+     "resources": [
+      {
+       "id": "attack",
+       "use": "Map observed behaviour to techniques"
+      },
+      {
+       "id": "yara",
+       "use": "Write pattern rules for known indicators"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-4-3-e1",
+       "task": "Write a one-page first response card for a suspected incident that includes who to call and what not to do.",
+       "check": "It says not to power off."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "virtualbox"
+     ],
+     "skills": [
+      "Incident response",
+      "Triage"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-4-3-q1",
+       "kind": "number",
+       "prompt": "Three files are hashed and one matches. How many do not match?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Three minus one."
+      },
+      {
+       "id": "dfr-4-3-q2",
+       "kind": "choice",
+       "prompt": "How do you contain a suspected system?",
+       "options": [
+        "Delete files",
+        "Turn it off at once in most cases",
+        "Isolate it from the network"
+       ],
+       "answer": 2,
+       "why": "Memory must be preserved."
+      },
+      {
+       "id": "dfr-4-3-q3",
+       "kind": "choice",
+       "prompt": "Where do you examine a suspicious file?",
+       "options": [
+        "On a phone",
+        "On your work computer",
+        "In an isolated lab"
+       ],
+       "answer": 2,
+       "why": "Isolation protects others."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Anti-forensics awareness."
+    }
+   ],
+   "projects": [
+    {
+     "id": "dfr-p4-incident-timeline-case",
+     "title": "An incident case with memory, logs and a timeline",
+     "hours": 12,
+     "problem": "Using a published practice dataset or your own simulated one, build a timeline from logs and a network summary, apply a detection rule, write a first response card and a report that separates facts from inferences.",
+     "useCase": "It shows incident-response thinking with evidence discipline.",
+     "skills": [
+      "Timelines",
+      "Correlation",
+      "Reporting"
+     ],
+     "toolIds": [
+      "python",
+      "wireshark"
+     ],
+     "materials": "Python and Wireshark.",
+     "requires": [
+      "dfr-4-incident-response-triage"
+     ],
+     "steps": [
+      {
+       "title": "Choose the data",
+       "detail": "A published practice dataset or a simulation that you generate."
+      },
+      {
+       "title": "Normalise the times",
+       "detail": "Convert all sources to UTC and note the offset."
+      },
+      {
+       "title": "Build the timeline",
+       "detail": "Merge at least three sources and mark each line fact or inference."
+      },
+      {
+       "title": "Apply a detection rule",
+       "detail": "Write and test a rule on data with and without the pattern."
+      },
+      {
+       "title": "Write the response card",
+       "detail": "Containment steps and what not to do."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Findings, limits and what would change your conclusion."
+      }
+     ],
+     "deliverables": [
+      "The timeline",
+      "The rule and its tests",
+      "The report"
+     ],
+     "expected": "Facts, inferences and limits are separate and the rule is tested on both kinds of data.",
+     "rubric": [
+      {
+       "criterion": "Timeline is correct",
+       "weight": 25,
+       "full": "UTC and sources."
+      },
+      {
+       "criterion": "Rule is tested",
+       "weight": 25,
+       "full": "Positive and negative."
+      },
+      {
+       "criterion": "Report separates facts",
+       "weight": 30,
+       "full": "Clear sections."
+      },
+      {
+       "criterion": "Response card is usable",
+       "weight": 20,
+       "full": "Short and clear."
+      }
+     ],
+     "mistakes": [
+      "Skipping time normalisation",
+      "Stating guesses as facts"
+     ],
+     "extensions": [
+      "Add a second rule"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the report without real data.",
+     "interview": "Explain how you handled clock differences."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can anticipate anti-forensics, write reports, give testimony and run a quality laboratory.",
+   "modules": [
+    {
+     "id": "dfr-5-anti-forensics-awareness",
+     "title": "Anti-forensics awareness",
+     "why": "People can hide or destroy traces, and an examiner must know the signs without assuming guilt.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-4-incident-response-triage"
+     ],
+     "objectives": [
+      "Name the classes of anti-forensics",
+      "Recognise signs such as cleared logs and time changes",
+      "Reason about the absence of evidence"
+     ],
+     "topics": [
+      "Anti-forensics",
+      "Secure deletion",
+      "Timestomping"
+     ],
+     "terms": [
+      {
+       "term": "Anti-forensics",
+       "meaning": "Actions that hide, change or destroy digital evidence."
+      },
+      {
+       "term": "Secure deletion",
+       "meaning": "Overwriting data so that it cannot be recovered."
+      },
+      {
+       "term": "Timestomping",
+       "meaning": "Changing file times to mislead."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Techniques include clearing logs, securely deleting files, encrypting data, hiding data in other files and changing time stamps. Signs are gaps in logs, times that disagree between sources and tools that wipe data. Absence of a trace is not proof of innocence or guilt, because many ordinary actions also leave nothing. Report what you found, what you could not find and what you cannot conclude."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds a time stamp that cannot be right. Change the values in the anti-forensics awareness sample and run it again to see how the result moves."
+       ],
+       "code": "files = [(\"a.doc\", \"2026-12-01 10:00\", \"2026-12-01 10:05\", \"2026-12-01 10:05\"), (\"b.xls\", \"2026-12-10 09:00\", \"2026-11-01 09:00\", \"2026-12-10 09:00\"), (\"c.txt\", \"2026-12-12 08:00\", \"2026-12-12 08:00\", \"2026-12-12 08:30\")]   # created, modified, record changed\nfor n, c, mo, ch in files:\n    print(n, \"modified BEFORE created: review\" if mo < c else \"ok\")",
+       "lang": "python",
+       "output": "a.doc ok\nb.xls modified BEFORE created: review\nc.txt ok"
+      }
+     ],
+     "example": "A log is empty between two times, and a second source shows activity in that window, which turns a gap into a finding.",
+     "resources": [
+      {
+       "id": "attack",
+       "use": "See defence evasion techniques for detection ideas"
+      },
+      {
+       "id": "plaso",
+       "use": "See timelines that expose time inconsistencies"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-5-1-e1",
+       "task": "List three ordinary reasons for an empty log and three signs that point to deliberate clearing.",
+       "check": "You say what else you would check."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Anti-forensics",
+      "Critical reasoning"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-5-1-q1",
+       "kind": "number",
+       "prompt": "A file was modified before it was created in 1 of 3 files. How many look consistent?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Three minus one."
+      },
+      {
+       "id": "dfr-5-1-q2",
+       "kind": "choice",
+       "prompt": "Does a missing trace prove innocence?",
+       "options": [
+        "Only for logs",
+        "No",
+        "Yes"
+       ],
+       "answer": 1,
+       "why": "Absence can have many causes."
+      },
+      {
+       "id": "dfr-5-1-q3",
+       "kind": "choice",
+       "prompt": "What do you report about what you could not find?",
+       "options": [
+        "A guess",
+        "That it was not found and what that allows",
+        "Nothing in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Limits belong in the report."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Reporting and giving testimony."
+    },
+    {
+     "id": "dfr-5-reporting-testimony",
+     "title": "Reporting and giving testimony",
+     "why": "The report and the way you explain it decide whether the work is understood and trusted.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-5-anti-forensics-awareness"
+     ],
+     "objectives": [
+      "Structure a forensic report",
+      "Separate facts, opinion and limits",
+      "Prepare to explain to non-experts"
+     ],
+     "topics": [
+      "Expert opinion",
+      "Limitation",
+      "Reproducibility"
+     ],
+     "terms": [
+      {
+       "term": "Expert opinion",
+       "meaning": "A conclusion that rests on specialist knowledge."
+      },
+      {
+       "term": "Limitation",
+       "meaning": "Something that restricts what can be concluded."
+      },
+      {
+       "term": "Reproducibility",
+       "meaning": "The ability of another examiner to get the same result."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A report states the question, the authority, the items examined with their hashes, the methods and tools with versions, the findings with the evidence and the limits. Keep facts, interpretations and opinions apart and say how sure you are. If you give testimony, answer only what you are asked, explain in plain words and say when you do not know. Another examiner should be able to repeat your work from the report."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a report outline for missing parts. Change the values in the reporting and giving testimony sample and run it again to see how the result moves."
+       ],
+       "code": "needed = [\"question\", \"authority\", \"items and hashes\", \"methods and tools\", \"findings\", \"limits\", \"conclusion\"]\nreport = {\"question\": \"...\", \"items and hashes\": \"...\", \"findings\": \"...\", \"conclusion\": \"...\"}\nprint(\"missing:\", [n for n in needed if n not in report])",
+       "lang": "python",
+       "output": "missing: ['authority', 'methods and tools', 'limits']"
+      }
+     ],
+     "example": "A strong technical report loses its value in court because the examiner cannot explain a hash to the jury, and a plain-language summary fixes it.",
+     "resources": [
+      {
+       "id": "autopsy",
+       "use": "See how reports are generated from cases"
+      },
+      {
+       "id": "security-101",
+       "use": "Review how to explain security simply"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-5-2-e1",
+       "task": "Write the findings of your practice case in two versions: one for a lawyer and one for a child.",
+       "check": "Both are correct."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Report writing",
+      "Testimony"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-5-2-q1",
+       "kind": "number",
+       "prompt": "A report needs 7 parts and has 4. How many are missing?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Seven minus four."
+      },
+      {
+       "id": "dfr-5-2-q2",
+       "kind": "choice",
+       "prompt": "What must a report include about limits?",
+       "options": [
+        "Jokes",
+        "Nothing in most cases under normal conditions",
+        "What could not be concluded"
+       ],
+       "answer": 2,
+       "why": "Readers must know the boundaries."
+      },
+      {
+       "id": "dfr-5-2-q3",
+       "kind": "choice",
+       "prompt": "What do you do when you do not know an answer?",
+       "options": [
+        "Guess",
+        "Change the subject",
+        "Say so"
+       ],
+       "answer": 2,
+       "why": "Honesty protects the work."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Laboratory quality and tool validation."
+    },
+    {
+     "id": "dfr-5-lab-quality-validation",
+     "title": "Laboratory quality and tool validation",
+     "why": "Results are only as good as the tools and the process, so both are tested and documented.",
+     "hours": 3,
+     "prerequisites": [
+      "dfr-5-reporting-testimony"
+     ],
+     "objectives": [
+      "Validate a tool against known data",
+      "Document procedures and training",
+      "Handle privacy and storage of evidence"
+     ],
+     "topics": [
+      "Validation",
+      "Standard operating procedure",
+      "Retention"
+     ],
+     "terms": [
+      {
+       "term": "Validation",
+       "meaning": "Testing that a tool gives correct results on data with a known answer."
+      },
+      {
+       "term": "Standard operating procedure",
+       "meaning": "A written description of how to do a task."
+      },
+      {
+       "term": "Retention",
+       "meaning": "How long evidence and notes are kept."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Before you trust a tool, test it on a data set where you know the right answer and record the result, and repeat after each update. Write procedures so that different examiners work the same way, record who is trained for what, and store evidence securely with access limited and logged. Delete data when the retention period ends, and keep personal data to the minimum that the case needs."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample validates the carver idea against known planted files. Change the values in the laboratory quality and tool validation sample and run it again to see how the result moves."
+       ],
+       "code": "truth = {\"photo1\": 3, \"photo2\": 2, \"doc\": 1}            # planted files per type\nfound = {\"photo1\": 3, \"photo2\": 1, \"doc\": 1}            # tool result\ntp = sum(min(found[k], truth[k]) for k in truth); fn = sum(truth[k] - min(found[k], truth[k]) for k in truth)\nprint(\"recall:\", round(tp / (tp + fn), 2), \"| missed:\", fn, \"-> tool needs a note in the limits section\")",
+       "lang": "python",
+       "output": "recall: 0.83 | missed: 1 -> tool needs a note in the limits section"
+      }
+     ],
+     "example": "An update of a tool changes how it parses a log, and a validation run on known data finds the change before it affects a case.",
+     "resources": [
+      {
+       "id": "artifacts",
+       "use": "See how artifact knowledge is documented"
+      },
+      {
+       "id": "sleuthkit",
+       "use": "Check tool behaviour against known images"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "dfr-5-3-e1",
+       "task": "Plant ten known files in a test image, run a tool and compute what it found and missed.",
+       "check": "You write the limits for the tool."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Tool validation",
+      "Quality and privacy"
+     ],
+     "assessment": [
+      {
+       "id": "dfr-5-3-q1",
+       "kind": "number",
+       "prompt": "A tool finds 5 of 6 planted files. What is the recall in percent (round)?",
+       "answer": 83,
+       "tolerance": 1,
+       "why": "Found over planted."
+      },
+      {
+       "id": "dfr-5-3-q2",
+       "kind": "choice",
+       "prompt": "Why validate a tool?",
+       "options": [
+        "To rename it",
+        "To make it faster in most cases",
+        "To know its error rate"
+       ],
+       "answer": 2,
+       "why": "Users must know what it misses."
+      },
+      {
+       "id": "dfr-5-3-q3",
+       "kind": "choice",
+       "prompt": "What do you do with data after retention ends?",
+       "options": [
+        "Keep it forever in most cases",
+        "Share it",
+        "Delete it securely"
+       ],
+       "answer": 2,
+       "why": "Minimisation protects people."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "dfr-p5-forensic-capstone",
+     "title": "A complete forensic examination with a validated tool and a report",
+     "hours": 12,
+     "problem": "Take a self-made image with planted events and files through the whole process: custody, acquisition, recovery, timeline, anti-forensics check, tool validation and a report for a lawyer and a manager.",
+     "useCase": "It is the capstone that proves repeatable, honest forensic work.",
+     "skills": [
+      "Process",
+      "Validation",
+      "Reporting"
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "materials": "Python.",
+     "requires": [
+      "dfr-5-lab-quality-validation"
+     ],
+     "steps": [
+      {
+       "title": "Plant the scenario",
+       "detail": "Create an image with known files, deleted items and one altered time stamp."
+      },
+      {
+       "title": "Run the process",
+       "detail": "Custody, acquisition, hashes and recovery."
+      },
+      {
+       "title": "Validate your tool",
+       "detail": "Compare what it found with the planted truth."
+      },
+      {
+       "title": "Build the timeline",
+       "detail": "Normalise times and find the altered one."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Facts, inferences, limits and a plain-language summary."
+      },
+      {
+       "title": "Peer check",
+       "detail": "Ask a colleague to repeat a key step from your report."
+      }
+     ],
+     "deliverables": [
+      "The scenario and truth table",
+      "The report",
+      "The validation table"
+     ],
+     "expected": "Your tool results are compared with the truth, the altered time is found and a colleague repeats a step.",
+     "rubric": [
+      {
+       "criterion": "Process is documented",
+       "weight": 25,
+       "full": "Custody and hashes."
+      },
+      {
+       "criterion": "Tool is validated",
+       "weight": 25,
+       "full": "Recall and misses."
+      },
+      {
+       "criterion": "Findings are correct",
+       "weight": 30,
+       "full": "Truth matched."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 20,
+       "full": "Limits clear."
+      }
+     ],
+     "mistakes": [
+      "Trusting a tool without testing it",
+      "Hiding limits"
+     ],
+     "extensions": [
+      "Add a second examiner review"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the report and truth table.",
+     "interview": "Explain what your tool missed and why."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Digital forensics analyst",
+   "stage": "entry",
+   "does": "Acquires and examines devices and documents findings within the law. Reachable after the Advanced level.",
+   "skills": [
+    "Imaging",
+    "File systems",
+    "Artifacts",
+    "Reporting"
+   ],
+   "toolIds": [
+    "python",
+    "wireshark"
+   ],
+   "interview": [
+    "What is chain of custody and why does it matter?",
+    "How do you prove an image is unchanged?"
+   ]
+  },
+  {
+   "title": "DFIR specialist",
+   "stage": "middle",
+   "does": "Investigates security incidents and collects evidence while the response is under way. Reachable after the Advanced level.",
+   "skills": [
+    "Incident response",
+    "Memory analysis",
+    "Log correlation"
+   ],
+   "toolIds": [
+    "python",
+    "wireshark"
+   ],
+   "interview": [
+    "What do you collect first on a live system and why?"
+   ]
+  },
+  {
+   "title": "Threat investigator",
+   "stage": "senior",
+   "does": "Reconstructs how attackers worked and turns findings into detections. Reachable after the Expert level.",
+   "skills": [
+    "Timelines",
+    "Detection rules",
+    "Reporting"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you separate fact from inference in a timeline?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Forensic skills are needed by police services, companies, consultancies and incident response teams. Employers value care, honesty about uncertainty and clear writing more than tool lists. Certifications cost money and vary by region, so check each issuer. Tools change quickly, so the skill is to understand what a tool does and to validate it.",
+  "entryRoutes": [
+   "Publish case write-ups from practice images with every step documented",
+   "Move from IT support or security operations into evidence work",
+   "Practise with published challenges and compare your findings with the solutions",
+   "Take a recognised entry certification after hands-on practice"
+  ],
+  "portfolio": [
+   "A case write-up with chain of custody, hashes and a timeline",
+   "A Python tool that carves files by signature, validated on a test image",
+   "A report that separates facts, inferences and limits"
+  ],
+  "certifications": [
+   {
+    "name": "GIAC Certified Forensic Examiner (GCFE)",
+    "issuer": "GIAC Certifications",
+    "url": "https://www.giac.org/certifications/certified-forensic-examiner-gcfe",
+    "note": "Shows computer forensic examination knowledge; the exam costs money, so check the issuer."
+   },
+   {
+    "name": "GIAC Certifications",
+    "issuer": "GIAC Certifications",
+    "url": "https://www.giac.org/certifications",
+    "note": "Lists the GIAC security certifications; the exams cost money, so check the issuer."
+   },
+   {
+    "name": "CompTIA Security+",
+    "issuer": "CompTIA",
+    "note": "Named from general knowledge and not checked online. Look at the issuer site before you pay."
+   }
+  ]
+ },
+ "readiness": [
+  "I can explain chain of custody and legal limits",
+  "I can prove integrity with hashes",
+  "I can explain how an image is made without changing the source",
+  "I can recover files by signature from a self-made image",
+  "I can read common Windows and Linux artifacts",
+  "I can build a timeline and mark facts and inferences",
+  "I can correlate logs from several sources",
+  "I can write a report that a court or manager can use"
+ ],
+ "specializations": [
+  "Incident response",
+  "Memory and malware analysis",
+  "Network forensics",
+  "Mobile and cloud forensics"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 18
+ }
+}
