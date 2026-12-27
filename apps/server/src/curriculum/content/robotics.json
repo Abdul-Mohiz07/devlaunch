@@ -1,0 +1,2511 @@
+{
+ "fieldId": "robotics",
+ "edition": "compact",
+ "introduction": [
+  "A robot is a machine that senses, decides and acts in the physical world. The hard part is that sensors are noisy, motors are imperfect and the world changes, so every robot needs numbers, models and tests, not only code.",
+  "You start with what a robot is and the tools of the trade: Python, C++, Linux and Git. Then come coordinate frames, sensors and motors, wheeled robots and odometry, arm kinematics, control and behaviours. Next you learn probability and the Kalman filter, mapping and path planning with A star and RRT, then ROS 2, simulation, vision and sensor fusion, safety with people and field testing. Every project can be done in simulation, so a physical robot is optional."
+ ],
+ "whoFor": "Learners who want to build autonomous machines, students of engineering and computer science, and makers who want to move from kits to real methods.",
+ "prerequisites": "School mathematics and some programming. Python and C++ are covered from the first level.",
+ "start": "Begin with \"What is a robot\". If you already program, take the placement check and start at coordinate frames.",
+ "equipment": "A computer with 16 to 32 GB of memory and a graphics card is recommended for simulators, although most samples run on any computer. A low-cost robot kit is optional. Moving robots can injure: test at low speed with an emergency stop within reach.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You know what a robot is and can work with code, Linux and Git.",
+   "modules": [
+    {
+     "id": "rob-0-what-is-a-robot",
+     "title": "What is a robot",
+     "why": "A robot is a loop of sensing, planning and acting, and each part limits the others.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Describe the sense, plan, act loop",
+      "Name the main parts of a robot",
+      "Define the requirements of a task in numbers"
+     ],
+     "topics": [
+      "Sensor",
+      "Actuator",
+      "Autonomy"
+     ],
+     "terms": [
+      {
+       "term": "Sensor",
+       "meaning": "A part that measures the robot or its surroundings."
+      },
+      {
+       "term": "Actuator",
+       "meaning": "A part that makes the robot move."
+      },
+      {
+       "term": "Autonomy",
+       "meaning": "The ability to act without a person controlling each step."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A robot reads sensors, builds an estimate of its state and the world, chooses an action and sends commands to actuators, and it repeats this many times per second. The loop rate, the sensor noise and the delay all limit what is possible: a robot that moves at 1 metre per second and looks 10 times per second moves 10 centimetres between looks. Define requirements with numbers, such as speed, accuracy, run time and the heaviest load."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample derives limits from a loop rate and a speed. Change the values in the what is a robot sample and run it again to see how the result moves."
+       ],
+       "code": "speed_m_s, loop_hz, sensor_range_m, brake_decel = 1.0, 10, 3.0, 2.0\nstep = speed_m_s / loop_hz\nstop_dist = speed_m_s ** 2 / (2 * brake_decel) + speed_m_s * 2 / loop_hz      # braking plus two loop delays\nprint(\"distance per loop:\", step, \"m | stopping distance:\", round(stop_dist, 2), \"m | safe if range >\", round(stop_dist, 2), \"->\", sensor_range_m > stop_dist)",
+       "lang": "python",
+       "output": "distance per loop: 0.1 m | stopping distance: 0.45 m | safe if range > 0.45 -> True"
+      }
+     ],
+     "example": "A robot that looks twice per second hits a chair, because it moved half a metre before it saw the obstacle.",
+     "resources": [
+      {
+       "id": "autonomous-robots",
+       "use": "Read the introduction to autonomous robots"
+      },
+      {
+       "id": "ocw-robotics",
+       "use": "See the first lectures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-0-1-e1",
+       "task": "Compute the stopping distance of a robot at 2 m/s with a 20 Hz loop and 1.5 m/s squared braking.",
+       "check": "You check it against a sensor range of 3 m."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Robot loop",
+      "Requirements"
+     ],
+     "assessment": [
+      {
+       "id": "rob-0-1-q1",
+       "kind": "number",
+       "prompt": "A robot at 1 m/s with a 10 Hz loop moves how many metres per loop?",
+       "answer": 0.1,
+       "tolerance": 0.001,
+       "why": "Speed over rate."
+      },
+      {
+       "id": "rob-0-1-q2",
+       "kind": "number",
+       "prompt": "Braking from 1 m/s at 2 m/s squared needs how many m?",
+       "answer": 0.25,
+       "tolerance": 0.001,
+       "why": "v squared over two a."
+      },
+      {
+       "id": "rob-0-1-q3",
+       "kind": "choice",
+       "prompt": "What does the loop repeat?",
+       "options": [
+        "Sense, plan and act",
+        "Read and forget",
+        "Buy and sell in most cases"
+       ],
+       "answer": 0,
+       "why": "These are the three steps of the loop."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Python and C++ for robots."
+    },
+    {
+     "id": "rob-0-python-cpp-robot-code",
+     "title": "Python and C++ for robots",
+     "why": "Python is fast to write and C++ is fast to run, and robots often use both.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-0-what-is-a-robot"
+     ],
+     "objectives": [
+      "Write small, tested functions in Python",
+      "Compare Python and C++ speed for a hot loop",
+      "Use units and types to avoid mistakes"
+     ],
+     "topics": [
+      "Unit test",
+      "Type",
+      "Hot loop"
+     ],
+     "terms": [
+      {
+       "term": "Unit test",
+       "meaning": "A small automatic test of one function."
+      },
+      {
+       "term": "Type",
+       "meaning": "The kind of data that a variable holds."
+      },
+      {
+       "term": "Hot loop",
+       "meaning": "Code that runs very many times per second."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Write small functions that take numbers with clear units and return numbers, and test each one with a few cases. A loop that runs 1,000 times per second in Python is fine, while image processing on every pixel is better in C++ or with a library. Mixing up degrees and radians, or metres and millimetres, causes many robot bugs, so name variables with their units and convert in one place."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample converts units safely and times a loop in C. Change the values in the python and c++ for robots sample and run it again to see how the result moves."
+       ],
+       "code": "#include <stdio.h>\n#include <math.h>\n#include <time.h>\n#define PI_C 3.14159265358979323846\nstatic double deg2rad(double d) { return d * PI_C / 180.0; }\nstatic double wrap_pi(double a) { while (a > PI_C) a -= 2 * PI_C; while (a < -PI_C) a += 2 * PI_C; return a; }\nint main(void) {\n    printf(\"90 deg = %.4f rad | wrap(3.5 rad) = %.4f | wrap(-7 rad) = %.4f\\n\", deg2rad(90), wrap_pi(3.5), wrap_pi(-7));\n    clock_t t = clock(); double s = 0; for (long i = 0; i < 100000000L; i++) s += sin(i * 1e-6);\n    printf(\"1e8 sin calls took about %s (sum %.1f)\\n\", ((double)(clock() - t) / CLOCKS_PER_SEC) < 5 ? \"a few seconds or less\" : \"a long time\", s);\n    return 0;\n}",
+       "lang": "c",
+       "output": "90 deg = 1.5708 rad | wrap(3.5 rad) = -2.7832 | wrap(-7 rad) = -0.7168\n1e8 sin calls took about a few seconds or less (sum 137681.4)"
+      }
+     ],
+     "example": "A robot arm spins the wrong way after an update because a function expected degrees and received radians.",
+     "resources": [
+      {
+       "id": "cs50p",
+       "use": "Learn Python from the start"
+      },
+      {
+       "id": "python-robotics",
+       "use": "See clear robot algorithm code"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-0-2-e1",
+       "task": "Write a Python function that wraps an angle to the range minus pi to pi and test five cases including the borders.",
+       "check": "Include both signs."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Python",
+      "C++ basics",
+      "Testing"
+     ],
+     "assessment": [
+      {
+       "id": "rob-0-2-q1",
+       "kind": "number",
+       "prompt": "90 degrees equal how many radians (4 decimals)?",
+       "answer": 1.5708,
+       "tolerance": 0.0001,
+       "why": "Degrees times pi over 180."
+      },
+      {
+       "id": "rob-0-2-q2",
+       "kind": "number",
+       "prompt": "What is the wrapped value of 3.5 rad into minus pi to pi (3 decimals)?",
+       "answer": -2.783,
+       "tolerance": 0.001,
+       "why": "Subtract a full turn."
+      },
+      {
+       "id": "rob-0-2-q3",
+       "kind": "choice",
+       "prompt": "What helps to avoid unit mistakes?",
+       "options": [
+        "Naming variables with units",
+        "Using short names in most cases",
+        "Mixing units freely"
+       ],
+       "answer": 0,
+       "why": "Names carry meaning."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Linux, Git and a robot workflow.",
+     "replaces": [
+      "robotics-m1"
+     ]
+    },
+    {
+     "id": "rob-0-linux-git-workflow",
+     "title": "Linux, Git and a robot workflow",
+     "why": "Most robots run Linux, and Git keeps your work safe, shareable and reversible.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-0-python-cpp-robot-code"
+     ],
+     "objectives": [
+      "Use the command line to run and inspect programs",
+      "Commit, branch and merge with Git",
+      "Keep logs and configuration in a clean structure"
+     ],
+     "topics": [
+      "Shell",
+      "Commit",
+      "Log"
+     ],
+     "terms": [
+      {
+       "term": "Shell",
+       "meaning": "A text interface to run commands."
+      },
+      {
+       "term": "Commit",
+       "meaning": "A saved snapshot of your files in Git."
+      },
+      {
+       "term": "Log",
+       "meaning": "A record of what a program did."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The command line lets you start programs, read logs and check processes on a robot that has no screen. Git records every change with a message, so you can compare versions and go back after a mistake. Commit small changes with clear messages, keep configuration in files and not inside code, and write logs with time stamps. When a robot misbehaves, the log and the commit history are the first places to look."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample is a short shell session in a temporary folder. Change the values in the linux, git and a robot workflow sample and run it again to see how the result moves."
+       ],
+       "code": "cd \"$(mktemp -d)\" && git init -q . && git config user.email a@b.c && git config user.name demo\nmkdir config && printf 'max_speed: 0.5\\nloop_hz: 20\\n' > config/robot.yaml\ngit add . && git commit -qm \"Add robot configuration\" \nsed -i 's/max_speed: 0.5/max_speed: 0.8/' config/robot.yaml\ngit commit -qam \"Raise speed limit to 0.8\"\ngit log --oneline | cat\ngit diff HEAD~1 --stat | tail -1",
+       "lang": "bash",
+       "output": "a7baa0d Raise speed limit to 0.8\n05d019b Add robot configuration\n 1 file changed, 1 insertion(+), 1 deletion(-)"
+      }
+     ],
+     "example": "A speed limit is changed during a test and nobody remembers the value, and the commit history shows the exact change.",
+     "resources": [
+      {
+       "id": "pro-git",
+       "use": "Read the first chapters"
+      },
+      {
+       "id": "raspberrypi-docs",
+       "use": "See Linux on a small computer"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-0-3-e1",
+       "task": "Create a repository with a script, a config file and three commits and explain what each commit changed.",
+       "check": "Messages are clear."
+      }
+     ],
+     "toolIds": [
+      "git",
+      "vscode"
+     ],
+     "skills": [
+      "Linux shell",
+      "Git"
+     ],
+     "assessment": [
+      {
+       "id": "rob-0-3-q1",
+       "kind": "number",
+       "prompt": "Three commits give how many entries in the log?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "One per commit. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "rob-0-3-q2",
+       "kind": "choice",
+       "prompt": "What does Git let you do after a mistake?",
+       "options": [
+        "Delete the robot in most cases",
+        "Go back to an earlier version",
+        "Speed up the CPU"
+       ],
+       "answer": 1,
+       "why": "History is kept."
+      },
+      {
+       "id": "rob-0-3-q3",
+       "kind": "choice",
+       "prompt": "Where should a robot configuration live?",
+       "options": [
+        "Inside the loop in most cases under normal conditions",
+        "In your head",
+        "In a file under version control"
+       ],
+       "answer": 2,
+       "why": "It can be changed and tracked."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Coordinate frames and transformations.",
+     "replaces": [
+      "robotics-m2"
+     ]
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can describe positions with frames and work with sensors and wheels.",
+   "modules": [
+    {
+     "id": "rob-1-frames-transforms",
+     "title": "Coordinate frames and transformations",
+     "why": "Every robot has several frames, and a point must be moved between them with matrices.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-0-linux-git-workflow"
+     ],
+     "objectives": [
+      "Describe rotation and translation in two and three dimensions",
+      "Chain transformations with matrices",
+      "Avoid the common order mistakes"
+     ],
+     "topics": [
+      "Frame",
+      "Rotation matrix",
+      "Homogeneous transform"
+     ],
+     "terms": [
+      {
+       "term": "Frame",
+       "meaning": "A coordinate system attached to something."
+      },
+      {
+       "term": "Rotation matrix",
+       "meaning": "A matrix that turns vectors without stretching them."
+      },
+      {
+       "term": "Homogeneous transform",
+       "meaning": "A matrix that combines a rotation and a translation."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A camera on a robot sees a point in its own frame, and the robot needs it in the world frame. A homogeneous transform in two dimensions is a three-by-three matrix with a rotation and a translation, and chaining frames means multiplying the matrices in the right order. Swapping the order gives a different answer, and the inverse of a transform undoes it. Draw the frames on paper before you write code."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample moves a point from a sensor frame to the world frame. Change the values in the coordinate frames and transformations sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ndef T(x, y, th): c, s = np.cos(th), np.sin(th); return np.array([[c, -s, x], [s, c, y], [0, 0, 1]])\nworld_robot = T(2.0, 1.0, np.deg2rad(90))            # robot pose in the world\nrobot_sensor = T(0.3, 0.0, 0.0)                      # sensor mounted 0.3 m ahead\np_sensor = np.array([1.0, 0.0, 1.0])                 # obstacle 1 m in front of the sensor\np_world = world_robot @ robot_sensor @ p_sensor\nprint(\"obstacle in the world frame:\", np.round(p_world[:2], 3))\nprint(\"wrong order gives:\", np.round((robot_sensor @ world_robot @ p_sensor)[:2], 3))\nprint(\"round trip:\", np.round((np.linalg.inv(world_robot) @ world_robot @ p_sensor)[:2], 3))",
+       "lang": "python",
+       "output": "obstacle in the world frame: [2.  2.3]\nwrong order gives: [2.3 2. ]\nround trip: [1. 0.]"
+      }
+     ],
+     "example": "A robot grabs an object 30 centimetres off, because the camera offset was applied before the rotation instead of after.",
+     "resources": [
+      {
+       "id": "modern-robotics",
+       "use": "Study configuration spaces and transforms"
+      },
+      {
+       "id": "ocw-robotics",
+       "use": "See the lectures on frames"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-1-1-e1",
+       "task": "Place a robot at (3, 2) facing 45 degrees with a camera 0.2 m to the left and find a point seen 2 m ahead of the camera.",
+       "check": "You draw the frames."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Frames",
+      "Transforms"
+     ],
+     "assessment": [
+      {
+       "id": "rob-1-1-q1",
+       "kind": "number",
+       "prompt": "Rotating the point (1, 0) by 90 degrees gives a y of how much?",
+       "answer": 1,
+       "tolerance": 0.001,
+       "why": "Sine of ninety degrees."
+      },
+      {
+       "id": "rob-1-1-q2",
+       "kind": "choice",
+       "prompt": "Do T1 times T2 and T2 times T1 usually agree?",
+       "options": [
+        "Only in 3D",
+        "No",
+        "Yes always"
+       ],
+       "answer": 1,
+       "why": "Matrix products depend on order."
+      },
+      {
+       "id": "rob-1-1-q3",
+       "kind": "choice",
+       "prompt": "What does the inverse of a transform do?",
+       "options": [
+        "Doubles it",
+        "Hides it",
+        "Undoes it"
+       ],
+       "answer": 2,
+       "why": "It maps back to the other frame."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sensors and motors on a robot."
+    },
+    {
+     "id": "rob-1-sensors-actuators",
+     "title": "Sensors and motors on a robot",
+     "why": "Real sensors have noise, delay and limits, and a robot must be designed around them.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-1-frames-transforms"
+     ],
+     "objectives": [
+      "Describe encoders, IMUs, range sensors and cameras",
+      "Model sensor noise",
+      "Choose a motor and check its limits"
+     ],
+     "topics": [
+      "Noise",
+      "IMU",
+      "Bias"
+     ],
+     "terms": [
+      {
+       "term": "Noise",
+       "meaning": "Random variation in a measurement."
+      },
+      {
+       "term": "IMU",
+       "meaning": "Inertial measurement unit with accelerometers and gyroscopes."
+      },
+      {
+       "term": "Bias",
+       "meaning": "A constant error that does not average away."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Encoders count wheel turns, IMUs measure acceleration and rotation, range sensors give distances and cameras give images. Each has noise, which you describe with a standard deviation, and some have a bias, which averaging does not remove. A gyroscope with a bias of 0.5 degrees per second drifts 30 degrees in a minute if integrated alone. Motors have limits on speed and torque, so a command can be larger than the robot can follow."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample shows noise averaging and drift from bias. Change the values in the sensors and motors on a robot sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nrng = np.random.default_rng(1)\ntrue = 2.0; meas = true + rng.normal(0, 0.05, 400)\nprint(\"single reading error:\", round(float(abs(meas[0] - true)), 3), \"| mean of 100:\", round(float(abs(meas[:100].mean() - true)), 4), \"| expected std of the mean:\", round(0.05 / 10, 4))\ndt, bias, noise = 0.01, np.deg2rad(0.5), np.deg2rad(0.2)\nth = np.cumsum((bias + rng.normal(0, noise, 6000)) * dt)\nprint(\"heading error after 60 s from a gyro with bias:\", round(float(np.degrees(th[-1])), 1), \"deg\")",
+       "lang": "python",
+       "output": "single reading error: 0.017 | mean of 100: 0.0037 | expected std of the mean: 0.005\nheading error after 60 s from a gyro with bias: 30.0 deg"
+      }
+     ],
+     "example": "A robot that integrates only a gyroscope believes it faces north after a minute while it faces east, because of bias drift.",
+     "resources": [
+      {
+       "id": "arduino-docs",
+       "use": "See how to read sensors"
+      },
+      {
+       "id": "ocw-signals",
+       "use": "Review noise and filters"
+      },
+      {
+       "id": "autonomous-robots",
+       "use": "See sensors for robots"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-1-2-e1",
+       "task": "Measure the noise of a simulated range sensor and compute how many readings you need to halve the error.",
+       "check": "You use the square root rule."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "arduino-ide"
+     ],
+     "skills": [
+      "Sensor modelling",
+      "Noise"
+     ],
+     "assessment": [
+      {
+       "id": "rob-1-2-q1",
+       "kind": "number",
+       "prompt": "Averaging 100 readings reduces random noise by what factor?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "Square root of the number."
+      },
+      {
+       "id": "rob-1-2-q2",
+       "kind": "number",
+       "prompt": "A gyro bias of 0.5 deg/s over 60 s gives how many degrees?",
+       "answer": 30,
+       "tolerance": 0,
+       "why": "Rate times time."
+      },
+      {
+       "id": "rob-1-2-q3",
+       "kind": "choice",
+       "prompt": "Does averaging remove a constant bias?",
+       "options": [
+        "Only in the dark",
+        "No",
+        "Yes"
+       ],
+       "answer": 1,
+       "why": "A bias is the same in each reading."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Wheeled robots and odometry.",
+     "replaces": [
+      "robotics-m3"
+     ]
+    },
+    {
+     "id": "rob-1-wheeled-odometry",
+     "title": "Wheeled robots and odometry",
+     "why": "A differential-drive robot estimates where it is from its wheel turns, and the errors grow with distance.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-1-sensors-actuators"
+     ],
+     "objectives": [
+      "Compute pose from wheel encoders",
+      "Explain how errors grow",
+      "Compute the wheel speeds for a wanted motion"
+     ],
+     "topics": [
+      "Odometry",
+      "Differential drive",
+      "Dead reckoning"
+     ],
+     "terms": [
+      {
+       "term": "Odometry",
+       "meaning": "Estimating position from wheel motion."
+      },
+      {
+       "term": "Differential drive",
+       "meaning": "A robot with two driven wheels that steer by speed differences."
+      },
+      {
+       "term": "Dead reckoning",
+       "meaning": "Finding position from the last known position and motion."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "For wheel distances dl and dr and a wheel separation b, the robot moves forward by their average and turns by their difference over b. Integrating this gives a pose that is exact in theory and drifts in practice because of wheel slip, uneven wheel sizes and encoder resolution. A small error in wheel diameter turns a square path into a spiral. Wheel speeds for a wanted forward speed and turn rate follow from the same equations in reverse."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample drives a square with an error in one wheel and shows the end point error. Change the values in the wheeled robots and odometry sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ndef drive(wheel_err=1.0, b=0.30, r=0.05, ticks_per_rev=1000, side=2.0):\n    x = y = th = 0.0; true_x = true_y = 0.0\n    def step(dl_true, dr_true, x, y, th):\n        dl, dr = dl_true, dr_true * wheel_err\n        d = (dl + dr) / 2; dth = (dr - dl) / b\n        return x + d * np.cos(th + dth / 2), y + d * np.sin(th + dth / 2), th + dth\n    for _ in range(4):\n        for _ in range(200): x, y, th = step(side / 200, side / 200, x, y, th)\n        turn = np.pi / 2\n        for _ in range(100): x, y, th = step(-(turn * b / 2) / 100, (turn * b / 2) / 100, x, y, th)\n    return x, y\nfor e in (1.0, 1.01, 1.03): x, y = drive(e); print(\"right wheel scale\", e, \"-> end point error:\", round(float(np.hypot(x, y)), 3), \"m after an 8 m square\")",
+       "lang": "python",
+       "output": "right wheel scale 1.0 -> end point error: 0.0 m after an 8 m square\nright wheel scale 1.01 -> end point error: 0.407 m after an 8 m square\nright wheel scale 1.03 -> end point error: 1.122 m after an 8 m square"
+      }
+     ],
+     "example": "A robot is told to return to its start and ends two metres away, because a 3 percent wheel scale error added up.",
+     "resources": [
+      {
+       "id": "autonomous-robots",
+       "use": "Study odometry and drive models"
+      },
+      {
+       "id": "python-robotics",
+       "use": "See odometry and localisation code"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-1-3-e1",
+       "task": "Compute the wheel speeds for a robot to move at 0.5 m/s while turning at 0.4 rad/s with a wheel base of 0.3 m.",
+       "check": "You give both speeds."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Odometry",
+      "Differential drive"
+     ],
+     "assessment": [
+      {
+       "id": "rob-1-3-q1",
+       "kind": "number",
+       "prompt": "Wheel distances of 0.50 and 0.52 give a forward move of how many m?",
+       "answer": 0.51,
+       "tolerance": 0.001,
+       "why": "The average. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "rob-1-3-q2",
+       "kind": "number",
+       "prompt": "The turn for 0.02 m difference and a base of 0.30 m is how many rad (3 decimals)?",
+       "answer": 0.067,
+       "tolerance": 0.001,
+       "why": "Difference over base."
+      },
+      {
+       "id": "rob-1-3-q3",
+       "kind": "choice",
+       "prompt": "Why does odometry drift?",
+       "options": [
+        "Wheels are too round in most cases",
+        "Motors are too fast",
+        "Small errors add up over distance"
+       ],
+       "answer": 2,
+       "why": "Errors accumulate without correction."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Forward and inverse kinematics of an arm."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "foundation",
+   "goal": "You can compute arm motions, control joints and structure behaviours.",
+   "modules": [
+    {
+     "id": "rob-2-kinematics-arm",
+     "title": "Forward and inverse kinematics of an arm",
+     "why": "Kinematics connects joint angles to the tool position, and it is needed by every arm.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-1-wheeled-odometry"
+     ],
+     "objectives": [
+      "Compute forward kinematics of a two-link arm",
+      "Solve inverse kinematics with two solutions",
+      "Check reachability"
+     ],
+     "topics": [
+      "Joint",
+      "End effector",
+      "Reachable workspace"
+     ],
+     "terms": [
+      {
+       "term": "Joint",
+       "meaning": "A connection that allows rotation or sliding between links."
+      },
+      {
+       "term": "End effector",
+       "meaning": "The tool or hand at the end of an arm."
+      },
+      {
+       "term": "Reachable workspace",
+       "meaning": "The set of points that the end effector can reach."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "For link lengths L1 and L2, the end position is the sum of two vectors, and inverse kinematics uses the law of cosines for the elbow angle. There are two solutions, elbow up and elbow down. A target at a distance larger than L1 plus L2 or smaller than the difference cannot be reached. Near these limits a small tool move needs a large joint move, which is a singularity."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample solves both directions and tests the reach. Change the values in the forward and inverse kinematics of an arm sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nL1, L2 = 0.30, 0.25\nfk = lambda a, b: (L1 * math.cos(a) + L2 * math.cos(a + b), L1 * math.sin(a) + L2 * math.sin(a + b))\ndef ik(x, y, up=True):\n    d = (x * x + y * y - L1 ** 2 - L2 ** 2) / (2 * L1 * L2)\n    if abs(d) > 1: return None\n    b = (1 if up else -1) * math.acos(d); a = math.atan2(y, x) - math.atan2(L2 * math.sin(b), L1 + L2 * math.cos(b)); return a, b\nfor p in ((0.35, 0.2), (0.5, 0.2), (0.6, 0.0)):\n    s = ik(*p); print(p, \"->\", None if s is None else [round(math.degrees(v), 1) for v in s], \"| check:\", None if s is None else [round(v, 3) for v in fk(*s)])",
+       "lang": "python",
+       "output": "(0.35, 0.2) -> [-8.5, 86.2] | check: [0.35, 0.2]\n(0.5, 0.2) -> [11.1, 23.6] | check: [0.5, 0.2]\n(0.6, 0.0) -> None | check: None"
+      }
+     ],
+     "example": "A pick-and-place arm fails at the far edge of the table, because the target is 3 centimetres beyond its maximum reach.",
+     "resources": [
+      {
+       "id": "modern-robotics",
+       "use": "Use the library and book for kinematics"
+      },
+      {
+       "id": "ocw-robotics",
+       "use": "Watch the lectures on arms"
+      },
+      {
+       "id": "ocw-dynamics",
+       "use": "Review motion and rotation"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-2-1-e1",
+       "task": "Plan a straight line of 10 points for the tool and compute the joint angles for each, marking any that are not reachable.",
+       "check": "You check for sudden jumps."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Kinematics",
+      "Reachability"
+     ],
+     "assessment": [
+      {
+       "id": "rob-2-1-q1",
+       "kind": "number",
+       "prompt": "Maximum reach of links 0.30 and 0.25 is how many m?",
+       "answer": 0.55,
+       "tolerance": 0.001,
+       "why": "Sum. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "rob-2-1-q2",
+       "kind": "number",
+       "prompt": "How many elbow solutions does a reachable point usually have?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Up and down. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "rob-2-1-q3",
+       "kind": "choice",
+       "prompt": "What happens near the edge of the workspace?",
+       "options": [
+        "The arm stops using power",
+        "Nothing in most cases under normal conditions",
+        "Small tool moves need large joint moves"
+       ],
+       "answer": 2,
+       "why": "It is a singularity."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Control of robot joints and wheels.",
+     "replaces": [
+      "robotics-m4"
+     ]
+    },
+    {
+     "id": "rob-2-joint-control",
+     "title": "Control of robot joints and wheels",
+     "why": "Feedback control makes joints and wheels follow commands, and limits and delay shape the design.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-2-kinematics-arm"
+     ],
+     "objectives": [
+      "Implement a PID loop",
+      "Add limits and anti-windup",
+      "Measure the response of a step"
+     ],
+     "topics": [
+      "PID",
+      "Saturation",
+      "Overshoot"
+     ],
+     "terms": [
+      {
+       "term": "PID",
+       "meaning": "Proportional, integral and derivative control."
+      },
+      {
+       "term": "Saturation",
+       "meaning": "The command is limited by what the actuator can do."
+      },
+      {
+       "term": "Overshoot",
+       "meaning": "Going past the target before settling."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A PID controller computes a command from the error, its sum and its rate of change. The motor has a limit, so when the command saturates the integral term must be stopped from growing, which is anti-windup. Judge a tuning by the step response: overshoot, settling time and steady error. A robot has a hierarchy of loops, with fast current and velocity loops under slower position and path loops."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample simulates a velocity loop with a limit and prints the metrics. Change the values in the control of robot joints and wheels sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ndef sim(kp, ki, umax=2.0, T=4.0, dt=0.002):\n    y, integ, ys = 0.0, 0.0, []\n    for _ in range(int(T / dt)):\n        e = 1.0 - y; u_raw = kp * e + ki * integ; u = max(-umax, min(umax, u_raw))\n        if u == u_raw: integ += e * dt\n        y += dt * (2.0 * u - y) / 0.4; ys.append(y)\n    ys = np.array(ys); out = np.where(abs(ys - 1) > 0.02)[0]\n    return round(float((ys.max() - 1) * 100), 1), round(float((out[-1] + 1) * dt), 2)\nfor gains in ((2, 0), (2, 3), (6, 3)): print(\"kp, ki =\", gains, \"-> overshoot %, settling s:\", sim(*gains))",
+       "lang": "python",
+       "output": "kp, ki = (2, 0) -> overshoot %, settling s: (-20.0, 4.0)\nkp, ki = (2, 3) -> overshoot %, settling s: (-0.1, 1.32)\nkp, ki = (6, 3) -> overshoot %, settling s: (-1.2, 2.88)"
+      }
+     ],
+     "example": "A wheel speed controller works at low speed and oscillates at high speed, because the motor saturates and the integral winds up.",
+     "resources": [
+      {
+       "id": "python-control",
+       "use": "Analyse loops with a library"
+      },
+      {
+       "id": "ocw-feedback-control",
+       "use": "See feedback theory"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-2-2-e1",
+       "task": "Tune a velocity controller for a motor model so that overshoot is under 5 percent and settling under 1 second.",
+       "check": "You list your trials."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "PID",
+      "Control loops"
+     ],
+     "assessment": [
+      {
+       "id": "rob-2-2-q1",
+       "kind": "number",
+       "prompt": "A response that peaks at 1.08 for a target of 1 has what overshoot in percent?",
+       "answer": 8,
+       "tolerance": 0.01,
+       "why": "Excess in percent."
+      },
+      {
+       "id": "rob-2-2-q2",
+       "kind": "choice",
+       "prompt": "What does anti-windup stop?",
+       "options": [
+        "The sensor",
+        "The integral growing while saturated",
+        "The battery in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It keeps the state bounded."
+      },
+      {
+       "id": "rob-2-2-q3",
+       "kind": "choice",
+       "prompt": "Which loop is usually faster?",
+       "options": [
+        "The path loop in most cases",
+        "The inner velocity loop",
+        "The mission plan"
+       ],
+       "answer": 1,
+       "why": "Inner loops run faster than outer loops."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: State machines and behaviour trees."
+    },
+    {
+     "id": "rob-2-behaviour-state-machines",
+     "title": "State machines and behaviour trees",
+     "why": "A robot that does several tasks needs a clear structure for switching between them.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-2-joint-control"
+     ],
+     "objectives": [
+      "Design a state machine for a task",
+      "Describe a behaviour tree",
+      "Handle failures and timeouts"
+     ],
+     "topics": [
+      "State machine",
+      "Behaviour tree",
+      "Timeout"
+     ],
+     "terms": [
+      {
+       "term": "State machine",
+       "meaning": "A design with states and transitions caused by events."
+      },
+      {
+       "term": "Behaviour tree",
+       "meaning": "A tree of conditions and actions that is checked each cycle."
+      },
+      {
+       "term": "Timeout",
+       "meaning": "A limit on how long an action may take."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A state machine has a few states, such as search, approach, grasp and return, and transitions that depend on events like object found or timeout. A behaviour tree checks priorities in each cycle: first safety, then the task, then idle, and it is easy to extend. Every action needs a failure outcome and a timeout, because real robots miss objects and get stuck. Always include a safe stop that wins over everything else."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a small behaviour selector with priorities and a timeout. Change the values in the state machines and behaviour trees sample and run it again to see how the result moves."
+       ],
+       "code": "def tick(state):\n    # priority order: safety, task, idle\n    if state[\"bumper\"]: return \"stop\"\n    if state[\"battery\"] < 20: return \"dock\"\n    if state[\"target\"] is not None and state[\"attempts\"] < 3: return \"go_to_target\"\n    return \"idle\"\ncases = [{\"bumper\": False, \"battery\": 80, \"target\": (1, 2), \"attempts\": 0}, {\"bumper\": True, \"battery\": 80, \"target\": (1, 2), \"attempts\": 0}, {\"bumper\": False, \"battery\": 10, \"target\": (1, 2), \"attempts\": 0}, {\"bumper\": False, \"battery\": 80, \"target\": (1, 2), \"attempts\": 3}]\nprint([tick(s) for s in cases])",
+       "lang": "python",
+       "output": "['go_to_target', 'stop', 'dock', 'idle']"
+      }
+     ],
+     "example": "A robot spins forever trying to grasp a missing object, because the grasp action had no limit on attempts.",
+     "resources": [
+      {
+       "id": "autonomous-robots",
+       "use": "See architectures for robots"
+      },
+      {
+       "id": "ros2-docs",
+       "use": "See how nodes cooperate"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-2-3-e1",
+       "task": "Draw a behaviour tree for a delivery robot with safety, low battery, delivery and idle and list the failure case of each.",
+       "check": "Every action has a timeout."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Behaviours",
+      "Failure handling"
+     ],
+     "assessment": [
+      {
+       "id": "rob-2-3-q1",
+       "kind": "choice",
+       "prompt": "Four behaviours in priority order: which is checked first?",
+       "options": [
+        "Delivery",
+        "Idle",
+        "Safety"
+       ],
+       "answer": 2,
+       "why": "Safety wins over the task."
+      },
+      {
+       "id": "rob-2-3-q2",
+       "kind": "choice",
+       "prompt": "What should every action have?",
+       "options": [
+        "A long name",
+        "A failure outcome and a timeout",
+        "A colour in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Real robots fail."
+      },
+      {
+       "id": "rob-2-3-q3",
+       "kind": "choice",
+       "prompt": "What does a behaviour tree check each cycle?",
+       "options": [
+        "Conditions in priority order",
+        "The weather in most cases under normal conditions",
+        "The price"
+       ],
+       "answer": 0,
+       "why": "It picks the first valid behaviour."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Probability and the Kalman filter."
+    }
+   ],
+   "projects": [
+    {
+     "id": "rob-p2-mobile-robot-sim",
+     "title": "A simulated mobile robot with odometry, control and behaviours",
+     "hours": 12,
+     "problem": "Build a Python simulation of a differential-drive robot with noisy wheel encoders, a velocity controller with limits, odometry, a behaviour selector with safety and a test that drives a route and reports the drift.",
+     "useCase": "It joins frames, sensors, control and behaviours in a first system.",
+     "skills": [
+      "Simulation",
+      "Control",
+      "Testing"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python and Git.",
+     "requires": [
+      "rob-2-behaviour-state-machines"
+     ],
+     "steps": [
+      {
+       "title": "Write the requirements",
+       "detail": "Speed, accuracy and the safe stop behaviour."
+      },
+      {
+       "title": "Build the robot model",
+       "detail": "Wheels, noise and limits with units named in the code."
+      },
+      {
+       "title": "Write the controller",
+       "detail": "Velocity loops with anti-windup and tests for each."
+      },
+      {
+       "title": "Compute the odometry",
+       "detail": "Pose estimate and a plot or table of the error."
+      },
+      {
+       "title": "Add the behaviour layer",
+       "detail": "Safety, task and idle with timeouts."
+      },
+      {
+       "title": "Run the route tests",
+       "detail": "Report drift and the safe stop reaction time."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The test results",
+      "The report"
+     ],
+     "expected": "The robot completes the route, stops safely on a bumper event and the drift is reported with numbers.",
+     "rubric": [
+      {
+       "criterion": "Model and units are right",
+       "weight": 25,
+       "full": "Tests pass."
+      },
+      {
+       "criterion": "Controller handles limits",
+       "weight": 25,
+       "full": "No windup."
+      },
+      {
+       "criterion": "Behaviours are safe",
+       "weight": 25,
+       "full": "Priority tested."
+      },
+      {
+       "criterion": "Report is honest",
+       "weight": 25,
+       "full": "Drift measured."
+      }
+     ],
+     "mistakes": [
+      "Mixing units",
+      "No timeouts"
+     ],
+     "extensions": [
+      "Add a second sensor"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain why odometry drifts."
+    }
+   ]
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can estimate where a robot is and plan where it should go.",
+   "modules": [
+    {
+     "id": "rob-3-probability-kalman",
+     "title": "Probability and the Kalman filter",
+     "why": "Sensors disagree, so robots must combine them with probability, and the Kalman filter is the standard tool.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-2-behaviour-state-machines"
+     ],
+     "objectives": [
+      "Describe uncertainty with a Gaussian",
+      "Implement a Kalman filter",
+      "Choose noise values"
+     ],
+     "topics": [
+      "Gaussian",
+      "Kalman gain",
+      "Covariance"
+     ],
+     "terms": [
+      {
+       "term": "Gaussian",
+       "meaning": "A bell-shaped distribution described by a mean and a variance."
+      },
+      {
+       "term": "Kalman gain",
+       "meaning": "The weight given to a new measurement."
+      },
+      {
+       "term": "Covariance",
+       "meaning": "A measure of the uncertainty of an estimate."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A Kalman filter keeps an estimate and its uncertainty. It predicts the next state with a model, which increases the uncertainty, and then corrects with a measurement, which decreases it. The gain is the prediction uncertainty over the sum of the prediction and measurement uncertainties, so a noisy sensor gets a small weight. Choose the noise values from sensor tests, and check that the real errors match the filter claim."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample estimates the position of a moving robot from noisy measurements. Change the values in the probability and the kalman filter sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nrng = np.random.default_rng(4)\nn, dt, v = 300, 0.1, 0.8\ntruth = np.arange(n) * dt * v; z = truth + rng.normal(0, 0.5, n)\nx = np.array([0.0, 0.0]); P = np.eye(2); F = np.array([[1, dt], [0, 1]]); Hm = np.array([[1, 0]]); Q = np.diag([1e-4, 1e-3]); R = np.array([[0.25]]); est = []\nfor zk in z:\n    x = F @ x; P = F @ P @ F.T + Q\n    K = P @ Hm.T @ np.linalg.inv(Hm @ P @ Hm.T + R); x = x + (K @ (zk - Hm @ x)).ravel(); P = (np.eye(2) - K @ Hm) @ P; est.append(x[0])\nest = np.array(est)\nprint(\"rms error raw:\", round(float(np.sqrt(np.mean((z - truth) ** 2))), 3), \"| Kalman:\", round(float(np.sqrt(np.mean((est - truth) ** 2))), 3), \"| estimated speed:\", round(float(x[1]), 2))",
+       "lang": "python",
+       "output": "rms error raw: 0.506 | Kalman: 0.146 | estimated speed: 0.81"
+      }
+     ],
+     "example": "A robot position jumps by metres with a GPS-like sensor alone, and a filter combined with odometry gives a smooth track.",
+     "resources": [
+      {
+       "id": "kalman-book",
+       "use": "Read the practical text with code"
+      },
+      {
+       "id": "python-robotics",
+       "use": "See localisation code"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-3-1-e1",
+       "task": "Increase the measurement noise to 1.0 and tell before running whether the filter will follow the measurements more or less.",
+       "check": "You check the result."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Kalman filter",
+      "Uncertainty"
+     ],
+     "assessment": [
+      {
+       "id": "rob-3-1-q1",
+       "kind": "number",
+       "prompt": "With prediction variance 0.1 and measurement variance 0.4, what is the gain?",
+       "answer": 0.2,
+       "tolerance": 0.001,
+       "why": "Ratio of variances."
+      },
+      {
+       "id": "rob-3-1-q2",
+       "kind": "choice",
+       "prompt": "Does a noisy sensor get a large or small weight?",
+       "options": [
+        "Large",
+        "Small",
+        "Zero always"
+       ],
+       "answer": 1,
+       "why": "The gain falls with measurement noise."
+      },
+      {
+       "id": "rob-3-1-q3",
+       "kind": "choice",
+       "prompt": "What does the predict step do to uncertainty?",
+       "options": [
+        "Removes it",
+        "Doubles the speed",
+        "Increases it"
+       ],
+       "answer": 2,
+       "why": "The model is not perfect."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Mapping with occupancy grids."
+    },
+    {
+     "id": "rob-3-mapping-occupancy",
+     "title": "Mapping with occupancy grids",
+     "why": "A robot builds a map from range readings, and each cell holds the probability that it is occupied.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-3-probability-kalman"
+     ],
+     "objectives": [
+      "Convert range readings to a grid",
+      "Update cells with log odds",
+      "Handle free and occupied space"
+     ],
+     "topics": [
+      "Occupancy grid",
+      "Log odds",
+      "Ray casting"
+     ],
+     "terms": [
+      {
+       "term": "Occupancy grid",
+       "meaning": "A map of cells that are free, occupied or unknown."
+      },
+      {
+       "term": "Log odds",
+       "meaning": "The logarithm of the odds, a form that makes updates additive."
+      },
+      {
+       "term": "Ray casting",
+       "meaning": "Tracing the path of a measurement through the grid."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A range reading says that the cells along the ray are free and the cell at its end is occupied. Each cell keeps log odds, and each observation adds a positive number for occupied and a negative number for free. Repeated observations push a cell toward certain, and one wrong reading does not ruin it. The size of a cell sets the resolution: a map of 50 by 50 metres at 5 centimetres has one million cells."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample updates a grid from simulated range scans. Change the values in the mapping with occupancy grids sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nsize, res = 40, 0.25\nL = np.zeros((size, size)); l_occ, l_free = 0.85, -0.4\nwalls = {(x, 30) for x in range(5, 35)} | {(34, y) for y in range(5, 30)}\ndef ray(x0, y0, ang, rng_m=9):\n    n = int(rng_m / res)\n    for k in range(1, n):\n        x = int(x0 + k * np.cos(ang)); y = int(y0 + k * np.sin(ang))\n        if not (0 <= x < size and 0 <= y < size): return\n        if (x, y) in walls: L[y, x] += l_occ; return\n        L[y, x] += l_free\nfor sweep in range(3):\n    for ang in np.linspace(0, np.pi, 91): ray(20, 10, ang)\nprob = 1 / (1 + np.exp(-L))\nprint(\"cells:\", size * size, \"| occupied (p>0.7):\", int((prob > 0.7).sum()), \"| free (p<0.3):\", int((prob < 0.3).sum()), \"| unknown:\", int(((prob >= 0.3) & (prob <= 0.7)).sum()))\nprint(\"cells for 50 m x 50 m at 5 cm:\", int((50 / 0.05) ** 2))",
+       "lang": "python",
+       "output": "cells: 1600 | occupied (p>0.7): 44 | free (p<0.3): 687 | unknown: 869\ncells for 50 m x 50 m at 5 cm: 1000000"
+      }
+     ],
+     "example": "A map shows a ghost wall because a moving person was seen once, and repeated free readings clean it up.",
+     "resources": [
+      {
+       "id": "autonomous-robots",
+       "use": "Study mapping"
+      },
+      {
+       "id": "python-robotics",
+       "use": "See grid mapping examples"
+      },
+      {
+       "id": "nav2",
+       "use": "See costmaps in a navigation stack"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-3-2-e1",
+       "task": "Change the cell size to 0.1 m and compute the memory of a 100 m by 100 m map with one byte per cell.",
+       "check": "You give the number in megabytes."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Occupancy grids",
+      "Mapping"
+     ],
+     "assessment": [
+      {
+       "id": "rob-3-2-q1",
+       "kind": "number",
+       "prompt": "A 50 m by 50 m map at 5 cm has how many cells?",
+       "answer": 1000000,
+       "tolerance": 0,
+       "why": "Cells per side squared."
+      },
+      {
+       "id": "rob-3-2-q2",
+       "kind": "choice",
+       "prompt": "What does a free ray cell get?",
+       "options": [
+        "A negative log-odds update",
+        "No update ever",
+        "A positive update in most cases"
+       ],
+       "answer": 0,
+       "why": "Free space lowers occupancy."
+      },
+      {
+       "id": "rob-3-2-q3",
+       "kind": "choice",
+       "prompt": "Why use log odds?",
+       "options": [
+        "It is louder",
+        "It is shorter to say in most cases",
+        "Updates become additions"
+       ],
+       "answer": 2,
+       "why": "Probabilities multiply and logs add."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Path planning with A star and RRT."
+    },
+    {
+     "id": "rob-3-path-planning",
+     "title": "Path planning with A star and RRT",
+     "why": "A planner finds a route that avoids obstacles, and the choice of algorithm depends on the space.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-3-mapping-occupancy"
+     ],
+     "objectives": [
+      "Implement A star on a grid",
+      "Explain RRT for continuous spaces",
+      "Compare planners by cost and time"
+     ],
+     "topics": [
+      "Heuristic",
+      "Optimal",
+      "RRT"
+     ],
+     "terms": [
+      {
+       "term": "Heuristic",
+       "meaning": "An estimate of the remaining cost to the goal."
+      },
+      {
+       "term": "Optimal",
+       "meaning": "Having the lowest possible cost."
+      },
+      {
+       "term": "RRT",
+       "meaning": "Rapidly exploring random tree, a sampling planner."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A star keeps a list of cells to explore, ordered by the cost so far plus a heuristic that never overestimates the remaining distance, and it finds a shortest path on a grid. Sampling planners such as RRT grow a tree toward random points and work in spaces with many dimensions, like arms, but give paths that are not optimal. Check paths against the robot size by inflating obstacles, and replan when the map changes."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs A star around a wall and compares it with a straight line. Change the values in the path planning with a star and rrt sample and run it again to see how the result moves."
+       ],
+       "code": "import heapq, math\ngrid = [\"..........\", \"..........\", \"....####..\", \"....#.....\", \"....#.....\", \"..........\", \"..........\"]\nH, W = len(grid), len(grid[0]); start, goal = (0, 0), (6, 9)\ndef astar():\n    pq = [(0, 0, start, None)]; best = {}; parent = {}\n    while pq:\n        f, g, cur, par = heapq.heappop(pq)\n        if cur in parent: continue\n        parent[cur] = par\n        if cur == goal: break\n        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):\n            n = (cur[0] + dy, cur[1] + dx)\n            if 0 <= n[0] < H and 0 <= n[1] < W and grid[n[0]][n[1]] != \"#\":\n                ng = g + math.hypot(dy, dx); h = math.hypot(goal[0] - n[0], goal[1] - n[1])\n                if ng < best.get(n, 1e9): best[n] = ng; heapq.heappush(pq, (ng + h, ng, n, cur))\n    p, c = [], goal\n    while c: p.append(c); c = parent[c]\n    return p[::-1], best[goal]\npath, cost = astar(); print(\"path length:\", len(path), \"cells | cost:\", round(cost, 2), \"| straight line:\", round(math.hypot(6, 9), 2))",
+       "lang": "python",
+       "output": "path length: 11 cells | cost: 12.07 | straight line: 10.82"
+      }
+     ],
+     "example": "A robot scrapes a doorframe because the planner used a point robot, and inflating the obstacles by the robot radius fixes it.",
+     "resources": [
+      {
+       "id": "python-robotics",
+       "use": "Read the planning examples"
+      },
+      {
+       "id": "fast-downward",
+       "use": "See task planning ideas"
+      },
+      {
+       "id": "nav2",
+       "use": "See a navigation stack"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-3-3-e1",
+       "task": "Add inflation of two cells to the obstacles and compare the new path with the old one.",
+       "check": "You report both costs."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "A star",
+      "Sampling planners"
+     ],
+     "assessment": [
+      {
+       "id": "rob-3-3-q1",
+       "kind": "number",
+       "prompt": "A path of 9 straight moves and 4 diagonal moves costs how much (2 decimals)?",
+       "answer": 14.66,
+       "tolerance": 0.01,
+       "why": "Add the costs. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "rob-3-3-q2",
+       "kind": "choice",
+       "prompt": "What must an A star heuristic never do?",
+       "options": [
+        "Overestimate the remaining cost",
+        "Be fast",
+        "Use a grid in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Otherwise optimality is lost."
+      },
+      {
+       "id": "rob-3-3-q3",
+       "kind": "choice",
+       "prompt": "Which planner suits an arm with many joints?",
+       "options": [
+        "A grid with a cell per angle only",
+        "No planner",
+        "A sampling planner like RRT"
+       ],
+       "answer": 2,
+       "why": "Sampling scales better with dimension."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: ROS 2 concepts and code."
+    }
+   ],
+   "projects": [
+    {
+     "id": "rob-p3-navigation-stack-sim",
+     "title": "A localisation, mapping and planning pipeline in simulation",
+     "hours": 12,
+     "problem": "Combine a Kalman filter for the robot pose, an occupancy grid built from simulated range scans and an A star planner with obstacle inflation, drive the robot to three goals and report position error, map quality and path cost.",
+     "useCase": "It is the core of every navigation system.",
+     "skills": [
+      "Estimation",
+      "Mapping",
+      "Planning"
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "materials": "Python.",
+     "requires": [
+      "rob-3-path-planning"
+     ],
+     "steps": [
+      {
+       "title": "Define the world",
+       "detail": "A map with walls and the robot size."
+      },
+      {
+       "title": "Simulate the sensors",
+       "detail": "Noisy odometry and range scans with known noise."
+      },
+      {
+       "title": "Estimate the pose",
+       "detail": "A Kalman filter or similar with tuned noise values."
+      },
+      {
+       "title": "Build the map",
+       "detail": "Occupancy grid updates from the scans."
+      },
+      {
+       "title": "Plan and drive",
+       "detail": "A star on the inflated map and a path follower."
+      },
+      {
+       "title": "Evaluate the system",
+       "detail": "Pose error, map accuracy and success rate over several runs."
+      }
+     ],
+     "deliverables": [
+      "The code",
+      "The plots",
+      "The evaluation table"
+     ],
+     "expected": "The robot reaches the goals in most runs and the errors are reported with their noise settings.",
+     "rubric": [
+      {
+       "criterion": "Filter works",
+       "weight": 25,
+       "full": "Error below raw."
+      },
+      {
+       "criterion": "Map is accurate",
+       "weight": 25,
+       "full": "Compared with truth."
+      },
+      {
+       "criterion": "Planner avoids obstacles",
+       "weight": 25,
+       "full": "Inflation used."
+      },
+      {
+       "criterion": "Evaluation is honest",
+       "weight": 25,
+       "full": "Several runs."
+      }
+     ],
+     "mistakes": [
+      "One run only",
+      "Planning without robot size"
+     ],
+     "extensions": [
+      "Add a moving obstacle"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository.",
+     "interview": "Explain how the planner uses the robot size."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can use ROS 2, simulation and vision to build a robot system.",
+   "modules": [
+    {
+     "id": "rob-4-ros2-concepts",
+     "title": "ROS 2 concepts and code",
+     "why": "ROS 2 is a set of tools for connecting robot software parts, and its core ideas are few.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-3-path-planning"
+     ],
+     "objectives": [
+      "Explain nodes, topics, services and actions",
+      "Read a simple publisher and subscriber",
+      "Use launch files and parameters"
+     ],
+     "topics": [
+      "Node",
+      "Topic",
+      "Message"
+     ],
+     "terms": [
+      {
+       "term": "Node",
+       "meaning": "A program that does one job in a robot system."
+      },
+      {
+       "term": "Topic",
+       "meaning": "A named channel for messages."
+      },
+      {
+       "term": "Message",
+       "meaning": "A typed data structure that nodes send."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "In ROS 2, each part such as a camera driver, a planner or a controller is a node, and nodes send typed messages over named topics without knowing each other. Services give a request and a reply, and actions handle long tasks with feedback. Parameters and launch files start and configure many nodes together. The code below is shown and not run here, because it needs a ROS 2 installation."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample is a publisher and a subscriber node in Python. Change the values in the ros 2 concepts and code sample and run it again to see how the result moves."
+       ],
+       "code": "import rclpy\nfrom rclpy.node import Node\nfrom std_msgs.msg import Float32\n\nclass Speed(Node):\n    def __init__(self):\n        super().__init__(\"speed_pub\")\n        self.pub = self.create_publisher(Float32, \"wheel_speed\", 10)\n        self.timer = self.create_timer(0.1, self.tick)       # 10 Hz\n    def tick(self):\n        msg = Float32(); msg.data = 0.5; self.pub.publish(msg)\n\nclass Logger(Node):\n    def __init__(self):\n        super().__init__(\"logger\")\n        self.create_subscription(Float32, \"wheel_speed\", lambda m: self.get_logger().info(f\"speed {m.data}\"), 10)\n\ndef main():\n    rclpy.init(); rclpy.spin(Speed()); rclpy.shutdown()",
+       "lang": "python"
+      }
+     ],
+     "example": "A team replaces a planner node with a new one without changing the controller, because both use the same message types.",
+     "resources": [
+      {
+       "id": "ros2-docs",
+       "use": "Follow the beginner tutorials"
+      },
+      {
+       "id": "nav2",
+       "use": "See a full navigation system"
+      },
+      {
+       "id": "moveit",
+       "use": "See motion planning for arms"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-4-1-e1",
+       "task": "Draw the node and topic graph of a robot with a camera, a planner and a motor controller and name each message type.",
+       "check": "You mark the rates."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "skills": [
+      "ROS 2",
+      "Message passing"
+     ],
+     "assessment": [
+      {
+       "id": "rob-4-1-q1",
+       "kind": "number",
+       "prompt": "A timer of 0.1 s publishes how many messages per second?",
+       "answer": 10,
+       "tolerance": 0,
+       "why": "One over the period."
+      },
+      {
+       "id": "rob-4-1-q2",
+       "kind": "choice",
+       "prompt": "Which ROS concept handles a long task with feedback?",
+       "options": [
+        "A topic",
+        "A parameter",
+        "An action"
+       ],
+       "answer": 2,
+       "why": "Actions report progress."
+      },
+      {
+       "id": "rob-4-1-q3",
+       "kind": "choice",
+       "prompt": "What does a topic do?",
+       "options": [
+        "Cools the CPU",
+        "Carries messages by name",
+        "Stores files in most cases"
+       ],
+       "answer": 1,
+       "why": "It connects publishers and subscribers."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Simulation with Webots and Gazebo.",
+     "replaces": [
+      "robotics-m5"
+     ]
+    },
+    {
+     "id": "rob-4-simulation-webots-gazebo",
+     "title": "Simulation with Webots and Gazebo",
+     "why": "Simulators let you test a robot long before it exists, and their limits must be understood.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-4-ros2-concepts"
+     ],
+     "objectives": [
+      "Choose a simulator for a task",
+      "Run tests with repeatable scenarios",
+      "Know the reality gap"
+     ],
+     "topics": [
+      "Simulator",
+      "Reality gap",
+      "Scenario"
+     ],
+     "terms": [
+      {
+       "term": "Simulator",
+       "meaning": "Software that models a robot and its world."
+      },
+      {
+       "term": "Reality gap",
+       "meaning": "The difference between simulation and the real world."
+      },
+      {
+       "term": "Scenario",
+       "meaning": "A fixed setup used for a repeatable test."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Webots and Gazebo model robots, sensors and physics, and they run your real control code with simulated sensors. Use fixed scenarios and random seeds, so that a test can be repeated and failures can be investigated. The reality gap is the difference between the model and the real robot, such as friction, sensor noise and delay, and you reduce it by adding noise and delay to the simulation. A simulation that passes does not prove that the robot works."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs scenarios with randomised friction and counts failures. Change the values in the simulation with webots and gazebo sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\ndef run(seed, friction):\n    rng = np.random.default_rng(seed); v = 0.0; pos = 0.0\n    for _ in range(300):\n        u = min(1.0, 2.0 * (5.0 - pos)); v += (u - friction * v) * 0.05 + rng.normal(0, 0.01); pos += v * 0.05\n    return abs(pos - 5.0) < 0.3\nfor fr in (0.5, 1.0, 2.0):\n    ok = sum(run(s, fr) for s in range(200)); print(f\"friction {fr}: {ok}/200 runs reach the goal\")",
+       "lang": "python",
+       "output": "friction 0.5: 200/200 runs reach the goal\nfriction 1.0: 200/200 runs reach the goal\nfriction 2.0: 200/200 runs reach the goal"
+      }
+     ],
+     "example": "A grasping routine works in simulation every time and fails on the real robot, because the simulated friction was too high.",
+     "resources": [
+      {
+       "id": "webots",
+       "use": "Follow the first tutorials"
+      },
+      {
+       "id": "gazebo",
+       "use": "See the robot simulator documentation"
+      },
+      {
+       "id": "ros2-docs",
+       "use": "See how simulators connect to ROS"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-4-2-e1",
+       "task": "Run the same control code with three noise levels in a simulator or in Python and report the success rate for each.",
+       "check": "You say what the gap could hide."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "docker-desktop"
+     ],
+     "skills": [
+      "Simulation",
+      "Scenario testing"
+     ],
+     "assessment": [
+      {
+       "id": "rob-4-2-q1",
+       "kind": "number",
+       "prompt": "180 successes in 200 runs is what percent?",
+       "answer": 90,
+       "tolerance": 0,
+       "why": "Share of runs. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "rob-4-2-q2",
+       "kind": "choice",
+       "prompt": "What is the reality gap?",
+       "options": [
+        "A gap in the code in most cases under normal conditions",
+        "A broken motor",
+        "Differences between simulation and reality"
+       ],
+       "answer": 2,
+       "why": "Models are not exact."
+      },
+      {
+       "id": "rob-4-2-q3",
+       "kind": "choice",
+       "prompt": "Why fix random seeds in a test?",
+       "options": [
+        "To speed up",
+        "To save disk in most cases",
+        "To repeat a failure"
+       ],
+       "answer": 2,
+       "why": "Repeatability helps debugging."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Vision for robots."
+    },
+    {
+     "id": "rob-4-robot-vision",
+     "title": "Vision for robots",
+     "why": "Cameras give rich information, and a few classic methods already solve many robot tasks.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-4-simulation-webots-gazebo"
+     ],
+     "objectives": [
+      "Find objects by colour and shape",
+      "Convert image positions to world positions",
+      "Estimate the distance with a pinhole camera model"
+     ],
+     "topics": [
+      "Pixel",
+      "Focal length",
+      "Calibration"
+     ],
+     "terms": [
+      {
+       "term": "Pixel",
+       "meaning": "One point of an image."
+      },
+      {
+       "term": "Focal length",
+       "meaning": "A camera property in pixels that links angle and image position."
+      },
+      {
+       "term": "Calibration",
+       "meaning": "Measuring the parameters of a camera."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A pinhole camera maps a point at distance Z with lateral offset X to a pixel offset of focal length times X over Z. If you know the real size of an object, its apparent size gives the distance: a 10 centimetre object that appears 50 pixels wide with a focal length of 600 pixels is at 1.2 metres. Colour thresholds and contours find simple objects, and calibration removes lens distortion. For harder tasks, learned detectors are used."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds a coloured blob in a synthetic image and estimates its distance. Change the values in the vision for robots sample and run it again to see how the result moves."
+       ],
+       "code": "import numpy as np\nimg = np.zeros((240, 320, 3), np.uint8); img[100:140, 200:250] = (30, 30, 220)                   # a red box, width 50 px\nmask = (img[:, :, 2] > 150) & (img[:, :, 0] < 80)\nys, xs = np.nonzero(mask); cx, w_px = xs.mean(), xs.max() - xs.min() + 1\nf_px, real_w = 600.0, 0.10\nZ = f_px * real_w / w_px; X = (cx - 160) * Z / f_px\nprint(\"blob centre x:\", cx, \"| width:\", w_px, \"px | distance:\", round(Z, 2), \"m | lateral offset:\", round(X, 2), \"m\")",
+       "lang": "python",
+       "output": "blob centre x: 224.5 | width: 50 px | distance: 1.2 m | lateral offset: 0.13 m"
+      }
+     ],
+     "example": "A robot misjudges the distance to a box by 20 percent because the focal length was taken from a wrong datasheet.",
+     "resources": [
+      {
+       "id": "opencv-tutorials",
+       "use": "Learn the basic image operations"
+      },
+      {
+       "id": "ocw-robotics",
+       "use": "See perception for robots"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-4-3-e1",
+       "task": "Compute the distance and the bearing of an object that is 80 px wide with a real width of 0.2 m and a focal length of 700 px.",
+       "check": "You show the formula."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Robot vision",
+      "Camera geometry"
+     ],
+     "assessment": [
+      {
+       "id": "rob-4-3-q1",
+       "kind": "number",
+       "prompt": "A 10 cm object at 50 px with focal length 600 px is how far in m?",
+       "answer": 1.2,
+       "tolerance": 0.001,
+       "why": "Focal times real size over pixel size."
+      },
+      {
+       "id": "rob-4-3-q2",
+       "kind": "choice",
+       "prompt": "If the object appears twice as large, the distance does what?",
+       "options": [
+        "Halves",
+        "Doubles",
+        "Stays"
+       ],
+       "answer": 0,
+       "why": "Distance is inversely proportional."
+      },
+      {
+       "id": "rob-4-3-q3",
+       "kind": "choice",
+       "prompt": "What does camera calibration measure?",
+       "options": [
+        "Battery life in most cases under normal conditions",
+        "Lens and sensor parameters",
+        "Colour of the robot"
+       ],
+       "answer": 1,
+       "why": "It removes distortion and gives the focal length."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sensor fusion and obstacle avoidance."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "expert",
+   "goal": "You can integrate sensors, keep people safe and test a complete robot.",
+   "modules": [
+    {
+     "id": "rob-5-sensor-fusion-avoidance",
+     "title": "Sensor fusion and obstacle avoidance",
+     "why": "Several sensors together beat one, and a robot must react to obstacles without freezing or colliding.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-4-robot-vision"
+     ],
+     "objectives": [
+      "Fuse two sensors by their uncertainties",
+      "Compute a safe speed from the sensor range",
+      "Implement a simple reactive avoidance"
+     ],
+     "topics": [
+      "Fusion",
+      "Reactive",
+      "Safety margin"
+     ],
+     "terms": [
+      {
+       "term": "Fusion",
+       "meaning": "Combining measurements from several sensors."
+      },
+      {
+       "term": "Reactive",
+       "meaning": "Responding directly to current sensor data."
+      },
+      {
+       "term": "Safety margin",
+       "meaning": "Extra distance kept beyond the minimum needed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Two measurements of the same quantity are combined by weighting each with the inverse of its variance, and the result has a smaller variance than either. For avoidance, the speed must be low enough for the robot to stop within the free distance, including delays. A reactive rule slows the robot as the nearest obstacle approaches and steers away from it, which works in simple spaces and can get stuck in dead ends."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample fuses two ranges and computes a safe speed. Change the values in the sensor fusion and obstacle avoidance sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nz1, s1 = 2.10, 0.10          # lidar: value, std\nz2, s2 = 2.30, 0.30          # sonar\nw1, w2 = 1 / s1 ** 2, 1 / s2 ** 2\nfused = (w1 * z1 + w2 * z2) / (w1 + w2); sf = math.sqrt(1 / (w1 + w2))\nprint(\"fused:\", round(fused, 3), \"m | std:\", round(sf, 3), \"(better than\", s1, \")\")\ndecel, delay = 1.5, 0.15\nfor free in (0.5, 1.0, 2.0): v = (-decel * delay + math.sqrt((decel * delay) ** 2 + 2 * decel * free * 0.7))     # keep 30 percent margin\nprint(\"safe speed at 1 m free distance:\", round(-decel * delay + math.sqrt((decel * delay) ** 2 + 2 * decel * 0.7), 2), \"m/s\")",
+       "lang": "python",
+       "output": "fused: 2.12 m | std: 0.095 (better than 0.1 )\nsafe speed at 1 m free distance: 1.24 m/s"
+      }
+     ],
+     "example": "A robot trusts a sonar that reflects off glass and drives into it, and fusion with a lidar prevents it.",
+     "resources": [
+      {
+       "id": "kalman-book",
+       "use": "See sensor fusion in the filter text"
+      },
+      {
+       "id": "nav2",
+       "use": "See obstacle layers in costmaps"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-5-1-e1",
+       "task": "Fuse a camera and a lidar distance with your own noise values and compute the safe speed for 2 m of free space.",
+       "check": "You state the margin."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Sensor fusion",
+      "Avoidance"
+     ],
+     "assessment": [
+      {
+       "id": "rob-5-1-q1",
+       "kind": "number",
+       "prompt": "Variances 0.01 and 0.09 weight the first sensor by what fraction (2 decimals)?",
+       "answer": 0.9,
+       "tolerance": 0.01,
+       "why": "Inverse variance share."
+      },
+      {
+       "id": "rob-5-1-q2",
+       "kind": "choice",
+       "prompt": "Is the fused variance smaller than both?",
+       "options": [
+        "Only sometimes",
+        "No",
+        "Yes"
+       ],
+       "answer": 2,
+       "why": "More information reduces uncertainty."
+      },
+      {
+       "id": "rob-5-1-q3",
+       "kind": "choice",
+       "prompt": "What can trap a reactive robot?",
+       "options": [
+        "A clear room",
+        "A wide corridor",
+        "A dead end"
+       ],
+       "answer": 2,
+       "why": "It has no memory of the map."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Safety with people and field testing."
+    },
+    {
+     "id": "rob-5-robot-safety-testing",
+     "title": "Safety with people and field testing",
+     "why": "A robot near people must be safe by design, and field tests need a plan with limits and records.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-5-sensor-fusion-avoidance"
+     ],
+     "objectives": [
+      "List hazards of a robot and the measures",
+      "Plan a staged field test",
+      "Record and learn from failures"
+     ],
+     "topics": [
+      "Hazard",
+      "Emergency stop",
+      "Test plan"
+     ],
+     "terms": [
+      {
+       "term": "Hazard",
+       "meaning": "A source of possible harm."
+      },
+      {
+       "term": "Emergency stop",
+       "meaning": "A control that removes power to the actuators at once."
+      },
+      {
+       "term": "Test plan",
+       "meaning": "A written plan with steps, limits and pass criteria."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "List the hazards: crushing, collision, fast moving parts, batteries and software faults, and reduce risk by design first, by limits on speed and force next, and by signs and training last. An emergency stop must work independently of the software. Test in stages: simulation, a test area with nobody inside, low speed with an operator and the stop in hand, and only then real conditions. Keep records of every test and every failure. Rules and standards differ by country, so a qualified person must approve real robots."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores hazards and prints the order of work. Change the values in the safety with people and field testing sample and run it again to see how the result moves."
+       ],
+       "code": "hz = [(\"collision with a person\", 5, 3), (\"pinch at the gripper\", 4, 3), (\"battery heating\", 4, 1), (\"runaway after software fault\", 5, 2)]\nfor n, s, l in sorted(hz, key=lambda h: -h[1] * h[2]): print(f\"{n:30} risk {s * l:2}\", \"-> limit speed and force, add a hardware stop\" if s * l >= 10 else \"-> guard and procedure\")\nstages = [\"simulation with faults\", \"empty test area, low speed\", \"operator with a stop in hand\", \"supervised with people present at a distance\"]\nprint(\"test stages:\", \" > \".join(stages))",
+       "lang": "python",
+       "output": "collision with a person        risk 15 -> limit speed and force, add a hardware stop\npinch at the gripper           risk 12 -> limit speed and force, add a hardware stop\nrunaway after software fault   risk 10 -> limit speed and force, add a hardware stop\nbattery heating                risk  4 -> guard and procedure\ntest stages: simulation with faults > empty test area, low speed > operator with a stop in hand > supervised with people present at a distance"
+      }
+     ],
+     "example": "A robot is tested with people close by before its stop was verified, and a software fault makes it keep driving.",
+     "resources": [
+      {
+       "id": "ocw-technical-communication",
+       "use": "Practise writing test reports"
+      },
+      {
+       "id": "fe-other-spec",
+       "use": "See topics of the engineering exam"
+      },
+      {
+       "id": "autonomous-robots",
+       "use": "See safety concerns in autonomous robots"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-5-2-e1",
+       "task": "Write a staged test plan for a delivery robot with the pass criteria and the stop conditions of each stage.",
+       "check": "The criteria are numbers."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Robot safety",
+      "Test planning"
+     ],
+     "assessment": [
+      {
+       "id": "rob-5-2-q1",
+       "kind": "number",
+       "prompt": "Severity 5 and likelihood 3 give what risk score?",
+       "answer": 15,
+       "tolerance": 0,
+       "why": "Multiply. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "rob-5-2-q2",
+       "kind": "choice",
+       "prompt": "What should an emergency stop not depend on?",
+       "options": [
+        "A red button in most cases",
+        "Power",
+        "The normal software alone"
+       ],
+       "answer": 2,
+       "why": "Software may fail."
+      },
+      {
+       "id": "rob-5-2-q3",
+       "kind": "choice",
+       "prompt": "What comes first in the order of measures?",
+       "options": [
+        "Training",
+        "Removing the hazard by design",
+        "A warning sign in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Design out the hazard first."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: The integrated robot and your next step."
+    },
+    {
+     "id": "rob-5-integrated-robot-career",
+     "title": "The integrated robot and your next step",
+     "why": "A complete robot is more than the sum of its parts, and a portfolio shows that you can integrate them.",
+     "hours": 3,
+     "prerequisites": [
+      "rob-5-robot-safety-testing"
+     ],
+     "objectives": [
+      "Plan the integration of subsystems",
+      "Measure system-level performance",
+      "Plan study and a portfolio"
+     ],
+     "topics": [
+      "Integration",
+      "Regression test",
+      "Portfolio"
+     ],
+     "terms": [
+      {
+       "term": "Integration",
+       "meaning": "Joining subsystems and testing them together."
+      },
+      {
+       "term": "Regression test",
+       "meaning": "A test that checks that old behaviour still works after a change."
+      },
+      {
+       "term": "Portfolio",
+       "meaning": "A set of projects that show your skills."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Integrate in steps: power and drive first, then sensors, then estimation, then planning, and test after each step with the earlier tests re-run as regression tests. Measure at the level of the whole robot: success rate of tasks, average time, position error and the number of safety stops. A portfolio should show the system diagram, a video or plots, the tests and an honest list of limits. Keep learning with a tool such as ROS 2, a simulator and a real kit."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes system-level metrics from run logs. Change the values in the the integrated robot and your next step sample and run it again to see how the result moves."
+       ],
+       "code": "runs = [{\"ok\": True, \"t\": 62, \"err\": 0.04}, {\"ok\": True, \"t\": 70, \"err\": 0.07}, {\"ok\": False, \"t\": 120, \"err\": 0.60}, {\"ok\": True, \"t\": 66, \"err\": 0.05}, {\"ok\": True, \"t\": 64, \"err\": 0.03}]\nok = [r for r in runs if r[\"ok\"]]\nprint(\"success rate:\", len(ok) / len(runs), \"| mean time of successes:\", sum(r[\"t\"] for r in ok) / len(ok), \"s | worst position error:\", max(r[\"err\"] for r in runs), \"m\")",
+       "lang": "python",
+       "output": "success rate: 0.8 | mean time of successes: 65.5 s | worst position error: 0.6 m"
+      }
+     ],
+     "example": "A student shows a robot video with no tests and no limits, and an employer asks for numbers that the student cannot give.",
+     "resources": [
+      {
+       "id": "ros2-docs",
+       "use": "Plan further study with ROS 2"
+      },
+      {
+       "id": "ocw-robotics",
+       "use": "Study further lectures"
+      },
+      {
+       "id": "underactuated",
+       "use": "See advanced control and planning"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "rob-5-3-e1",
+       "task": "Write the integration plan for your own robot with four steps, the test for each and the regression tests.",
+       "check": "You name the metrics."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "skills": [
+      "Integration",
+      "Portfolio"
+     ],
+     "assessment": [
+      {
+       "id": "rob-5-3-q1",
+       "kind": "number",
+       "prompt": "Four successes in five runs is what success rate in percent?",
+       "answer": 80,
+       "tolerance": 0,
+       "why": "Successes over runs."
+      },
+      {
+       "id": "rob-5-3-q2",
+       "kind": "choice",
+       "prompt": "What is a regression test?",
+       "options": [
+        "A test that checks old behaviour after a change",
+        "A test of colours",
+        "A test of speed only in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "It guards against breaking things."
+      },
+      {
+       "id": "rob-5-3-q3",
+       "kind": "choice",
+       "prompt": "What should a portfolio include?",
+       "options": [
+        "Tests and an honest list of limits",
+        "Only claims",
+        "Only photos in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Evidence and honesty build trust."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "rob-p5-robotics-capstone",
+     "title": "An integrated robot in simulation with arm, navigation and a safety case",
+     "hours": 12,
+     "problem": "Build a simulated mobile manipulator task: the robot navigates to a table with a planner, localises with a filter, finds an object with a camera model, picks it with inverse kinematics, and returns, with a behaviour tree, a safe stop and a test report with several runs.",
+     "useCase": "It is the capstone that joins perception, planning, control and safety.",
+     "skills": [
+      "Integration",
+      "Testing",
+      "Safety"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python, Git and a simulator.",
+     "requires": [
+      "rob-5-integrated-robot-career"
+     ],
+     "steps": [
+      {
+       "title": "Define the task and metrics",
+       "detail": "Success rate, time, error and safety stops."
+      },
+      {
+       "title": "Build the subsystems",
+       "detail": "Navigation, vision, arm and the behaviour layer with unit tests."
+      },
+      {
+       "title": "Integrate in steps",
+       "detail": "Add one subsystem at a time and re-run the earlier tests."
+      },
+      {
+       "title": "Add faults",
+       "detail": "Sensor dropouts, an obstacle and a lost object with the expected reactions."
+      },
+      {
+       "title": "Run the evaluation",
+       "detail": "Many runs with different seeds and noise values and a results table."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Results, safety case and the limits and the reality gap."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The results table",
+      "The report"
+     ],
+     "expected": "The robot completes the task in most runs, fault cases end in a safe state and every metric is reported.",
+     "rubric": [
+      {
+       "criterion": "Subsystems are tested",
+       "weight": 25,
+       "full": "Unit tests."
+      },
+      {
+       "criterion": "Integration is staged",
+       "weight": 25,
+       "full": "Regression tests."
+      },
+      {
+       "criterion": "Faults are handled",
+       "weight": 25,
+       "full": "Safe states."
+      },
+      {
+       "criterion": "Evaluation and report are honest",
+       "weight": 25,
+       "full": "Numbers and limits."
+      }
+     ],
+     "mistakes": [
+      "Testing only the success case",
+      "Hiding failed runs"
+     ],
+     "extensions": [
+      "Run on a real robot kit"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and a short video.",
+     "interview": "Explain the biggest difference between your simulation and a real robot."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "Robotics engineer",
+   "stage": "entry",
+   "does": "Builds and tests robot software and integrates sensors and actuators. Reachable after the Advanced level.",
+   "skills": [
+    "Python",
+    "C++",
+    "Kinematics",
+    "ROS 2"
+   ],
+   "toolIds": [
+    "python",
+    "git"
+   ],
+   "interview": [
+    "How do you transform a point between frames?",
+    "How would you debug a robot that drifts?"
+   ]
+  },
+  {
+   "title": "Control systems engineer",
+   "stage": "middle",
+   "does": "Designs and tunes controllers and estimators for machines. Reachable after the Expert level.",
+   "skills": [
+    "PID",
+    "State estimation",
+    "Modelling"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you tune a controller with limited actuators?"
+   ]
+  },
+  {
+   "title": "Perception engineer",
+   "stage": "middle",
+   "does": "Turns sensor data into maps, objects and positions. Reachable after the Expert level.",
+   "skills": [
+    "Vision",
+    "Filtering",
+    "Sensor fusion"
+   ],
+   "toolIds": [
+    "python"
+   ],
+   "interview": [
+    "How do you combine a camera and a range sensor?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Robotics work appears in warehouses, factories, agriculture, inspection, medical devices and research. Employers value people who show a working system in simulation or on hardware, with measurements. A repository with a simulated robot that localises, plans and avoids obstacles, with tests and plots, is strong evidence. A professional engineering registration depends on your country. Content here is written by an author, and no qualified engineer has reviewed it yet.",
+  "entryRoutes": [
+   "Publish a simulated mobile robot and arm project with tests and plots",
+   "Join a robotics team or a competition",
+   "Move from software or mechanical work and add the missing parts",
+   "Study engineering or computer science and use this path for projects"
+  ],
+  "portfolio": [
+   "A mobile robot with odometry, a filter and a planner in simulation",
+   "An arm with kinematics, planning and a state machine",
+   "A report that compares sensor fusion options with measured errors"
+  ],
+  "certifications": [
+   {
+    "name": "National engineering registration, such as the Pakistan Engineering Council or a Professional Engineer licence",
+    "issuer": "The engineering council of the country",
+    "note": "National engineering registration. Named from general knowledge and not checked online; ask the engineering council of your country."
+   }
+  ]
+ },
+ "readiness": [
+  "I can write and test Python and C++ for a robot",
+  "I can transform points between frames with matrices",
+  "I can compute odometry for a differential-drive robot",
+  "I can compute forward and inverse kinematics of a two-link arm",
+  "I can implement a Kalman filter",
+  "I can plan a path with A star",
+  "I can structure a ROS 2 node with topics",
+  "I can state the safety measures for a robot near people"
+ ],
+ "specializations": [
+  "Mobile robots and navigation",
+  "Manipulation",
+  "Aerial robots",
+  "Robot learning"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 17,
+  "codeShown": 1,
+  "calculations": 22
+ }
+}
