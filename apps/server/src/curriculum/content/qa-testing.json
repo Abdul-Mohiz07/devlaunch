@@ -1,0 +1,2588 @@
+{
+ "fieldId": "qa-testing",
+ "edition": "compact",
+ "introduction": [
+  "Quality assurance and testing is the work of finding out whether software does what people need and of making that check cheap and repeatable. A good tester thinks like a user, a developer and an attacker, and writes down what they find so that others can act on it.",
+  "You start with test thinking: classes, boundaries, tables and states. Then you write bug reports and test cases, test APIs, automate checks with pytest and Playwright, run them in a pipeline and measure performance. The last levels deal with flaky tests, risk-based planning, strategy and testing of data and machine learning."
+ ],
+ "whoFor": "Beginners who want a way into software work, developers who want to test better, and manual testers who want to move to automation.",
+ "prerequisites": "Basic computer skills. Programming is introduced in level three, in Python.",
+ "start": "Begin with \"What quality means\". If you already test, take the placement check.",
+ "equipment": "Any computer with 8 GB of memory. Python, pytest, Node.js and Playwright are free. No graphics card is needed.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can say what quality means and design tests with classes and boundaries.",
+   "modules": [
+    {
+     "id": "qa-0-what-quality-means",
+     "title": "What quality means",
+     "why": "Quality is fitness for the people who use the software, and testing is how you gather evidence about it.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Define quality from a user view",
+      "Explain that testing shows presence of bugs, not their absence",
+      "List test levels"
+     ],
+     "topics": [
+      "Quality",
+      "Defect",
+      "Test level"
+     ],
+     "terms": [
+      {
+       "term": "Quality",
+       "meaning": "How well the software meets the needs of its users."
+      },
+      {
+       "term": "Defect",
+       "meaning": "A flaw in the software that can cause a failure."
+      },
+      {
+       "term": "Test level",
+       "meaning": "The scope of a test, from unit to system."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Testing cannot prove that software has no bugs. It gives evidence about risk, and the work is to choose the checks that tell you most. Tests happen at levels: a unit test checks one function, an integration test checks parts together and a system test checks the whole product. Cheap tests run often and expensive ones run less often."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample counts how many bugs different test levels would catch in a small history. Change the values in the what quality means sample and run it again to see how the result moves."
+       ],
+       "code": "bugs = [(\"unit\", 14), (\"integration\", 6), (\"system\", 3), (\"found by users\", 2)]\ntotal = sum(n for _, n in bugs)\nfor level, n in bugs: print(level, n, round(n / total * 100), \"%\")",
+       "lang": "python",
+       "output": "unit 14 56 %\nintegration 6 24 %\nsystem 3 12 %\nfound by users 2 8 %"
+      }
+     ],
+     "example": "A team has 5,000 passing tests, and users still cannot log in with a plus sign in the email. The tests never checked that case.",
+     "resources": [
+      {
+       "id": "swe-google",
+       "use": "Read the chapter on testing overview"
+      },
+      {
+       "id": "github-docs",
+       "use": "Learn how issues work"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-0-1-e1",
+       "task": "Write three quality needs of a banking app from the view of a user.",
+       "check": "Each need can be checked by a test."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Quality concepts",
+      "Test levels"
+     ],
+     "assessment": [
+      {
+       "id": "qa-0-1-q1",
+       "kind": "number",
+       "prompt": "A team found 14, 6, 3 and 2 bugs. How many were found before users?",
+       "answer": 23,
+       "tolerance": 0,
+       "why": "The first three levels."
+      },
+      {
+       "id": "qa-0-1-q2",
+       "kind": "choice",
+       "prompt": "Can testing prove that there are no bugs?",
+       "options": [
+        "Yes, if enough tests pass in most cases",
+        "Only for small programs",
+        "No, it gives evidence about risk"
+       ],
+       "answer": 2,
+       "why": "Tests can show bugs but not their absence."
+      },
+      {
+       "id": "qa-0-1-q3",
+       "kind": "choice",
+       "prompt": "Which test level checks one function?",
+       "options": [
+        "System test",
+        "Unit test",
+        "Acceptance test"
+       ],
+       "answer": 1,
+       "why": "Unit tests have the smallest scope."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Equivalence classes and boundary values."
+    },
+    {
+     "id": "qa-0-equivalence-boundaries",
+     "title": "Equivalence classes and boundary values",
+     "why": "You cannot test every input, so you test one value from each class and the edges where bugs live.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-0-what-quality-means"
+     ],
+     "objectives": [
+      "Split inputs into classes",
+      "Choose boundary values",
+      "Count the tests a rule needs"
+     ],
+     "topics": [
+      "Equivalence class",
+      "Boundary value",
+      "Oracle"
+     ],
+     "terms": [
+      {
+       "term": "Equivalence class",
+       "meaning": "A group of inputs that the software should treat the same way."
+      },
+      {
+       "term": "Boundary value",
+       "meaning": "A value at the edge of a class."
+      },
+      {
+       "term": "Oracle",
+       "meaning": "The way to know the expected result."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "If an age field accepts 18 to 65, there are three classes: below 18, from 18 to 65 and above 65. Pick one typical value from each and the boundaries 17, 18, 65 and 66, because off-by-one mistakes are common there. This gives a handful of tests that find most bugs."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample tests a rule at the boundaries. Change the values in the equivalence classes and boundary values sample and run it again to see how the result moves."
+       ],
+       "code": "def eligible(age): return 18 < age < 65          # a bug: should be 18 <= age <= 65\ncases = {17: False, 18: True, 40: True, 65: True, 66: False}\nfor age, expected in cases.items(): print(age, \"OK\" if eligible(age) == expected else \"FAIL (got \" + str(eligible(age)) + \")\")",
+       "lang": "python",
+       "output": "17 OK\n18 FAIL (got False)\n40 OK\n65 FAIL (got False)\n66 OK"
+      }
+     ],
+     "example": "A discount applies to orders over 100, and the boundary test with exactly 100 finds that the rule uses more than where the manual says at least.",
+     "resources": [
+      {
+       "id": "openstax-statistics",
+       "use": "Review basic ideas of sampling"
+      },
+      {
+       "id": "js-testing",
+       "use": "See best practices for test design"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-0-2-e1",
+       "task": "Design the tests for a field that accepts 1 to 100 items and list the values.",
+       "check": "Your list contains 0, 1, 100 and 101."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Equivalence classes",
+      "Boundary analysis"
+     ],
+     "assessment": [
+      {
+       "id": "qa-0-2-q1",
+       "kind": "number",
+       "prompt": "A field accepts 18 to 65. How many boundary values do you test (both sides of both edges)?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Two edges with two values each."
+      },
+      {
+       "id": "qa-0-2-q2",
+       "kind": "choice",
+       "prompt": "Why test boundaries?",
+       "options": [
+        "They are the easiest in most cases under normal conditions",
+        "Off-by-one errors are common there",
+        "Classes are not needed"
+       ],
+       "answer": 1,
+       "why": "Bugs cluster at the edges."
+      },
+      {
+       "id": "qa-0-2-q3",
+       "kind": "number",
+       "prompt": "How many tests of the sample fail?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The values 18 and 65 are wrongly refused."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Decision tables and state transitions.",
+     "replaces": [
+      "qa-testing-m1"
+     ]
+    },
+    {
+     "id": "qa-0-tables-states",
+     "title": "Decision tables and state transitions",
+     "why": "Rules with several conditions and features with modes need structured tests, and tables and diagrams show the missing cases.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-0-equivalence-boundaries"
+     ],
+     "objectives": [
+      "Write a decision table",
+      "Derive tests from a table",
+      "Model states and transitions"
+     ],
+     "topics": [
+      "Decision table",
+      "State transition",
+      "Coverage"
+     ],
+     "terms": [
+      {
+       "term": "Decision table",
+       "meaning": "A table of conditions and the resulting actions."
+      },
+      {
+       "term": "State transition",
+       "meaning": "A change from one state to another."
+      },
+      {
+       "term": "Coverage",
+       "meaning": "The share of cases that tests reach."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A shipping rule that depends on membership, order size and country has several conditions. A decision table lists every combination and the result, and each column becomes a test. For something with modes, such as an order that is new, paid, shipped or cancelled, draw the states and the allowed moves and test each move and some forbidden ones."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample generates all combinations and shows the missing rule. Change the values in the decision tables and state transitions sample and run it again to see how the result moves."
+       ],
+       "code": "from itertools import product\ndef shipping(member, big, domestic):\n    if member and domestic: return \"free\"\n    if big and not domestic: return \"express\"\n    return \"standard\" if domestic else None\nfor member, big, dom in product([True, False], repeat=3): print(member, big, dom, \"->\", shipping(member, big, dom))",
+       "lang": "python",
+       "output": "True True True -> free\nTrue True False -> express\nTrue False True -> free\nTrue False False -> None\nFalse True True -> standard\nFalse True False -> express\nFalse False True -> standard\nFalse False False -> None"
+      }
+     ],
+     "example": "A table shows that non-members with big foreign orders have no rule at all, a gap that nobody had noticed.",
+     "resources": [
+      {
+       "id": "swe-google",
+       "use": "Read about test design in practice"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-0-3-e1",
+       "task": "Find the combinations that return None and decide what the rule should say.",
+       "check": "The table now has a result for every row."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "Decision tables",
+      "State testing"
+     ],
+     "assessment": [
+      {
+       "id": "qa-0-3-q1",
+       "kind": "number",
+       "prompt": "Three yes or no conditions give how many combinations?",
+       "answer": 8,
+       "tolerance": 0,
+       "why": "Two choices three times."
+      },
+      {
+       "id": "qa-0-3-q2",
+       "kind": "choice",
+       "prompt": "What turns each column of the table into a test?",
+       "options": [
+        "Its colour in most cases under normal conditions",
+        "Its conditions and expected action",
+        "Its width"
+       ],
+       "answer": 1,
+       "why": "A column is one rule with an expected result."
+      },
+      {
+       "id": "qa-0-3-q3",
+       "kind": "choice",
+       "prompt": "Which test follows from states?",
+       "options": [
+        "Try to ship a cancelled order",
+        "Change the font in most cases under normal conditions",
+        "Print the page"
+       ],
+       "answer": 0,
+       "why": "Forbidden moves are tested too."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Exploratory testing and bug reports."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can find bugs by exploring, report them clearly and test with SQL and APIs.",
+   "modules": [
+    {
+     "id": "qa-1-exploratory-bug-reports",
+     "title": "Exploratory testing and bug reports",
+     "why": "A good report saves the developer an hour, and exploring finds the bugs that scripts never think of.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-0-tables-states"
+     ],
+     "objectives": [
+      "Run a timed exploration with a charter",
+      "Write a reproducible bug report",
+      "Rate severity and priority"
+     ],
+     "topics": [
+      "Charter",
+      "Severity",
+      "Priority"
+     ],
+     "terms": [
+      {
+       "term": "Charter",
+       "meaning": "A short mission for an exploration session."
+      },
+      {
+       "term": "Severity",
+       "meaning": "How bad the effect of a bug is."
+      },
+      {
+       "term": "Priority",
+       "meaning": "How soon it should be fixed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Exploratory testing is learning, designing and running tests at the same time, in a session of about an hour with a charter such as explore the checkout with unusual addresses. A good report has a clear title, the exact steps, the expected and the actual result, the environment and evidence such as a screenshot or log. Severity is the impact and priority is the business order, and they can differ."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a report for missing parts. Change the values in the exploratory testing and bug reports sample and run it again to see how the result moves."
+       ],
+       "code": "report = {\"title\": \"Checkout fails\", \"steps\": [\"Add item\", \"Pay with card\"], \"expected\": \"Order confirmed\", \"actual\": \"\", \"environment\": \"Chrome 126, Windows 11\", \"evidence\": None}\nmissing = [k for k, v in report.items() if not v]\nprint(\"missing:\", missing)",
+       "lang": "python",
+       "output": "missing: ['actual', 'evidence']"
+      }
+     ],
+     "example": "A report says it does not work. A second one lists steps, expected and actual and is fixed in ten minutes.",
+     "resources": [
+      {
+       "id": "juice-shop",
+       "use": "Explore a practice web shop"
+      },
+      {
+       "id": "github-docs",
+       "use": "Write issues with templates"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-1-1-e1",
+       "task": "Explore a website for 30 minutes with a charter and write one report.",
+       "check": "A colleague can reproduce the bug from your steps."
+      }
+     ],
+     "toolIds": [
+      "vscode",
+      "postman"
+     ],
+     "skills": [
+      "Exploratory testing",
+      "Bug reporting"
+     ],
+     "assessment": [
+      {
+       "id": "qa-1-1-q1",
+       "kind": "number",
+       "prompt": "How many parts of the sample report are missing?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The actual result and the evidence."
+      },
+      {
+       "id": "qa-1-1-q2",
+       "kind": "choice",
+       "prompt": "What is the difference between severity and priority?",
+       "options": [
+        "Colour versus size",
+        "They are the same in most cases",
+        "Impact versus order of fixing"
+       ],
+       "answer": 2,
+       "why": "A typo on the home page can be low severity and high priority."
+      },
+      {
+       "id": "qa-1-1-q3",
+       "kind": "choice",
+       "prompt": "What does a charter give?",
+       "options": [
+        "The code",
+        "The final result in most cases",
+        "A focus for the session"
+       ],
+       "answer": 2,
+       "why": "It guides the exploration."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: SQL for testers."
+    },
+    {
+     "id": "qa-1-sql-for-testers",
+     "title": "SQL for testers",
+     "why": "Many checks need the data behind the screen, and a few queries let you verify results and prepare data.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-1-exploratory-bug-reports"
+     ],
+     "objectives": [
+      "Select and filter rows",
+      "Join two tables",
+      "Check data with counts"
+     ],
+     "topics": [
+      "Query",
+      "Join",
+      "Orphan row"
+     ],
+     "terms": [
+      {
+       "term": "Query",
+       "meaning": "A request for data from a database."
+      },
+      {
+       "term": "Join",
+       "meaning": "Combining rows of two tables by a shared value."
+      },
+      {
+       "term": "Orphan row",
+       "meaning": "A row that points to something that no longer exists."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "After a test action, check the database, not only the screen: was the order saved with the right total and status? A join shows orders with their customers, and a left join with a null check finds orphan rows. Run queries on a test database, never on production data, and only read unless a test needs setup."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds orders without a customer. Change the values in the sql for testers sample and run it again to see how the result moves."
+       ],
+       "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"create table customers(id integer primary key, name text); create table orders(id integer primary key, customer_id int, total real); insert into customers values (1,'Sara'),(2,'Ali'); insert into orders values (1,1,20),(2,2,35),(3,9,12);\")\nprint(db.execute(\"select o.id, o.total from orders o left join customers c on c.id = o.customer_id where c.id is null\").fetchall())\nprint(db.execute(\"select c.name, sum(o.total) from orders o join customers c on c.id = o.customer_id group by c.name order by c.name\").fetchall())",
+       "lang": "python",
+       "output": "[(3, 12.0)]\n[('Ali', 35.0), ('Sara', 20.0)]"
+      }
+     ],
+     "example": "A payment page shows success, but a query reveals that the order was saved twice, which the screen test would never find.",
+     "resources": [
+      {
+       "id": "python-tutorial",
+       "use": "Practise Python and SQLite basics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-1-2-e1",
+       "task": "Write a query that counts orders per customer and one that finds duplicate emails.",
+       "check": "Both run on your practice data."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "dbeaver"
+     ],
+     "skills": [
+      "SQL",
+      "Data verification"
+     ],
+     "assessment": [
+      {
+       "id": "qa-1-2-q1",
+       "kind": "number",
+       "prompt": "Orders of Sara total 20 and 35 for Ali. How many orders are orphans in the sample?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "Order 3 points to a missing customer."
+      },
+      {
+       "id": "qa-1-2-q2",
+       "kind": "choice",
+       "prompt": "Why check the database after a test action?",
+       "options": [
+        "The screen can look right with wrong saved data",
+        "It is faster in most cases under normal conditions",
+        "Screens are always wrong"
+       ],
+       "answer": 0,
+       "why": "Stored data is the real result."
+      },
+      {
+       "id": "qa-1-2-q3",
+       "kind": "choice",
+       "prompt": "Where may you run queries?",
+       "options": [
+        "On production",
+        "On a customer machine",
+        "On a test database"
+       ],
+       "answer": 2,
+       "why": "Never risk real data."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Testing an API."
+    },
+    {
+     "id": "qa-1-api-testing-basics",
+     "title": "Testing an API",
+     "why": "Most logic lives behind the interface, and testing the API directly is faster and more stable than clicking.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-1-sql-for-testers"
+     ],
+     "objectives": [
+      "Read a request and response",
+      "Check status, headers and body",
+      "Test errors and limits"
+     ],
+     "topics": [
+      "Endpoint",
+      "Status code",
+      "Schema check"
+     ],
+     "terms": [
+      {
+       "term": "Endpoint",
+       "meaning": "An address that offers an operation."
+      },
+      {
+       "term": "Status code",
+       "meaning": "A number that reports the result."
+      },
+      {
+       "term": "Schema check",
+       "meaning": "A check that the response has the agreed fields and types."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "For each endpoint, test the normal case, missing and wrong inputs, limits and permissions. Check the status code, the headers and the body against a schema, because a renamed field breaks clients. A tool such as Postman lets you try requests by hand, and code lets you repeat them. The sample is a local server with two tests so it needs no network."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample starts a tiny server and checks a good and a bad request. Change the values in the testing an api sample and run it again to see how the result moves."
+       ],
+       "code": "import threading, json, urllib.request, urllib.error\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nclass H(BaseHTTPRequestHandler):\n    def do_GET(self):\n        ok = self.path == \"/users/7\"\n        self.send_response(200 if ok else 404); self.send_header(\"Content-Type\", \"application/json\"); self.end_headers()\n        self.wfile.write(json.dumps({\"id\": 7, \"name\": \"Sara\"} if ok else {\"error\": \"not found\"}).encode())\n    def log_message(self, *a): pass\nsrv = HTTPServer((\"127.0.0.1\", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()\nbase = f\"http://127.0.0.1:{srv.server_port}\"\nr = urllib.request.urlopen(base + \"/users/7\"); body = json.load(r); print(r.status, sorted(body))\ntry: urllib.request.urlopen(base + \"/users/9\")\nexcept urllib.error.HTTPError as e: print(e.code, json.load(e))\nsrv.shutdown()",
+       "lang": "python",
+       "output": "200 ['id', 'name']\n404 {'error': 'not found'}"
+      }
+     ],
+     "example": "A mobile app crashes when the server returns a number as text. A schema check in the API tests catches it before release.",
+     "resources": [
+      {
+       "id": "openapi-learn",
+       "use": "Describe and check APIs with OpenAPI"
+      },
+      {
+       "id": "python-tutorial",
+       "use": "Read about the standard library"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-1-3-e1",
+       "task": "Add a test for a user id that is not a number and decide the right status code.",
+       "check": "You expect a 400 or 404 and document why."
+      }
+     ],
+     "toolIds": [
+      "postman",
+      "python"
+     ],
+     "skills": [
+      "API testing",
+      "Status codes"
+     ],
+     "assessment": [
+      {
+       "id": "qa-1-3-q1",
+       "kind": "choice",
+       "prompt": "Which status code do you expect for a missing user?",
+       "options": [
+        "500",
+        "404",
+        "200"
+       ],
+       "answer": 1,
+       "why": "404 means that the resource does not exist."
+      },
+      {
+       "id": "qa-1-3-q2",
+       "kind": "choice",
+       "prompt": "Why check the body against a schema?",
+       "options": [
+        "Bodies never change",
+        "A renamed field breaks clients",
+        "It makes tests slower in most cases"
+       ],
+       "answer": 1,
+       "why": "The contract includes the field names and types."
+      },
+      {
+       "id": "qa-1-3-q3",
+       "kind": "number",
+       "prompt": "How many fields does the success body have?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "The id and the name."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Automation with pytest and fixtures.",
+     "replaces": [
+      "qa-testing-m2"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "qa-p1-test-plan-feature",
+     "title": "A test plan, cases and bug reports for a real feature",
+     "hours": 12,
+     "problem": "Choose a real feature such as a signup form, write a test plan with classes, boundaries and a decision table, execute it and report three bugs with evidence.",
+     "useCase": "This is the first portfolio item of a tester.",
+     "skills": [
+      "Test design",
+      "Exploratory testing",
+      "Bug reporting",
+      "API checks"
+     ],
+     "toolIds": [
+      "postman",
+      "vscode"
+     ],
+     "materials": "A demo application and a spreadsheet or editor.",
+     "requires": [
+      "qa-1-api-testing-basics"
+     ],
+     "steps": [
+      {
+       "title": "Read the feature",
+       "detail": "List what it should do and what could go wrong."
+      },
+      {
+       "title": "Design the tests",
+       "detail": "Use classes, boundaries and one decision table."
+      },
+      {
+       "title": "Run an exploration",
+       "detail": "One 45 minute session with a charter."
+      },
+      {
+       "title": "Check the API and data",
+       "detail": "Test at least two endpoints and one query."
+      },
+      {
+       "title": "Report bugs",
+       "detail": "Write three reproducible reports with severity and priority."
+      },
+      {
+       "title": "Summarise",
+       "detail": "One page with coverage, risks and what you did not test."
+      }
+     ],
+     "deliverables": [
+      "The test plan",
+      "The test cases",
+      "The bug reports",
+      "The summary"
+     ],
+     "expected": "A developer can reproduce each bug from your steps and the plan lists what was not tested.",
+     "rubric": [
+      {
+       "criterion": "Test design is sound",
+       "weight": 30,
+       "full": "Classes, boundaries, table."
+      },
+      {
+       "criterion": "Reports are reproducible",
+       "weight": 30,
+       "full": "Steps, evidence, rating."
+      },
+      {
+       "criterion": "Data and API checks are included",
+       "weight": 20,
+       "full": "Beyond the screen."
+      },
+      {
+       "criterion": "Gaps are stated",
+       "weight": 20,
+       "full": "What was not tested."
+      }
+     ],
+     "mistakes": [
+      "Reports without steps",
+      "Claiming full coverage"
+     ],
+     "extensions": [
+      "Add accessibility checks"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the plan and reports without private data.",
+     "interview": "Explain how you chose your test cases."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can automate checks with pytest and Playwright in a way that stays stable.",
+   "modules": [
+    {
+     "id": "qa-2-pytest-fixtures",
+     "title": "Automation with pytest and fixtures",
+     "why": "Automated checks run every time at no cost, and fixtures keep setup and cleanup out of the test.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-1-api-testing-basics"
+     ],
+     "objectives": [
+      "Write a pytest test",
+      "Use a fixture for setup",
+      "Parametrize one test over many cases"
+     ],
+     "topics": [
+      "Fixture",
+      "Parametrize",
+      "Assertion"
+     ],
+     "terms": [
+      {
+       "term": "Fixture",
+       "meaning": "Code that prepares and cleans up what a test needs."
+      },
+      {
+       "term": "Parametrize",
+       "meaning": "Running one test with many inputs."
+      },
+      {
+       "term": "Assertion",
+       "meaning": "A check that fails the test when false."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A test has three parts: arrange the data, act and assert the result. A fixture creates the data and removes it afterwards, so tests do not depend on each other. Parametrizing runs the same test over a table of inputs, which turns your boundary list into code, and failures show which input broke."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample is the same rule tested with unittest-style subtests in plain Python. Change the values in the automation with pytest and fixtures sample and run it again to see how the result moves."
+       ],
+       "code": "import unittest\ndef fee(n): return 0 if n < 5 else (2 if n <= 10 else 5)\nclass T(unittest.TestCase):\n    def test_boundaries(self):\n        for n, want in [(0, 0), (4, 0), (5, 2), (10, 2), (11, 5)]:\n            with self.subTest(n=n): self.assertEqual(fee(n), want)\nr = unittest.TextTestRunner(verbosity=0).run(unittest.defaultTestLoader.loadTestsFromTestCase(T)); print(r.wasSuccessful(), r.testsRun)",
+       "lang": "python",
+       "output": "True 1"
+      }
+     ],
+     "example": "Tests share one database row and fail when run in a different order. Fixtures that create their own data remove the dependency.",
+     "resources": [
+      {
+       "id": "pytest-docs",
+       "use": "Read the guide on fixtures and parametrization"
+      },
+      {
+       "id": "python-tutorial",
+       "use": "Review Python basics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-2-1-e1",
+       "task": "Rewrite the sample with pytest parametrize and run it with pytest.",
+       "check": "The same five cases run and report separately."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "skills": [
+      "pytest",
+      "Test structure"
+     ],
+     "assessment": [
+      {
+       "id": "qa-2-1-q1",
+       "kind": "number",
+       "prompt": "A parametrized test has five rows. How many cases run?",
+       "answer": 5,
+       "tolerance": 0,
+       "why": "One per row. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "qa-2-1-q2",
+       "kind": "choice",
+       "prompt": "What is a fixture for?",
+       "options": [
+        "Skipping tests",
+        "Making tests slower in most cases",
+        "Setup and cleanup of test data"
+       ],
+       "answer": 2,
+       "why": "It keeps tests independent."
+      },
+      {
+       "id": "qa-2-1-q3",
+       "kind": "choice",
+       "prompt": "What are the three parts of a test?",
+       "options": [
+        "Read, write, quit in most cases",
+        "Arrange, act, assert",
+        "Plan, ship, sell"
+       ],
+       "answer": 1,
+       "why": "Prepare data, run, check."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Stable browser tests with Playwright."
+    },
+    {
+     "id": "qa-2-playwright-stable",
+     "title": "Stable browser tests with Playwright",
+     "why": "Browser tests are the slowest and most fragile, so they use roles, auto-waiting and few steps.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-2-pytest-fixtures"
+     ],
+     "objectives": [
+      "Find elements by role and name",
+      "Rely on auto-waiting, not sleeps",
+      "Keep one purpose per test"
+     ],
+     "topics": [
+      "Locator",
+      "Auto-waiting",
+      "Page object"
+     ],
+     "terms": [
+      {
+       "term": "Locator",
+       "meaning": "A way to find an element on the page."
+      },
+      {
+       "term": "Auto-waiting",
+       "meaning": "The tool waits until an element is ready before it acts."
+      },
+      {
+       "term": "Page object",
+       "meaning": "A class that hides the details of a page."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Find elements by their role and visible name, as a user does, not by long paths that break after a redesign. Playwright waits until an element is visible and enabled, so a fixed sleep is almost always a mistake. Keep each test to one purpose, use API calls for setup, and put page details in a page object, so a change of the page needs one edit. The code is shown and not run by the course checks."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The test below signs in and checks the greeting. Change the values in the stable browser tests with playwright sample and run it again to see how the result moves."
+       ],
+       "code": "from playwright.sync_api import Page, expect\n\ndef test_login_shows_greeting(page: Page):\n    page.goto(\"https://example.test/login\")\n    page.get_by_label(\"Email\").fill(\"sara@example.test\")\n    page.get_by_label(\"Password\").fill(\"correct horse\")\n    page.get_by_role(\"button\", name=\"Sign in\").click()\n    expect(page.get_by_role(\"heading\", name=\"Welcome, Sara\")).to_be_visible()",
+       "lang": "python"
+      }
+     ],
+     "example": "A test uses a path through ten divs and fails after every redesign. A locator by role and name survives.",
+     "resources": [
+      {
+       "id": "playwright-docs",
+       "use": "Read the best practices guide"
+      },
+      {
+       "id": "selenium-docs",
+       "use": "Compare with Selenium"
+      },
+      {
+       "id": "cypress-docs",
+       "use": "Compare with Cypress"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-2-2-e1",
+       "task": "Write one test of your own for a demo site and check that it passes five times in a row.",
+       "check": "It passes every time without a sleep."
+      }
+     ],
+     "toolIds": [
+      "nodejs",
+      "python"
+     ],
+     "skills": [
+      "Playwright",
+      "Locators"
+     ],
+     "assessment": [
+      {
+       "id": "qa-2-2-q1",
+       "kind": "choice",
+       "prompt": "Why avoid fixed sleeps?",
+       "options": [
+        "They are slow and still unreliable",
+        "They are required",
+        "They are free in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "The tool waits for the right condition."
+      },
+      {
+       "id": "qa-2-2-q2",
+       "kind": "number",
+       "prompt": "How many steps does the sample test check as a result?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "One assertion: the heading is visible."
+      },
+      {
+       "id": "qa-2-2-q3",
+       "kind": "choice",
+       "prompt": "What does a page object hide?",
+       "options": [
+        "The browser",
+        "The details of a page",
+        "The test results in most cases"
+       ],
+       "answer": 1,
+       "why": "A page change needs one edit."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Test data and flaky tests.",
+     "replaces": [
+      "qa-testing-m3"
+     ]
+    },
+    {
+     "id": "qa-2-test-data-flaky",
+     "title": "Test data and flaky tests",
+     "why": "A test that fails at random destroys trust, so you find the cause instead of re-running.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-2-playwright-stable"
+     ],
+     "objectives": [
+      "Isolate test data",
+      "List causes of flakiness",
+      "Quantify a flaky rate"
+     ],
+     "topics": [
+      "Flaky test",
+      "Test double",
+      "Seed"
+     ],
+     "terms": [
+      {
+       "term": "Flaky test",
+       "meaning": "A test that sometimes passes and sometimes fails without a code change."
+      },
+      {
+       "term": "Test double",
+       "meaning": "A fake part that replaces a real one."
+      },
+      {
+       "term": "Seed",
+       "meaning": "A start value that makes random data repeatable."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Typical causes are shared data, timing, order dependence, real clocks and outside services. Give each test its own data, fix the random seed, replace the clock and outside calls with fakes and wait for conditions. Measure the flaky rate: a test that fails 2 times in 50 runs has a rate of 4%, and with 200 such tests almost every run has a failure."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes how flaky tests add up. Change the values in the test data and flaky tests sample and run it again to see how the result moves."
+       ],
+       "code": "p = 0.01\nfor n in (10, 100, 300): print(n, \"tests with 1% flake each -> chance of a clean run:\", round((1 - p) ** n * 100, 1), \"%\")",
+       "lang": "python",
+       "output": "10 tests with 1% flake each -> chance of a clean run: 90.4 %\n100 tests with 1% flake each -> chance of a clean run: 36.6 %\n300 tests with 1% flake each -> chance of a clean run: 4.9 %"
+      }
+     ],
+     "example": "A suite of 300 tests with 1% flakiness fails in 95% of runs, and the team stops reading failures until the flakiest tests are fixed.",
+     "resources": [
+      {
+       "id": "swe-google",
+       "use": "Read the chapter on flaky tests"
+      },
+      {
+       "id": "pytest-docs",
+       "use": "See fixtures and markers"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-2-3-e1",
+       "task": "Find the slowest and the flakiest test in a project of yours and write the likely cause.",
+       "check": "You can name a fix for each."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Test data",
+      "Flakiness"
+     ],
+     "assessment": [
+      {
+       "id": "qa-2-3-q1",
+       "kind": "number",
+       "prompt": "A test fails 2 times in 50 runs. What is its flaky rate in percent?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Failures divided by runs."
+      },
+      {
+       "id": "qa-2-3-q2",
+       "kind": "choice",
+       "prompt": "Why fix the random seed?",
+       "options": [
+        "Tests get longer in most cases",
+        "Data becomes repeatable",
+        "Seeds are random"
+       ],
+       "answer": 1,
+       "why": "The same input shows the same result."
+      },
+      {
+       "id": "qa-2-3-q3",
+       "kind": "choice",
+       "prompt": "What is the main harm of flaky tests?",
+       "options": [
+        "They use memory in most cases under normal conditions",
+        "They look nice",
+        "People stop trusting failures"
+       ],
+       "answer": 2,
+       "why": "Real failures get ignored."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Tests in a pipeline."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can run tests in a pipeline and measure performance with percentiles.",
+   "modules": [
+    {
+     "id": "qa-3-ci-pipeline-tests",
+     "title": "Tests in a pipeline",
+     "why": "A test that nobody runs protects nothing, so tests run on every change and block a bad one.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-2-test-data-flaky"
+     ],
+     "objectives": [
+      "Describe stages of a test pipeline",
+      "Run fast tests first",
+      "Keep reports and artifacts"
+     ],
+     "topics": [
+      "Continuous integration",
+      "Quality gate",
+      "Artifact"
+     ],
+     "terms": [
+      {
+       "term": "Continuous integration",
+       "meaning": "Running checks automatically on every change."
+      },
+      {
+       "term": "Quality gate",
+       "meaning": "A rule that stops a release when it fails."
+      },
+      {
+       "term": "Artifact",
+       "meaning": "A saved file from a run such as a report or screenshot."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "On each push, the pipeline installs, runs lint and unit tests first because they are quick, then API tests and a few browser tests. A quality gate stops a merge when tests fail. Save reports, screenshots and traces of failed browser tests, so a failure can be diagnosed without re-running. Run slow suites at night."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The file below describes a test pipeline for a pull request and is only shown, because the checks cannot run a hosted pipeline."
+       ],
+       "code": "name: tests\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install -r requirements.txt\n      - run: pytest -q tests/unit tests/api\n      - run: pytest -q tests/e2e --screenshot=only-on-failure\n      - uses: actions/upload-artifact@v4\n        if: failure()\n        with: { name: reports, path: test-results/ }",
+       "lang": "bash"
+      }
+     ],
+     "example": "A suite runs only on the laptop of one tester. When a pipeline runs it on every pull request, a broken change is caught in minutes.",
+     "resources": [
+      {
+       "id": "github-docs",
+       "use": "Read the Actions documentation"
+      },
+      {
+       "id": "allure",
+       "use": "Create readable reports"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-3-1-e1",
+       "task": "Write the stages of your own pipeline and the time each takes.",
+       "check": "Fast checks come first."
+      }
+     ],
+     "toolIds": [
+      "git",
+      "python"
+     ],
+     "skills": [
+      "CI",
+      "Quality gates"
+     ],
+     "assessment": [
+      {
+       "id": "qa-3-1-q1",
+       "kind": "number",
+       "prompt": "Stages take 1, 3 and 12 minutes. How long until the first failure is seen if the fast one fails?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "The first stage fails first."
+      },
+      {
+       "id": "qa-3-1-q2",
+       "kind": "choice",
+       "prompt": "Why run fast tests first?",
+       "options": [
+        "They are more important",
+        "They cost money",
+        "Feedback arrives sooner"
+       ],
+       "answer": 2,
+       "why": "A quick failure saves waiting."
+      },
+      {
+       "id": "qa-3-1-q3",
+       "kind": "choice",
+       "prompt": "What do you save from a failed browser test?",
+       "options": [
+        "Screenshots and traces",
+        "Nothing in most cases under normal conditions",
+        "The monitor"
+       ],
+       "answer": 0,
+       "why": "They show what happened."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Performance tests and percentiles.",
+     "replaces": [
+      "qa-testing-m4"
+     ]
+    },
+    {
+     "id": "qa-3-performance-percentiles",
+     "title": "Performance tests and percentiles",
+     "why": "The average hides the slow requests that users remember, so performance is reported with percentiles.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-3-ci-pipeline-tests"
+     ],
+     "objectives": [
+      "Compute the median and the 95th percentile",
+      "Explain throughput and latency",
+      "Design a load test"
+     ],
+     "topics": [
+      "Latency",
+      "Percentile",
+      "Load test"
+     ],
+     "terms": [
+      {
+       "term": "Latency",
+       "meaning": "The time a request takes."
+      },
+      {
+       "term": "Percentile",
+       "meaning": "The value below which a share of results fall."
+      },
+      {
+       "term": "Load test",
+       "meaning": "A test that applies a planned amount of traffic."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Ten requests take 80 to 120 milliseconds and one takes 2,000, so the average looks acceptable while one user in eleven waits two seconds. The median and the 95th and 99th percentiles show this. A load test raises traffic in steps, records latency and errors and finds the point where they rise. Tools such as k6 run these tests from a script."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the mean and percentiles. Change the values in the performance tests and percentiles sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nlat = sorted([82, 90, 95, 88, 91, 85, 120, 87, 93, 2000])\npct = lambda p: lat[math.ceil(p / 100 * len(lat)) - 1]\nprint(\"mean:\", sum(lat) / len(lat), \"| median:\", pct(50), \"| p95:\", pct(95))",
+       "lang": "python",
+       "output": "mean: 283.1 | median: 90 | p95: 2000"
+      }
+     ],
+     "example": "A report says the average is 140 ms, but the 99th percentile is 3 seconds, and the cause is a slow database query for large accounts.",
+     "resources": [
+      {
+       "id": "k6-docs",
+       "use": "Write a load test script"
+      },
+      {
+       "id": "webdev",
+       "use": "Read about performance metrics"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-3-2-e1",
+       "task": "Run a small load test against a local server and report p50 and p95.",
+       "check": "The report shows both numbers and the error count."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "nodejs"
+     ],
+     "skills": [
+      "Performance testing",
+      "Percentiles"
+     ],
+     "assessment": [
+      {
+       "id": "qa-3-2-q1",
+       "kind": "number",
+       "prompt": "Ten requests take 2,000 ms once and 90 ms nine times. What is the mean in ms?",
+       "answer": 281,
+       "tolerance": 0.5,
+       "why": "Add and divide by ten."
+      },
+      {
+       "id": "qa-3-2-q2",
+       "kind": "choice",
+       "prompt": "Which statistic shows slow outliers best?",
+       "options": [
+        "The 95th percentile",
+        "The minimum",
+        "The mean in most cases"
+       ],
+       "answer": 0,
+       "why": "It shows what the slowest users see."
+      },
+      {
+       "id": "qa-3-2-q3",
+       "kind": "choice",
+       "prompt": "What does a load test find?",
+       "options": [
+        "Colours",
+        "The point where latency and errors rise",
+        "Spelling errors in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "It measures behaviour under traffic."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Security and accessibility checks."
+    },
+    {
+     "id": "qa-3-security-accessibility-tests",
+     "title": "Security and accessibility checks",
+     "why": "Testers add two kinds of checks that users never forgive: broken access and unusable pages.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-3-performance-percentiles"
+     ],
+     "objectives": [
+      "Run basic security checks on a practice app",
+      "Run an automated accessibility check",
+      "Know what automation misses"
+     ],
+     "topics": [
+      "Injection",
+      "Broken access control",
+      "Automated accessibility check"
+     ],
+     "terms": [
+      {
+       "term": "Injection",
+       "meaning": "Input that is run as code by mistake."
+      },
+      {
+       "term": "Broken access control",
+       "meaning": "A user reaches data that belongs to someone else."
+      },
+      {
+       "term": "Automated accessibility check",
+       "meaning": "A tool that finds some problems such as missing labels."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Security tests start with the list of common risks: injection, broken access and weak sessions. On a practice app such as Juice Shop, try one user reading the data of another and look for input that is echoed unescaped. Automated accessibility tools find only a part of the problems, such as missing labels and low contrast, so a keyboard walk-through and a screen reader check remain necessary."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks the contrast of text and background colours. Change the values in the security and accessibility checks sample and run it again to see how the result moves."
+       ],
+       "code": "lin = lambda c: ((c / 255 + 0.055) / 1.055) ** 2.4 if c / 255 > 0.03928 else c / 255 / 12.92\nlum = lambda r, g, b: 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)\nratio = lambda a, b: (max(lum(*a), lum(*b)) + 0.05) / (min(lum(*a), lum(*b)) + 0.05)\nprint(round(ratio((0, 0, 0), (255, 255, 255)), 1), round(ratio((150, 150, 150), (255, 255, 255)), 2))",
+       "lang": "python",
+       "output": "21.0 2.96"
+      }
+     ],
+     "example": "A tester changes an order number in the address and sees another customer order, a flaw that no functional test had tried.",
+     "resources": [
+      {
+       "id": "owasp-top10",
+       "use": "Use the list as a checklist"
+      },
+      {
+       "id": "wcag",
+       "use": "Use the success criteria"
+      },
+      {
+       "id": "owasp-wstg",
+       "use": "Read the web security testing guide"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-3-3-e1",
+       "task": "Test a practice app for one access control flaw and one accessibility flaw and report both.",
+       "check": "Both reports have steps and impact."
+      }
+     ],
+     "toolIds": [
+      "python",
+      "burpsuite"
+     ],
+     "skills": [
+      "Security testing",
+      "Accessibility testing"
+     ],
+     "assessment": [
+      {
+       "id": "qa-3-3-q1",
+       "kind": "number",
+       "prompt": "Black text on white has a contrast ratio of what?",
+       "answer": 21,
+       "tolerance": 0,
+       "why": "The highest possible ratio."
+      },
+      {
+       "id": "qa-3-3-q2",
+       "kind": "choice",
+       "prompt": "Can automation find every accessibility problem?",
+       "options": [
+        "No, manual checks are also needed",
+        "Yes in most cases under normal conditions",
+        "Only on phones"
+       ],
+       "answer": 0,
+       "why": "Tools find only some issues."
+      },
+      {
+       "id": "qa-3-3-q3",
+       "kind": "choice",
+       "prompt": "What is broken access control?",
+       "options": [
+        "A user reaches data of another user",
+        "A wrong colour",
+        "A slow page in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "The server did not check ownership."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Risk-based planning."
+    }
+   ],
+   "projects": [
+    {
+     "id": "qa-p3-automation-suite",
+     "title": "An automated suite with API, browser tests and a pipeline",
+     "hours": 12,
+     "problem": "Build an automated suite for a demo application with API tests, a small set of browser tests, a pipeline and a performance report.",
+     "useCase": "It is the portfolio piece that employers ask for in automation roles.",
+     "skills": [
+      "pytest",
+      "Playwright",
+      "CI",
+      "Performance"
+     ],
+     "toolIds": [
+      "python",
+      "nodejs"
+     ],
+     "materials": "Python, Node.js and a demo application.",
+     "requires": [
+      "qa-3-security-accessibility-tests"
+     ],
+     "steps": [
+      {
+       "title": "Choose the application",
+       "detail": "Pick a demo site or API with a login and a list."
+      },
+      {
+       "title": "Write API tests",
+       "detail": "Cover success, errors and permissions."
+      },
+      {
+       "title": "Write browser tests",
+       "detail": "Three stable tests of the key paths."
+      },
+      {
+       "title": "Add the pipeline",
+       "detail": "Run on every change and save reports."
+      },
+      {
+       "title": "Run a load test",
+       "detail": "Report p50 and p95 and the error rate."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Describe the flaky tests you found and fixed."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The pipeline",
+      "The load test report"
+     ],
+     "expected": "The suite passes ten runs in a row in the pipeline and the report explains one flaky test.",
+     "rubric": [
+      {
+       "criterion": "Tests are stable",
+       "weight": 30,
+       "full": "Ten green runs."
+      },
+      {
+       "criterion": "Pipeline is useful",
+       "weight": 25,
+       "full": "Fast first, reports saved."
+      },
+      {
+       "criterion": "Performance is reported with percentiles",
+       "weight": 20,
+       "full": "p50, p95, errors."
+      },
+      {
+       "criterion": "Documentation is clear",
+       "weight": 25,
+       "full": "Readme and report."
+      }
+     ],
+     "mistakes": [
+      "Sleeps in browser tests",
+      "Reporting only the average"
+     ],
+     "extensions": [
+      "Add accessibility checks"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the repository and the report.",
+     "interview": "Explain how you found and fixed a flaky test."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can plan by risk, test beyond the screen and measure what matters.",
+   "modules": [
+    {
+     "id": "qa-4-risk-based-planning",
+     "title": "Risk-based planning",
+     "why": "You never have time to test everything, so you test first what is most likely to fail and most costly if it does.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-3-security-accessibility-tests"
+     ],
+     "objectives": [
+      "Score risks by likelihood and impact",
+      "Order test effort by risk",
+      "Explain what you leave untested"
+     ],
+     "topics": [
+      "Risk",
+      "Test strategy",
+      "Regression"
+     ],
+     "terms": [
+      {
+       "term": "Risk",
+       "meaning": "The chance of a problem times its impact."
+      },
+      {
+       "term": "Test strategy",
+       "meaning": "The overall approach to testing a product."
+      },
+      {
+       "term": "Regression",
+       "meaning": "A bug in something that worked before."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "List the features and score the likelihood of failure, for example new code and complex rules are likely, and the impact, for example payment is high and a help page is low. Multiply the two and test in that order. Say openly what you leave untested and why, so the team accepts the risk knowingly."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample ranks features by risk score. Change the values in the risk-based planning sample and run it again to see how the result moves."
+       ],
+       "code": "features = {\"payment\": (4, 5), \"login\": (3, 5), \"profile photo\": (3, 2), \"help page\": (1, 1), \"search\": (4, 3)}\nfor k, (p, i) in sorted(features.items(), key=lambda x: -x[1][0] * x[1][1]): print(k, p * i)",
+       "lang": "python",
+       "output": "payment 20\nlogin 15\nsearch 12\nprofile photo 6\nhelp page 1"
+      }
+     ],
+     "example": "With two days before release, a tester skips the profile photo and spends the time on payment, where an error would cost real money.",
+     "resources": [
+      {
+       "id": "swe-google",
+       "use": "Read about testing at scale"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-4-1-e1",
+       "task": "Score ten features of a product you know and list what you would not test.",
+       "check": "Your list has reasons."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Risk analysis",
+      "Test strategy"
+     ],
+     "assessment": [
+      {
+       "id": "qa-4-1-q1",
+       "kind": "number",
+       "prompt": "Payment has likelihood 4 and impact 5. What is its risk score?",
+       "answer": 20,
+       "tolerance": 0,
+       "why": "Likelihood times impact."
+      },
+      {
+       "id": "qa-4-1-q2",
+       "kind": "choice",
+       "prompt": "What do you test first?",
+       "options": [
+        "The easiest feature",
+        "The highest risk",
+        "The oldest feature"
+       ],
+       "answer": 1,
+       "why": "Effort goes where failure is likely and costly."
+      },
+      {
+       "id": "qa-4-1-q3",
+       "kind": "choice",
+       "prompt": "Why state what is untested?",
+       "options": [
+        "The team accepts risk knowingly",
+        "It is a secret",
+        "It looks bad in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Hidden gaps cause surprises."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Property, contract and mutation testing."
+    },
+    {
+     "id": "qa-4-property-contract-mutation",
+     "title": "Property, contract and mutation testing",
+     "why": "Three advanced ideas find bugs that examples miss: random inputs, agreements between services and checking whether your tests can fail.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-4-risk-based-planning"
+     ],
+     "objectives": [
+      "Write a property test",
+      "Explain a contract test",
+      "Explain mutation testing"
+     ],
+     "topics": [
+      "Property",
+      "Contract test",
+      "Mutation testing"
+     ],
+     "terms": [
+      {
+       "term": "Property",
+       "meaning": "A rule that holds for all inputs, such as reversing twice gives the original."
+      },
+      {
+       "term": "Contract test",
+       "meaning": "A test that two services agree on their messages."
+      },
+      {
+       "term": "Mutation testing",
+       "meaning": "Changing the code on purpose to see whether tests notice."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A property test generates many inputs and checks a rule, and it often finds an edge case that no one listed. A contract test checks that a consumer and a provider agree on a message, so a change on one side fails a test and not production. Mutation testing makes small changes to the code, such as turning a plus into a minus, and a test suite that does not fail has a gap."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample runs a property test and a tiny mutation check. Change the values in the property, contract and mutation testing sample and run it again to see how the result moves."
+       ],
+       "code": "import random\nrandom.seed(5)\ndef dedupe(xs): return list(dict.fromkeys(xs))\nok = all(len(set(dedupe(x))) == len(dedupe(x)) and set(dedupe(x)) == set(x) for x in ([random.randint(0, 5) for _ in range(random.randint(0, 12))] for _ in range(500)))\nprint(\"property holds on 500 random lists:\", ok)\ndef add(a, b): return a + b\nmutant = lambda a, b: a - b\ntests = [lambda f: f(2, 3) == 5, lambda f: f(0, 0) == 0]\nprint(\"tests that catch the mutant:\", sum(not t(mutant) for t in tests), \"of\", len(tests))",
+       "lang": "python",
+       "output": "property holds on 500 random lists: True\ntests that catch the mutant: 1 of 2"
+      }
+     ],
+     "example": "A property test finds that sorting a list with a missing value crashes, a case no example test had.",
+     "resources": [
+      {
+       "id": "hypothesis-docs",
+       "use": "Learn property-based testing"
+      },
+      {
+       "id": "pytest-docs",
+       "use": "Combine with fixtures"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-4-2-e1",
+       "task": "Add a test that catches the mutant that the second test missed.",
+       "check": "All mutants are caught."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Property testing",
+      "Mutation testing"
+     ],
+     "assessment": [
+      {
+       "id": "qa-4-2-q1",
+       "kind": "number",
+       "prompt": "Two tests exist and one catches the mutant in the sample. How many miss it?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "The zero case cannot tell plus from minus."
+      },
+      {
+       "id": "qa-4-2-q2",
+       "kind": "choice",
+       "prompt": "What does a property test do?",
+       "options": [
+        "Reads the code",
+        "Tests one input in most cases under normal conditions",
+        "Checks a rule over many generated inputs"
+       ],
+       "answer": 2,
+       "why": "It looks for an input that breaks the rule."
+      },
+      {
+       "id": "qa-4-2-q3",
+       "kind": "choice",
+       "prompt": "What does a contract test protect?",
+       "options": [
+        "The database size",
+        "The colours in most cases under normal conditions",
+        "The agreement between services"
+       ],
+       "answer": 2,
+       "why": "A change on one side fails a test early."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Metrics that mislead."
+    },
+    {
+     "id": "qa-4-metrics-that-mislead",
+     "title": "Metrics that mislead",
+     "why": "Numbers such as the count of tests or bugs can drive the wrong behaviour, so you choose measures that show real quality.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-4-property-contract-mutation"
+     ],
+     "objectives": [
+      "Explain why test counts mislead",
+      "Use escape rate and time to detect",
+      "Report honestly to managers"
+     ],
+     "topics": [
+      "Escape rate",
+      "Defect density",
+      "Vanity metric"
+     ],
+     "terms": [
+      {
+       "term": "Escape rate",
+       "meaning": "The share of bugs found by users instead of by tests."
+      },
+      {
+       "term": "Defect density",
+       "meaning": "Bugs per size of the product."
+      },
+      {
+       "term": "Vanity metric",
+       "meaning": "A number that looks good and tells nothing."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A rising number of tests says nothing about quality, and a target of fewer bugs reported invites hiding them. Better measures are the escape rate, the time from a change to a failure signal and the time to fix. Report the trend, the risks and the confidence you have, and show where the data is weak."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the escape rate. Change the values in the metrics that mislead sample and run it again to see how the result moves."
+       ],
+       "code": "found_before = 46; found_by_users = 9\nrate = found_by_users / (found_before + found_by_users)\nprint(\"escape rate:\", round(rate * 100, 1), \"%\")",
+       "lang": "python",
+       "output": "escape rate: 16.4 %"
+      }
+     ],
+     "example": "A manager rewards testers for bug counts and receives hundreds of trivial reports while serious flaws wait. Measuring escapes changes behaviour.",
+     "resources": [
+      {
+       "id": "swe-google",
+       "use": "Read about measuring engineering work"
+      },
+      {
+       "id": "openstax-statistics",
+       "use": "Review rates and proportions"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-4-3-e1",
+       "task": "Choose three measures for a team of your choice and write how each could be gamed.",
+       "check": "You propose a guard against each."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Metrics",
+      "Reporting"
+     ],
+     "assessment": [
+      {
+       "id": "qa-4-3-q1",
+       "kind": "number",
+       "prompt": "46 bugs were found before release and 9 by users. What is the escape rate in percent?",
+       "answer": 16.4,
+       "tolerance": 0.1,
+       "why": "Nine out of 55. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "qa-4-3-q2",
+       "kind": "choice",
+       "prompt": "Why is the count of tests a weak measure?",
+       "options": [
+        "It says nothing about their value",
+        "It is too small in most cases under normal conditions",
+        "It is exact"
+       ],
+       "answer": 0,
+       "why": "Many weak tests do not make quality."
+      },
+      {
+       "id": "qa-4-3-q3",
+       "kind": "choice",
+       "prompt": "What should a report show besides numbers?",
+       "options": [
+        "Only colours in most cases",
+        "Only the count",
+        "Risks and confidence"
+       ],
+       "answer": 2,
+       "why": "Context makes numbers useful."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Testing data and machine learning."
+    }
+   ],
+   "projects": [
+    {
+     "id": "qa-p4-test-strategy-risk",
+     "title": "A test strategy and risk assessment for a product",
+     "hours": 12,
+     "problem": "Write a test strategy for a product with a risk table, a test pyramid plan, measures and a plan for automation, then show two property tests and one mutation check.",
+     "useCase": "It proves that you can think at the level of a team lead.",
+     "skills": [
+      "Strategy",
+      "Risk analysis",
+      "Advanced test techniques"
+     ],
+     "toolIds": [
+      "python",
+      "vscode"
+     ],
+     "materials": "A product description and Python.",
+     "requires": [
+      "qa-4-metrics-that-mislead"
+     ],
+     "steps": [
+      {
+       "title": "Describe the product",
+       "detail": "List users, features and what failure costs."
+      },
+      {
+       "title": "Build the risk table",
+       "detail": "Score likelihood and impact for each feature."
+      },
+      {
+       "title": "Plan the pyramid",
+       "detail": "Decide which tests belong on each level and why."
+      },
+      {
+       "title": "Choose measures",
+       "detail": "Pick three measures and describe how they could be gamed."
+      },
+      {
+       "title": "Prove two techniques",
+       "detail": "Write two property tests and one mutation check."
+      },
+      {
+       "title": "Write the strategy",
+       "detail": "Five pages that a team can use on Monday."
+      }
+     ],
+     "deliverables": [
+      "The strategy",
+      "The risk table",
+      "The test examples"
+     ],
+     "expected": "The strategy names what is not tested and the examples find at least one real weakness.",
+     "rubric": [
+      {
+       "criterion": "Risk analysis is sound",
+       "weight": 30,
+       "full": "Scores and reasons."
+      },
+      {
+       "criterion": "Strategy is practical",
+       "weight": 25,
+       "full": "A team could use it."
+      },
+      {
+       "criterion": "Advanced tests work",
+       "weight": 25,
+       "full": "Property and mutation."
+      },
+      {
+       "criterion": "Measures are honest",
+       "weight": 20,
+       "full": "Gaming risks named."
+      }
+     ],
+     "mistakes": [
+      "A strategy with no risk list",
+      "Measuring test counts"
+     ],
+     "extensions": [
+      "Add a rollout plan"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the strategy without private data.",
+     "interview": "Defend your risk scores."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can test data and machine learning and lead quality in a team.",
+   "modules": [
+    {
+     "id": "qa-5-testing-data-ml",
+     "title": "Testing data and machine learning",
+     "why": "Data and models fail quietly, so tests check the data, the metrics and the behaviour on groups.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-4-metrics-that-mislead"
+     ],
+     "objectives": [
+      "Write checks for data quality",
+      "Compare a model with a baseline",
+      "Test behaviour on a group"
+     ],
+     "topics": [
+      "Data validation",
+      "Baseline",
+      "Drift"
+     ],
+     "terms": [
+      {
+       "term": "Data validation",
+       "meaning": "Automatic checks of types, ranges and missing values."
+      },
+      {
+       "term": "Baseline",
+       "meaning": "A simple model used for comparison."
+      },
+      {
+       "term": "Drift",
+       "meaning": "A change in data over time."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Data tests check types, ranges, missing values and duplicates before training or reporting. A model is tested against a simple baseline and against slices of the data, such as groups, because a good average can hide a bad result for a group. Monitor for drift after release, because the world changes and quiet failures follow."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample validates a table and compares group accuracy. Change the values in the testing data and machine learning sample and run it again to see how the result moves."
+       ],
+       "code": "rows = [{\"age\": 34, \"income\": 52000, \"group\": \"A\", \"ok\": 1}, {\"age\": -3, \"income\": 48000, \"group\": \"B\", \"ok\": 0}, {\"age\": 51, \"income\": None, \"group\": \"A\", \"ok\": 1}]\nbad = [r for r in rows if r[\"age\"] is None or not 0 <= r[\"age\"] <= 120 or r[\"income\"] is None]\nprint(\"bad rows:\", len(bad))\npred = {\"A\": [1, 1, 1, 0], \"B\": [1, 0, 0, 0]}; true = {\"A\": [1, 1, 1, 0], \"B\": [1, 1, 1, 0]}\nfor g in pred: print(g, sum(p == t for p, t in zip(pred[g], true[g])) / 4)",
+       "lang": "python",
+       "output": "bad rows: 2\nA 1.0\nB 0.5"
+      }
+     ],
+     "example": "A scoring model works well on average but refuses most applicants from one region, a flaw that a slice test shows at once.",
+     "resources": [
+      {
+       "id": "hypothesis-docs",
+       "use": "Generate data for checks"
+      },
+      {
+       "id": "pytest-docs",
+       "use": "Use fixtures for data tests"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-5-1-e1",
+       "task": "Write five checks for a data file of your own and run them.",
+       "check": "Each check has a clear failure message."
+      }
+     ],
+     "toolIds": [
+      "python"
+     ],
+     "skills": [
+      "Data testing",
+      "Model testing"
+     ],
+     "assessment": [
+      {
+       "id": "qa-5-1-q1",
+       "kind": "number",
+       "prompt": "A model has accuracy 1.0 for group A and 0.5 for group B with equal sizes. What is the overall accuracy?",
+       "answer": 0.75,
+       "tolerance": 0,
+       "why": "Average of the two equal groups."
+      },
+      {
+       "id": "qa-5-1-q2",
+       "kind": "choice",
+       "prompt": "Why test slices?",
+       "options": [
+        "Slices are faster in most cases under normal conditions",
+        "Averages are exact",
+        "An average can hide a bad group"
+       ],
+       "answer": 2,
+       "why": "Problems can hide inside the total."
+      },
+      {
+       "id": "qa-5-1-q3",
+       "kind": "choice",
+       "prompt": "What is drift?",
+       "options": [
+        "The data changes over time",
+        "A broken test in most cases",
+        "A slow page"
+       ],
+       "answer": 0,
+       "why": "The model meets data unlike its training data."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Leading quality in a team."
+    },
+    {
+     "id": "qa-5-leading-quality",
+     "title": "Leading quality in a team",
+     "why": "Quality is built by the whole team, and a lead helps developers test, shortens feedback and makes problems visible.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-5-testing-data-ml"
+     ],
+     "objectives": [
+      "Coach developers in testing",
+      "Shorten the feedback loop",
+      "Run a useful bug review"
+     ],
+     "topics": [
+      "Shift left",
+      "Definition of done",
+      "Retrospective"
+     ],
+     "terms": [
+      {
+       "term": "Shift left",
+       "meaning": "Testing earlier, for example in requirements and code review."
+      },
+      {
+       "term": "Definition of done",
+       "meaning": "The shared list of what finished means."
+      },
+      {
+       "term": "Retrospective",
+       "meaning": "A meeting to learn from the last period."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A tester who only finds bugs at the end is late. Join the discussion of requirements, ask what could go wrong and help developers write tests. Agree on a definition of done that includes tests and review. In a retrospective ask which bugs escaped and why, and change one practice at a time, so you can see what helped."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes how fast feedback arrives before and after a change. Change the values in the leading quality in a team sample and run it again to see how the result moves."
+       ],
+       "code": "before = {\"commit to result (min)\": 95, \"bugs found after merge\": 14}\nafter = {\"commit to result (min)\": 18, \"bugs found after merge\": 5}\nfor k in before: print(k, before[k], \"->\", after[k], f\"({round((before[k] - after[k]) / before[k] * 100)}% less)\")",
+       "lang": "python",
+       "output": "commit to result (min) 95 -> 18 (81% less)\nbugs found after merge 14 -> 5 (64% less)"
+      }
+     ],
+     "example": "A tester joins refinement and asks what happens when the payment times out, and the story gets a clear rule before any code is written.",
+     "resources": [
+      {
+       "id": "swe-google",
+       "use": "Read about team practice"
+      },
+      {
+       "id": "github-docs",
+       "use": "See review and checks features"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-5-2-e1",
+       "task": "Write a definition of done for a team that includes four quality items.",
+       "check": "Each item can be checked."
+      }
+     ],
+     "toolIds": [
+      "vscode"
+     ],
+     "skills": [
+      "Quality leadership",
+      "Coaching"
+     ],
+     "assessment": [
+      {
+       "id": "qa-5-2-q1",
+       "kind": "number",
+       "prompt": "Feedback time falls from 95 to 18 minutes. How many minutes is saved?",
+       "answer": 77,
+       "tolerance": 0,
+       "why": "Subtract the two times."
+      },
+      {
+       "id": "qa-5-2-q2",
+       "kind": "choice",
+       "prompt": "What does shift left mean?",
+       "options": [
+        "Testing later",
+        "Testing earlier",
+        "Moving the desk"
+       ],
+       "answer": 1,
+       "why": "Quality work starts in requirements."
+      },
+      {
+       "id": "qa-5-2-q3",
+       "kind": "choice",
+       "prompt": "Why change one practice at a time?",
+       "options": [
+        "Teams dislike change",
+        "You can see what helped",
+        "It is cheaper in most cases"
+       ],
+       "answer": 1,
+       "why": "Several changes hide the cause."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Building your portfolio and career in testing."
+    },
+    {
+     "id": "qa-5-test-career-portfolio",
+     "title": "Building your portfolio and career in testing",
+     "why": "A portfolio of clear thinking and working automation beats a list of tool names.",
+     "hours": 3,
+     "prerequisites": [
+      "qa-5-leading-quality"
+     ],
+     "objectives": [
+      "Choose portfolio pieces",
+      "Write a case study",
+      "Prepare for a test interview"
+     ],
+     "topics": [
+      "Case study",
+      "Test charter",
+      "Pairing"
+     ],
+     "terms": [
+      {
+       "term": "Case study",
+       "meaning": "A write-up of a problem, your approach and the result."
+      },
+      {
+       "term": "Test charter",
+       "meaning": "A short mission for exploration."
+      },
+      {
+       "term": "Pairing",
+       "meaning": "Two people working on one task together."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Show one test plan, one bug report set, one automation project with a pipeline and one performance report. For each, write a case study: the situation, what you did, what you found and what you would change. In interviews you may get a test design exercise on a simple object, such as a coffee machine, and the interviewer wants to hear your questions, classes, risks and priorities."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample is a small checklist for a portfolio. Change the values in the building your portfolio and career in testing sample and run it again to see how the result moves."
+       ],
+       "code": "portfolio = {\"test plan\": True, \"bug reports\": True, \"automation repo with pipeline\": True, \"performance report\": False, \"case studies written\": False}\nprint(\"missing:\", [k for k, v in portfolio.items() if not v])",
+       "lang": "python",
+       "output": "missing: ['performance report', 'case studies written']"
+      }
+     ],
+     "example": "A candidate answers a coffee machine question with questions about users, risks and boundaries and receives an offer over others who listed tests at random.",
+     "resources": [
+      {
+       "id": "swe-google",
+       "use": "Read about engineering culture"
+      },
+      {
+       "id": "github-docs",
+       "use": "Publish your work"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "qa-5-3-e1",
+       "task": "Write the case study of one of your projects in 300 words.",
+       "check": "It states a result and one thing you would change."
+      }
+     ],
+     "toolIds": [
+      "git",
+      "vscode"
+     ],
+     "skills": [
+      "Portfolio",
+      "Interviewing"
+     ],
+     "assessment": [
+      {
+       "id": "qa-5-3-q1",
+       "kind": "number",
+       "prompt": "A portfolio has five items and two are missing. How many are done?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Three of five are done."
+      },
+      {
+       "id": "qa-5-3-q2",
+       "kind": "choice",
+       "prompt": "What does an interviewer want in a design exercise?",
+       "options": [
+        "A memorised list in most cases under normal conditions",
+        "A long silence",
+        "Your questions, classes and priorities"
+       ],
+       "answer": 2,
+       "why": "The thinking is the product."
+      },
+      {
+       "id": "qa-5-3-q3",
+       "kind": "choice",
+       "prompt": "What belongs in a case study?",
+       "options": [
+        "Only the tool names in most cases under normal conditions",
+        "Only screenshots",
+        "Situation, action, result and a lesson"
+       ],
+       "answer": 2,
+       "why": "It tells a story with evidence."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "qa-p5-quality-program",
+     "title": "A quality programme for a small product with data checks and a portfolio case study",
+     "hours": 12,
+     "problem": "Design and run a quality programme for a small product: risk table, pipeline, data and model checks, a performance report and a case study of what you changed.",
+     "useCase": "This closes the path and gives you a story for interviews.",
+     "skills": [
+      "Quality strategy",
+      "Data testing",
+      "Leadership",
+      "Communication"
+     ],
+     "toolIds": [
+      "python",
+      "git"
+     ],
+     "materials": "Python, Git and a small product.",
+     "requires": [
+      "qa-5-test-career-portfolio"
+     ],
+     "steps": [
+      {
+       "title": "Frame the product",
+       "detail": "Describe users, risks and the current state of testing."
+      },
+      {
+       "title": "Set up the base",
+       "detail": "Pipeline, unit and API tests and a performance check."
+      },
+      {
+       "title": "Add data and model checks",
+       "detail": "Five data checks and one slice test."
+      },
+      {
+       "title": "Improve one practice",
+       "detail": "Change one team practice and measure the effect."
+      },
+      {
+       "title": "Run a retrospective",
+       "detail": "Write what escaped and why with numbers."
+      },
+      {
+       "title": "Write the case study",
+       "detail": "Situation, actions, results and lessons in 600 words."
+      }
+     ],
+     "deliverables": [
+      "The repository",
+      "The measurements",
+      "The case study"
+     ],
+     "expected": "The case study shows a measured improvement and names a failure.",
+     "rubric": [
+      {
+       "criterion": "Quality programme is complete",
+       "weight": 30,
+       "full": "Pipeline, tests, checks."
+      },
+      {
+       "criterion": "One change is measured",
+       "weight": 25,
+       "full": "Before and after."
+      },
+      {
+       "criterion": "Data checks are real",
+       "weight": 20,
+       "full": "Failures are caught."
+      },
+      {
+       "criterion": "Case study is honest",
+       "weight": 25,
+       "full": "Includes a failure."
+      }
+     ],
+     "mistakes": [
+      "Changing many things at once",
+      "Hiding failures in the story"
+     ],
+     "extensions": [
+      "Present it as a talk"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the case study and code.",
+     "interview": "Tell the story in three minutes."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "QA engineer",
+   "stage": "entry",
+   "does": "Designs test cases, tests features by hand and reports bugs clearly. Reachable after the Foundation level.",
+   "skills": [
+    "Test design",
+    "Bug reports",
+    "SQL basics",
+    "API testing"
+   ],
+   "toolIds": [
+    "postman",
+    "vscode"
+   ],
+   "interview": [
+    "How do you test a login form?",
+    "What is a boundary value?"
+   ]
+  },
+  {
+   "title": "QA automation engineer",
+   "stage": "middle",
+   "does": "Builds and maintains automated tests and runs them in a pipeline. Reachable after the Advanced level.",
+   "skills": [
+    "Python",
+    "pytest",
+    "Playwright",
+    "CI"
+   ],
+   "toolIds": [
+    "python",
+    "nodejs"
+   ],
+   "interview": [
+    "How do you deal with a flaky test?",
+    "What belongs in an end-to-end test?"
+   ]
+  },
+  {
+   "title": "Software development engineer in test",
+   "stage": "middle",
+   "does": "Writes test tools and frameworks and works with developers on testable design. Reachable after the Expert level.",
+   "skills": [
+    "Programming",
+    "Test architecture",
+    "Performance testing"
+   ],
+   "toolIds": [
+    "python",
+    "git"
+   ],
+   "interview": [
+    "How do you design a test strategy for a new service?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Every software team needs people who protect quality. Testing is a way into the industry for people without a degree and a route to developer, security and product roles. Employers look at how you think and at a public portfolio of test plans, bug reports and automation. Certifications from the testing board are recognised but cost money.",
+  "entryRoutes": [
+   "Test open-source software and write good bug reports",
+   "Build a public automation project against a demo site",
+   "Join a small team as a junior tester or intern",
+   "Move from support or operations into testing"
+  ],
+  "portfolio": [
+   "A test plan and test cases for a real feature",
+   "An automated suite for a demo application with a pipeline",
+   "A performance test report with percentiles and a conclusion"
+  ],
+  "certifications": [
+   {
+    "name": "ISTQB software testing certifications",
+    "issuer": "ISTQB",
+    "url": "https://istqb.org/certifications/",
+    "note": "Recognised in many countries and useful for entry roles. The exams cost money, so check the issuer first."
+   },
+   {
+    "name": "Professional Scrum Master I",
+    "issuer": "Scrum.org",
+    "note": "Optional if you work in Scrum teams. It covers process, not testing, and costs money; check the issuer first."
+   }
+  ]
+ },
+ "readiness": [
+  "I can design tests with equivalence classes and boundaries",
+  "I can write a bug report that a developer can act on",
+  "I can test an API with a tool and with code",
+  "I can write pytest tests with fixtures",
+  "I can write a stable browser test with Playwright",
+  "I can run tests in a pipeline and read a failure",
+  "I can compute percentiles from a performance test",
+  "I can explain risk-based planning and a test strategy"
+ ],
+ "specializations": [
+  "Test automation",
+  "Performance engineering",
+  "Security testing",
+  "Quality leadership"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 16,
+  "codeShown": 2,
+  "calculations": 19
+ }
+}

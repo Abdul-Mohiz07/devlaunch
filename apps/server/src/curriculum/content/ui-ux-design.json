@@ -1,0 +1,2590 @@
+{
+ "fieldId": "ui-ux-design",
+ "edition": "compact",
+ "introduction": [
+  "UI and UX designers shape how digital products look, read and behave, starting from the needs of the people who will use them. Good design is not decoration: it removes effort, prevents mistakes and includes people who are often left out.",
+  "You learn to find out what users need, organise information, draw flows and wireframes, choose type and colour with numbers, build components and prototypes, test with real people and hand over to developers. Samples are small calculations in Python, so you can check contrast, effort and survey scores yourself. Figma is the main tool and Penpot is a free open alternative."
+ ],
+ "whoFor": "Beginners who want to design products, developers who want to design better interfaces, and visual designers who want to move into product work.",
+ "prerequisites": "No design or coding experience is needed. Basic HTML and CSS help in the later levels.",
+ "start": "Begin with \"Start from the user\". If you have designed screens already, take the placement check.",
+ "equipment": "A computer with 8 to 16 GB of memory and a modern browser. Figma and Penpot run in the browser and have free plans, so check the current terms. A phone for testing helps.",
+ "levels": [
+  {
+   "id": "orientation",
+   "goal": "You can find out what users need and state the problem.",
+   "modules": [
+    {
+     "id": "ux-0-start-from-user",
+     "title": "Start from the user",
+     "why": "Designs fail when they solve a problem that nobody has, so every project starts by learning who the users are and what they try to do.",
+     "hours": 3,
+     "prerequisites": [],
+     "objectives": [
+      "Explain the difference between user needs and solutions",
+      "Write a problem statement",
+      "Separate what people say from what they do"
+     ],
+     "topics": [
+      "User need",
+      "Problem statement",
+      "Assumption"
+     ],
+     "terms": [
+      {
+       "term": "User need",
+       "meaning": "What a person is trying to achieve."
+      },
+      {
+       "term": "Problem statement",
+       "meaning": "A short sentence that names the user, the need and the obstacle."
+      },
+      {
+       "term": "Assumption",
+       "meaning": "A belief that has not been checked."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start by writing what you believe and then check it. People often ask for a solution, such as a bigger button, when the real need is something else, such as knowing that the order went through. A good problem statement names a user, a need and an obstacle and does not contain a solution. Watching people is more reliable than asking what they would do."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample counts how many answers of a survey point to the same need. Change the values in the start from the user sample and run it again to see how the result moves."
+       ],
+       "code": "answers = [\"cannot find my order\", \"no confirmation email\", \"cannot find my order\", \"unclear delivery date\", \"cannot find my order\", \"no confirmation email\"]\nfrom collections import Counter\nfor need, n in Counter(answers).most_common(): print(need, n, round(n / len(answers) * 100), \"%\")",
+       "lang": "python",
+       "output": "cannot find my order 3 50 %\nno confirmation email 2 33 %\nunclear delivery date 1 17 %"
+      }
+     ],
+     "example": "A bank gets requests for a bigger transfer button, and watching users shows that they do not trust the confirmation screen.",
+     "resources": [
+      {
+       "id": "nng-ux-basics",
+       "use": "Read the UX basics study guide"
+      },
+      {
+       "id": "18f-methods",
+       "use": "Browse the methods for research and design"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-0-1-e1",
+       "task": "Write a problem statement for an app you use and list three assumptions in it.",
+       "check": "The statement contains no solution."
+      }
+     ],
+     "toolIds": [
+      "figma",
+      "vscode"
+     ],
+     "skills": [
+      "User needs",
+      "Problem framing"
+     ],
+     "assessment": [
+      {
+       "id": "ux-0-1-q1",
+       "kind": "number",
+       "prompt": "Six answers name the same need three times. What share is that in percent?",
+       "answer": 50,
+       "tolerance": 0,
+       "why": "Three out of six."
+      },
+      {
+       "id": "ux-0-1-q2",
+       "kind": "choice",
+       "prompt": "Which is a problem statement?",
+       "options": [
+        "Use a blue theme",
+        "Add a bigger confirm button in most cases under normal conditions",
+        "New users cannot tell whether their order was placed"
+       ],
+       "answer": 2,
+       "why": "It names a user and an obstacle, not a solution."
+      },
+      {
+       "id": "ux-0-1-q3",
+       "kind": "choice",
+       "prompt": "Why watch people use a product?",
+       "options": [
+        "It is cheaper than talking in most cases under normal conditions",
+        "It needs no plan",
+        "What they do can differ from what they say"
+       ],
+       "answer": 2,
+       "why": "Behaviour shows real obstacles."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Interviews and observation."
+    },
+    {
+     "id": "ux-0-interviews-observation",
+     "title": "Interviews and observation",
+     "why": "A good interview asks about past behaviour and stays quiet, and the notes turn into patterns rather than quotes.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-0-start-from-user"
+     ],
+     "objectives": [
+      "Write open, non-leading questions",
+      "Take notes that separate facts from interpretation",
+      "Find patterns across interviews"
+     ],
+     "topics": [
+      "Leading question",
+      "Affinity map",
+      "Informed consent"
+     ],
+     "terms": [
+      {
+       "term": "Leading question",
+       "meaning": "A question that suggests the answer."
+      },
+      {
+       "term": "Affinity map",
+       "meaning": "A grouping of notes by theme."
+      },
+      {
+       "term": "Informed consent",
+       "meaning": "The person agrees after knowing how their data will be used."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Ask about what people did the last time, not what they would do: tell me about the last time you booked a trip. Avoid questions that hide the answer, such as do you like this feature. Ask permission to record, explain how the data will be used and keep it safe. After five to eight interviews, group the notes by theme and count how many people met each problem."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds themes that appear in most interviews. Change the values in the interviews and observation sample and run it again to see how the result moves."
+       ],
+       "code": "notes = {\"P1\": {\"price\", \"trust\"}, \"P2\": {\"trust\", \"speed\"}, \"P3\": {\"trust\"}, \"P4\": {\"price\", \"trust\", \"speed\"}, \"P5\": {\"speed\"}}\nthemes = {}\nfor p, t in notes.items():\n    for x in t: themes.setdefault(x, []).append(p)\nfor k, v in sorted(themes.items(), key=lambda kv: -len(kv[1])): print(k, len(v), \"of\", len(notes))",
+       "lang": "python",
+       "output": "trust 4 of 5\nspeed 3 of 5\nprice 2 of 5"
+      }
+     ],
+     "example": "Five interviews show that four people check prices on a second site before buying, which leads to a price comparison feature.",
+     "resources": [
+      {
+       "id": "18f-methods",
+       "use": "Read the interview method card"
+      },
+      {
+       "id": "nng-ux-basics",
+       "use": "See the guide on user research"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-0-2-e1",
+       "task": "Interview one person for 20 minutes about a task and write the three most important findings.",
+       "check": "Your questions ask about past behaviour."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Interviewing",
+      "Synthesis"
+     ],
+     "assessment": [
+      {
+       "id": "ux-0-2-q1",
+       "kind": "number",
+       "prompt": "Trust appears in how many of the five interviews in the sample?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "P1, P2, P3 and P4."
+      },
+      {
+       "id": "ux-0-2-q2",
+       "kind": "choice",
+       "prompt": "Which question is better?",
+       "options": [
+        "Is our app easy to use",
+        "Tell me about the last time you booked a trip",
+        "Would you like a faster booking feature in most cases"
+       ],
+       "answer": 1,
+       "why": "It asks for a real past event."
+      },
+      {
+       "id": "ux-0-2-q3",
+       "kind": "choice",
+       "prompt": "What must you do before recording?",
+       "options": [
+        "Offer money",
+        "Get consent and explain the use",
+        "Hide the recorder in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "People must know and agree."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Personas and care with people."
+    },
+    {
+     "id": "ux-0-personas-care",
+     "title": "Personas and care with people",
+     "why": "Personas can focus a team or can create stereotypes, so they must come from data and show needs, not invented lives.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-0-interviews-observation"
+     ],
+     "objectives": [
+      "Build a persona from research",
+      "Avoid stereotypes",
+      "Include people with different abilities"
+     ],
+     "topics": [
+      "Persona",
+      "Edge case",
+      "Inclusive design"
+     ],
+     "terms": [
+      {
+       "term": "Persona",
+       "meaning": "A research-based summary of a group of users."
+      },
+      {
+       "term": "Edge case",
+       "meaning": "A user or situation at the edge of normal use."
+      },
+      {
+       "term": "Inclusive design",
+       "meaning": "Designing so that more people can use the product."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A useful persona lists goals, obstacles and context from research, and it leaves out a stock photo and a made-up hobby. Include people who use assistive technology, who have a slow connection or who do not read the main language well, because designing for them often helps everyone. Keep the number of personas small and name the main one."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks that each persona is tied to evidence. Change the values in the personas and care with people sample and run it again to see how the result moves."
+       ],
+       "code": "personas = {\"Busy parent\": {\"evidence\": 4, \"goals\": 2, \"obstacles\": 3}, \"Student\": {\"evidence\": 3, \"goals\": 2, \"obstacles\": 2}, \"Retired traveller\": {\"evidence\": 0, \"goals\": 1, \"obstacles\": 0}}\nprint([k for k, v in personas.items() if v[\"evidence\"] < 2], \"need more evidence\")",
+       "lang": "python",
+       "output": "['Retired traveller'] need more evidence"
+      }
+     ],
+     "example": "A team designs for the average user and finds that a person with a tremor cannot tap small targets, and large targets help everyone in a moving train.",
+     "resources": [
+      {
+       "id": "a11y-project",
+       "use": "Read about inclusive design"
+      },
+      {
+       "id": "govuk-design",
+       "use": "See how a public service designs for everyone"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-0-3-e1",
+       "task": "Write one persona from your interview notes and mark which line comes from which interview.",
+       "check": "Every line has a source."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Personas",
+      "Inclusive design"
+     ],
+     "assessment": [
+      {
+       "id": "ux-0-3-q1",
+       "kind": "number",
+       "prompt": "How many personas in the sample lack evidence?",
+       "answer": 1,
+       "tolerance": 0,
+       "why": "The retired traveller has none."
+      },
+      {
+       "id": "ux-0-3-q2",
+       "kind": "choice",
+       "prompt": "What belongs in a persona?",
+       "options": [
+        "Goals, obstacles and context from research",
+        "A stock photo and a hobby in most cases under normal conditions",
+        "The favourite colour"
+       ],
+       "answer": 0,
+       "why": "Needs matter for design."
+      },
+      {
+       "id": "ux-0-3-q3",
+       "kind": "choice",
+       "prompt": "Why design for people with different abilities?",
+       "options": [
+        "It is cheaper",
+        "It is required to look good in most cases under normal conditions",
+        "It often improves the product for everyone"
+       ],
+       "answer": 2,
+       "why": "Captions help in noisy places too."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Information architecture and card sorting."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "beginner",
+   "goal": "You can organise information, draw flows and sketch screens.",
+   "modules": [
+    {
+     "id": "ux-1-information-architecture",
+     "title": "Information architecture and card sorting",
+     "why": "People find things when the structure matches how they think, and a card sort shows how that is.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-0-personas-care"
+     ],
+     "objectives": [
+      "Run a card sort",
+      "Build a navigation from the results",
+      "Label items in users language"
+     ],
+     "topics": [
+      "Information architecture",
+      "Card sort",
+      "Label"
+     ],
+     "terms": [
+      {
+       "term": "Information architecture",
+       "meaning": "The way content is grouped and named."
+      },
+      {
+       "term": "Card sort",
+       "meaning": "A method in which users group cards by their own logic."
+      },
+      {
+       "term": "Label",
+       "meaning": "The name of a section or link."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Write each page or feature on a card and ask users to group them and name the groups. If most users put returns together with orders and not with help, the navigation should too. Use their words for labels and test the result by asking people to find three things, and count how many succeed without help."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample counts how often pairs of cards are grouped together. Change the values in the information architecture and card sorting sample and run it again to see how the result moves."
+       ],
+       "code": "sorts = [[{\"Orders\", \"Returns\"}, {\"FAQ\", \"Contact\"}], [{\"Orders\", \"Returns\", \"Tracking\"}, {\"FAQ\", \"Contact\"}], [{\"Orders\", \"Tracking\"}, {\"Returns\", \"FAQ\"}, {\"Contact\"}]]\nfrom itertools import combinations\nfrom collections import Counter\nc = Counter(frozenset(p) for s in sorts for g in s for p in combinations(sorted(g), 2))\nfor pair, n in c.most_common(3): print(sorted(pair), n, \"of\", len(sorts))",
+       "lang": "python",
+       "output": "['Orders', 'Returns'] 2 of 3\n['Contact', 'FAQ'] 2 of 3\n['Orders', 'Tracking'] 2 of 3"
+      }
+     ],
+     "example": "A shop calls its help section Resources, and few people click it. After renaming it Help and returns, use rises by half.",
+     "resources": [
+      {
+       "id": "nng-ux-basics",
+       "use": "Read about information architecture"
+      },
+      {
+       "id": "18f-methods",
+       "use": "See the card sorting method"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-1-1-e1",
+       "task": "Run a card sort with three people for ten items of a site you know.",
+       "check": "You build a navigation from the pairs that were grouped most often."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Information architecture",
+      "Card sorting"
+     ],
+     "assessment": [
+      {
+       "id": "ux-1-1-q1",
+       "kind": "number",
+       "prompt": "Orders and Returns were grouped in two of three sorts. What share is that in percent (1 decimal)?",
+       "answer": 66.7,
+       "tolerance": 0.1,
+       "why": "Two out of three."
+      },
+      {
+       "id": "ux-1-1-q2",
+       "kind": "choice",
+       "prompt": "Why use the words of the users for labels?",
+       "options": [
+        "People find what they recognise",
+        "Developers prefer them",
+        "It saves space in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Familiar words help finding."
+      },
+      {
+       "id": "ux-1-1-q3",
+       "kind": "choice",
+       "prompt": "How do you test a new structure?",
+       "options": [
+        "Count the menu items",
+        "Ask people to find items and count successes",
+        "Ask if they like it in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Task success is measurable."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: User flows."
+    },
+    {
+     "id": "ux-1-user-flows",
+     "title": "User flows",
+     "why": "A flow shows every step and decision on the way to a goal, and drawing it exposes the missing steps before any screen exists.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-1-information-architecture"
+     ],
+     "objectives": [
+      "Draw a flow with steps and decisions",
+      "Include error and empty paths",
+      "Count steps to a goal"
+     ],
+     "topics": [
+      "User flow",
+      "Happy path",
+      "Error path"
+     ],
+     "terms": [
+      {
+       "term": "User flow",
+       "meaning": "A diagram of the steps a user takes to reach a goal."
+      },
+      {
+       "term": "Happy path",
+       "meaning": "The route where everything works."
+      },
+      {
+       "term": "Error path",
+       "meaning": "The route when something fails."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Start with the goal and the entry point, then draw each step and each decision, and add the paths for errors, empty lists and a user who stops and returns. Count the steps: every added step loses some users, so cut those that add no value. A flow is also a conversation tool with developers and managers."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample finds the shortest route in a small flow. Change the values in the user flows sample and run it again to see how the result moves."
+       ],
+       "code": "flow = {\"start\": [\"login\", \"guest\"], \"login\": [\"cart\", \"reset\"], \"guest\": [\"cart\"], \"reset\": [\"login\"], \"cart\": [\"address\"], \"address\": [\"pay\"], \"pay\": [\"done\"], \"done\": []}\nfrom collections import deque\nq, seen = deque([(\"start\", [\"start\"])]), {\"start\"}\nwhile q:\n    n, path = q.popleft()\n    if n == \"done\": print(len(path) - 1, \"steps:\", \" > \".join(path)); break\n    for x in flow[n]:\n        if x not in seen: seen.add(x); q.append((x, path + [x]))",
+       "lang": "python",
+       "output": "5 steps: start > login > cart > address > pay > done"
+      }
+     ],
+     "example": "A flow shows that guests must create an account before they can see delivery costs, and moving costs earlier raises completion.",
+     "resources": [
+      {
+       "id": "18f-methods",
+       "use": "Use the flow and journey methods"
+      },
+      {
+       "id": "laws-of-ux",
+       "use": "Read about effort and choice"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-1-2-e1",
+       "task": "Draw the flow of a task such as ordering food, including one error path.",
+       "check": "You find one step that could be removed."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "User flows",
+      "Task analysis"
+     ],
+     "assessment": [
+      {
+       "id": "ux-1-2-q1",
+       "kind": "number",
+       "prompt": "A flow needs 5 steps and a design removes one. How many steps remain?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "One step is removed."
+      },
+      {
+       "id": "ux-1-2-q2",
+       "kind": "choice",
+       "prompt": "Which path is often forgotten?",
+       "options": [
+        "The error path",
+        "The start",
+        "The happy path"
+       ],
+       "answer": 0,
+       "why": "Failures are common in real use."
+      },
+      {
+       "id": "ux-1-2-q3",
+       "kind": "choice",
+       "prompt": "Why count steps?",
+       "options": [
+        "Each extra step loses some users",
+        "Flows must be short",
+        "Steps are a rule in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "More steps give more drop-off."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Sketches, wireframes and layout."
+    },
+    {
+     "id": "ux-1-wireframes-layout",
+     "title": "Sketches, wireframes and layout",
+     "why": "Cheap sketches let you test structure before you spend time on looks, and a grid makes layouts calm and consistent.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-1-user-flows"
+     ],
+     "objectives": [
+      "Sketch several ideas quickly",
+      "Place content by importance",
+      "Use a spacing scale and a grid"
+     ],
+     "topics": [
+      "Wireframe",
+      "Grid",
+      "Spacing scale"
+     ],
+     "terms": [
+      {
+       "term": "Wireframe",
+       "meaning": "A simple drawing of the structure of a screen."
+      },
+      {
+       "term": "Grid",
+       "meaning": "A set of columns and gutters that aligns content."
+      },
+      {
+       "term": "Spacing scale",
+       "meaning": "A small set of allowed distances such as 4, 8, 16, 24."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Sketch six quick versions of a screen on paper, choose one and make a wireframe in grey boxes with real text. Place the most important thing where people look first and group related items with space. Use a spacing scale of a few values, so that gaps look intentional, and a column grid so that edges line up."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks that spacings come from the scale. Change the values in the sketches, wireframes and layout sample and run it again to see how the result moves."
+       ],
+       "code": "scale = {4, 8, 12, 16, 24, 32, 48}\nspacings = {\"card padding\": 16, \"gap between cards\": 20, \"title margin\": 24, \"icon gap\": 8, \"page margin\": 30}\nprint([k for k, v in spacings.items() if v not in scale], \"off the scale\")",
+       "lang": "python",
+       "output": "['gap between cards', 'page margin'] off the scale"
+      }
+     ],
+     "example": "A form wireframed in grey boxes shows that the save button sits far from the last field, so users miss it. The change takes one minute.",
+     "resources": [
+      {
+       "id": "penpot",
+       "use": "Draw wireframes in an open tool"
+      },
+      {
+       "id": "laws-of-ux",
+       "use": "Read about proximity and hierarchy"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-1-3-e1",
+       "task": "Sketch six ideas for a screen of your choice and select one with a reason.",
+       "check": "You can say why the other five were dropped."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Wireframing",
+      "Layout"
+     ],
+     "assessment": [
+      {
+       "id": "ux-1-3-q1",
+       "kind": "number",
+       "prompt": "A 12-column grid with gaps leaves 4 columns for a card. How many cards fit in a row?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Twelve divided by four."
+      },
+      {
+       "id": "ux-1-3-q2",
+       "kind": "choice",
+       "prompt": "Why use a spacing scale?",
+       "options": [
+        "Gaps look consistent and intentional",
+        "It forbids white space",
+        "It shrinks the file in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "A few values are easier to match."
+      },
+      {
+       "id": "ux-1-3-q3",
+       "kind": "number",
+       "prompt": "How many spacing values in the sample are off the scale?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "20 and 30 are not in the scale."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Typography.",
+     "replaces": [
+      "ux-m1"
+     ]
+    }
+   ],
+   "projects": [
+    {
+     "id": "ux-p1-research-to-wireframes",
+     "title": "From user research to tested wireframes",
+     "hours": 12,
+     "problem": "Choose a small problem, interview five people, write a problem statement, build a card sort and flow, wireframe the key screens and test them on paper or in a prototype with three people.",
+     "useCase": "The first case study in a portfolio shows the whole early process.",
+     "skills": [
+      "Research",
+      "Information architecture",
+      "Wireframing",
+      "Testing"
+     ],
+     "toolIds": [
+      "figma",
+      "vscode"
+     ],
+     "materials": "Figma or Penpot and paper.",
+     "requires": [
+      "ux-1-wireframes-layout"
+     ],
+     "steps": [
+      {
+       "title": "Frame the problem",
+       "detail": "Write the problem statement and your assumptions."
+      },
+      {
+       "title": "Interview five people",
+       "detail": "Write notes and group the findings."
+      },
+      {
+       "title": "Structure the content",
+       "detail": "Run a card sort and draw the flow with error paths."
+      },
+      {
+       "title": "Sketch and wireframe",
+       "detail": "Six sketches, then wireframes of three key screens."
+      },
+      {
+       "title": "Test with three people",
+       "detail": "Ask them to complete tasks and count success."
+      },
+      {
+       "title": "Write the case study",
+       "detail": "Problem, process, findings, changes and what you would do next."
+      }
+     ],
+     "deliverables": [
+      "The case study",
+      "The wireframes",
+      "The test notes"
+     ],
+     "expected": "The case study shows at least one change that came from a test and one assumption that research disproved.",
+     "rubric": [
+      {
+       "criterion": "Research is honest",
+       "weight": 25,
+       "full": "Evidence behind claims."
+      },
+      {
+       "criterion": "Structure and flow are clear",
+       "weight": 25,
+       "full": "Includes error paths."
+      },
+      {
+       "criterion": "Wireframes are testable",
+       "weight": 25,
+       "full": "Real text and tasks."
+      },
+      {
+       "criterion": "Findings drive changes",
+       "weight": 25,
+       "full": "Before and after."
+      }
+     ],
+     "mistakes": [
+      "Writing the solution before the research",
+      "Testing with friends who agree with you"
+     ],
+     "extensions": [
+      "Add a second test round"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the case study with consent for any quotes.",
+     "interview": "Tell the story of one assumption that was wrong."
+    }
+   ]
+  },
+  {
+   "id": "foundation",
+   "goal": "You can choose type and colour with numbers and build a clear interface.",
+   "modules": [
+    {
+     "id": "ux-2-typography",
+     "title": "Typography",
+     "why": "Most of an interface is text, and a clear scale, line length and line height decide whether it is read.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-1-wireframes-layout"
+     ],
+     "objectives": [
+      "Build a type scale",
+      "Choose line length and line height",
+      "Limit the number of fonts"
+     ],
+     "topics": [
+      "Type scale",
+      "Line height",
+      "Measure"
+     ],
+     "terms": [
+      {
+       "term": "Type scale",
+       "meaning": "A set of related font sizes."
+      },
+      {
+       "term": "Line height",
+       "meaning": "The distance between lines of text."
+      },
+      {
+       "term": "Measure",
+       "meaning": "The length of a line of text in characters."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Pick a base size of 16 pixels or more for body text and build a scale with a fixed ratio, such as 1.25. Lines of about 45 to 75 characters are the easiest to read, and a line height of about 1.4 to 1.6 times the size helps. Use one or two typefaces and vary size and weight for hierarchy. Check that text still works when users enlarge it."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample builds a type scale. Change the values in the typography sample and run it again to see how the result moves."
+       ],
+       "code": "base, ratio = 16, 1.25\nfor name, step in [(\"small\", -1), (\"body\", 0), (\"h3\", 1), (\"h2\", 2), (\"h1\", 3)]: print(name, round(base * ratio ** step, 1), \"px\")",
+       "lang": "python",
+       "output": "small 12.8 px\nbody 16.0 px\nh3 20.0 px\nh2 25.0 px\nh1 31.2 px"
+      }
+     ],
+     "example": "A report page with 12 px grey text and long lines is skipped by readers. A 17 px size and shorter lines raise reading completion.",
+     "resources": [
+      {
+       "id": "govuk-design",
+       "use": "See the type guidance of a public design system"
+      },
+      {
+       "id": "laws-of-ux",
+       "use": "Read about readability"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-2-1-e1",
+       "task": "Build a scale with the ratio 1.333 and compare how the headings feel.",
+       "check": "You choose one and give a reason."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Typography",
+      "Hierarchy"
+     ],
+     "assessment": [
+      {
+       "id": "ux-2-1-q1",
+       "kind": "number",
+       "prompt": "With a base of 16 and a ratio of 1.25, what is the size of one step up in pixels?",
+       "answer": 20,
+       "tolerance": 0,
+       "why": "Sixteen times 1.25."
+      },
+      {
+       "id": "ux-2-1-q2",
+       "kind": "choice",
+       "prompt": "What line length is easiest to read?",
+       "options": [
+        "About 200 characters in most cases",
+        "About 45 to 75 characters",
+        "About 10 characters"
+       ],
+       "answer": 1,
+       "why": "Very long lines lose the reader."
+      },
+      {
+       "id": "ux-2-1-q3",
+       "kind": "choice",
+       "prompt": "Why limit fonts?",
+       "options": [
+        "Browsers allow only one",
+        "Too many look messy and load slowly",
+        "Fonts are expensive in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Hierarchy comes from size and weight."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Colour and contrast with numbers."
+    },
+    {
+     "id": "ux-2-colour-contrast",
+     "title": "Colour and contrast with numbers",
+     "why": "Colour carries meaning and brand, and contrast decides whether people can read it, which can be calculated.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-2-typography"
+     ],
+     "objectives": [
+      "Compute the contrast ratio",
+      "Meet the 4.5 to 1 and 3 to 1 levels",
+      "Do not rely on colour alone"
+     ],
+     "topics": [
+      "Contrast ratio",
+      "Relative luminance",
+      "Colour blindness"
+     ],
+     "terms": [
+      {
+       "term": "Contrast ratio",
+       "meaning": "The ratio of the lightness of two colours, from 1 to 21."
+      },
+      {
+       "term": "Relative luminance",
+       "meaning": "The measured lightness of a colour from 0 to 1."
+      },
+      {
+       "term": "Colour blindness",
+       "meaning": "A different perception of some colours."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The Web Content Accessibility Guidelines ask for 4.5 to 1 for normal text and 3 to 1 for large text and interface parts at the AA level. The ratio is the lighter luminance plus 0.05 divided by the darker luminance plus 0.05. About one man in twelve has some colour vision difference, so show errors with an icon and text as well as red."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes contrast for brand colours. Change the values in the colour and contrast with numbers sample and run it again to see how the result moves."
+       ],
+       "code": "lin = lambda c: ((c / 255 + 0.055) / 1.055) ** 2.4 if c / 255 > 0.03928 else c / 255 / 12.92\nlum = lambda rgb: 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])\ndef ratio(a, b): hi, lo = sorted((lum(a), lum(b)), reverse=True); return (hi + 0.05) / (lo + 0.05)\nfor name, fg in {\"brand blue\": (30, 90, 200), \"light grey\": (170, 170, 170), \"dark grey\": (90, 90, 90)}.items(): print(name, round(ratio(fg, (255, 255, 255)), 2))",
+       "lang": "python",
+       "output": "brand blue 6.27\nlight grey 2.32\ndark grey 6.9"
+      }
+     ],
+     "example": "A light grey hint text has a ratio of 2.3 to 1 and cannot be read in sunlight. A darker grey of 4.6 to 1 fixes it.",
+     "resources": [
+      {
+       "id": "wcag",
+       "use": "Read the success criteria on contrast"
+      },
+      {
+       "id": "a11y-project",
+       "use": "Check the colour contrast guidance"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-2-2-e1",
+       "task": "Check the colours of an app you use and find one pair that fails.",
+       "check": "You propose a darker colour that passes."
+      }
+     ],
+     "toolIds": [
+      "figma",
+      "vscode"
+     ],
+     "skills": [
+      "Colour",
+      "Accessibility"
+     ],
+     "assessment": [
+      {
+       "id": "ux-2-2-q1",
+       "kind": "number",
+       "prompt": "Black on white has a ratio of?",
+       "answer": 21,
+       "tolerance": 0,
+       "why": "The maximum. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "ux-2-2-q2",
+       "kind": "choice",
+       "prompt": "Which level does normal text need at AA?",
+       "options": [
+        "4.5 to 1",
+        "1.5 to 1",
+        "21 to 1"
+       ],
+       "answer": 0,
+       "why": "The guideline sets 4.5 to 1."
+      },
+      {
+       "id": "ux-2-2-q3",
+       "kind": "choice",
+       "prompt": "Why add an icon to an error in red?",
+       "options": [
+        "Some people cannot tell the colours apart",
+        "Red is forbidden",
+        "Icons are cheap in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Colour alone is not enough."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Forms and writing for interfaces."
+    },
+    {
+     "id": "ux-2-forms-writing",
+     "title": "Forms and writing for interfaces",
+     "why": "Words and forms carry most interface tasks, and clear labels and messages reduce errors and support calls.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-2-colour-contrast"
+     ],
+     "objectives": [
+      "Write clear labels and buttons",
+      "Design helpful error messages",
+      "Reduce form length"
+     ],
+     "topics": [
+      "Microcopy",
+      "Inline error",
+      "Progressive disclosure"
+     ],
+     "terms": [
+      {
+       "term": "Microcopy",
+       "meaning": "The small texts of an interface such as labels and messages."
+      },
+      {
+       "term": "Inline error",
+       "meaning": "A message next to the field that has the problem."
+      },
+      {
+       "term": "Progressive disclosure",
+       "meaning": "Showing details only when they are needed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Label buttons with what they do, such as Send message, and not OK. An error message should say what is wrong and how to fix it, in plain words and next to the field, for example the card number has 15 digits, enter 16. Ask only for what you need, group related fields and show extra fields only when they apply."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample scores messages for the three parts of a good error. Change the values in the forms and writing for interfaces sample and run it again to see how the result moves."
+       ],
+       "code": "msgs = {\"Invalid input\": (0, 0), \"Email must contain @\": (1, 0), \"Card number has 15 digits. Enter 16.\": (1, 1)}\nfor t, (what, how) in msgs.items(): print(t, \"->\", \"ok\" if what and how else \"missing \" + (\"how to fix\" if what else \"what is wrong\"))",
+       "lang": "python",
+       "output": "Invalid input -> missing what is wrong\nEmail must contain @ -> missing how to fix\nCard number has 15 digits. Enter 16. -> ok"
+      }
+     ],
+     "example": "A signup says Error 5012. Changing it to That email is already registered. Sign in instead cuts support tickets by a third.",
+     "resources": [
+      {
+       "id": "govuk-design",
+       "use": "See guidance on forms and error messages"
+      },
+      {
+       "id": "nng-ux-basics",
+       "use": "Read about writing for the web"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-2-3-e1",
+       "task": "Rewrite five error messages of a product to name the problem and the fix.",
+       "check": "Each message is under 15 words."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "UX writing",
+      "Forms"
+     ],
+     "assessment": [
+      {
+       "id": "ux-2-3-q1",
+       "kind": "number",
+       "prompt": "A form has 9 fields and 5 are needed. How many can be removed?",
+       "answer": 4,
+       "tolerance": 0,
+       "why": "Nine minus five."
+      },
+      {
+       "id": "ux-2-3-q2",
+       "kind": "choice",
+       "prompt": "Which button label is best?",
+       "options": [
+        "OK in most cases",
+        "Send message",
+        "Submit"
+       ],
+       "answer": 1,
+       "why": "It says what will happen."
+      },
+      {
+       "id": "ux-2-3-q3",
+       "kind": "choice",
+       "prompt": "Where should an error appear?",
+       "options": [
+        "On a separate page",
+        "In an email",
+        "Next to the field"
+       ],
+       "answer": 2,
+       "why": "The user sees it where to fix it."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Components and variants."
+    }
+   ],
+   "projects": []
+  },
+  {
+   "id": "intermediate",
+   "goal": "You can build components and prototypes and test them with users.",
+   "modules": [
+    {
+     "id": "ux-3-components-variants",
+     "title": "Components and variants",
+     "why": "Components make designs consistent and fast to change, and variants cover states without copies.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-2-forms-writing"
+     ],
+     "objectives": [
+      "Build a component with variants and states",
+      "Use auto layout",
+      "Name layers and components clearly"
+     ],
+     "topics": [
+      "Component",
+      "Variant",
+      "Auto layout"
+     ],
+     "terms": [
+      {
+       "term": "Component",
+       "meaning": "A reusable design element with defined behaviour."
+      },
+      {
+       "term": "Variant",
+       "meaning": "A version of a component such as primary or disabled."
+      },
+      {
+       "term": "Auto layout",
+       "meaning": "A layout that adapts to its content."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Make a button once, with variants for primary and secondary and states for default, hover, focus, disabled and loading. Auto layout makes it grow with its label. When you change the component, every use updates. Name things with a clear pattern, because a library that nobody can search is not used."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample counts the variants of a component set. Change the values in the components and variants sample and run it again to see how the result moves."
+       ],
+       "code": "from itertools import product\ntypes, states, sizes = [\"primary\", \"secondary\", \"ghost\"], [\"default\", \"hover\", \"focus\", \"disabled\", \"loading\"], [\"small\", \"medium\", \"large\"]\ncombos = list(product(types, states, sizes))\nprint(len(combos), \"variants; first three:\", combos[:3])",
+       "lang": "python",
+       "output": "45 variants; first three: [('primary', 'default', 'small'), ('primary', 'default', 'medium'), ('primary', 'default', 'large')]"
+      }
+     ],
+     "example": "A team changes the corner radius of all buttons by editing one component, which takes a minute and would have taken a day by hand.",
+     "resources": [
+      {
+       "id": "penpot",
+       "use": "Build components in Penpot"
+      },
+      {
+       "id": "storybook-docs",
+       "use": "See how developers document components"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-3-1-e1",
+       "task": "Build a button with at least four states and test it in one screen.",
+       "check": "A change to the component updates every use."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Components",
+      "Auto layout"
+     ],
+     "assessment": [
+      {
+       "id": "ux-3-1-q1",
+       "kind": "number",
+       "prompt": "Three types, five states and three sizes give how many variants?",
+       "answer": 45,
+       "tolerance": 0,
+       "why": "Multiply the options."
+      },
+      {
+       "id": "ux-3-1-q2",
+       "kind": "choice",
+       "prompt": "Why use components?",
+       "options": [
+        "One change updates every use",
+        "They look better in most cases",
+        "They are required"
+       ],
+       "answer": 0,
+       "why": "Consistency and speed."
+      },
+      {
+       "id": "ux-3-1-q3",
+       "kind": "choice",
+       "prompt": "What does auto layout do?",
+       "options": [
+        "Adapts to its content",
+        "Prints the file in most cases",
+        "Hides layers"
+       ],
+       "answer": 0,
+       "why": "The component grows with its text."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Interactive prototypes."
+    },
+    {
+     "id": "ux-3-prototypes",
+     "title": "Interactive prototypes",
+     "why": "A prototype lets people try a design before it is built, and its realism should match the question you want to answer.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-3-components-variants"
+     ],
+     "objectives": [
+      "Choose the fidelity for the question",
+      "Link screens with interactions",
+      "Prepare tasks for a test"
+     ],
+     "topics": [
+      "Prototype",
+      "Fidelity",
+      "Task scenario"
+     ],
+     "terms": [
+      {
+       "term": "Prototype",
+       "meaning": "A clickable model of a design."
+      },
+      {
+       "term": "Fidelity",
+       "meaning": "How close a prototype is to the real product."
+      },
+      {
+       "term": "Task scenario",
+       "meaning": "A short story that gives a user a goal."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "A paper sketch tests structure and a clickable grey prototype tests flow, while a detailed prototype tests visual design and small interactions. Match the effort to the question. Link the screens along the flow, include the error path and write three task scenarios that give a goal and not the steps, such as you want to know when your parcel arrives."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks that every screen in the prototype can be reached and left. Change the values in the interactive prototypes sample and run it again to see how the result moves."
+       ],
+       "code": "links = {\"home\": [\"search\"], \"search\": [\"results\"], \"results\": [\"detail\", \"search\"], \"detail\": [\"cart\"], \"cart\": [\"pay\"], \"pay\": []}\nreach, st = {\"home\"}, [\"home\"]\nwhile st:\n    for n in links[st.pop()]:\n        if n not in reach: reach.add(n); st.append(n)\nprint(\"reachable:\", len(reach), \"of\", len(links), \"| dead ends:\", [k for k, v in links.items() if not v])",
+       "lang": "python",
+       "output": "reachable: 6 of 6 | dead ends: ['pay']"
+      }
+     ],
+     "example": "A grey clickable prototype takes one day and shows that users cannot find the filter, so the team avoids building the wrong layout.",
+     "resources": [
+      {
+       "id": "penpot",
+       "use": "Create prototypes in Penpot"
+      },
+      {
+       "id": "nng-ux-basics",
+       "use": "Read about prototyping and testing"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-3-2-e1",
+       "task": "Write three task scenarios for your prototype that do not name the buttons.",
+       "check": "A user can start each task from the home screen."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Prototyping",
+      "Task design"
+     ],
+     "assessment": [
+      {
+       "id": "ux-3-2-q1",
+       "kind": "number",
+       "prompt": "A prototype has six screens and all are reachable. How many screens is that?",
+       "answer": 6,
+       "tolerance": 0,
+       "why": "Six reachable screens."
+      },
+      {
+       "id": "ux-3-2-q2",
+       "kind": "choice",
+       "prompt": "Which fidelity tests structure cheaply?",
+       "options": [
+        "A video",
+        "A finished app",
+        "A paper sketch"
+       ],
+       "answer": 2,
+       "why": "It is fast to change."
+      },
+      {
+       "id": "ux-3-2-q3",
+       "kind": "choice",
+       "prompt": "What does a task scenario give?",
+       "options": [
+        "The button names in most cases",
+        "The answer",
+        "A goal and not the steps"
+       ],
+       "answer": 2,
+       "why": "The user finds the way."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Usability testing.",
+     "replaces": [
+      "ux-m2"
+     ]
+    },
+    {
+     "id": "ux-3-usability-testing",
+     "title": "Usability testing",
+     "why": "Five people find most big problems, and a short test with clear tasks gives more than a long debate.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-3-prototypes"
+     ],
+     "objectives": [
+      "Plan and run a moderated test",
+      "Measure success rate and time",
+      "Report findings by severity"
+     ],
+     "topics": [
+      "Usability test",
+      "Think aloud",
+      "Success rate"
+     ],
+     "terms": [
+      {
+       "term": "Usability test",
+       "meaning": "Watching people try to complete tasks with a design."
+      },
+      {
+       "term": "Think aloud",
+       "meaning": "The participant says what they think while working."
+      },
+      {
+       "term": "Success rate",
+       "meaning": "The share of tasks completed."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Test with five people per round, give tasks without hints and ask them to think aloud. Record success, time and where they hesitate. Rate each problem by how many people met it and how badly it blocked them, fix the worst and test again. Show the evidence, not your opinion, when you talk to the team."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes the success rate and an interval. Change the values in the usability testing sample and run it again to see how the result moves."
+       ],
+       "code": "import math\nresults = {\"find parcel\": [1, 1, 0, 1, 1], \"change address\": [0, 0, 1, 0, 1], \"cancel order\": [1, 0, 0, 0, 0]}\nfor t, r in results.items(): print(t, f\"{sum(r)}/{len(r)}\", f\"{sum(r) / len(r):.0%}\")\nn, k = 5, 4; p = k / n; print(\"share that may find the parcel task: \", round(p - 1.96 * math.sqrt(p * (1 - p) / n), 2), \"to\", round(min(1, p + 1.96 * math.sqrt(p * (1 - p) / n)), 2))",
+       "lang": "python",
+       "output": "find parcel 4/5 80%\nchange address 2/5 40%\ncancel order 1/5 20%\nshare that may find the parcel task:  0.45 to 1"
+      }
+     ],
+     "example": "In a test, four of five users tap the logo to go back, which the design did not support, and a back button fixes it.",
+     "resources": [
+      {
+       "id": "18f-methods",
+       "use": "Use the usability testing method cards"
+      },
+      {
+       "id": "nng-ux-basics",
+       "use": "Read about usability testing"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-3-3-e1",
+       "task": "Test your prototype with three people and write three findings with severity.",
+       "check": "Each finding has evidence."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Usability testing",
+      "Reporting"
+     ],
+     "assessment": [
+      {
+       "id": "ux-3-3-q1",
+       "kind": "number",
+       "prompt": "4 of 5 participants complete a task. What is the success rate in percent?",
+       "answer": 80,
+       "tolerance": 0,
+       "why": "Four out of five."
+      },
+      {
+       "id": "ux-3-3-q2",
+       "kind": "choice",
+       "prompt": "Why test with five people per round?",
+       "options": [
+        "It is the law in most cases under normal conditions",
+        "More people are forbidden",
+        "Most big problems show up early"
+       ],
+       "answer": 2,
+       "why": "Repeated small rounds beat one big round."
+      },
+      {
+       "id": "ux-3-3-q3",
+       "kind": "choice",
+       "prompt": "What should you give participants?",
+       "options": [
+        "The steps in most cases",
+        "A goal without hints",
+        "The answers"
+       ],
+       "answer": 1,
+       "why": "You watch how they find the way."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Designing accessible interfaces."
+    }
+   ],
+   "projects": [
+    {
+     "id": "ux-p3-tested-prototype",
+     "title": "A prototype with components and a usability test report",
+     "hours": 12,
+     "problem": "Build a design with a small component library, make a clickable prototype, run a usability test with five people and revise the design.",
+     "useCase": "It shows the full loop from design to test to change.",
+     "skills": [
+      "Components",
+      "Prototyping",
+      "Usability testing",
+      "Accessibility"
+     ],
+     "toolIds": [
+      "figma",
+      "vscode"
+     ],
+     "materials": "Figma or Penpot and five volunteers.",
+     "requires": [
+      "ux-3-usability-testing"
+     ],
+     "steps": [
+      {
+       "title": "Pick the product",
+       "detail": "Choose a small service such as booking a table."
+      },
+      {
+       "title": "Build components",
+       "detail": "Create button, input, card and navigation with variants."
+      },
+      {
+       "title": "Make the prototype",
+       "detail": "Link the happy path and one error path."
+      },
+      {
+       "title": "Run five tests",
+       "detail": "Use three task scenarios and record success and time."
+      },
+      {
+       "title": "Check access",
+       "detail": "Compute contrast for all colour pairs and test with the keyboard."
+      },
+      {
+       "title": "Revise and report",
+       "detail": "Change the design for the top three problems and compare."
+      }
+     ],
+     "deliverables": [
+      "The component library",
+      "The prototype",
+      "The test report",
+      "The revised design"
+     ],
+     "expected": "The report shows task success before and after and the contrast check has no failures.",
+     "rubric": [
+      {
+       "criterion": "Components are well built",
+       "weight": 20,
+       "full": "Variants and states."
+      },
+      {
+       "criterion": "Tests are well run",
+       "weight": 30,
+       "full": "Tasks without hints."
+      },
+      {
+       "criterion": "Accessibility is checked",
+       "weight": 20,
+       "full": "Contrast and keyboard."
+      },
+      {
+       "criterion": "Revision follows evidence",
+       "weight": 30,
+       "full": "Before and after."
+      }
+     ],
+     "mistakes": [
+      "Leading the participants",
+      "Fixing what is easy and not what is serious"
+     ],
+     "extensions": [
+      "Add a second test round"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the report and design.",
+     "interview": "Explain the most surprising thing a user did."
+    }
+   ]
+  },
+  {
+   "id": "advanced",
+   "goal": "You can design for accessibility, other languages and many screens, and measure the result.",
+   "modules": [
+    {
+     "id": "ux-4-accessible-design",
+     "title": "Designing accessible interfaces",
+     "why": "Accessibility is part of design from the first sketch, and many of the rules are about structure, size and states.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-3-usability-testing"
+     ],
+     "objectives": [
+      "Design focus and touch target sizes",
+      "Provide text alternatives",
+      "Plan the keyboard order"
+     ],
+     "topics": [
+      "Focus indicator",
+      "Text alternative",
+      "Target size"
+     ],
+     "terms": [
+      {
+       "term": "Focus indicator",
+       "meaning": "A visible mark on the element that has keyboard focus."
+      },
+      {
+       "term": "Text alternative",
+       "meaning": "A written description of a non-text element."
+      },
+      {
+       "term": "Target size",
+       "meaning": "The size of the area that reacts to a tap or click."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Design a visible focus state for every interactive element, make targets at least 24 pixels with spacing, and 44 to 48 where you can, and describe images that carry meaning. Plan the reading and keyboard order from the top left, and make sure that nothing relies on hover alone. Test the design with a screen reader and by tabbing through it before it is built."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks the size of targets in a toolbar. Change the values in the designing accessible interfaces sample and run it again to see how the result moves."
+       ],
+       "code": "targets = {\"back\": 44, \"search\": 48, \"share\": 30, \"menu\": 44, \"close\": 20}\nprint([k for k, v in targets.items() if v < 44], \"are below 44 px;\", [k for k, v in targets.items() if v < 24], \"are below 24 px\")",
+       "lang": "python",
+       "output": "['share', 'close'] are below 44 px; ['close'] are below 24 px"
+      }
+     ],
+     "example": "A menu opens on hover only, and phone users cannot reach it. A tap target with a visible state fixes it.",
+     "resources": [
+      {
+       "id": "wcag",
+       "use": "Read the guidelines on target size and focus"
+      },
+      {
+       "id": "aria-apg",
+       "use": "See patterns for accessible widgets"
+      },
+      {
+       "id": "wai-tutorials",
+       "use": "Follow the design tutorials"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-4-1-e1",
+       "task": "Mark the tab order on a wireframe and find one place that is wrong.",
+       "check": "The order follows the reading order."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Accessible design",
+      "Keyboard order"
+     ],
+     "assessment": [
+      {
+       "id": "ux-4-1-q1",
+       "kind": "number",
+       "prompt": "A toolbar has five targets and two are under 44 px. How many are large enough?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Five minus two. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "ux-4-1-q2",
+       "kind": "choice",
+       "prompt": "What does a focus indicator show?",
+       "options": [
+        "The load time",
+        "Which element has keyboard focus",
+        "The mouse position in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Keyboard users need to see where they are."
+      },
+      {
+       "id": "ux-4-1-q3",
+       "kind": "choice",
+       "prompt": "Why not rely on hover alone?",
+       "options": [
+        "Touch and keyboard users cannot hover",
+        "Hover is forbidden",
+        "Hover is slow in most cases under normal conditions"
+       ],
+       "answer": 0,
+       "why": "Information must be reachable by other means."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Right-to-left and other languages."
+    },
+    {
+     "id": "ux-4-rtl-language",
+     "title": "Right-to-left and other languages",
+     "why": "Interfaces reach many readers, and text that is longer or runs right to left must not break the layout.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-4-accessible-design"
+     ],
+     "objectives": [
+      "Mirror a layout for right-to-left languages",
+      "Allow for longer text",
+      "Avoid text inside images"
+     ],
+     "topics": [
+      "RTL",
+      "Mirroring",
+      "Expansion"
+     ],
+     "terms": [
+      {
+       "term": "RTL",
+       "meaning": "Right-to-left writing, such as Urdu, Arabic and Hebrew."
+      },
+      {
+       "term": "Mirroring",
+       "meaning": "Flipping the layout so that it reads from the right."
+      },
+      {
+       "term": "Expansion",
+       "meaning": "The growth of text after translation."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "For right-to-left languages the layout mirrors: navigation, progress and back arrows flip, but numbers, logos and many icons do not. Translated text can be 30 percent longer, so buttons must grow, and text should be live text, not part of an image. Use a font that supports the script well and have a native speaker review the screens."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks whether translated labels fit a button. Change the values in the right-to-left and other languages sample and run it again to see how the result moves."
+       ],
+       "code": "width_px = 120; per_char = 8\nlabels = {\"en\": \"Save changes\", \"de\": \"Änderungen speichern\", \"ur\": \"تبدیلیاں محفوظ کریں\"}\nfor k, t in labels.items(): print(k, len(t) * per_char, \"px\", \"OK\" if len(t) * per_char <= width_px else \"too wide\")",
+       "lang": "python",
+       "output": "en 96 px OK\nde 160 px too wide\nur 152 px too wide"
+      }
+     ],
+     "example": "A German version of a button overflows by 40 percent, and a flexible auto layout fixes it without a redesign.",
+     "resources": [
+      {
+       "id": "material-web",
+       "use": "See components that support directionality"
+      },
+      {
+       "id": "govuk-design",
+       "use": "See guidance on translated services"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-4-2-e1",
+       "task": "Mirror one screen of a design for a right-to-left language and list what you did not mirror.",
+       "check": "Numbers and logos stay as they are."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Localization",
+      "RTL design"
+     ],
+     "assessment": [
+      {
+       "id": "ux-4-2-q1",
+       "kind": "number",
+       "prompt": "English text is 12 characters. After 30% growth it has about how many characters?",
+       "answer": 15.6,
+       "tolerance": 0.1,
+       "why": "Twelve times 1.3."
+      },
+      {
+       "id": "ux-4-2-q2",
+       "kind": "choice",
+       "prompt": "What should be mirrored?",
+       "options": [
+        "Photographs",
+        "Navigation and back arrows",
+        "Logos and phone numbers in most cases"
+       ],
+       "answer": 1,
+       "why": "Direction-related parts flip."
+      },
+      {
+       "id": "ux-4-2-q3",
+       "kind": "choice",
+       "prompt": "Why avoid text in images?",
+       "options": [
+        "Images are slow in most cases under normal conditions",
+        "Text is ugly",
+        "It cannot be translated or read by a screen reader"
+       ],
+       "answer": 2,
+       "why": "Live text adapts."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Measuring design with SUS and task metrics."
+    },
+    {
+     "id": "ux-4-measure-sus-metrics",
+     "title": "Measuring design with SUS and task metrics",
+     "why": "A design is judged by what people achieve, and a few measures let you compare versions and show results to managers.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-4-rtl-language"
+     ],
+     "objectives": [
+      "Compute a SUS score",
+      "Choose task success and time as measures",
+      "Compare two designs honestly"
+     ],
+     "topics": [
+      "SUS",
+      "Task success",
+      "Time on task"
+     ],
+     "terms": [
+      {
+       "term": "SUS",
+       "meaning": "The System Usability Scale, a ten-question survey with a score from 0 to 100."
+      },
+      {
+       "term": "Task success",
+       "meaning": "The share of people who complete a task."
+      },
+      {
+       "term": "Time on task",
+       "meaning": "How long a task takes."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "The System Usability Scale has ten statements rated from 1 to 5. For odd items subtract 1 from the rating and for even items subtract the rating from 5, add the ten numbers and multiply by 2.5. A score around 68 is often used as an average reference. With few participants, treat differences with care and combine the score with task data and comments."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample computes a SUS score. Change the values in the measuring design with sus and task metrics sample and run it again to see how the result moves."
+       ],
+       "code": "answers = [4, 2, 5, 1, 4, 2, 5, 1, 4, 2]\nscore = sum((a - 1) if i % 2 == 0 else (5 - a) for i, a in enumerate(answers)) * 2.5\nprint(\"SUS:\", score)",
+       "lang": "python",
+       "output": "SUS: 85.0"
+      }
+     ],
+     "example": "A redesign raises SUS from 62 to 78 and task success from 55 to 85 percent, which convinces the team to ship it.",
+     "resources": [
+      {
+       "id": "nng-ux-basics",
+       "use": "Read about measuring usability"
+      },
+      {
+       "id": "18f-methods",
+       "use": "See the surveys and metrics methods"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-4-3-e1",
+       "task": "Collect SUS answers from three people for a site you know and compute the scores.",
+       "check": "You report the range and not only the mean."
+      }
+     ],
+     "toolIds": [
+      "figma",
+      "python"
+     ],
+     "skills": [
+      "UX metrics",
+      "Survey scoring"
+     ],
+     "assessment": [
+      {
+       "id": "ux-4-3-q1",
+       "kind": "number",
+       "prompt": "The ten adjusted numbers add up to 34. What is the SUS score?",
+       "answer": 85,
+       "tolerance": 0,
+       "why": "Multiply by 2.5."
+      },
+      {
+       "id": "ux-4-3-q2",
+       "kind": "choice",
+       "prompt": "What does an odd item subtract?",
+       "options": [
+        "Nothing",
+        "The rating from 5",
+        "1 from the rating"
+       ],
+       "answer": 2,
+       "why": "Odd items use rating minus 1."
+      },
+      {
+       "id": "ux-4-3-q3",
+       "kind": "choice",
+       "prompt": "Why combine SUS with task data?",
+       "options": [
+        "Tasks are cheaper",
+        "A single number hides reasons",
+        "SUS is wrong in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "Context explains the score."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Design systems and tokens."
+    }
+   ],
+   "projects": [
+    {
+     "id": "ux-p4-accessible-redesign",
+     "title": "An accessible, translated redesign with measured results",
+     "hours": 12,
+     "problem": "Redesign a real flow for accessibility and for a right-to-left or longer-text language, then measure the old and new design with SUS and task success.",
+     "useCase": "It shows impact in numbers and inclusive thinking.",
+     "skills": [
+      "Accessibility",
+      "Localization",
+      "Measurement"
+     ],
+     "toolIds": [
+      "figma",
+      "python"
+     ],
+     "materials": "Figma or Penpot and ten volunteers.",
+     "requires": [
+      "ux-4-measure-sus-metrics"
+     ],
+     "steps": [
+      {
+       "title": "Audit the old flow",
+       "detail": "Check contrast, targets, focus order and text alternatives."
+      },
+      {
+       "title": "Redesign",
+       "detail": "Fix the findings and keep a list of changes."
+      },
+      {
+       "title": "Add a language",
+       "detail": "Design the screens for a right-to-left language or long text."
+      },
+      {
+       "title": "Test both versions",
+       "detail": "Five people per version with the same tasks."
+      },
+      {
+       "title": "Measure",
+       "detail": "Compute SUS and task success for each version."
+      },
+      {
+       "title": "Write the report",
+       "detail": "Show before and after and the limits of the numbers."
+      }
+     ],
+     "deliverables": [
+      "The audit",
+      "The redesign",
+      "The test data",
+      "The report"
+     ],
+     "expected": "The report shows before and after numbers and states how small the sample is.",
+     "rubric": [
+      {
+       "criterion": "Audit is thorough",
+       "weight": 25,
+       "full": "Numbers and findings."
+      },
+      {
+       "criterion": "Redesign fixes the findings",
+       "weight": 25,
+       "full": "Traceable."
+      },
+      {
+       "criterion": "Localization is handled",
+       "weight": 20,
+       "full": "Mirroring and length."
+      },
+      {
+       "criterion": "Measures are honest",
+       "weight": 30,
+       "full": "Small sample noted."
+      }
+     ],
+     "mistakes": [
+      "Claiming more certainty than five people allow",
+      "Mirroring numbers and logos"
+     ],
+     "extensions": [
+      "Add screen reader testing"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the report with consent.",
+     "interview": "Explain what you changed first and why."
+    }
+   ]
+  },
+  {
+   "id": "expert",
+   "goal": "You can build a design system, hand over to developers and tell your work as a story.",
+   "modules": [
+    {
+     "id": "ux-5-design-system-tokens",
+     "title": "Design systems and tokens",
+     "why": "A design system gives many designers and developers one language of tokens, components and rules.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-4-measure-sus-metrics"
+     ],
+     "objectives": [
+      "Define tokens for colour, space and type",
+      "Write usage guidance for a component",
+      "Plan how a system is versioned"
+     ],
+     "topics": [
+      "Design token",
+      "Pattern",
+      "Versioning"
+     ],
+     "terms": [
+      {
+       "term": "Design token",
+       "meaning": "A named value such as a colour or a spacing step."
+      },
+      {
+       "term": "Pattern",
+       "meaning": "A solution to a common problem, made of components."
+      },
+      {
+       "term": "Versioning",
+       "meaning": "Numbering releases so that changes are clear."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Tokens give names to values, such as color-text-primary and space-4, so a theme or a brand change touches one place. Each component page says when to use it, when not to and shows its states and accessibility notes. Version the system with clear rules: a new component is a minor change and a removed one is a major change, and tell teams ahead of time."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample generates a token file from a small palette and checks its contrast. Change the values in the design systems and tokens sample and run it again to see how the result moves."
+       ],
+       "code": "tokens = {\"color-text\": (26, 26, 26), \"color-bg\": (255, 255, 255), \"color-muted\": (110, 110, 110)}\nlin = lambda c: ((c / 255 + 0.055) / 1.055) ** 2.4 if c / 255 > 0.03928 else c / 255 / 12.92\nlum = lambda rgb: 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])\ndef ratio(a, b): hi, lo = sorted((lum(a), lum(b)), reverse=True); return (hi + 0.05) / (lo + 0.05)\nfor k in (\"color-text\", \"color-muted\"): print(k, round(ratio(tokens[k], tokens[\"color-bg\"]), 2))",
+       "lang": "python",
+       "output": "color-text 17.4\ncolor-muted 5.1"
+      }
+     ],
+     "example": "A rebrand changes one colour token and 300 screens update the same day.",
+     "resources": [
+      {
+       "id": "carbon",
+       "use": "Study a large system"
+      },
+      {
+       "id": "govuk-design",
+       "use": "Study an accessible public system"
+      },
+      {
+       "id": "uswds",
+       "use": "See another public system"
+      },
+      {
+       "id": "storybook-docs",
+       "use": "See how components are documented in code"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-5-1-e1",
+       "task": "Write the usage guidance for a button with when to use, when not and an accessibility note.",
+       "check": "A new designer could use it without asking you."
+      }
+     ],
+     "toolIds": [
+      "figma",
+      "vscode"
+     ],
+     "skills": [
+      "Design systems",
+      "Design tokens"
+     ],
+     "assessment": [
+      {
+       "id": "ux-5-1-q1",
+       "kind": "choice",
+       "prompt": "A system adds one new component without breaking anything. Which version part changes?",
+       "options": [
+        "No number",
+        "The major number",
+        "The minor number"
+       ],
+       "answer": 2,
+       "why": "New features are minor changes."
+      },
+      {
+       "id": "ux-5-1-q2",
+       "kind": "choice",
+       "prompt": "Why name tokens by purpose?",
+       "options": [
+        "Values can change in one place",
+        "Names look nice in most cases under normal conditions",
+        "Browsers require it"
+       ],
+       "answer": 0,
+       "why": "Components refer to the purpose."
+      },
+      {
+       "id": "ux-5-1-q3",
+       "kind": "choice",
+       "prompt": "What belongs on a component page?",
+       "options": [
+        "The price",
+        "When to use it, states and accessibility",
+        "Only a picture in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "People need guidance and states."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Handover and working with developers."
+    },
+    {
+     "id": "ux-5-handover-collaboration",
+     "title": "Handover and working with developers",
+     "why": "A design only matters when it is built well, so you hand over in a way that developers can use and stay involved until it ships.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-5-design-system-tokens"
+     ],
+     "objectives": [
+      "Prepare a clear handover",
+      "Review a build against the design",
+      "Agree on what can change in code"
+     ],
+     "topics": [
+      "Handover",
+      "Design review",
+      "Edge state"
+     ],
+     "terms": [
+      {
+       "term": "Handover",
+       "meaning": "Giving a design to developers with all the information to build it."
+      },
+      {
+       "term": "Design review",
+       "meaning": "Checking the built product against the design."
+      },
+      {
+       "term": "Edge state",
+       "meaning": "A state such as loading, empty or error."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Show all states, not only the happy one: loading, empty, error and long text. Use the tokens and components that developers have, annotate behaviour that is not visible, such as what happens on a slow network, and agree on how to handle gaps. Review the build on a real device and file small, clear issues. Developers are partners, and early talks about limits save rework."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a handover list. Change the values in the handover and working with developers sample and run it again to see how the result moves."
+       ],
+       "code": "needed = [\"loading\", \"empty\", \"error\", \"long text\", \"keyboard focus\", \"mobile width\"]\nprovided = {\"loading\", \"error\", \"mobile width\"}\nprint(\"missing in handover:\", [n for n in needed if n not in provided])",
+       "lang": "python",
+       "output": "missing in handover: ['empty', 'long text', 'keyboard focus']"
+      }
+     ],
+     "example": "A design shows only the full list. The developer builds a blank screen for an empty list, and a user thinks the app is broken until the empty state is designed.",
+     "resources": [
+      {
+       "id": "storybook-docs",
+       "use": "See how designers and developers share components"
+      },
+      {
+       "id": "material-web",
+       "use": "Review web components for design systems"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-5-2-e1",
+       "task": "Write the handover checklist for one screen and test it with a developer.",
+       "check": "The developer has no open questions about states."
+      }
+     ],
+     "toolIds": [
+      "figma",
+      "git"
+     ],
+     "skills": [
+      "Handover",
+      "Collaboration"
+     ],
+     "assessment": [
+      {
+       "id": "ux-5-2-q1",
+       "kind": "number",
+       "prompt": "A handover needs six items and three are provided. How many are missing?",
+       "answer": 3,
+       "tolerance": 0,
+       "why": "Six minus three."
+      },
+      {
+       "id": "ux-5-2-q2",
+       "kind": "choice",
+       "prompt": "Why show edge states?",
+       "options": [
+        "They look nice in most cases under normal conditions",
+        "Developers must build them and users meet them",
+        "They are optional"
+       ],
+       "answer": 1,
+       "why": "Real use includes failures and empty data."
+      },
+      {
+       "id": "ux-5-2-q3",
+       "kind": "choice",
+       "prompt": "When do you talk to developers?",
+       "options": [
+        "Never",
+        "Only after release in most cases",
+        "Early and during the build"
+       ],
+       "answer": 2,
+       "why": "Early talks avoid rework."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "Next: Ethics, dark patterns and your portfolio."
+    },
+    {
+     "id": "ux-5-ethics-portfolio",
+     "title": "Ethics, dark patterns and your portfolio",
+     "why": "Designers hold power over people choices, so ethical judgement and an honest portfolio matter.",
+     "hours": 3,
+     "prerequisites": [
+      "ux-5-handover-collaboration"
+     ],
+     "objectives": [
+      "Recognise dark patterns",
+      "Refuse or change a harmful pattern",
+      "Write a case study"
+     ],
+     "topics": [
+      "Dark pattern",
+      "Confirmshaming",
+      "Case study"
+     ],
+     "terms": [
+      {
+       "term": "Dark pattern",
+       "meaning": "A design that tricks people into an action they did not want."
+      },
+      {
+       "term": "Confirmshaming",
+       "meaning": "Wording that makes a person feel bad for declining."
+      },
+      {
+       "term": "Case study",
+       "meaning": "A story of a project with problem, process and result."
+      }
+     ],
+     "lesson": [
+      {
+       "heading": "The idea",
+       "text": [
+        "Dark patterns include hidden costs, pre-ticked boxes, a cancel button that is hard to find and wording that shames a refusal. They can also break consumer law in some countries. Offer a better design that meets the business goal and explain the risk. Your portfolio should show process, mistakes and numbers, give credit to your team and avoid private data."
+       ]
+      },
+      {
+       "heading": "Try it",
+       "text": [
+        "The sample checks a design against a short dark-pattern list. Change the values in the ethics, dark patterns and your portfolio sample and run it again to see how the result moves."
+       ],
+       "code": "checks = {\"cost shown before the last step\": True, \"unsubscribe is as easy as subscribe\": False, \"pre-ticked marketing box\": True, \"decline wording is neutral\": True}\nbad = [k for k, v in checks.items() if (not v) != (k == \"pre-ticked marketing box\")]\nprint(\"problems:\", bad)",
+       "lang": "python",
+       "output": "problems: ['unsubscribe is as easy as subscribe', 'pre-ticked marketing box']"
+      }
+     ],
+     "example": "A designer proposes a clear cancel button and shows that fewer support calls and chargebacks offset the lost renewals.",
+     "resources": [
+      {
+       "id": "laws-of-ux",
+       "use": "Review principles of decision making"
+      },
+      {
+       "id": "nng-ux-basics",
+       "use": "Read about ethical practice and process"
+      }
+     ],
+     "exercises": [
+      {
+       "id": "ux-5-3-e1",
+       "task": "Review one subscription flow for dark patterns and write two improvements.",
+       "check": "Each improvement keeps the business goal."
+      }
+     ],
+     "toolIds": [
+      "figma"
+     ],
+     "skills": [
+      "Design ethics",
+      "Portfolio"
+     ],
+     "assessment": [
+      {
+       "id": "ux-5-3-q1",
+       "kind": "number",
+       "prompt": "A flow has four checks and two fail. How many pass?",
+       "answer": 2,
+       "tolerance": 0,
+       "why": "Four minus two. Work it out step by step from the numbers given."
+      },
+      {
+       "id": "ux-5-3-q2",
+       "kind": "choice",
+       "prompt": "What makes a pattern dark?",
+       "options": [
+        "It is hard to build",
+        "It tricks people into an unwanted action",
+        "It uses dark colours in most cases under normal conditions"
+       ],
+       "answer": 1,
+       "why": "The effect on choice defines it."
+      },
+      {
+       "id": "ux-5-3-q3",
+       "kind": "choice",
+       "prompt": "What should a case study show?",
+       "options": [
+        "Process, decisions and results",
+        "Only final screens in most cases",
+        "Only the tools"
+       ],
+       "answer": 0,
+       "why": "Employers hire thinking."
+      }
+     ],
+     "projectIds": [],
+     "completion": [
+      "You can do the practice task without looking at the lesson",
+      "You scored at least 70% in the assessment"
+     ],
+     "bridge": "This is the last module. Continue with a project or a specialization."
+    }
+   ],
+   "projects": [
+    {
+     "id": "ux-p5-design-system-case",
+     "title": "A small design system with documentation and a published case study",
+     "hours": 12,
+     "problem": "Build a design system with tokens, six components and guidance, hand it over with a developer or a coded demo, and write a case study of the whole process.",
+     "useCase": "It is the portfolio capstone and shows systems thinking.",
+     "skills": [
+      "Design systems",
+      "Handover",
+      "Case study writing"
+     ],
+     "toolIds": [
+      "figma",
+      "vscode"
+     ],
+     "materials": "Figma or Penpot and a code editor.",
+     "requires": [
+      "ux-5-ethics-portfolio"
+     ],
+     "steps": [
+      {
+       "title": "Audit a product",
+       "detail": "List the inconsistencies in colour, type and spacing."
+      },
+      {
+       "title": "Define tokens",
+       "detail": "Colour, spacing and type with contrast checks."
+      },
+      {
+       "title": "Build six components",
+       "detail": "Variants, states and guidance for each."
+      },
+      {
+       "title": "Hand over",
+       "detail": "Prepare a checklist and build one component in code or HTML."
+      },
+      {
+       "title": "Test with a developer",
+       "detail": "Ask them to build from your files and record their questions."
+      },
+      {
+       "title": "Write the case study",
+       "detail": "Problem, process, decisions, results and lessons."
+      }
+     ],
+     "deliverables": [
+      "The system",
+      "The documentation",
+      "The coded component",
+      "The case study"
+     ],
+     "expected": "A developer builds a component from your files with few questions and the case study names a mistake.",
+     "rubric": [
+      {
+       "criterion": "Tokens and components are consistent",
+       "weight": 30,
+       "full": "Contrast checked."
+      },
+      {
+       "criterion": "Guidance is usable",
+       "weight": 25,
+       "full": "When and when not."
+      },
+      {
+       "criterion": "Handover works",
+       "weight": 20,
+       "full": "Few questions."
+      },
+      {
+       "criterion": "Case study is honest",
+       "weight": 25,
+       "full": "Mistakes included."
+      }
+     ],
+     "mistakes": [
+      "Documenting only the happy state",
+      "A case study without numbers"
+     ],
+     "extensions": [
+      "Publish the system as a template"
+     ],
+     "documentation": "Keep the files, the notes and a list of sources together, so that another person can repeat the work.",
+     "portfolio": "Publish the case study with consent.",
+     "interview": "Explain how your system would scale to ten designers."
+    }
+   ]
+  }
+ ],
+ "careers": [
+  {
+   "title": "UI/UX designer",
+   "stage": "entry",
+   "does": "Researches needs, draws flows and screens and tests them with users. Reachable after the Intermediate level.",
+   "skills": [
+    "Wireframing",
+    "Figma",
+    "Usability testing",
+    "Typography and colour"
+   ],
+   "toolIds": [
+    "figma"
+   ],
+   "interview": [
+    "Walk me through a project from problem to result.",
+    "How do you decide between two designs?"
+   ]
+  },
+  {
+   "title": "Product designer",
+   "stage": "middle",
+   "does": "Owns the design of a product area, works with developers and product managers and measures outcomes. Reachable after the Advanced level.",
+   "skills": [
+    "Product thinking",
+    "Prototyping",
+    "Metrics",
+    "Collaboration"
+   ],
+   "toolIds": [
+    "figma"
+   ],
+   "interview": [
+    "How do you measure whether a design worked?"
+   ]
+  },
+  {
+   "title": "Design systems designer",
+   "stage": "middle",
+   "does": "Builds and maintains the shared components, tokens and guidance for a product family. Reachable after the Expert level.",
+   "skills": [
+    "Components",
+    "Design tokens",
+    "Accessibility",
+    "Documentation"
+   ],
+   "toolIds": [
+    "figma",
+    "vscode"
+   ],
+   "interview": [
+    "How do you version a component library?"
+   ]
+  }
+ ],
+ "career": {
+  "overview": "Companies hire designers who can show how they think, not only how their screens look. A portfolio of three honest case studies with research, decisions, tests and results is the main way in. The field is competitive, so show process, collaboration with developers and attention to accessibility. No certificate is required, and the optional Scrum certificate only helps in teams that use that method.",
+  "entryRoutes": [
+   "Publish three case studies on real or realistic problems",
+   "Redesign a small local service with the owner's permission",
+   "Contribute to an open-source design system or a public design challenge",
+   "Move from front-end development, research or support into design"
+  ],
+  "portfolio": [
+   "A case study with research, flows, wireframes and a usability test",
+   "A small design system with components and tokens",
+   "An accessible redesign with before and after measures"
+  ],
+  "certifications": [
+   {
+    "name": "Professional Scrum Master I",
+    "issuer": "Scrum.org",
+    "note": "Optional if you work in Scrum teams. It covers process, not design, and costs money; check the issuer first."
+   }
+  ]
+ },
+ "readiness": [
+  "I can interview users and write a problem statement",
+  "I can organise information and draw a user flow",
+  "I can sketch and wireframe a screen",
+  "I can choose type and colour and check contrast with numbers",
+  "I can build components and a prototype in Figma or Penpot",
+  "I can run a usability test and report the findings",
+  "I can check a design against accessibility rules",
+  "I can hand over a design so that a developer can build it"
+ ],
+ "specializations": [
+  "Interaction design",
+  "Design systems",
+  "UX research",
+  "Accessibility design"
+ ],
+ "checks": {
+  "date": "2026-12-27",
+  "codeRun": 18,
+  "codeShown": 0,
+  "calculations": 18
+ }
+}
