@@ -25,7 +25,16 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
     void change(api.learning.saveProfile(profile));
   };
 
-  if (!data) return error ? <Problem text={error} /> : <p role="status" className="text-slate-400">Loading your learning…</p>;
+  if (!data) {
+    return error ? (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-semibold text-slate-100">Learning Center</h1>
+        <Problem text={`Your learning could not be loaded: ${error}`} />
+      </div>
+    ) : (
+      <p role="status" className="text-slate-400">Loading your learning…</p>
+    );
+  }
   const current = data.journeys.find((j: any) => j.status === 'active' && j.primary) ?? data.journeys.find((j: any) => j.status === 'active');
   const minutes = data.week.reduce((n: number, d: any) => n + d.minutes, 0);
   const most = Math.max(30, ...data.week.map((d: any) => d.minutes));

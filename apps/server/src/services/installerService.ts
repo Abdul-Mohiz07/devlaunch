@@ -9,13 +9,67 @@ const execFileAsync = promisify(execFile);
 const activeProcesses = new Map<string, ReturnType<typeof spawn>>();
 const activeWatchdogs = new Map<string, ReturnType<typeof setTimeout>>();
 
-// Winget exit codes that mean "already installed / no upgrade needed" rather than failure
-const WINGET_ALREADY_INSTALLED_CODES = new Set([
-  -1978335189, // 0x8A15002B APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE
-  2316632107,  // unsigned representation of 0x8A15002B
-  -1978335212, // 0x8A150014 APPINSTALLER_CLI_ERROR_PACKAGE_ALREADY_INSTALLED
-  2316632084,  // unsigned representation of 0x8A150014
-]);
+// Winget exit codes, from the official list:
+// https://github.com/microsoft/winget-cli/blob/master/doc/windows/package-manager/winget/returnCodes.md
+// Node can report the same code signed or unsigned, so codes are compared as unsigned 32-bit values.
+const WINGET = {
+  UPDATE_NOT_APPLICABLE: 0x8a15002b, // "No applicable update found"
+  PACKAGE_ALREADY_INSTALLED: 0x8a150061, // "Found at least one version of the package installed."
+  INSTALL_ALREADY_INSTALLED: 0x8a15010d, // "Another version of this application is already installed."
+  REBOOT_REQUIRED_TO_FINISH: 0x8a150109,
+  REBOOT_REQUIRED_FOR_INSTALL: 0x8a15010a,
+  NO_APPLICATIONS_FOUND: 0x8a150014, // "No packages found" — not "already installed"
+  NO_APPLICABLE_INSTALLER: 0x8a150010,
+  DOWNLOAD_FAILED: 0x8a150008,
+  INSTALL_NO_NETWORK: 0x8a150107,
+  INSTALLER_HASH_MISMATCH: 0x8a150011,
+  INSTALL_CANCELLED_BY_USER: 0x8a15010c,
+  INSTALL_DISK_FULL: 0x8a150105,
+  INSTALL_PACKAGE_IN_USE: 0x8a150101,
+  INSTALL_PACKAGE_IN_USE_BY_APPLICATION: 0x8a150111,
+  INSTALL_BLOCKED_BY_POLICY: 0x8a15010f,
+  BLOCKED_BY_POLICY: 0x8a15003a,
+  COMMAND_REQUIRES_ADMIN: 0x8a150019,
+} as const;
+// Windows Installer (MSI) results that winget can pass through
+const MSI_SUCCESS_REBOOT_REQUIRED = 3010;
+const MSI_SUCCESS_REBOOT_INITIATED = 1641;
+
+export type InstallExitKind = 'success' | 'already_installed' | 'reboot_required' | 'failed';
+
+/** What an installer exit code means, with a message a beginner can act on. */
+export function classifyInstallExit(code: number | null): { kind: InstallExitKind; message: string } {
+  if (code === 0) return { kind: 'success', message: 'The installer finished.' };
+  if (code === null) return { kind: 'failed', message: 'The installer was stopped before it finished.' };
+  const u = code >>> 0;
+  switch (u) {
+    case WINGET.UPDATE_NOT_APPLICABLE:
+    case WINGET.PACKAGE_ALREADY_INSTALLED:
+    case WINGET.INSTALL_ALREADY_INSTALLED:
+      return { kind: 'already_installed', message: 'This software is already installed.' };
+    case WINGET.REBOOT_REQUIRED_TO_FINISH:
+    case WINGET.REBOOT_REQUIRED_FOR_INSTALL:
+    case MSI_SUCCESS_REBOOT_REQUIRED:
+    case MSI_SUCCESS_REBOOT_INITIATED:
+      return { kind: 'reboot_required', message: 'Windows must restart to finish this installation.' };
+  }
+  const failures: Record<number, string> = {
+    [WINGET.NO_APPLICATIONS_FOUND]: 'The Windows package manager could not find this package. Its name may have changed; nothing was installed.',
+    [WINGET.NO_APPLICABLE_INSTALLER]: 'There is no installer of this package for this version of Windows or this processor.',
+    [WINGET.DOWNLOAD_FAILED]: 'The download failed. Check your internet connection, then choose Retry.',
+    [WINGET.INSTALL_NO_NETWORK]: 'No internet connection was available. Connect to the internet, then choose Retry.',
+    [WINGET.INSTALLER_HASH_MISMATCH]: 'The downloaded installer did not match its published checksum, so it was not run. Try again later.',
+    [WINGET.INSTALL_CANCELLED_BY_USER]: 'The installation was cancelled in the installer window.',
+    [WINGET.INSTALL_DISK_FULL]: 'There is not enough free disk space. Free some space, then choose Retry.',
+    [WINGET.INSTALL_PACKAGE_IN_USE]: 'The program is open. Close it, then choose Retry.',
+    [WINGET.INSTALL_PACKAGE_IN_USE_BY_APPLICATION]: 'Another program is using it. Close other programs, then choose Retry.',
+    [WINGET.INSTALL_BLOCKED_BY_POLICY]: 'Your organisation blocks installing this software on this computer.',
+    [WINGET.BLOCKED_BY_POLICY]: 'Your organisation blocks the Windows package manager on this computer.',
+    [WINGET.COMMAND_REQUIRES_ADMIN]: 'This installation needs administrator rights. Ask the owner of this computer to install it.',
+  };
+  const hex = `0x${u.toString(16).toUpperCase().padStart(8, '0')}`;
+  return { kind: 'failed', message: `${failures[u] ?? 'The installer reported an error.'} (code ${hex})` };
+}
 
 const ACTIVE_STATUSES = new Set(['awaiting_approval', 'queued', 'validating', 'downloading', 'installing', 'verifying']);
 
@@ -381,13 +435,13 @@ export async function approveAndRunJob(
           l.toLowerCase().includes('no available upgrade found') ||
           l.toLowerCase().includes('found an existing package already installed')
       );
-      const isAlreadyInstalledCode =
-        (code !== null && WINGET_ALREADY_INSTALLED_CODES.has(code)) ||
-        (pkgManager === 'winget' && alreadyInstalledLog);
+      const exit = classifyInstallExit(code);
+      const isAlreadyInstalledCode = exit.kind === 'already_installed' || (pkgManager === 'winget' && alreadyInstalledLog);
+      const needsRestart = exit.kind === 'reboot_required';
 
-      if (code !== 0 && !isAlreadyInstalledCode) {
-        const msg = `Installer exited with code ${code}. Verification skipped.`;
-        logs.push(`[${new Date().toISOString()}] ${msg}`);
+      if (exit.kind === 'failed' && !isAlreadyInstalledCode) {
+        const msg = exit.message;
+        logs.push(`[${new Date().toISOString()}] Installer exited with code ${code}. ${msg} Verification skipped.`);
         updateJob(db, jobId, {
           status: 'failed',
           logs,
@@ -401,7 +455,9 @@ export async function approveAndRunJob(
       logs.push(
         isAlreadyInstalledCode
           ? `[${new Date().toISOString()}] Package already present (exit ${code}). Verifying installed executable...`
-          : `[${new Date().toISOString()}] Installer exited 0. Running verification: ${verifyCommand}`
+          : needsRestart
+            ? `[${new Date().toISOString()}] ${exit.message} (exit ${code}). Checking whether it can already be used: ${verifyCommand}`
+            : `[${new Date().toISOString()}] Installer exited 0. Running verification: ${verifyCommand}`
       );
       updateJob(db, jobId, { status: 'verifying', logs });
 
@@ -420,6 +476,7 @@ export async function approveAndRunJob(
         const detectedVersion = verMatch ? verMatch[1] : null;
 
         logs.push(`[${new Date().toISOString()}] Verification succeeded: ${out || 'Command returned exit code 0'}`);
+        if (needsRestart) logs.push(`[${new Date().toISOString()}] Restart Windows soon so the installation can finish completely.`);
         updateJob(db, jobId, {
           status: 'completed',
           logs,
@@ -442,7 +499,9 @@ export async function approveAndRunJob(
 
         recordActivity(db, 'install', `Installed & verified ${toolName}`, out || 'Verified via CLI', 'success');
       } catch (verifyErr) {
-        const msg = `Installer finished, but verification failed (${(verifyErr as Error).message}). Restart your terminal or check PATH.`;
+        const msg = needsRestart
+          ? `The installer finished, but Windows must restart before ${toolName} can be used. Restart your computer, then choose Retry to check it.`
+          : `Installer finished, but verification failed (${(verifyErr as Error).message}). Restart your terminal or check PATH.`;
         logs.push(`[${new Date().toISOString()}] ${msg}`);
         updateJob(db, jobId, {
           status: 'failed',

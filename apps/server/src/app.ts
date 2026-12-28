@@ -752,7 +752,14 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const b = req.body as Record<string, unknown>;
     const name = String(b.name || '').trim();
     if (!name) return res.status(400).json({ error: 'Environment name is required.' });
+    if (name.length > 80) return res.status(400).json({ error: 'The environment name can have at most 80 characters.' });
     const packages = Array.isArray(b.packages) ? b.packages.map(String) : [];
+    if (packages.length > 100) return res.status(400).json({ error: 'An environment can list at most 100 packages.' });
+    // Package names end up in a manifest the learner runs on their own computer, so only characters that package names use are accepted
+    const badPackage = packages.find((p) => !/^[A-Za-z0-9@][A-Za-z0-9@._/~^<>=!*,+[\] -]{0,99}$/.test(p) || /[;&|`$(){}\\'"\r\n]/.test(p));
+    if (badPackage !== undefined) {
+      return res.status(400).json({ error: `"${badPackage.slice(0, 40)}" is not a valid package name. Use letters, numbers and . _ - @ / only, with an optional version such as ==1.2.` });
+    }
     const runtimeType = String(b.runtimeType || 'python_venv');
     if (!VALID_RUNTIME_TYPES.has(runtimeType)) {
       return res.status(400).json({ error: 'Invalid runtimeType.' });

@@ -8,15 +8,22 @@ export const InstallerPage: React.FC = () => {
   const [selectedToolId, setSelectedToolId] = useState('');
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const refresh = async () => {
-    const [jRes, tRes] = await Promise.all([api.getInstallJobs(), api.getTools()]);
-    setJobs(jRes.jobs);
-    setTools(tRes.tools);
-    if (!selectedToolId && tRes.tools.length > 0) {
-      setSelectedToolId(tRes.tools[0].tool.id);
+    try {
+      const [jRes, tRes] = await Promise.all([api.getInstallJobs(), api.getTools()]);
+      setJobs(jRes.jobs);
+      setTools(tRes.tools);
+      if (!selectedToolId && tRes.tools.length > 0) {
+        setSelectedToolId(tRes.tools[0].tool.id);
+      }
+      setLoadError(null);
+    } catch (err) {
+      setLoadError((err as Error).message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -63,6 +70,11 @@ export const InstallerPage: React.FC = () => {
       </div>
 
       {notice && <p role="status" className="text-sm text-amber-200">{notice}</p>}
+      {loadError && (
+        <p role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+          The installation queue could not be loaded: {loadError}
+        </p>
+      )}
 
       {/* Quick Queue */}
       <div className="p-4 rounded-xl bg-[#0b1120] border border-slate-800/90 flex flex-wrap items-center gap-3">
@@ -97,7 +109,7 @@ export const InstallerPage: React.FC = () => {
       {/* Jobs List */}
       {loading ? (
         <div className="text-sm text-slate-400">Loading installation queue...</div>
-      ) : jobs.length === 0 ? (
+      ) : loadError ? null : jobs.length === 0 ? (
         <div className="p-8 rounded-xl bg-[#0b1120] border border-slate-800 text-center text-sm text-slate-400">
           Your installation queue is empty. Select a tool above or queue a toolkit from the Toolkits page.
         </div>

@@ -11,6 +11,21 @@ import { DEFAULT_REMINDERS, decideReminder, parseReminderSettings, reminderText,
 import { notificationStatus, setReminderTask, showReminder } from './services/windowsReminders.js';
 
 export const readReminders = (db: DatabaseSync): ReminderSettings => ({ ...DEFAULT_REMINDERS, ...getSetting<Partial<ReminderSettings>>(db, 'learning_reminders') });
+
+/**
+ * Reminders were turned on, but the Windows task is gone (for example after uninstalling and installing again):
+ * put back the learner's own choice at startup instead of letting reminders stop silently.
+ */
+export async function repairReminderTask(
+  db: DatabaseSync,
+  deps: { status: typeof notificationStatus; set: typeof setReminderTask } = { status: notificationStatus, set: setReminderTask }
+): Promise<'off' | 'not_windows' | 'present' | 'repaired' | string> {
+  if (!readReminders(db).enabled) return 'off';
+  const windows = await deps.status();
+  if (windows.notifications === 'not_windows') return 'not_windows';
+  if (windows.taskInstalled) return 'present';
+  return (await deps.set(true)) ?? 'repaired';
+}
 const readState = (db: DatabaseSync) => getSetting<ReminderState>(db, 'learning_reminder_state') ?? {};
 
 async function reminderView(db: DatabaseSync) {

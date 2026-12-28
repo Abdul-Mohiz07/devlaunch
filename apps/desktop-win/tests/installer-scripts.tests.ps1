@@ -101,6 +101,10 @@ try {
   Check 'an empty folder is used as it is' ((Resolve-DevLaunchDir $empty) -eq $empty)
   Check 'a folder with other files gets a DevLaunch subfolder' ((Resolve-DevLaunchDir $docs) -eq (Join-Path $docs 'DevLaunch'))
   Check 'an existing DevLaunch install is upgraded in place' ((Resolve-DevLaunchDir $app) -eq $app)
+  $half = Join-Path $root 'half-installed'
+  New-TestFile (Join-Path $half 'assets/web/index.html')
+  New-TestFile (Join-Path $half '.devlaunch-installing')
+  Check 'an interrupted installation is finished in the same folder' ((Resolve-DevLaunchDir $half) -eq $half)
   $drive = [System.IO.Path]::GetPathRoot($root)
   if (-not (Test-Path (Join-Path $drive 'DevLaunch'))) {
     Check 'a drive root gets a DevLaunch subfolder' ((Resolve-DevLaunchDir $drive) -eq (Join-Path $drive 'DevLaunch'))
@@ -161,6 +165,19 @@ try {
   foreach ($f in 'icon.ico', 'uninstall.ps1', 'launch-desktop.ps1', 'assets/server/index.js', 'assets/web/index.html', 'assets/runtime/node.exe', 'notes.docx') { New-TestFile (Join-Path $old $f) }
   Remove-OwnedFiles $old @(Get-OwnedFiles $old)
   Check 'versions without a manifest: only DevLaunch files are removed' (((Get-ChildItem $old -Force).Name -join ',') -eq 'notes.docx')
+
+  # Startup failures show the server's own sentence and where the data is, not only an exit code
+  . (Get-ScriptFunction 'launch-desktop.ps1' 'Get-StartupFailureMessage')
+  $data = Join-Path $root 'data'
+  New-Item -ItemType Directory -Force (Join-Path $data 'backups') | Out-Null
+  $log = Join-Path $root 'server-stderr.log'
+  Set-Content $log @('(node:1) ExperimentalWarning: SQLite is an experimental feature', 'DEVLAUNCH_STARTUP_ERROR: Your DevLaunch progress file could not be opened because it is damaged. It was not changed or deleted.', 'Error: file is not a database')
+  $msg = Get-StartupFailureMessage 3 $log $data
+  Check 'startup failure: the plain reason is shown' ($msg -like 'Your DevLaunch progress file could not be opened because it is damaged.*')
+  Check 'startup failure: the data and safety-copy folders are named' (($msg -like "*$data*") -and ($msg -like "*backups*"))
+  Check 'startup failure: no stack trace is shown' ($msg -notlike '*file is not a database*')
+  Set-Content $log 'some crash'
+  Check 'startup failure without a reason still gives the exit code' ((Get-StartupFailureMessage 1 $log $data) -like '*exit code 1*')
 } finally {
   foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
   Remove-Item -LiteralPath $root -Recurse -Force

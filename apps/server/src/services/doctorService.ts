@@ -318,10 +318,16 @@ export async function runEnvironmentScan(
         category: 'system',
         title: `NVIDIA GPU & Driver detected (${nvidiaCheck.out})`,
         severity: 'healthy',
-        explanation: 'CUDA-accelerated local PyTorch/TensorFlow workflows are supported on this GPU.',
+        // Only the driver was detected. Whether a framework can use this GPU depends on the GPU model and the framework build.
+        explanation:
+          'An NVIDIA graphics card and its driver were found. PyTorch can use it if you install a CUDA build of PyTorch and your card is supported by that build. ' +
+          'TensorFlow 2.11 and later cannot use the GPU on native Windows; it needs WSL2 or runs on the processor.',
         rootCause: 'N/A',
-        suggestedSolution: 'No action needed.',
-        manualInstructions: [],
+        suggestedSolution: 'No action needed for the driver. Check GPU use inside your framework before relying on it.',
+        manualInstructions: [
+          'PyTorch: run  python -c "import torch; print(torch.cuda.is_available())"  after installing a CUDA build from pytorch.org.',
+          'TensorFlow on Windows: use WSL2 for GPU training (TensorFlow 2.10 was the last release with native Windows GPU support).',
+        ],
         verified: true,
       });
     } else {

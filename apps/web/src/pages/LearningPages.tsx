@@ -502,9 +502,16 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
   const [levelFilter, setLevelFilter] = useState('all');
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const load = async () => {
-    const res = await api.getResources();
-    setResources(res.resources);
+    try {
+      const res = await api.getResources();
+      setResources(res.resources);
+      setLoadError(null);
+    } catch (err) {
+      setLoadError((err as Error).message);
+    }
   };
 
   useEffect(() => {
@@ -581,7 +588,13 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {loadError && (
+        <p role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+          The resources could not be loaded: {loadError}
+        </p>
+      )}
+
+      {loadError ? null : filtered.length === 0 ? (
         <div className="p-8 rounded-xl bg-[#0b1120] border border-slate-800 text-center space-y-3">
           <BookOpen className="w-8 h-8 text-slate-400 mx-auto" />
           <div className="text-sm font-medium text-slate-200">

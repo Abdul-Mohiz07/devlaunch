@@ -69,6 +69,18 @@ function Remove-OwnedFiles([string]$Dir, [string[]]$Files) {
 }
 
 $targetDir = $PSScriptRoot
+$dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
+
+# Ask first, and say plainly what happens to the learner's data: it is never deleted by uninstalling.
+if (-not $Silent) {
+  Add-Type -AssemblyName System.Windows.Forms
+  $question = "Remove DevLaunch from this computer?`n`n" +
+    "Your learning progress, settings and safety copies are NOT deleted. They stay in:`n$dataDir`n`n" +
+    "If you install DevLaunch again, it continues from where you left off. " +
+    "To delete your data as well, delete that folder yourself after uninstalling."
+  $answer = [System.Windows.Forms.MessageBox]::Show($question, 'Uninstall DevLaunch', 'YesNo', 'Question', 'Button2')
+  if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) { exit 0 }
+}
 
 # Remove the reminder task and link before the files they point to
 & { try { & (Join-Path $targetDir 'reminder-task.ps1') -Disable } catch {} }
@@ -85,12 +97,12 @@ Remove-Item (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLa
   ForEach-Object { Remove-Item (Join-Path $_ 'DevLaunch.lnk') -Force }
 Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch' -Recurse -Force
 
-if (-not $Silent) {
-  Write-Host 'DevLaunch application, shortcuts, and registry entries removed.'
-  Write-Host 'Your SQLite database and settings in %LOCALAPPDATA%\DevLaunch were preserved.'
-}
 
 # Remove only the files the installer put here. The user chose this folder and may keep other files in it.
 Set-Location ([System.IO.Path]::GetTempPath())
-Remove-OwnedFiles $targetDir (@(Get-OwnedFiles $targetDir) + 'install-manifest.txt')
+Remove-OwnedFiles $targetDir (@(Get-OwnedFiles $targetDir) + 'install-manifest.txt' + '.devlaunch-installing')
 if (-not (Get-ChildItem -LiteralPath $targetDir -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $targetDir -Force }
+
+if (-not $Silent) {
+  [System.Windows.Forms.MessageBox]::Show("DevLaunch was removed.`n`nYour learning progress and settings were kept in:`n$dataDir", 'Uninstall DevLaunch', 'OK', 'Information') | Out-Null
+}

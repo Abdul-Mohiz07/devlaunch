@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { saveSection, savedSection } from './lib/section';
 import { Loader2 } from 'lucide-react';
 import { api, startPage } from './lib/api';
 import { Layout, type NavSection } from './components/Layout';
@@ -23,7 +24,7 @@ export function App() {
   const [dashboard, setDashboard] = useState<any>(null);
   const [learningView, setLearningView] = useState<LearningView | null>(null); // where another page wants to go in the Learning Center
   const [visit, setVisit] = useState(0); // choosing the Learning Center again leads back to its first page
-  const [section, setSection] = useState<NavSection>(startPage() ? 'roadmaps' : 'overview');
+  const [section, setSection] = useState<NavSection>(startPage() ? 'roadmaps' : (savedSection() ?? 'overview'));
   const [scanning, setScanning] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [sectionField, setSectionField] = useState<string | null>(null);
@@ -98,6 +99,7 @@ export function App() {
     setSectionField(fieldId ?? null);
     if (!keepView) setLearningView(null);
     setSection(next);
+    saveSection(next);
     setVisit((n) => n + 1);
     window.scrollTo(0, 0);
     // Tell keyboard and screen reader users that the page changed, once the new page is drawn

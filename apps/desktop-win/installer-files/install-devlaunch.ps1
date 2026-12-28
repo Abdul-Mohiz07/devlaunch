@@ -45,6 +45,7 @@ function Resolve-DevLaunchDir([string]$Dir) {
     if ([System.IO.Path]::GetPathRoot($d) -eq $d) { return $false }
     if (-not (Test-Path $d)) { return $true }
     if (Test-Path (Join-Path $d 'assets\server\index.js')) { return $true } # existing DevLaunch install: upgrade
+    if (Test-Path (Join-Path $d '.devlaunch-installing')) { return $true } # an earlier setup was interrupted here: finish it
     return -not (Get-ChildItem $d -Force | Select-Object -First 1)
   }
   if (Test-Usable $Dir) { return $Dir }
@@ -196,6 +197,10 @@ if ($registered) { Stop-DevLaunchLauncher $registered.InstallLocation }
 Stop-DevLaunchServer (Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid')
 
 New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+# Marks the folder as DevLaunch's while files are copied, so that running setup again after an interruption
+# finishes this installation instead of treating the half-copied folder as someone else's.
+$installingMarker = Join-Path $targetDir '.devlaunch-installing'
+Set-Content -LiteralPath $installingMarker -Value (Get-Date -Format o)
 
 # Extract payload zip
 $payloadZip = Join-Path $sourceDir 'devlaunch-payload.zip'
@@ -212,6 +217,7 @@ Set-Content -LiteralPath (Join-Path $targetDir 'install-manifest.txt') -Value $n
 
 # Remove files of the previous version that this version no longer has
 Remove-OwnedFiles $targetDir @($previousFiles | Where-Object { $newFiles -notcontains $_ })
+Remove-Item -LiteralPath $installingMarker -Force -ErrorAction SilentlyContinue
 
 $iconPath = Join-Path $targetDir 'icon.ico'
 
@@ -226,7 +232,7 @@ Set-ItemProperty -Path $uninstallReg -Name 'DisplayIcon' -Value $iconPath
 Set-ItemProperty -Path $uninstallReg -Name 'EstimatedSize' -Value 96000 -Type DWord
 Set-ItemProperty -Path $uninstallReg -Name 'NoModify' -Value 1 -Type DWord
 Set-ItemProperty -Path $uninstallReg -Name 'NoRepair' -Value 1 -Type DWord
-Set-ItemProperty -Path $uninstallReg -Name 'UninstallString' -Value "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$uninstallScript`""
+Set-ItemProperty -Path $uninstallReg -Name 'UninstallString' -Value "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$uninstallScript`""
 
 # Create shortcuts
 $launchScript = Join-Path $targetDir 'launch-desktop.ps1'

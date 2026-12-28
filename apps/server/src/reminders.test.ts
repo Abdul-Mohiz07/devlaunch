@@ -169,3 +169,30 @@ describe('Reminder check', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });
+
+describe('Reminder task repair at startup', async () => {
+  const { initializeSchema } = await import('./db/schema.js');
+  const { saveSetting } = await import('./services/learningCenter.js');
+  const { repairReminderTask } = await import('./learningRoutes.js');
+  const fresh = () => { const db = new DatabaseSync(':memory:'); initializeSchema(db); return db; };
+  const fake = (taskInstalled: boolean, notifications = 'on') => {
+    const calls: boolean[] = [];
+    return { calls, deps: { status: async () => ({ notifications, taskInstalled }), set: async (on: boolean) => { calls.push(on); return null; } } };
+  };
+  it('does nothing while the learner has reminders off', async () => {
+    const f = fake(false);
+    assert.equal(await repairReminderTask(fresh(), f.deps), 'off');
+    assert.deepEqual(f.calls, []);
+  });
+  it('creates the task again when reminders are on and the task is missing', async () => {
+    const db = fresh(); saveSetting(db, 'learning_reminders', { enabled: true });
+    const f = fake(false);
+    assert.equal(await repairReminderTask(db, f.deps), 'repaired');
+    assert.deepEqual(f.calls, [true]);
+  });
+  it('leaves an existing task alone and never acts outside Windows', async () => {
+    const db = fresh(); saveSetting(db, 'learning_reminders', { enabled: true });
+    const present = fake(true); assert.equal(await repairReminderTask(db, present.deps), 'present'); assert.deepEqual(present.calls, []);
+    const linux = fake(false, 'not_windows'); assert.equal(await repairReminderTask(db, linux.deps), 'not_windows'); assert.deepEqual(linux.calls, []);
+  });
+});

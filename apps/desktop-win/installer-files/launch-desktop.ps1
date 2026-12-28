@@ -116,6 +116,21 @@ function Watch-DevLaunch($Browser, [scriptblock]$StartServer, [int]$Port, [strin
   & $write 'DevLaunch was closed'
 }
 
+# The server writes one plain sentence after DEVLAUNCH_STARTUP_ERROR: when it cannot start (exit code 3).
+# Show that sentence and where the learner's data and safety copies are, never only an exit code.
+function Get-StartupFailureMessage([int]$ExitCode, [string]$ErrorLog, [string]$DataDir) {
+  $reason = $null
+  if (Test-Path -LiteralPath $ErrorLog) {
+    $line = Get-Content -LiteralPath $ErrorLog -TotalCount 20 -ErrorAction SilentlyContinue | Where-Object { $_ -like 'DEVLAUNCH_STARTUP_ERROR:*' } | Select-Object -First 1
+    if ($line) { $reason = $line.Substring('DEVLAUNCH_STARTUP_ERROR:'.Length).Trim() }
+  }
+  if (-not $reason) { $reason = "The DevLaunch local server stopped while starting (exit code $ExitCode)." }
+  $backups = Join-Path $DataDir 'backups'
+  $help = "Your progress is kept in:`n$DataDir`n"
+  if (Test-Path -LiteralPath $backups) { $help += "Safety copies are in:`n$backups`n" }
+  "$reason`n`n$help`nTechnical details are in:`n$ErrorLog"
+}
+
 # The page to open first, for example from a reminder
 $fragment = if ($Page -cmatch '^learn/[a-z0-9-]{1,60}(/[a-z0-9-]{1,60})?$') { "&page=$Page" } else { '' }
 
@@ -197,7 +212,7 @@ try {
   for ($i = 0; $i -lt 40; $i++) {
     Start-Sleep -Milliseconds 250
     if ($nodeProc.HasExited) {
-      throw "DevLaunch backend exited unexpectedly (exit code $($nodeProc.ExitCode)). Check $stderrLog."
+      throw (Get-StartupFailureMessage $nodeProc.ExitCode $stderrLog $dataDir)
     }
     if ((Get-OpenPageCount $port $token) -ge 0) { $ready = $true; break }
   }

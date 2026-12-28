@@ -48,3 +48,4 @@ windows-test-results/
 # Sandbox test packages
 DevLaunch-Windows-Test-Package*/
 DevLaunch-Reminder-Test*/
+__pycache__/

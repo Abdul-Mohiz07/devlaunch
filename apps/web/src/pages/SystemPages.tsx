@@ -38,7 +38,10 @@ export const EnvironmentsPage: React.FC<{ fields: any[]; primaryFieldId: string 
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setError('Enter a name for the profile.');
+      return;
+    }
     try {
       setError(null);
       await api.createEnvironment({
@@ -400,9 +403,15 @@ export const AiAssistantPage: React.FC = () => {
 
 export const ActivityPage: React.FC = () => {
   const [activity, setActivity] = useState<any[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.getActivity().then((res) => setActivity(res.activity));
+    api
+      .getActivity()
+      .then((res) => setActivity(res.activity))
+      .catch((err) => setError((err as Error).message))
+      .finally(() => setLoaded(true));
   }, []);
 
   return (
@@ -411,8 +420,13 @@ export const ActivityPage: React.FC = () => {
         <h1 className="text-2xl font-semibold text-slate-100">Activity History</h1>
         <p className="text-sm text-slate-400 mt-0.5">Audit log of installations, scans, roadmap progress, and field changes.</p>
       </div>
+      {error && (
+        <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+          The activity history could not be loaded: {error}
+        </div>
+      )}
       <div className="space-y-2.5">
-        {activity.length === 0 ? (
+        {!loaded || error ? null : activity.length === 0 ? (
           <div className="p-6 rounded-xl bg-[#0b1120] border border-slate-800 text-sm text-slate-400">
             No activity recorded yet.
           </div>

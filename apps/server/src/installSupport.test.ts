@@ -57,3 +57,34 @@ describe('Install plan', () => {
     assert.equal(planInstallations(d, listAllTools(d), ['git'], { update: true }).jobs.length, 1);
   });
 });
+
+describe('Installer exit codes (official winget return codes)', async () => {
+  const { classifyInstallExit } = await import('./services/installerService.js');
+  it('treats "No packages found" (0x8A150014) as a failure, not as already installed', () => {
+    for (const code of [-1978335212, 2316632084]) {
+      const r = classifyInstallExit(code);
+      assert.equal(r.kind, 'failed');
+      assert.match(r.message, /could not find this package/);
+      assert.match(r.message, /0x8A150014/);
+    }
+  });
+  it('recognises the real already-installed codes in signed and unsigned form', () => {
+    for (const code of [-1978335135, 0x8a150061, -1978334963, 0x8a15010d, -1978335189, 0x8a15002b]) {
+      assert.equal(classifyInstallExit(code).kind, 'already_installed');
+    }
+  });
+  it('reports restart-required results instead of a plain failure', () => {
+    for (const code of [-1978334967, -1978334966, 3010, 1641]) {
+      assert.equal(classifyInstallExit(code).kind, 'reboot_required');
+    }
+  });
+  it('gives beginners an actionable message for common failures', () => {
+    assert.match(classifyInstallExit(-1978334969).message, /internet/);
+    assert.match(classifyInstallExit(-1978334971).message, /disk space/);
+    assert.match(classifyInstallExit(-1978335215).message, /checksum/);
+    assert.match(classifyInstallExit(-1978335207).message, /administrator/);
+    assert.equal(classifyInstallExit(0).kind, 'success');
+    assert.equal(classifyInstallExit(null).kind, 'failed');
+    assert.match(classifyInstallExit(1).message, /code 0x00000001/);
+  });
+});
