@@ -82,7 +82,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
               <button
                 key={opt.id}
                 onClick={() => setInterest(opt.id as any)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium border ${
+                className={`px-3 py-1 rounded-lg text-sm font-medium border ${
                   interest === opt.id
                     ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-200'
                     : 'bg-[#060913] border-slate-800 text-slate-400 hover:text-slate-200'
@@ -104,7 +104,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
                 className="p-3 rounded-lg bg-[#060913] border border-slate-800 hover:border-cyan-500/40 text-left"
               >
                 <div className="text-sm font-medium text-slate-100">{f.name}</div>
-                <div className="text-xs text-slate-400 mt-1 line-clamp-2">{f.summary}</div>
+                <div className="text-sm text-slate-400 mt-1">{f.summary}</div>
               </button>
             );
           })}
@@ -135,7 +135,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
               <button
                 key={c.id}
                 onClick={() => setCategory(c.id as any)}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-medium border ${
+                className={`flex-1 py-1.5 rounded-lg text-sm font-medium border ${
                   category === c.id
                     ? 'bg-blue-500/15 border-blue-500/40 text-blue-200'
                     : 'bg-[#0b1120] border-slate-800 text-slate-400'
@@ -159,11 +159,11 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-slate-100">{f.name}</span>
-                  <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                  <span className="text-2xs uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
                     {f.category === 'cs_it' ? 'CS/IT' : 'ENG'}
                   </span>
                 </div>
-                <div className="text-xs text-slate-400 mt-0.5 line-clamp-1">{f.summary}</div>
+                <div title={f.summary} className="text-sm text-slate-400 mt-0.5 line-clamp-2">{f.summary}</div>
               </button>
             ))}
           </div>
@@ -180,7 +180,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
                 {activeFieldIds.includes(selectedField.id) ? (
                   <button
                     onClick={() => onNavigate('careers')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Active Career Path
@@ -190,7 +190,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
                   <button
                     onClick={() => handleAddToActive(selectedField.id)}
                     disabled={addingField}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add to My Career Paths
@@ -212,7 +212,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
                     {selectedField.minStorageGb} GB storage ·{' '}
                     {selectedField.gpuRequired ? 'Dedicated or Cloud GPU helpful' : 'CPU-friendly'}
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-sm text-slate-400 mt-1">
                     Beginner Difficulty: <span className="capitalize text-cyan-300">{selectedField.beginnerDifficulty}</span>
                   </p>
                 </div>
@@ -272,8 +272,8 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
               {comparisons.map((c) => (
                 <div key={c.id} className="p-4 rounded-lg bg-[#060913] border border-slate-800 space-y-2">
                   <div className="text-sm font-semibold text-cyan-300">{c.title}</div>
-                  <p className="text-xs text-slate-300">{c.focusDifference}</p>
-                  <div className="text-[11px] text-slate-400">
+                  <p className="text-sm text-slate-300">{c.focusDifference}</p>
+                  <div className="text-sm text-slate-400">
                     <span className="text-slate-300 font-medium">How to choose:</span> {c.howToChoose}
                   </div>
                 </div>

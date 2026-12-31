@@ -3,6 +3,7 @@ import { SEED_FIELDS, SEED_COMPARISONS } from './seedFields.js';
 import { SEED_TOOLS, SEED_FIELD_TOOL_MAPPINGS } from './seedTools.js';
 import { syncCurriculum } from '../services/learningCenter.js';
 import { SEED_ROADMAPS, SEED_PROJECTS, SEED_RESOURCES } from './seedLearning.js';
+import { withTransaction } from './transaction.js';
 
 export function seedDatabase(db: DatabaseSync): void {
   seedCatalog(db);
@@ -15,8 +16,7 @@ function seedCatalog(db: DatabaseSync): void {
     // Non-destructive catalog sync for newly added tools & mappings on existing DBs
     // Wrap in a transaction so hundreds of INSERT/UPSERT statements share one disk sync
     // instead of one per row (critical for Sandbox / low-resource environments).
-    db.exec('BEGIN');
-    try {
+    withTransaction(db, () => {
     const insertToolIgnore = db.prepare(`
       INSERT OR IGNORE INTO software_tools (
         id, slug, name, category, description, why_useful, level, pricing,
@@ -117,16 +117,11 @@ function seedCatalog(db: DatabaseSync): void {
     for (const p of SEED_PROJECTS) {
       upsertProjMeta.run(JSON.stringify(p.prerequisites), JSON.stringify(p.skillsDemonstrated), p.id);
     }
-    db.exec('COMMIT');
-    } catch (err) {
-      db.exec('ROLLBACK');
-      throw err;
-    }
+    });
     return;
   }
 
-  db.exec('BEGIN');
-  try {
+  withTransaction(db, () => {
     const insertField = db.prepare(`
       INSERT INTO technical_fields (
         id, slug, name, category, summary, what_professionals_do,
@@ -443,9 +438,5 @@ function seedCatalog(db: DatabaseSync): void {
       new Date().toISOString()
     );
 
-    db.exec('COMMIT');
-  } catch (err) {
-    db.exec('ROLLBACK');
-    throw err;
-  }
+  });
 }

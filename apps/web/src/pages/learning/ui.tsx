@@ -252,7 +252,7 @@ export const EditionNote: React.FC<{ edition?: string; compact?: boolean; discip
     const full = written.filter((d) => d.edition === 'full').map((d) => d.name);
     if (!written.length) return null;
     return (
-      <p className="max-w-3xl text-sm text-slate-400">
+      <p className="max-w-[40em] text-sm text-slate-400">
         <strong className="font-medium text-slate-200">Two editions.</strong> {full.length} of the {written.length} paths have the full-depth edition with longer lessons, more questions and more projects: {full.join(', ')}. The other {written.length - full.length} are a compact edition: six levels with shorter lessons, exercises, three or more questions per module, projects and resources. They are useful as they are, and more depth will arrive in later updates.
       </p>
     );

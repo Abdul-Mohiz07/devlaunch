@@ -1,5 +1,39 @@
 @import "tailwindcss";
 
+/*
+ * Type scale for a dense dark desktop UI. One place for every text size, so pages stay consistent.
+ *   2xs 12px  only for nonessential metadata: badges, keyboard hints, counters
+ *   xs  13px  labels, chips, compact buttons, secondary metadata
+ *   sm  15px  secondary descriptions, card text, form controls, navigation
+ *   base 16px body and reading text (the page default)
+ *   lg 18 / xl 20 / 2xl 24 / 3xl 30  headings, with tighter line-heights as they grow
+ * Line-heights stay near 1.5-1.65 for running text.
+ */
+@theme {
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.125rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.25rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --default-line-height: 1.6;
+
+  /* Borders of fields, toggles and other controls: at least 3:1 against every surface of the app */
+  --color-field: #5b6b82;
+  /* Text in the quieter voice (descriptions, metadata): about 7:1 on the app surfaces */
+  --color-muted: #94a3b8;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
@@ -9,6 +43,26 @@
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #060913;
     color: #f1f5f9;
+  }
+
+  /*
+   * Readable line length: running text stops at about 75-80 characters (40em of Inter) on wide windows.
+   * Explicit width utilities still win (this is the base layer); centred notices keep their own width.
+   */
+  :where(#main-content) :is(p, dd, blockquote, :is(ul.list-disc, ol.list-decimal) > li):not(.text-center, .text-center *) {
+    max-width: 40em;
+  }
+
+  /* Icons keep their size next to text that wraps, instead of being squeezed to a dot */
+  svg.lucide {
+    flex-shrink: 0;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: #22d3ee;
+    width: 1rem;
+    height: 1rem;
   }
 }
 
@@ -33,6 +87,24 @@
   outline: 2px solid #22d3ee !important;
   outline-offset: 2px;
 }
+/*
+ * Form fields need a boundary of 3:1 (WCAG 1.4.11). Pages styled their fields with slate-700/800 borders (about 1.4-1.9:1),
+ * so the boundary is set here once, outside the layers, and wins over those utilities. Focus keeps its own colour.
+ */
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), select, textarea) {
+  border-color: var(--color-field);
+}
+:is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']), select, textarea):focus {
+  border-color: #22d3ee;
+}
+:is(input, select, textarea)::placeholder {
+  color: #8493a8;
+  opacity: 1;
+}
+:is(input, select, textarea, button):disabled {
+  cursor: not-allowed;
+}
+
 /* Paths, versions and tool output have no spaces to break at */
 #main-content {
   overflow-wrap: anywhere;

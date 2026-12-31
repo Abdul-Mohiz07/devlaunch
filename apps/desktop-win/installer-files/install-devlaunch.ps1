@@ -39,14 +39,63 @@ function Stop-DevLaunchLauncher([string]$Dir) {
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 
+# The reminder check, or a server whose process number was lost, can still run this installation's own node.exe.
+# That locks the file, so that it cannot be replaced. Only processes started from exactly that file are stopped.
+function Stop-DevLaunchRuntime([string]$Dir) {
+  if (-not $Dir) { return }
+  $exe = Join-Path $Dir 'assets\runtime\node.exe'
+  $found = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ExecutablePath -and [string]::Equals("$($_.ExecutablePath)", $exe, [System.StringComparison]::OrdinalIgnoreCase) })
+  foreach ($proc in $found) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
+  if ($found.Count) { Start-Sleep -Milliseconds 500 }
+}
+
+# Two spellings of one folder (letter case, a trailing backslash, "..") are the same folder
+function Get-FullFolder([string]$Dir) {
+  [System.IO.Path]::GetFullPath($Dir).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+}
+function Test-SameFolder([string]$A, [string]$B) {
+  if (-not $A -or -not $B) { return $false }
+  try { [string]::Equals((Get-FullFolder $A), (Get-FullFolder $B), [System.StringComparison]::OrdinalIgnoreCase) } catch { $false }
+}
+# True when one folder is inside the other: then the files of one installation could be taken for the other's
+function Test-NestedFolder([string]$A, [string]$B) {
+  if (-not $A -or -not $B) { return $false }
+  try {
+    $sep = [string][System.IO.Path]::DirectorySeparatorChar
+    $fa = (Get-FullFolder $A) + $sep
+    $fb = (Get-FullFolder $B) + $sep
+    $fa.StartsWith($fb, [System.StringComparison]::OrdinalIgnoreCase) -or $fb.StartsWith($fa, [System.StringComparison]::OrdinalIgnoreCase)
+  } catch { $true }
+}
+
+# The folder of the DevLaunch that Windows has registered for this user, if its program files are still there.
+# An upgrade goes there unless the user chooses another folder: otherwise a second copy would appear and the first
+# one would stay behind, registered nowhere.
+function Get-RegisteredInstall([string]$Key) {
+  $reg = Get-ItemProperty -LiteralPath $Key -ErrorAction SilentlyContinue
+  if (-not $reg) { return $null }
+  $dir = "$($reg.InstallLocation)".Trim()
+  if ($dir -and (Test-Path -LiteralPath (Join-Path $dir 'assets\server\index.js'))) { return $dir }
+  $null
+}
+
+# True when the shortcut starts the launch script in this folder
+function Test-ShortcutTargets([string]$Lnk, [string]$Dir) {
+  if (-not $Dir -or -not (Test-Path -LiteralPath $Lnk)) { return $false }
+  try { $arguments = (New-Object -ComObject WScript.Shell).CreateShortcut($Lnk).Arguments } catch { return $false }
+  "$arguments".IndexOf("`"$(Join-Path $Dir 'launch-desktop.ps1')`"", [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+}
+
 # Never install loose files into a folder that already holds something else (or a drive root): use a DevLaunch subfolder.
 function Resolve-DevLaunchDir([string]$Dir) {
   function Test-Usable([string]$d) {
     if ([System.IO.Path]::GetPathRoot($d) -eq $d) { return $false }
-    if (-not (Test-Path $d)) { return $true }
-    if (Test-Path (Join-Path $d 'assets\server\index.js')) { return $true } # existing DevLaunch install: upgrade
-    if (Test-Path (Join-Path $d '.devlaunch-installing')) { return $true } # an earlier setup was interrupted here: finish it
-    return -not (Get-ChildItem $d -Force | Select-Object -First 1)
+    # -LiteralPath: a folder name with [ or ] is otherwise read as a pattern and taken for a folder that does not exist
+    if (-not (Test-Path -LiteralPath $d)) { return $true }
+    if (Test-Path -LiteralPath (Join-Path $d 'assets\server\index.js')) { return $true } # existing DevLaunch install: upgrade
+    if (Test-Path -LiteralPath (Join-Path $d '.devlaunch-installing')) { return $true } # an earlier setup was interrupted here: finish it
+    return -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)
   }
   if (Test-Usable $Dir) { return $Dir }
   $sub = Join-Path $Dir 'DevLaunch'
@@ -98,7 +147,10 @@ function Remove-OwnedFiles([string]$Dir, [string[]]$Files) {
 }
 
 $sourceDir = $PSScriptRoot
-$defaultDir = if ($InstallDir) { $InstallDir } else { Join-Path $env:LOCALAPPDATA 'Programs\DevLaunch' }
+$uninstallReg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch'
+$reminderTaskName = 'DevLaunch Learning Reminder'
+$previousDir = Get-RegisteredInstall $uninstallReg
+$defaultDir = if ($InstallDir) { $InstallDir } elseif ($previousDir) { $previousDir } else { Join-Path $env:LOCALAPPDATA 'Programs\DevLaunch' }
 
 $createDesktop = $true
 $createStartMenu = $true
@@ -188,23 +240,39 @@ if ([string]::IsNullOrWhiteSpace($targetDir)) {
   throw 'Installation directory cannot be empty.'
 }
 
+# A full path, without a trailing backslash: it goes into the registry and the shortcuts, and is compared with the
+# registered folder. A relative path would be relative to the setup's temporary folder.
+$targetDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($targetDir)
+if ($targetDir.Length -gt 3) { $targetDir = $targetDir.TrimEnd('\', '/') }
+
 # Stop any running DevLaunch backend before upgrading/overwriting files
 $targetDir = Resolve-DevLaunchDir $targetDir
-$uninstallReg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch'
-$registered = Get-ItemProperty -Path $uninstallReg -ErrorAction SilentlyContinue
+# The registered installation is in another folder: this setup replaces it, so its files are removed afterwards
+$movedFrom = if ($previousDir -and -not (Test-SameFolder $previousDir $targetDir)) { $previousDir } else { $null }
 Stop-DevLaunchLauncher $targetDir
-if ($registered) { Stop-DevLaunchLauncher $registered.InstallLocation }
+if ($previousDir) { Stop-DevLaunchLauncher $previousDir }
 Stop-DevLaunchServer (Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid')
+Stop-DevLaunchRuntime $targetDir
+if ($movedFrom) { Stop-DevLaunchRuntime $movedFrom }
 
 New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
 # Marks the folder as DevLaunch's while files are copied, so that running setup again after an interruption
 # finishes this installation instead of treating the half-copied folder as someone else's.
 $installingMarker = Join-Path $targetDir '.devlaunch-installing'
-Set-Content -LiteralPath $installingMarker -Value (Get-Date -Format o)
+$installId = [guid]::NewGuid().ToString()
+Set-Content -LiteralPath $installingMarker -Value $installId
+# Two different spellings can name one physical folder (a junction, a subst or mapped drive, a short 8.3 name).
+# If the registered folder shows this run's marker, it is the target itself: removing "the old copy" would delete
+# the files that are being installed.
+if ($movedFrom) {
+  $seen = Join-Path $movedFrom '.devlaunch-installing'
+  if ((Test-Path -LiteralPath $seen) -and ("$(Get-Content -LiteralPath $seen -Raw)".Trim() -eq $installId)) { $movedFrom = $null }
+}
 
 # Extract payload zip
 $payloadZip = Join-Path $sourceDir 'devlaunch-payload.zip'
-$previousFiles = if (Test-Path (Join-Path $targetDir 'assets\server\index.js')) { @(Get-OwnedFiles $targetDir) } else { @() }
+$manifestPath = Join-Path $targetDir 'install-manifest.txt'
+$previousFiles = if ((Test-Path -LiteralPath (Join-Path $targetDir 'assets\server\index.js')) -or (Test-Path -LiteralPath $manifestPath)) { @(Get-OwnedFiles $targetDir) } else { @() }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::OpenRead($payloadZip)
 try {
@@ -212,16 +280,20 @@ try {
 } finally {
   $zip.Dispose()
 }
-Expand-Archive -Path $payloadZip -DestinationPath $targetDir -Force
-Set-Content -LiteralPath (Join-Path $targetDir 'install-manifest.txt') -Value $newFiles -Encoding UTF8
+# Until the old version's leftovers are removed, the file list names the files of both versions. If setup is
+# interrupted from here on, running it again, or uninstalling, still finds every file that DevLaunch put here.
+Set-Content -LiteralPath $manifestPath -Value @(@($previousFiles) + @($newFiles) | Select-Object -Unique) -Encoding UTF8
+Expand-Archive -LiteralPath $payloadZip -DestinationPath $targetDir -Force
 
 # Remove files of the previous version that this version no longer has
 Remove-OwnedFiles $targetDir @($previousFiles | Where-Object { $newFiles -notcontains $_ })
+Set-Content -LiteralPath $manifestPath -Value $newFiles -Encoding UTF8
 Remove-Item -LiteralPath $installingMarker -Force -ErrorAction SilentlyContinue
 
 $iconPath = Join-Path $targetDir 'icon.ico'
 
-# Register Uninstaller in Windows Add/Remove Programs (HKCU)
+# Register Uninstaller in Windows Add/Remove Programs (HKCU). Every value is written again on each run, so that an
+# upgrade or a move to another folder never leaves the old version number or folder behind.
 New-Item -Path $uninstallReg -Force | Out-Null
 $uninstallScript = Join-Path $targetDir 'uninstall.ps1'
 Set-ItemProperty -Path $uninstallReg -Name 'DisplayName' -Value 'DevLaunch'
@@ -244,25 +316,68 @@ function New-DevLaunchShortcut([string]$lnkPath) {
   $sc.TargetPath = 'powershell.exe'
   $sc.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$launchScript`""
   $sc.WorkingDirectory = $targetDir
-  if (Test-Path $iconPath) { $sc.IconLocation = $iconPath }
+  if (Test-Path -LiteralPath $iconPath) { $sc.IconLocation = $iconPath }
   $sc.Description = 'DevLaunch — IT & Engineering Career Launch Ecosystem'
   $sc.Save()
 }
 
 # A shortcut that cannot be created must not undo a working installation
 $shortcutWarning = ''
+$startMenuLink = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk'
+$desktop = [Environment]::GetFolderPath('Desktop') # follows OneDrive and other folder redirection
+if (-not $desktop) { $desktop = Join-Path $env:USERPROFILE 'Desktop' }
+$desktopLink = Join-Path $desktop 'DevLaunch.lnk'
 $links = @()
-if ($createStartMenu) { $links += Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk' }
-if ($createDesktop) {
-  $desktop = [Environment]::GetFolderPath('Desktop') # follows OneDrive and other folder redirection
-  if (-not $desktop) { $desktop = Join-Path $env:USERPROFILE 'Desktop' }
-  $links += Join-Path $desktop 'DevLaunch.lnk'
-}
+if ($createStartMenu) { $links += $startMenuLink }
+if ($createDesktop) { $links += $desktopLink }
 foreach ($link in $links) {
   try { New-DevLaunchShortcut $link } catch { $shortcutWarning += "`n`nCould not create the shortcut $link" }
 }
 
+# Moved to another folder: a shortcut that was not made again would still open the old folder, which is removed below
+if ($movedFrom) {
+  foreach ($link in @($startMenuLink, $desktopLink, (Join-Path $env:USERPROFILE 'Desktop\DevLaunch.lnk')) | Select-Object -Unique) {
+    if ($links -notcontains $link -and (Test-ShortcutTargets $link $movedFrom)) { Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue }
+  }
+}
+
+# Learning reminders that the learner turned on point at the node.exe and scripts of one folder. Register them again
+# from this installation, so that after an upgrade or a move they never run files that are old or gone.
+$reminderWarning = ''
+$reminderScript = Join-Path $targetDir 'reminder-task.ps1'
+$remindersOn = $false
+try { $remindersOn = [bool](Get-ScheduledTask -TaskName $reminderTaskName -ErrorAction SilentlyContinue) } catch { $remindersOn = $false }
+if ($remindersOn -and (Test-Path -LiteralPath $reminderScript)) {
+  try { & $reminderScript -Enable } catch { $reminderWarning = "`n`nLearning reminders could not be updated: turn them off and on again in DevLaunch under Settings." }
+}
+
+# The copy in the old folder is no longer registered anywhere. Remove its files the way its uninstaller would:
+# only the files that DevLaunch put there. The user's own files, and the folder that holds them, stay.
+$moveWarning = ''
+if ($movedFrom) {
+  if (Test-NestedFolder $movedFrom $targetDir) {
+    $moveWarning = "`n`nThe previous installation in $movedFrom was left in place, because it overlaps the new folder."
+  } else {
+    try {
+      Remove-OwnedFiles $movedFrom (@(Get-OwnedFiles $movedFrom) + 'install-manifest.txt' + '.devlaunch-installing')
+      if (-not (Get-ChildItem -LiteralPath $movedFrom -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $movedFrom -Force }
+    } catch {
+      $moveWarning = "`n`nThe previous installation in $movedFrom could not be removed completely."
+    }
+    if (Test-Path -LiteralPath (Join-Path $movedFrom 'assets\server\index.js')) {
+      $moveWarning = "`n`nThe previous installation in $movedFrom could not be removed completely."
+    } elseif (-not $moveWarning) {
+      $moveWarning = "`n`nThe previous installation in $movedFrom was replaced by this one."
+    }
+  }
+}
+
+# A silent setup has no window: say on the error output what did not work, without failing the installation
+if ($Silent -and "$shortcutWarning$reminderWarning$moveWarning".Trim()) {
+  [Console]::Error.WriteLine("$shortcutWarning$reminderWarning$moveWarning".Trim())
+}
+
 
 if (-not $Silent) {
-  [System.Windows.Forms.MessageBox]::Show("DevLaunch v__APP_VERSION__ was installed successfully to:`n$targetDir`n`nUser data is preserved in %LOCALAPPDATA%\DevLaunch.$shortcutWarning", 'DevLaunch Setup', 'OK', 'Information') | Out-Null
+  [System.Windows.Forms.MessageBox]::Show("DevLaunch v__APP_VERSION__ was installed successfully to:`n$targetDir`n`nUser data is preserved in %LOCALAPPDATA%\DevLaunch.$shortcutWarning$reminderWarning$moveWarning", 'DevLaunch Setup', 'OK', 'Information') | Out-Null
 }

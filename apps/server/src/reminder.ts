@@ -12,6 +12,7 @@ import type { ReminderSettings } from '@devlaunch/shared';
 import { getProfile, getSetting, journeysForReminders, saveSetting } from './services/learningCenter.js';
 import { DEFAULT_REMINDERS, decideReminder, reminderText, type ReminderState } from './services/reminderService.js';
 import { setReminderTask, showReminder } from './services/windowsReminders.js';
+import { withTransaction } from './db/transaction.js';
 
 const STATE = 'learning_reminder_state';
 const read = (db: DatabaseSync) => ({
@@ -20,30 +21,25 @@ const read = (db: DatabaseSync) => ({
 });
 
 export async function checkReminder(db: DatabaseSync, now = new Date(), show = showReminder): Promise<string> {
-  let message: ReturnType<typeof reminderText>;
-  let link: string;
   const nonce = randomBytes(16).toString('hex');
   // Decide and record in one locked step, so that two checks at the same moment show one notification
-  db.exec('BEGIN IMMEDIATE');
-  try {
+  const step = withTransaction(db, () => {
     const { settings, state } = read(db);
     const decision = decideReminder(settings, state, journeysForReminders(db), now, getProfile(db).days);
     if (!decision.show) {
       if (decision.reason === 'clock_changed') saveSetting(db, STATE, { ...state, baselineAt: now.toISOString() });
-      db.exec('COMMIT');
-      return decision.reason;
+      return { due: false, reason: decision.reason } as const;
     }
-    message = reminderText(decision.journey, settings.inactivityHours);
+    const message = reminderText(decision.journey, settings.inactivityHours);
     const target = decision.journey.next;
-    link = `continue/${decision.journey.fieldId}${target ? `/${target.moduleId}` : ''}`;
+    const link = `continue/${decision.journey.fieldId}${target ? `/${target.moduleId}` : ''}`;
     saveSetting(db, STATE, {
       ...state, nonce, snoozedUntil: undefined, lastShownAt: now.toISOString(), unanswered: (state.unanswered ?? 0) + 1,
     });
-    db.exec('COMMIT');
-  } catch (err) {
-    db.exec('ROLLBACK');
-    throw err;
-  }
+    return { due: true, message, link } as const;
+  }, 'IMMEDIATE');
+  if (!step.due) return step.reason;
+  const { message, link } = step;
   const result = await show({ ...message, link, nonce });
   saveSetting(db, STATE, { ...read(db).state, lastResult: result });
   return result;

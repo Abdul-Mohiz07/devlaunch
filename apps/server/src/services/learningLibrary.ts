@@ -109,10 +109,13 @@ export function getLibrary(db: DatabaseSync) {
       usedBy.set(r.id, (usedBy.get(r.id) ?? new Set()).add(c.fieldId));
     }
   }
+  // One query per kind, not one per module and project (about 1,300 queries per request before)
+  const savedModule = isBookmarked(db, 'module');
+  const savedProject = isBookmarked(db, 'project');
   const saved = [...CURRICULA.values()].flatMap((c) =>
     c.levels.flatMap((l) => [
-      ...l.modules.filter((m) => isBookmarked(db, 'module')(m.id)).map((m) => ({ kind: 'module' as const, id: m.id, title: m.title, fieldId: c.fieldId, level: l.id })),
-      ...l.projects.filter((p) => isBookmarked(db, 'project')(p.id)).map((p) => ({ kind: 'project' as const, id: p.id, title: p.title, fieldId: c.fieldId, level: l.id })),
+      ...l.modules.filter((m) => savedModule(m.id)).map((m) => ({ kind: 'module' as const, id: m.id, title: m.title, fieldId: c.fieldId, level: l.id })),
+      ...l.projects.filter((p) => savedProject(p.id)).map((p) => ({ kind: 'project' as const, id: p.id, title: p.title, fieldId: c.fieldId, level: l.id })),
     ])
   );
   // An entry that no written lesson uses yet stays out of the library

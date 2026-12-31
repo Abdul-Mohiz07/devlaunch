@@ -4,6 +4,8 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { assembleInstaller } from './iexpress-container.mjs';
+import { checkSedPath, fillVersion, hashTree, payloadScripts } from './stage-setup.mjs';
+import { checkPowerShell } from '../tests/ps-static.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..', '..', '..');
@@ -31,7 +33,8 @@ const payloadSrc = path.join(stageDir, 'payload');
 fs.mkdirSync(payloadSrc, { recursive: true });
 fs.cpSync(path.join(appDir, 'assets'), path.join(payloadSrc, 'assets'), { recursive: true });
 fs.copyFileSync(path.join(appDir, 'build', 'icon.ico'), path.join(payloadSrc, 'icon.ico'));
-for (const script of ['launch-desktop.ps1', 'uninstall.ps1', 'reminder-task.ps1', 'reminder-toast.ps1', 'open-link.ps1']) {
+// Every script in installer-files: one added there and forgotten here would be missing on Windows
+for (const script of payloadScripts(path.join(appDir, 'installer-files'))) {
   fs.copyFileSync(path.join(appDir, 'installer-files', script), path.join(payloadSrc, script));
 }
 
@@ -73,20 +76,31 @@ function removeDevFiles(dir) {
   }
 }
 removeDevFiles(serverNm);
+
+// The setup script with the version filled in. Staged in both modes, so that the version substitution can be
+// checked without Windows. The text is read and written as UTF-8 with its BOM, which Windows PowerShell 5.1 needs.
+const setupScript = fs.readFileSync(path.join(appDir, 'installer-files', 'install-devlaunch.ps1'), 'utf8');
+fs.writeFileSync(path.join(stageDir, 'install-devlaunch.ps1'), fillVersion(setupScript, version));
+
+// Every script that goes to Windows passes the static checks (brackets, quotes, PowerShell 5.1 syntax, encoding)
+const scriptProblems = [path.join(stageDir, 'install-devlaunch.ps1'), ...payloadScripts(payloadSrc).map((name) => path.join(payloadSrc, name))]
+  .flatMap((file) => checkPowerShell(fs.readFileSync(file)).map((p) => `${path.basename(file)} line ${p.line}: ${p.message}`));
+if (scriptProblems.length) throw new Error(`PowerShell scripts failed the static checks:\n${scriptProblems.join('\n')}`);
+
+// The list of payload files and their SHA-256, next to the payload (not inside it): two builds can be compared
+fs.writeFileSync(path.join(stageDir, 'payload.sha256'), `${hashTree(payloadSrc).join('\n')}\n`);
 if (filesOnly) {
   console.log(`App files (no installer): ${payloadSrc}`);
   process.exit(0);
 }
 
 const payloadZip = path.join(stageDir, 'devlaunch-payload.zip');
+// The paths go in through the environment: inside the command text, a $ or a quote in a folder name would be code
 execFileSync('powershell.exe', [
   '-NoProfile',
   '-Command',
-  `Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory("${payloadSrc}", "${payloadZip}")`,
-], { stdio: 'inherit' });
-
-const setupScript = fs.readFileSync(path.join(appDir, 'installer-files', 'install-devlaunch.ps1'), 'utf8');
-fs.writeFileSync(path.join(stageDir, 'install-devlaunch.ps1'), setupScript.replaceAll('__APP_VERSION__', version));
+  'Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::CreateFromDirectory($env:DEVLAUNCH_ZIP_SOURCE, $env:DEVLAUNCH_ZIP_TARGET)',
+], { stdio: 'inherit', env: { ...process.env, DEVLAUNCH_ZIP_SOURCE: payloadSrc, DEVLAUNCH_ZIP_TARGET: payloadZip } });
 
 const setupCommand = 'powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File install-devlaunch.ps1';
 const sedContent = `[Version]
@@ -122,6 +136,8 @@ FILE1="devlaunch-payload.zip"
 `;
 
 const sedPath = path.join(stageDir, 'devlaunch.sed');
+checkSedPath(targetExe);
+checkSedPath(stageDir);
 fs.writeFileSync(sedPath, sedContent, 'ascii');
 
 const template = process.env.DEVLAUNCH_IEXPRESS_TEMPLATE;

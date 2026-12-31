@@ -145,7 +145,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
           <button
             onClick={handleScan}
             disabled={scanning}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} />
             {scanning ? 'Scanning...' : 'Detect Installed'}
@@ -155,7 +155,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
             <button
               onClick={() => handleQueueSelected(missingEssentialIds)}
               disabled={queueing}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-700 hover:bg-cyan-800 text-white"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium bg-cyan-700 hover:bg-cyan-800 text-white"
             >
               <Download className="w-3.5 h-3.5" />
               Queue Missing Starter Kit ({missingEssentialIds.length})
@@ -166,7 +166,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
             <button
               onClick={() => handleQueueSelected(selectedToolIds)}
               disabled={queueing}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
             >
               <Download className="w-3.5 h-3.5" />
               Queue Selected ({selectedToolIds.length})
@@ -185,7 +185,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
           aria-label="Technical field"
           value={selectedFieldId}
           onChange={(e) => setSelectedFieldId(e.target.value)}
-          className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
+          className="w-full sm:w-auto px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
         >
           {fields.map((f) => (
             <option key={f.id} value={f.id}>
@@ -198,7 +198,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
           aria-label="Tool role"
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
+          className="w-full sm:w-auto px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
         >
           {Object.entries(ROLE_LABELS).map(([k, label]) => (
             <option key={k} value={k}>
@@ -211,7 +211,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
           aria-label="Sort tools"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as any)}
-          className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
+          className="w-full sm:w-auto px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
         >
           <option value="priority">Sort: Priority</option>
           <option value="name">Sort: Name</option>
@@ -219,7 +219,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
         </select>
 
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
@@ -250,19 +250,19 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
                   <div className="flex flex-wrap items-center gap-2">
                     <Wrench className="w-4 h-4 text-cyan-400" />
                     <h2 className="text-base font-semibold text-slate-100">{tool.name}</h2>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/20">
+                    <span className="text-xs px-2 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/20">
                       {ROLE_LABELS[mapping.role] || mapping.role}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 capitalize">
+                    <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 capitalize">
                       {tool.pricing.replace('_', ' ')}
                     </span>
                     {personalization?.personalizedBadge && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/20">
+                      <span className="text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/20">
                         {personalization.personalizedBadge}
                       </span>
                     )}
                     {sharedAcrossFields && (
-                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/20">
+                      <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/20">
                         <Layers className="w-2.5 h-2.5" /> Shared
                       </span>
                     )}
@@ -290,7 +290,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
 
               <p className="text-sm text-slate-300 mt-3">{tool.description}</p>
               {personalization?.explanation ? (
-                <div className="mt-2.5 space-y-1 text-xs">
+                <div className="mt-2.5 space-y-1 text-sm">
                   <p className="text-cyan-300/90">
                     <span className="font-medium">Why you need it:</span> {personalization.explanation.whyRelevant}
                   </p>
@@ -305,14 +305,14 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
                   )}
                 </div>
               ) : (
-                <p className="text-xs text-cyan-300/90 mt-1.5">
+                <p className="text-sm text-cyan-300/90 mt-1.5">
                   <span className="font-medium">Why for this field:</span> {mapping.reason}
                 </p>
               )}
 
               {/* Hardware Evaluation */}
               {hardwareEvaluation && (
-                <div className="mt-3 p-3 rounded-lg bg-[#060913] border border-slate-800/80 text-xs space-y-1">
+                <div className="mt-3 p-3 rounded-lg bg-[#060913] border border-slate-800/80 text-sm space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="text-slate-400">Can your laptop run it?</span>
                     <span
@@ -349,7 +349,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
                 </div>
               )}
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div className="flex items-center gap-3">
                   <a
                     {...extLink(tool.officialWebsite)}
@@ -371,7 +371,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
                   </button>
                 </div>
 
-                <span className="text-xs text-slate-400" title="How much DevLaunch can do for this tool. Windows runs are not tested yet.">{SUPPORT_TEXT[tool.installSupport ?? 4]}</span>
+                <span className="text-sm text-slate-400" title="How much DevLaunch can do for this tool. Windows runs are not tested yet.">{SUPPORT_TEXT[tool.installSupport ?? 4]}</span>
                 {!isInstalled && tool.installSupport !== 4 && (
                   <button
                     onClick={() => handleQueueSelected([tool.id])}
@@ -398,7 +398,7 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-slate-100">{detailItem.tool.name}</h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm text-slate-400">
                   {detailItem.tool.category} · Level: {detailItem.tool.level} · OS: {detailItem.tool.supportedOs.join(', ')}
                 </p>
               </div>
@@ -413,10 +413,10 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
             <p className="text-sm text-slate-300">{detailItem.tool.whyUseful}</p>
             {detailItem.personalization?.dimensions && (
               <div className="p-3 rounded-lg bg-[#060913] border border-slate-800 space-y-2">
-                <div className="text-xs font-semibold text-cyan-300">
+                <div className="text-sm font-semibold text-cyan-300">
                   Recommendation Score Breakdown (Overall: {detailItem.personalization.personalizedScore}/100)
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm text-slate-300">
                   <div>Career Relevance: <strong>{detailItem.personalization.dimensions.careerRelevance}%</strong></div>
                   <div>Hardware Fit: <strong>{detailItem.personalization.dimensions.hardwareCompatibility}%</strong></div>
                   <div>Install Support: <strong>{detailItem.personalization.dimensions.installationAvailability}%</strong></div>
@@ -424,12 +424,12 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
                   <div>Experience Fit: <strong>{detailItem.personalization.dimensions.experienceFit}%</strong></div>
                   <div>Learning Value: <strong>{detailItem.personalization.dimensions.learningValue}%</strong></div>
                 </div>
-                <div className="text-[11px] text-slate-400">
+                <div className="text-sm text-slate-400">
                   Install Method: {detailItem.personalization.explanation?.installationSupport}
                 </div>
               </div>
             )}
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3 text-sm">
               <div className="p-3 rounded-lg bg-[#060913] border border-slate-800">
                 <div className="font-semibold text-cyan-300 mb-1">Installation Instructions</div>
                 <div className="text-slate-300">{detailItem.tool.installInstructions}</div>

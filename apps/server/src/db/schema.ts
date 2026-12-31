@@ -2,6 +2,7 @@ import { copyBeforeUpgrade } from '../services/learningCenter.js';
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import fs from 'node:fs';
+import { withTransaction } from './transaction.js';
 
 let dbInstance: DatabaseSync | null = null;
 
@@ -21,6 +22,13 @@ export function getDb(dbPath?: string): DatabaseSync {
 
   copyBeforeUpgrade(resolvedPath, (file) => new DatabaseSync(file));
   const db = new DatabaseSync(resolvedPath);
+  // Damage in a table that startup does not touch (the profile, for example) would otherwise show up later as a page
+  // that always fails. A read-only check of every page takes milliseconds; the file is left exactly as it is.
+  const check = (db.prepare('PRAGMA quick_check(1)').get() as { quick_check: string } | undefined)?.quick_check;
+  if (check !== 'ok') {
+    db.close();
+    throw new Error(`database disk image is malformed (quick_check: ${check})`);
+  }
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA busy_timeout = 5000;'); // the reminder check may be writing at the same moment
@@ -32,7 +40,17 @@ export function getDb(dbPath?: string): DatabaseSync {
   return db;
 }
 
+/**
+ * Creates the tables and upgrades older databases. One transaction: about 45 statements share one disk sync, and an
+ * upgrade that stops half way (power cut, full disk) leaves the database as it was instead of half migrated. Several
+ * upgrade steps add more than one column and are skipped when the first column exists, so a half-applied step would
+ * never be completed.
+ */
 export function initializeSchema(db: DatabaseSync): void {
+  withTransaction(db, () => createAndUpgrade(db));
+}
+
+function createAndUpgrade(db: DatabaseSync): void {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
       id TEXT PRIMARY KEY,

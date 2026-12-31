@@ -56,12 +56,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
       {/* Top KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl bg-[#0b1120] border border-slate-800/90">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="flex items-center justify-between text-sm text-slate-400">
             <span>Toolkit Readiness</span>
             <CheckCircle2 className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="mt-2 text-2xl font-semibold text-slate-100">{stats.toolkitCompletionPct}%</div>
-          <div className="mt-1 text-xs text-slate-400">
+          <div className="mt-1 text-sm text-slate-400">
             {stats.toolkitInstalled} of {stats.toolkitTotal} tools detected locally
           </div>
           <div className="mt-3 h-1.5 rounded-full bg-slate-800 overflow-hidden">
@@ -70,34 +70,34 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
         </div>
 
         <div className="p-4 rounded-xl bg-[#0b1120] border border-slate-800/90">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="flex items-center justify-between text-sm text-slate-400">
             <span>Hardware Health</span>
             <Cpu className="w-4 h-4 text-violet-400" />
           </div>
           <div className="mt-2 text-2xl font-semibold text-slate-100">{hardware?.ramGb ?? 0} GB RAM</div>
-          <div className="mt-1 text-xs text-slate-400 truncate">
+          <div className="mt-1 text-sm text-slate-400">
             {hardware?.gpuModel} ({hardware?.freeStorageGb} GB free)
           </div>
         </div>
 
         <div className="p-4 rounded-xl bg-[#0b1120] border border-slate-800/90">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="flex items-center justify-between text-sm text-slate-400">
             <span>Installation Queue</span>
             <Download className="w-4 h-4 text-blue-400" />
           </div>
           <div className="mt-2 text-2xl font-semibold text-slate-100">{stats.pendingJobs}</div>
-          <div className="mt-1 text-xs text-slate-400">
+          <div className="mt-1 text-sm text-slate-400">
             {stats.updatesCount} detected update{stats.updatesCount === 1 ? '' : 's'} available
           </div>
         </div>
 
         <div className="p-4 rounded-xl bg-[#0b1120] border border-slate-800/90">
-          <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="flex items-center justify-between text-sm text-slate-400">
             <span>Roadmap Progress</span>
             <Map className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="mt-2 text-2xl font-semibold text-slate-100">{roadmapPct}%</div>
-          <div className="mt-1 text-xs text-slate-400">
+          <div className="mt-1 text-sm text-slate-400">
             {completedMilestones} of {milestones.length} milestones · {coveredSkills.length} skills covered
           </div>
         </div>
@@ -107,11 +107,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
       {(nextAction || learningNext) && (
         <div className="p-4 rounded-xl bg-gradient-to-r from-blue-600/15 to-cyan-500/10 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+            <div className="text-xs font-semibold uppercase tracking-wider text-cyan-300">
               Recommended Next Learning Action
             </div>
             <div className="text-base font-semibold text-slate-100 mt-0.5">{learningNext?.title ?? nextAction.title}</div>
-            <div className="text-xs text-slate-300 mt-0.5">
+            <div className="text-sm text-slate-300 mt-0.5">
               {learningNext ? `${learningNext.modulesDone} of ${learningNext.modulesTotal} modules completed.` : nextAction.reason}
             </div>
           </div>
@@ -121,7 +121,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
                 ? onOpenLearning({ kind: learningNext.kind, id: learningNext.id })
                 : onNavigate(nextAction.kind === 'project' ? 'projects' : 'roadmaps')
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-700 hover:bg-cyan-800 text-white shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium bg-cyan-700 hover:bg-cyan-800 text-white shrink-0"
           >
             {learningNext ? 'Continue learning' : `Open ${nextAction.kind === 'project' ? 'Project Lab' : 'Roadmap'}`}
             <ArrowRight className="w-3.5 h-3.5" />
@@ -145,7 +145,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
                   <span>1. Review {primaryField?.name} Toolkit</span>
                   <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-sm text-slate-400 mt-1">
                   Check hardware compatibility and queue missing essential tools.
                 </p>
               </button>
@@ -158,7 +158,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
                   <span>2. Run Environment Doctor</span>
                   <Stethoscope className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-sm text-slate-400 mt-1">
                   {latestDiagnostic
                     ? `Last scan: ${latestDiagnostic.summary.healthy} healthy, ${latestDiagnostic.summary.warnings} warnings.`
                     : 'Verify Python, Node.js, Git, PATH, and Winget readiness.'}
@@ -173,7 +173,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
                   <span>3. Continue Learning Roadmap</span>
                   <Map className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-sm text-slate-400 mt-1">
                   {milestones[0] ? `Next: ${milestones.find((m: any) => !m.completed)?.title || 'All done!'}` : 'Start Stage 1'}
                 </p>
               </button>
@@ -186,7 +186,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
                   <span>4. Build in Project Lab</span>
                   <FlaskConical className="w-4 h-4 text-slate-400 group-hover:text-cyan-400" />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-sm text-slate-400 mt-1">
                   {projects?.length || 0} practical projects ready for {primaryField?.name}.
                 </p>
               </button>
@@ -197,7 +197,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
           <div className="p-5 rounded-xl bg-[#0b1120] border border-slate-800/90">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-base font-semibold text-slate-100">Recent Activity</h2>
-              <button onClick={() => onNavigate('activity')} className="text-xs text-cyan-400 hover:underline">
+              <button onClick={() => onNavigate('activity')} className="text-sm text-cyan-400 hover:underline">
                 View all
               </button>
             </div>
@@ -212,9 +212,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
                   >
                     <div>
                       <div className="text-sm font-medium text-slate-200">{act.title}</div>
-                      <div className="text-xs text-slate-400">{act.detail}</div>
+                      <div className="text-sm text-slate-400">{act.detail}</div>
                     </div>
-                    <span className="text-[11px] text-slate-400 shrink-0">
+                    <span className="text-xs text-slate-400 shrink-0">
                       {new Date(act.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -229,7 +229,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
           <div className="p-5 rounded-xl bg-[#0b1120] border border-slate-800/90">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-base font-semibold text-slate-100">Active Career Paths</h2>
-              <button onClick={() => onNavigate('careers')} className="text-xs text-cyan-400 hover:underline">
+              <button onClick={() => onNavigate('careers')} className="text-sm text-cyan-400 hover:underline">
                 Manage
               </button>
             </div>
@@ -246,12 +246,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ data, onNavigate, 
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-slate-100">{f.name}</span>
                     {f.id === primaryField?.id && (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-medium">
+                      <span className="text-xs px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-medium">
                         Primary
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-400 mt-1 line-clamp-2">{f.summary}</p>
+                  <p className="text-sm text-slate-400 mt-1">{f.summary}</p>
                 </div>
               ))}
             </div>

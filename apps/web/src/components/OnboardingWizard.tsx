@@ -87,14 +87,14 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
   return (
     <main className="min-h-screen bg-[#060913] flex items-center justify-center p-4">
       <div className="w-full max-w-3xl rounded-2xl bg-[#0b1120] border border-slate-800/90 shadow-2xl overflow-hidden">
-        <div className="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="px-6 py-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold">
+            <div className="h-9 w-9 shrink-0 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold">
               DL
             </div>
             <div>
               <h1 className="text-lg font-semibold text-slate-100">Welcome to DevLaunch</h1>
-              <p className="text-xs text-slate-400">Step {step} of 3 — Personalize your career & hardware profile</p>
+              <p className="text-sm text-slate-400">Step {step} of 3 — Personalize your career & hardware profile</p>
             </div>
           </div>
           <div className="flex gap-1.5">
@@ -114,7 +114,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
 
           {step === 1 && (
             <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-xs text-cyan-100 space-y-1">
+              <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-sm text-cyan-100 space-y-1">
                 <div className="font-semibold text-cyan-300">What DevLaunch Does</div>
                 <p className="text-slate-300">
                   DevLaunch analyzes your hardware, recommends the right tools for your discipline, installs them only with your explicit approval, diagnoses PATH/runtime issues, and guides you with structured roadmaps. No AI API key is required for core features.
@@ -127,6 +127,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
+                  maxLength={80}
                   placeholder="e.g., Ayesha, Alex, DevStudent"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-[#060913] border border-slate-700 text-slate-100 focus:outline-none focus:border-cyan-500"
                 />
@@ -177,7 +178,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                         key={f.id}
                         disabled={f.id === primaryFieldId}
                         onClick={() => toggleAdditionalField(f.id)}
-                        className={`px-2.5 py-1 rounded-md text-xs border transition-colors ${
+                        className={`px-2.5 py-1 rounded-md text-sm border transition-colors ${
                           f.id === primaryFieldId
                             ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-200 opacity-60 cursor-not-allowed'
                             : selected
@@ -196,7 +197,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
 
           {step === 2 && (
             <div className="space-y-4">
-              <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs text-slate-300">
+              <div className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-sm text-slate-300">
                 <strong className="text-cyan-300">How Toolkits Work:</strong> Based on your field and preferences, DevLaunch builds a personalized toolkit separating Essential tools from Optional and Cloud alternatives. Your field catalog, roadmaps, and diagnostics all work <strong>offline</strong>.
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -267,11 +268,11 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
           {step === 3 && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="flex items-center gap-2.5">
-                  <Cpu className="w-5 h-5 text-cyan-400" />
+                <div className="flex items-start gap-2.5">
+                  <Cpu className="w-5 h-5 mt-0.5 shrink-0 text-cyan-400" />
                   <div>
                     <div className="text-sm font-medium text-slate-200">Hardware Compatibility Profile</div>
-                    <div className="text-xs text-slate-400">
+                    <div className="text-sm text-slate-400">
                       Auto-detect your machine so DevLaunch avoids recommending tools too heavy for your RAM/GPU. Software installs always require your explicit approval, and Environment Doctor checks PATH &amp; runtimes.
                     </div>
                   </div>
@@ -280,7 +281,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   type="button"
                   onClick={handleDetectHardware}
                   disabled={detecting}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30"
                 >
                   {detecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   {detecting ? 'Detecting...' : 'Auto-Detect Hardware'}
@@ -289,7 +290,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="onboardingwizard-operating-system" className="block text-xs text-slate-400 mb-1">Operating System</label>
+                  <label htmlFor="onboardingwizard-operating-system" className="block text-sm text-slate-400 mb-1">Operating System</label>
                   <select
                     id="onboardingwizard-operating-system"
                     value={hardware.os}
@@ -302,7 +303,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="onboardingwizard-processor-cpu" className="block text-xs text-slate-400 mb-1">Processor (CPU)</label>
+                  <label htmlFor="onboardingwizard-processor-cpu" className="block text-sm text-slate-400 mb-1">Processor (CPU)</label>
                   <input
                     id="onboardingwizard-processor-cpu"
                     type="text"
@@ -312,7 +313,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   />
                 </div>
                 <div>
-                  <label htmlFor="onboardingwizard-ram-gb" className="block text-xs text-slate-400 mb-1">RAM (GB)</label>
+                  <label htmlFor="onboardingwizard-ram-gb" className="block text-sm text-slate-400 mb-1">RAM (GB)</label>
                   <input
                     id="onboardingwizard-ram-gb"
                     type="number"
@@ -322,7 +323,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   />
                 </div>
                 <div>
-                  <label htmlFor="onboardingwizard-gpu-model" className="block text-xs text-slate-400 mb-1">GPU Model</label>
+                  <label htmlFor="onboardingwizard-gpu-model" className="block text-sm text-slate-400 mb-1">GPU Model</label>
                   <input
                     id="onboardingwizard-gpu-model"
                     type="text"
@@ -332,7 +333,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   />
                 </div>
                 <div>
-                  <label htmlFor="onboardingwizard-gpu-type" className="block text-xs text-slate-400 mb-1">GPU Type</label>
+                  <label htmlFor="onboardingwizard-gpu-type" className="block text-sm text-slate-400 mb-1">GPU Type</label>
                   <select
                     id="onboardingwizard-gpu-type"
                     value={hardware.gpuType}
@@ -345,7 +346,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                   </select>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 mb-1">Graphics Memory (GB) and Free Storage (GB)</div>
+                  <div className="text-sm text-slate-400 mb-1">Graphics Memory (GB) and Free Storage (GB)</div>
                   <div className="flex gap-2">
                     <input
                       type="number"
@@ -367,7 +368,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ fields, onCo
                 </div>
               </div>
               {hardware.gpus && hardware.gpus.length > 0 && (
-                <div role="status" className="p-3 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-300 space-y-1">
+                <div role="status" className="p-3 rounded-lg bg-[#060913] border border-slate-800 text-sm text-slate-300 space-y-1">
                   <div className="font-medium text-slate-200">Graphics found on this PC</div>
                   {hardware.gpus.map((gpu, i) => (
                     <div key={`${gpu.name}-${i}`}>

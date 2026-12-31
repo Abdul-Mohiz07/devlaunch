@@ -6,6 +6,8 @@ import {
   saveSetting, scoreProject, setJourney, submitAssessment, updateModule, type JourneyStatus,
 } from './services/learningCenter.js';
 import { findModule } from './curriculum/index.js';
+import { isPlainObject } from './services/validation.js';
+import { withTransaction } from './db/transaction.js';
 import { checkPlacement, getHistory, getLibrary, placementQuestions, resetPlacement, restorePlacement, searchLessons } from './services/learningLibrary.js';
 import { DEFAULT_REMINDERS, decideReminder, parseReminderSettings, reminderText, type ReminderState } from './services/reminderService.js';
 import { notificationStatus, setReminderTask, showReminder } from './services/windowsReminders.js';
@@ -68,7 +70,9 @@ export function registerLearningRoutes(app: express.Express, db: DatabaseSync): 
     return levels ? res.json({ levels }) : bad(res, 'Placement check not found.');
   }));
   app.post('/api/learning/disciplines/:id/placement', route((req, res) => {
-    const result = checkPlacement(db, req.params.id, (req.body as { answers?: Record<string, unknown> }).answers ?? {});
+    const answers = (req.body as { answers?: unknown }).answers ?? {};
+    if (!isPlainObject(answers)) return bad(res, 'Answers are missing.');
+    const result = checkPlacement(db, req.params.id, answers);
     return result ? res.json(result) : bad(res, 'Placement check not found.');
   }));
   app.delete('/api/learning/disciplines/:id/placement', route((req, res) => {
@@ -80,11 +84,14 @@ export function registerLearningRoutes(app: express.Express, db: DatabaseSync): 
     return m ? res.json(m) : bad(res, 'Module not found.');
   }));
   app.patch('/api/learning/modules/:id', route((req, res) => {
-    const error = updateModule(db, req.params.id, req.body ?? {});
+    // Progress, activity, journey and history change together or not at all
+    const error = withTransaction(db, () => updateModule(db, req.params.id, req.body ?? {}));
     return error ? bad(res, error) : res.json(getModule(db, req.params.id));
   }));
   app.post('/api/learning/modules/:id/assessment', route((req, res) => {
-    const result = submitAssessment(db, req.params.id, (req.body as { answers?: Record<string, unknown> }).answers ?? {});
+    const answers = (req.body as { answers?: unknown }).answers ?? {};
+    if (!isPlainObject(answers)) return bad(res, 'Answers are missing.');
+    const result = withTransaction(db, () => submitAssessment(db, req.params.id, answers));
     return result ? res.json(result) : bad(res, 'Module not found.');
   }));
   app.post('/api/learning/modules/:id/study', route((req, res) => {
@@ -92,7 +99,7 @@ export function registerLearningRoutes(app: express.Express, db: DatabaseSync): 
     if (!found) return bad(res, 'Module not found.');
     const minutes = Number((req.body as { minutes?: unknown }).minutes);
     if (!Number.isInteger(minutes) || minutes < 5 || minutes > 480) return bad(res, 'Study time must be from 5 to 480 minutes.');
-    recordActivity(db, found.fieldId, found.module.id, 'study', minutes);
+    withTransaction(db, () => recordActivity(db, found.fieldId, found.module.id, 'study', minutes));
     return res.json({ ok: true });
   }));
   app.get('/api/learning/projects/:id', route((req, res) => {
@@ -100,14 +107,14 @@ export function registerLearningRoutes(app: express.Express, db: DatabaseSync): 
     return p ? res.json(p) : bad(res, 'Project not found.');
   }));
   app.post('/api/learning/projects/:id/score', route((req, res) => {
-    const result = scoreProject(db, req.params.id, req.body ?? {});
+    const result = withTransaction(db, () => scoreProject(db, req.params.id, req.body ?? {}));
     return typeof result === 'string' ? bad(res, result) : res.json(result);
   }));
   app.put('/api/learning/journeys/:id', route((req, res) => {
     const status = (req.body as { status?: JourneyStatus }).status;
     if (!fieldExists(req.params.id)) return bad(res, 'Discipline not found.');
     if (!status || !['active', 'paused', 'completed'].includes(status)) return bad(res, 'Invalid journey status.');
-    setJourney(db, req.params.id, status);
+    withTransaction(db, () => setJourney(db, req.params.id, status));
     return res.json({ ok: true });
   }));
   app.put('/api/learning/profile', route((req, res) => {

@@ -71,7 +71,7 @@ export const InstallerPage: React.FC = () => {
 
       {notice && <p role="status" className="text-sm text-amber-200">{notice}</p>}
       {loadError && (
-        <p role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+        <p role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">
           The installation queue could not be loaded: {loadError}
         </p>
       )}
@@ -99,7 +99,7 @@ export const InstallerPage: React.FC = () => {
       </div>
 
       {/* Security Notice */}
-      <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center gap-3 text-xs text-cyan-200">
+      <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center gap-3 text-sm text-cyan-200">
         <ShieldCheck className="w-5 h-5 text-cyan-400 shrink-0" />
         <span>
           <strong>Security Policy:</strong> DevLaunch never silently executes installations or AI-generated shell commands. Review the command below and click Approve & Execute.
@@ -140,14 +140,14 @@ export const InstallerPage: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-slate-400 mt-0.5">Recipe: {job.recipeId}</div>
+                  <div className="text-sm text-slate-400 mt-0.5">Recipe: {job.recipeId}</div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   {job.status === 'awaiting_approval' && (
                     <button
                       onClick={() => handleApprove(job.id)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-700 hover:bg-emerald-800 text-white"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-700 hover:bg-emerald-800 text-white"
                     >
                       <Play className="w-3.5 h-3.5" />
                       Approve & Execute
@@ -156,7 +156,7 @@ export const InstallerPage: React.FC = () => {
                   {['awaiting_approval', 'queued', 'validating', 'downloading', 'installing'].includes(job.status) && (
                     <button
                       onClick={() => handleCancel(job.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       Cancel
@@ -165,7 +165,7 @@ export const InstallerPage: React.FC = () => {
                   {['failed', 'cancelled', 'timed_out'].includes(job.status) && (
                     <button
                       onClick={() => handleRetry(job.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600/20 hover:bg-blue-600/30 text-cyan-300 border border-cyan-500/30"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600/20 hover:bg-blue-600/30 text-cyan-300 border border-cyan-500/30"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       Retry
@@ -178,27 +178,27 @@ export const InstallerPage: React.FC = () => {
               </div>
 
               {/* Command Preview */}
-              <div className="p-3 rounded-lg bg-[#060913] border border-slate-800 font-mono text-xs text-cyan-300 flex items-center gap-2 overflow-x-auto">
+              <div className="p-3 rounded-lg bg-[#060913] border border-slate-800 font-mono text-sm text-cyan-300 flex items-center gap-2 overflow-x-auto">
                 <Terminal className="w-4 h-4 text-slate-400 shrink-0" />
                 <span>{job.command}</span>
               </div>
 
               {job.errorMessage && (
-                <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-start gap-2">
+                <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{job.errorMessage}</span>
                 </div>
               )}
 
               {/* Execution Logs */}
-              <div role="log" tabIndex={0} aria-label={`Log for ${job.toolName}`} className="p-3 rounded-lg bg-black/50 border border-slate-800/80 max-h-40 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1">
+              <div role="log" tabIndex={0} aria-label={`Log for ${job.toolName}`} className="p-3 rounded-lg bg-black/50 border border-slate-800/80 max-h-40 overflow-y-auto font-mono text-xs text-slate-300 space-y-1">
                 {(job.logs || []).map((line: string, i: number) => (
                   <div key={i}>{line}</div>
                 ))}
               </div>
 
               {job.status === 'completed' && job.verified && job.postInstallSteps?.length > 0 && (
-                <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-1">
+                <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-sm space-y-1">
                   <div className="font-semibold text-emerald-300">Next Configuration Steps:</div>
                   <ul className="list-disc list-inside text-slate-300">
                     {job.postInstallSteps.map((step: string, idx: number) => (

@@ -165,9 +165,9 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
         />
         <ul className="grid lg:grid-cols-2 gap-x-10 divide-y divide-slate-800/70 sm:divide-y-0">
           {matches.map((d: any) => (
-            <li key={d.id} className="py-1.5 flex justify-between gap-3">
+            <li key={d.id} className="py-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <LinkButton onClick={() => go({ kind: 'discipline', id: d.id })}>{d.name}</LinkButton>
-              <span className="text-sm shrink-0 text-right text-slate-400">
+              <span className="text-sm text-slate-400 sm:text-right">
                 {d.modules > 0 && `${d.modulesDone ? `${d.modulesDone} of ` : ''}${d.modules} modules, `}{STATUS_TEXT[d.status].toLowerCase()}
               </span>
             </li>

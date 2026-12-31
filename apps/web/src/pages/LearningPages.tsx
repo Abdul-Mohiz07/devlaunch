@@ -91,7 +91,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
           </select>
           <button
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs bg-[#0b1120] hover:bg-slate-800 border border-slate-800 text-slate-300"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm bg-[#0b1120] hover:bg-slate-800 border border-slate-800 text-slate-300"
             title="Reset progress for this field"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -113,9 +113,9 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
           </div>
           <div className="text-base font-semibold text-slate-100">
             {nextAction.title}
-            {nextAction.stageTitle && <span className="text-xs text-cyan-300 font-normal ml-2">({nextAction.stageTitle})</span>}
+            {nextAction.stageTitle && <span className="text-sm text-cyan-300 font-normal ml-2">({nextAction.stageTitle})</span>}
           </div>
-          <p className="text-xs text-slate-300">{nextAction.reason}</p>
+          <p className="text-sm text-slate-300">{nextAction.reason}</p>
         </div>
       )}
 
@@ -126,11 +126,11 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold text-slate-100">{roadmap.title}</h2>
-                <p className="text-xs text-slate-400 mt-0.5">{roadmap.overview}</p>
+                <p className="text-sm text-slate-400 mt-0.5">{roadmap.overview}</p>
               </div>
               <div className="text-right shrink-0">
                 <div className="text-lg font-semibold text-cyan-300">{pct}%</div>
-                <div className="text-xs text-slate-400">
+                <div className="text-sm text-slate-400">
                   {completedCount}/{milestones.length} milestones
                 </div>
               </div>
@@ -141,7 +141,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
             {skillGap?.stageProgress?.length > 0 && (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
                 {skillGap.stageProgress.map((sp: any) => (
-                  <div key={sp.stageNumber} className="p-2 rounded bg-[#060913] border border-slate-800 text-[11px]">
+                  <div key={sp.stageNumber} className="p-2 rounded bg-[#060913] border border-slate-800 text-xs">
                     <div className="text-slate-300 font-medium truncate">
                       {sp.stageNumber}. {sp.stageTitle}
                     </div>
@@ -159,7 +159,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
               <Target className="w-4 h-4 text-violet-400" />
               <h2 className="text-base font-semibold text-slate-100">Skill Gap Analysis</h2>
             </div>
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2 text-sm">
               <div>
                 <span className="text-emerald-300 font-medium">Covered ({skillGap.coveredSkills.length}): </span>
                 <span className="text-slate-300">
@@ -179,7 +179,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                 </span>
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 border-t border-slate-800 pt-2">{skillGap.disclaimer}</p>
+            <p className="text-sm text-slate-400 border-t border-slate-800 pt-2">{skillGap.disclaimer}</p>
           </div>
         )}
       </div>
@@ -219,7 +219,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     )}
                   </button>
                   <div>
-                    <span className="text-[11px] uppercase tracking-wider text-cyan-400 font-semibold">
+                    <span className="text-xs uppercase tracking-wider text-cyan-400 font-semibold">
                       Stage {m.stageNumber}: {m.stageTitle}
                     </span>
                     <h3 className="text-base font-semibold text-slate-100">{m.title}</h3>
@@ -234,7 +234,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     value={m.status}
                     onChange={(e) => updateStatus(m, e.target.value)}
                     aria-label={`Status for ${m.title}`}
-                    className="px-2.5 py-1 rounded-lg bg-[#060913] border border-slate-700 text-xs text-slate-100"
+                    className="px-2.5 py-1 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
                   >
                     <option value="not_started">Not Started</option>
                     <option value="in_progress">In Progress</option>
@@ -247,13 +247,13 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                 <p className="text-sm text-slate-300">{m.description}</p>
 
                 {m.learningObjectives?.length > 0 && (
-                  <div className="text-xs text-slate-300">
+                  <div className="text-sm text-slate-300">
                     <span className="font-semibold text-slate-200">Objectives: </span>
                     {m.learningObjectives.join(' · ')}
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                   <div className="p-3 rounded-lg bg-[#060913] border border-slate-800">
                     <div className="font-semibold text-slate-300 mb-1">Practical Exercise</div>
                     <div className="text-slate-400">{m.assignment}</div>
@@ -265,7 +265,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                 </div>
 
                 {linkedProject && (
-                  <div className="p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-xs text-violet-200 flex items-center gap-2">
+                  <div className="p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-sm text-violet-200 flex items-center gap-2">
                     <FlaskConical className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       <strong>Linked Project:</strong> {linkedProject.title} ({linkedProject.status.replace('_', ' ')})
@@ -274,7 +274,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                 )}
 
                 {linkedResources.length > 0 && (
-                  <div className="flex flex-wrap gap-2 text-xs">
+                  <div className="flex flex-wrap gap-2 text-sm">
                     {linkedResources.map((r: any) => (
                       <a
                         key={r.id}
@@ -290,7 +290,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                 )}
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <div className="flex items-center gap-2 text-sm text-slate-400">
                     <span>Exercises completed:</span>
                     <button
                       onClick={() => updateExercises(m, (m.completedExercises || 0) - 1)}
@@ -314,7 +314,7 @@ export const RoadmapsPage: React.FC<{ fields: any[]; primaryFieldId: string }> =
                     onBlur={(e) => saveNotes(m, e.target.value)}
                     aria-label="Add personal study notes (auto-saved on blur)"
             placeholder="Add personal study notes (auto-saved on blur)..."
-                    className="flex-1 min-w-[min(220px,100%)] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-200"
+                    className="flex-1 min-w-[min(220px,100%)] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-sm text-slate-200"
                   />
                 </div>
               </div>
@@ -397,13 +397,13 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onO
             <div key={p.id} className="p-5 rounded-xl bg-[#0b1120] border border-slate-800/90 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <FlaskConical className="w-4 h-4 text-violet-400" />
                     <h2 className="text-lg font-semibold text-slate-100">{p.title}</h2>
-                    <span className="text-[10px] uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300">
+                    <span className="text-xs uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-300">
                       {p.difficulty}
                     </span>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-xs text-slate-400">
                       ({doneStages.length}/{p.stages.length} milestones)
                     </span>
                   </div>
@@ -412,7 +412,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onO
                     <LinkButton className="mt-2 text-sm" onClick={() => onOpenLearning({ kind: 'project', id: p.id })}>Full instructions and scoring</LinkButton>
                   )}
                   {p.prerequisites?.length > 0 && (
-                    <div className="text-xs text-slate-400 mt-1.5">
+                    <div className="text-sm text-slate-400 mt-1.5">
                       <strong className="text-slate-300">Prerequisites:</strong> {p.prerequisites.join(' · ')}
                     </div>
                   )}
@@ -421,7 +421,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onO
                   aria-label={`Status for ${p.title}`}
                   value={p.status}
                   onChange={(e) => updateProject(p.id, { status: e.target.value })}
-                  className="px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-700 text-xs text-slate-100"
+                  className="px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-700 text-sm text-slate-100"
                 >
                   <option value="not_started">Not Started</option>
                   <option value="in_progress">In Progress</option>
@@ -429,7 +429,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onO
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                 <div className="p-3 rounded-lg bg-[#060913] border border-slate-800">
                   <div className="font-semibold text-slate-300 mb-1.5">Implementation Milestones</div>
                   <div className="space-y-1.5">
@@ -448,7 +448,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onO
                 </div>
                 {p.repoStructure.length > 0 && <div className="p-3 rounded-lg bg-[#060913] border border-slate-800">
                   <div className="font-semibold text-slate-300 mb-1.5">Suggested Repo Structure</div>
-                  <pre className="font-mono text-[11px] text-cyan-300 whitespace-pre-wrap">
+                  <pre className="font-mono text-xs text-cyan-300 whitespace-pre-wrap">
                     {p.repoStructure.join('\n')}
                   </pre>
                 </div>}
@@ -462,7 +462,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onO
                     </ul>
                   </div>
                   {p.skillsDemonstrated?.length > 0 && (
-                    <div className="text-[11px] text-cyan-300">
+                    <div className="text-sm text-cyan-300">
                       <strong>Skills:</strong> {p.skillsDemonstrated.join(', ')}
                     </div>
                   )}
@@ -476,7 +476,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onO
                   onBlur={(e) => updateProject(p.id, { githubUrl: e.target.value })}
                   aria-label="https://github.com/username/project-repo"
             placeholder="https://github.com/username/project-repo"
-                  className="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-200"
+                  className="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-sm text-slate-200"
                 />
                 <input
                   type="text"
@@ -484,7 +484,7 @@ export const ProjectsPage: React.FC<{ fields: any[]; primaryFieldId: string; onO
                   onBlur={(e) => updateProject(p.id, { notes: e.target.value })}
                   aria-label="Project notes"
             placeholder="Project notes..."
-                  className="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-xs text-slate-200"
+                  className="flex-1 min-w-[240px] px-3 py-1.5 rounded-lg bg-[#060913] border border-slate-800 text-sm text-slate-200"
                 />
               </div>
             </div>
@@ -549,7 +549,7 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
             aria-label="Resource type"
             value={kindFilter}
             onChange={(e) => setKindFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-xs text-slate-100"
+            className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
           >
             <option value="all">All Types</option>
             <option value="official_docs">Official Docs</option>
@@ -560,7 +560,7 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
             aria-label="Difficulty"
             value={levelFilter}
             onChange={(e) => setLevelFilter(e.target.value)}
-            className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-xs text-slate-100"
+            className="px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-800 text-sm text-slate-100"
           >
             <option value="all">All Levels</option>
             <option value="beginner">Beginner</option>
@@ -569,7 +569,7 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
           </select>
           <button
             onClick={() => setBookmarkedOnly(!bookmarkedOnly)}
-            className={`px-3 py-2 rounded-lg text-xs border ${
+            className={`px-3 py-2 rounded-lg text-sm border ${
               bookmarkedOnly
                 ? 'bg-amber-500/20 border-amber-500/40 text-amber-300'
                 : 'bg-[#0b1120] border-slate-800 text-slate-300'
@@ -589,7 +589,7 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
       </div>
 
       {loadError && (
-        <p role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+        <p role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">
           The resources could not be loaded: {loadError}
         </p>
       )}
@@ -600,7 +600,7 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
           <div className="text-sm font-medium text-slate-200">
             No {levelFilter !== 'all' ? `${levelFilter} ` : ''}resources match your current filters.
           </div>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <p className="text-sm text-slate-400 max-w-md mx-auto">
             {levelFilter === 'advanced'
               ? 'Advanced resources are currently focused on Deep Learning, Cybersecurity, Backend, Game Dev, Embedded, Mechanical, Civil, and UI/UX. Try clearing filters or switching to Intermediate.'
               : 'Try clearing your search query or switching difficulty/type filters.'}
@@ -612,7 +612,7 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
               setBookmarkedOnly(false);
               setSearch('');
             }}
-            className="px-4 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700"
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700"
           >
             Clear All Filters
           </button>
@@ -637,20 +637,20 @@ export const KnowledgePage: React.FC<{ onOpenLearning: (view: LearningView) => v
                 </div>
                 <div className="flex flex-wrap gap-2 mt-1.5">
                   {r.isOfficial && (
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">Official</span>
+                    <span className="text-xs px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">Official</span>
                   )}
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+                  <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
                     {r.isFree ? 'Free' : 'Paid'}
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 capitalize">
+                  <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 capitalize">
                     {r.level || 'beginner'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-2">{r.description}</p>
+                <p className="text-sm text-slate-400 mt-2">{r.description}</p>
               </div>
               <a
                 {...extLink(r.url)}
-                className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm text-cyan-400 hover:underline"
               >
                 Open Resource <ExternalLink className="w-3.5 h-3.5" />
               </a>

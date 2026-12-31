@@ -37,3 +37,45 @@ export function sanitizeSlugId(raw: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 64);
 }
+
+export const VALID_USER_STATUS = new Set(['student', 'graduate', 'professional', 'career_switcher', 'hobbyist']);
+export const VALID_GOALS = new Set(['university', 'employment', 'freelancing', 'research', 'entrepreneurship', 'personal']);
+export const VALID_BUDGETS = new Set(['free_only', 'freemium', 'paid_ok']);
+export const VALID_TOOL_PREFERENCES = new Set(['lightweight', 'balanced', 'industry_standard']);
+export const VALID_FIELD_CATEGORIES = new Set(['cs_it', 'engineering']);
+export const VALID_DIFFICULTY = new Set(['low', 'moderate', 'high']);
+
+/** A known value, or the fallback: stored choices are read back as these types, so nothing else may be saved. */
+export function pick(value: unknown, allowed: Set<string>, fallback: string): string {
+  return typeof value === 'string' && allowed.has(value) ? value : fallback;
+}
+
+/** A list of short texts, as the JSON list columns hold them. Anything else would break every page that reads them. */
+export function isStringList(value: unknown, maxItems = 50, maxLength = 200): value is string[] {
+  return Array.isArray(value) && value.length <= maxItems && value.every((v) => typeof v === 'string' && v.length <= maxLength);
+}
+
+/** A plain JSON object (not an array, not null): request parts that are read with `in` or by key. */
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** JSON text that parses to a list of texts, or null. For values that come from a backup file. */
+export function stringListJson(value: unknown): string | null {
+  try {
+    const parsed = JSON.parse(String(value));
+    return isStringList(parsed, 500, 500) ? JSON.stringify(parsed) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** JSON text that parses to an object (environment variables), or null. */
+export function stringMapJson(value: unknown): string | null {
+  try {
+    const parsed = JSON.parse(String(value));
+    return isPlainObject(parsed) ? JSON.stringify(parsed) : null;
+  } catch {
+    return null;
+  }
+}

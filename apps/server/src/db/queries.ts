@@ -13,6 +13,16 @@ import type {
   UserProfile,
 } from '@devlaunch/shared';
 
+/** Older versions saved whatever a request sent: anything but a list of texts would break every page that reads it. */
+function textList(json: unknown): string[] {
+  try {
+    const parsed = JSON.parse(String(json || '[]')) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 export function getPrimaryUser(db: DatabaseSync): UserProfile | null {
   const row = db.prepare('SELECT * FROM users LIMIT 1').get() as Record<string, unknown> | undefined;
   if (!row) return null;
@@ -20,7 +30,7 @@ export function getPrimaryUser(db: DatabaseSync): UserProfile | null {
     id: String(row.id),
     username: String(row.username),
     primaryFieldId: String(row.primary_field_id),
-    activeFieldIds: JSON.parse(String(row.active_field_ids || '[]')),
+    activeFieldIds: textList(row.active_field_ids),
     experienceLevel: row.experience_level as UserProfile['experienceLevel'],
     status: row.status as UserProfile['status'],
     primaryGoal: row.primary_goal as UserProfile['primaryGoal'],

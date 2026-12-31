@@ -146,6 +146,10 @@ Test-Step 'Fresh installation' 'Setup finishes without errors' { (Invoke-Script 
 Test-Step 'Fresh installation' 'Program, file list and uninstaller are in place' {
   (Test-Path (Join-Path $default 'assets\runtime\node.exe')) -and (Test-Path (Join-Path $default 'install-manifest.txt')) -and (Test-Path $registry)
 }
+Test-Step 'Registry' 'DisplayVersion, InstallLocation and UninstallString describe this installation' {
+  $r = Get-ItemProperty $registry
+  $r.InstallLocation -eq $default -and "$($r.UninstallString)".Contains((Join-Path $default 'uninstall.ps1')) -and $r.DisplayVersion -and "$($r.DisplayVersion)" -notlike '*__*'
+}
 Test-Step 'Fresh installation' 'Start menu and Desktop shortcuts exist' {
   (Test-Path $startMenu) -and (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) 'DevLaunch.lnk'))
 }

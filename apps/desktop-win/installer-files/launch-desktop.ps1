@@ -136,7 +136,7 @@ $fragment = if ($Page -cmatch '^learn/[a-z0-9-]{1,60}(/[a-z0-9-]{1,60})?$') { "&
 
 $dataDir = Join-Path $env:LOCALAPPDATA 'DevLaunch'
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
-Set-Location $dataDir # a program's working folder cannot be deleted, so do not stay in the install folder
+Set-Location -LiteralPath $dataDir # a program's working folder cannot be deleted, so do not stay in the install folder
 
 # Single-instance guard via named Mutex
 $createdNew = $false
@@ -171,7 +171,8 @@ if (Test-Path $pidFile) {
 
 # Prefer bundled standalone Node.js runtime; fall back to system node only if absent
 $bundledNode = Join-Path $InstallRoot 'assets\runtime\node.exe'
-if (Test-Path $bundledNode) {
+# -LiteralPath: an install folder name with [ or ] would otherwise be read as a pattern
+if (Test-Path -LiteralPath $bundledNode) {
   $nodeExe = $bundledNode
   $env:DEVLAUNCH_BUNDLED_RUNTIME = '1'
 } else {

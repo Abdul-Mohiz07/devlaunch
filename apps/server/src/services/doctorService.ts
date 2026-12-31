@@ -7,6 +7,7 @@ import type { DiagnosticIssue, DiagnosticReport } from '@devlaunch/shared';
 import { currentPath, findOnWindowsPath, runCommand } from './commandRunner.js';
 import { installedRamGb } from './hardwareService.js';
 import { checkWingetAvailable } from './systemCheckService.js';
+import { withTransaction } from '../db/transaction.js';
 
 const runCmd = runCommand;
 
@@ -471,6 +472,7 @@ export async function runEnvironmentScan(
     issues,
   };
 
+  withTransaction(db, () => {
   db.prepare(
     'INSERT INTO diagnostic_reports (id, mode, field_id, ran_at, summary, issues) VALUES (?, ?, ?, ?, ?, ?)'
   ).run(report.id, report.mode, report.fieldId ?? null, report.ranAt, JSON.stringify(report.summary), JSON.stringify(report.issues));
@@ -485,6 +487,7 @@ export async function runEnvironmentScan(
     summary.critical > 0 ? 'error' : summary.warnings > 0 ? 'warning' : 'success',
     report.ranAt
   );
+  });
 
   return report;
 }
@@ -505,7 +508,8 @@ export async function applySafeDiagnosticFix(
   db: DatabaseSync,
   fixId: string
 ): Promise<{ ok: boolean; verified: boolean; output: string }> {
-  const recipe = SAFE_FIX_COMMANDS[fixId];
+  // Own keys only: "constructor" or "__proto__" must not reach the command runner
+  const recipe = Object.hasOwn(SAFE_FIX_COMMANDS, fixId) ? SAFE_FIX_COMMANDS[fixId] : undefined;
   if (!recipe) {
     return { ok: false, verified: false, output: 'Unknown or unapproved diagnostic fix ID.' };
   }

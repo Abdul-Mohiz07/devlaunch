@@ -25,6 +25,43 @@ function Stop-DevLaunchLauncher([string]$Dir) {
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
 
+# The reminder check, or a server whose process number was lost, can still run this installation's own node.exe.
+# That locks the file, so that it cannot be removed. Only processes started from exactly that file are stopped.
+function Stop-DevLaunchRuntime([string]$Dir) {
+  if (-not $Dir) { return }
+  $exe = Join-Path $Dir 'assets\runtime\node.exe'
+  $found = @(Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ExecutablePath -and [string]::Equals("$($_.ExecutablePath)", $exe, [System.StringComparison]::OrdinalIgnoreCase) })
+  foreach ($proc in $found) { Stop-Process -Id $proc.ProcessId -Force -ErrorAction SilentlyContinue }
+  if ($found.Count) { Start-Sleep -Milliseconds 500 }
+}
+
+# Two spellings of one folder (letter case, a trailing backslash, "..") are the same folder
+function Get-FullFolder([string]$Dir) {
+  [System.IO.Path]::GetFullPath($Dir).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+}
+function Test-SameFolder([string]$A, [string]$B) {
+  if (-not $A -or -not $B) { return $false }
+  try { [string]::Equals((Get-FullFolder $A), (Get-FullFolder $B), [System.StringComparison]::OrdinalIgnoreCase) } catch { $false }
+}
+
+# True when the shortcut starts the launch script in this folder
+function Test-ShortcutTargets([string]$Lnk, [string]$Dir) {
+  if (-not $Dir -or -not (Test-Path -LiteralPath $Lnk)) { return $false }
+  try { $arguments = (New-Object -ComObject WScript.Shell).CreateShortcut($Lnk).Arguments } catch { return $false }
+  "$arguments".IndexOf("`"$(Join-Path $Dir 'launch-desktop.ps1')`"", [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+}
+
+# This copy is the one Windows has registered, or no other registered copy still exists. A copy left behind in
+# another folder by an earlier version must not unregister, unlink or stop the DevLaunch that is actually installed.
+function Test-OwnsRegistration([string]$Key, [string]$Dir) {
+  $reg = Get-ItemProperty -LiteralPath $Key -ErrorAction SilentlyContinue
+  if (-not $reg) { return $true }
+  $registeredDir = "$($reg.InstallLocation)".Trim()
+  if (-not $registeredDir -or (Test-SameFolder $registeredDir $Dir)) { return $true }
+  -not (Test-Path -LiteralPath (Join-Path $registeredDir 'assets\server\index.js'))
+}
+
 # Files DevLaunch owns: the recorded manifest, or the known layout of versions that had no manifest.
 function Get-OwnedFiles([string]$Dir) {
   $sep = [System.IO.Path]::DirectorySeparatorChar
@@ -82,20 +119,29 @@ if (-not $Silent) {
   if ($answer -ne [System.Windows.Forms.DialogResult]::Yes) { exit 0 }
 }
 
+$uninstallReg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch'
+$ownsRegistration = Test-OwnsRegistration $uninstallReg $targetDir
+
 # Remove the reminder task and link before the files they point to
-& { try { & (Join-Path $targetDir 'reminder-task.ps1') -Disable } catch {} }
+if ($ownsRegistration) { & { try { & (Join-Path $targetDir 'reminder-task.ps1') -Disable } catch {} } }
 
 # Stop any running DevLaunch server before removing files
 Stop-DevLaunchLauncher $targetDir
-$pidFile = Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid'
-Stop-DevLaunchServer $pidFile
-Remove-Item $pidFile, (Join-Path $env:LOCALAPPDATA 'DevLaunch\active-url.txt') -Force
+if ($ownsRegistration) {
+  $pidFile = Join-Path $env:LOCALAPPDATA 'DevLaunch\server.pid'
+  Stop-DevLaunchServer $pidFile
+  Remove-Item $pidFile, (Join-Path $env:LOCALAPPDATA 'DevLaunch\active-url.txt') -Force
+}
+Stop-DevLaunchRuntime $targetDir
 
-Remove-Item (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk') -Force
 # The Desktop may be redirected to OneDrive; older versions always used the profile's Desktop folder
-@([Environment]::GetFolderPath('Desktop'), (Join-Path $env:USERPROFILE 'Desktop')) | Where-Object { $_ } | Select-Object -Unique |
-  ForEach-Object { Remove-Item (Join-Path $_ 'DevLaunch.lnk') -Force }
-Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DevLaunch' -Recurse -Force
+$links = @((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\DevLaunch.lnk')) +
+  @(@([Environment]::GetFolderPath('Desktop'), (Join-Path $env:USERPROFILE 'Desktop')) | Where-Object { $_ } | ForEach-Object { Join-Path $_ 'DevLaunch.lnk' })
+foreach ($link in @($links | Select-Object -Unique)) {
+  # Shortcuts of the registered copy stay when this is a copy left behind elsewhere
+  if ($ownsRegistration -or (Test-ShortcutTargets $link $targetDir)) { Remove-Item -LiteralPath $link -Force }
+}
+if ($ownsRegistration) { Remove-Item -LiteralPath $uninstallReg -Recurse -Force }
 
 
 # Remove only the files the installer put here. The user chose this folder and may keep other files in it.

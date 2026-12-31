@@ -172,7 +172,7 @@ const PaletteDialog: React.FC<CommandPaletteProps> = ({ onClose, fields, tools, 
         </button>
       </div>
 
-      <div ref={listRef} id={LIST_ID} role="listbox" aria-label="Results" className="max-h-96 overflow-y-auto p-2">
+      <div ref={listRef} id={LIST_ID} role="listbox" aria-label="Results" className="max-h-[min(24rem,55vh)] overflow-y-auto p-2">
         {items.map((item, index) => (
           // The search field keeps the focus and handles the keys (aria-activedescendant)
           // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
@@ -188,12 +188,13 @@ const PaletteDialog: React.FC<CommandPaletteProps> = ({ onClose, fields, tools, 
             }`}
           >
             {item.icon}
-            <span className="truncate">{item.label}</span>
-            <span className="ml-auto shrink-0 text-xs text-slate-400">{item.detail}</span>
+            {/* Titles wrap rather than being cut off on narrow windows */}
+            <span className="min-w-0 flex-1">{item.label}</span>
+            <span className="shrink-0 text-xs text-slate-400">{item.detail}</span>
           </div>
         ))}
       </div>
-      <div role="status" className="px-4 pb-3 text-center text-xs text-slate-400">
+      <div role="status" className="border-t border-slate-800 px-4 pt-2.5 pb-3 text-center text-sm text-slate-400">
         {items.length === 0
           ? `No matching results for "${query}".`
           : 'Use the up and down arrows to choose, Enter to open, Escape to close.'}

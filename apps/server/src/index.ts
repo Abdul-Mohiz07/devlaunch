@@ -30,6 +30,9 @@ try {
   if (/not a database|malformed|corrupt|file is encrypted/i.test(text)) {
     failStartup('Your DevLaunch progress file could not be opened because it is damaged. It was not changed or deleted.', err);
   }
+  if (/disk is full|SQLITE_FULL|ENOSPC/i.test(text)) {
+    failStartup('There is not enough free disk space for DevLaunch to open its progress file. Free some space and start DevLaunch again. Your progress was not changed.', err);
+  }
   if (/locked|busy/i.test(text)) {
     failStartup('Your DevLaunch progress file is in use by another program. Close other DevLaunch windows and try again.', err);
   }
@@ -53,6 +56,20 @@ const server = app.listen(PORT, '127.0.0.1', () => {
     .then((result) => { if (result === 'repaired') console.log('Learning reminders were on but the Windows task was missing; it was created again.'); })
     .catch((err) => console.error('Could not check the reminder task:', err));
 });
+
+// Ctrl+C or a service stop: close the database first, so the write-ahead log is merged into the file.
+// (The Windows launcher ends the process without a signal; committed data is safe either way.)
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    server.close();
+    try {
+      db.close();
+    } catch {
+      // already closed
+    }
+    process.exit(0);
+  });
+}
 
 server.on('error', (err: NodeJS.ErrnoException) => {
   if (err.code === 'EADDRINUSE') failStartup(`Another program is using port ${PORT}. Start DevLaunch again.`, err);

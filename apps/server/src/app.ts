@@ -32,6 +32,7 @@ import {
   retryInstallationJob,
 } from './services/installerService.js';
 import { createPresence } from './services/presence.js';
+import { withTransaction } from './db/transaction.js';
 import { backupLearning, registerLearningRoutes, restoreLearning } from './learningRoutes.js';
 import { requireLocalHost, requireSession, securityHeaders } from './services/localAccess.js';
 import { applySafeDiagnosticFix, runEnvironmentScan } from './services/doctorService.js';
@@ -44,9 +45,21 @@ import {
   VALID_OS,
   VALID_PROJECT_STATUS,
   VALID_RUNTIME_TYPES,
+  VALID_BUDGETS,
+  VALID_DIFFICULTY,
+  VALID_EXPERIENCE,
+  VALID_FIELD_CATEGORIES,
+  VALID_GOALS,
+  VALID_TOOL_PREFERENCES,
+  VALID_USER_STATUS,
   clampNumber,
+  isPlainObject,
   isSafeHttpUrl,
+  isStringList,
+  pick,
   sanitizeSlugId,
+  stringListJson,
+  stringMapJson,
 } from './services/validation.js';
 
 // Express 4 does not catch rejected promises: without this one failing handler ends the whole process
@@ -54,6 +67,28 @@ function asyncRoute(handler: (req: express.Request, res: express.Response) => Pr
   return (req, res, next) => {
     handler(req, res).catch(next);
   };
+}
+
+/**
+ * Rows of a backup file that are parsed again on every read. A hand-edited or damaged file must be refused as a
+ * whole: restoring it would make the page that reads the row fail until the data is deleted.
+ */
+function damagedBackupPart(snapshot: Record<string, unknown>): string | null {
+  const list = (v: unknown) => v === undefined || Array.isArray(v);
+  for (const key of ['milestones', 'projects', 'environments', 'bookmarks', 'feedback']) {
+    if (!list(snapshot[key])) return key;
+  }
+  const rows = (key: string) => (snapshot[key] ?? []) as unknown[];
+  const user = snapshot.user;
+  if (user !== undefined && user !== null && (!isPlainObject(user) || typeof user.username !== 'string' || !user.username.trim() || (user.activeFieldIds !== undefined && !isStringList(user.activeFieldIds, 100, 100)))) return 'user';
+  if (snapshot.hardware !== undefined && snapshot.hardware !== null && !isPlainObject(snapshot.hardware)) return 'hardware';
+  for (const key of ['milestones', 'projects', 'bookmarks', 'feedback']) {
+    if (rows(key).some((r) => !isPlainObject(r))) return key;
+  }
+  if (rows('environments').some((e) => !isPlainObject(e) || typeof e.id !== 'string' || typeof e.name !== 'string' || !VALID_RUNTIME_TYPES.has(String(e.runtime_type)) || stringListJson(e.packages) === null || stringMapJson(e.env_vars) === null)) {
+    return 'environments';
+  }
+  return null;
 }
 
 /** Stored stage lists are parsed on every read, so a damaged value must never reach the database. */
@@ -65,6 +100,23 @@ function validStages(json: unknown): string | null {
     return null;
   }
 }
+
+/**
+ * Starts the work once and lets requests that arrive meanwhile share its result: a second click or a second window
+ * must not start every detection program again.
+ */
+function singleFlight<T>(): (key: string, work: () => Promise<T>) => Promise<T> {
+  const running = new Map<string, Promise<T>>();
+  return (key, work) => {
+    const existing = running.get(key);
+    if (existing) return existing;
+    const started = work().finally(() => running.delete(key));
+    running.set(key, started);
+    return started;
+  };
+}
+
+const MAX_CHAT_MESSAGE = 8000;
 
 export interface AppOptions {
   /** Every /api request must carry this value. There is deliberately no default. */
@@ -79,6 +131,14 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
   // Authorize before reading the body, so refused requests are not even parsed
   app.use('/api', requireSession(options.sessionToken));
   app.use(express.json({ limit: '1mb' }));
+  // A body that is not JSON is not parsed at all: handlers then see an empty request instead of failing with a 500
+  app.use('/api', (req, _res, next) => {
+    if (req.body === undefined || req.body === null) req.body = {};
+    next();
+  });
+  const scans = singleFlight<unknown>();
+  const knownField = (id: unknown): id is string =>
+    typeof id === 'string' && Boolean(db.prepare('SELECT 1 FROM technical_fields WHERE id = ?').get(id));
 
   const presence = createPresence();
   app.get('/api/presence', presence.count);
@@ -113,21 +173,23 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       });
     }
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 3500);
-      const r = await fetch(updateManifestUrl, { signal: controller.signal });
-      clearTimeout(timeout);
+      // The time limit covers reading the answer too, not only its first bytes
+      const r = await fetch(updateManifestUrl, { signal: AbortSignal.timeout(3500), redirect: 'error' });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const remote = (await r.json()) as { version?: string; notes?: string[]; downloadUrl?: string; sha256?: string };
-      const latestVersion = parseVersion(remote.version) ? String(remote.version).replace(/^v/, '') : currentVersion;
+      const remote = (await r.json()) as { version?: unknown; notes?: unknown; downloadUrl?: unknown; sha256?: unknown };
+      const latestVersion = parseVersion(remote.version as string) ? String(remote.version).replace(/^v/, '') : currentVersion;
       const updateAvailable = compareVersions(latestVersion, currentVersion) > 0;
+      // The page lists the notes and links the download: only plain texts and an https address are passed on
+      const notes = isStringList(remote.notes, 30, 500) ? remote.notes : releaseNotes;
+      const downloadUrl = typeof remote.downloadUrl === 'string' && /^https:\/\//i.test(remote.downloadUrl) && isSafeHttpUrl(remote.downloadUrl) ? remote.downloadUrl : undefined;
+      const sha256 = typeof remote.sha256 === 'string' && /^[0-9a-f]{64}$/i.test(remote.sha256) ? remote.sha256 : undefined;
       return res.json({
         currentVersion,
         latestVersion,
         updateAvailable,
-        releaseNotes: remote.notes || releaseNotes,
-        downloadUrl: remote.downloadUrl,
-        sha256: remote.sha256,
+        releaseNotes: notes,
+        downloadUrl,
+        sha256,
         source: 'remote',
         checkedAt: new Date().toISOString(),
       });
@@ -138,7 +200,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
         updateAvailable: false,
         releaseNotes,
         source: 'offline_fallback',
-        error: (err as Error).message,
+        error: (err as Error).name === 'TimeoutError' ? 'The update server did not answer in time.' : (err as Error).message,
         checkedAt: new Date().toISOString(),
       });
     }
@@ -161,6 +223,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     if (!username || !primaryFieldId) {
       return res.status(400).json({ error: 'username and primaryFieldId are required.' });
     }
+    if (username.length > 80) return res.status(400).json({ error: 'The name can have at most 80 characters.' });
     if (!listAllFields(db).some((f) => f.id === primaryFieldId)) {
       return res.status(400).json({ error: 'Unknown primary field.' });
     }
@@ -168,9 +231,11 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const now = new Date().toISOString();
     const existing = getPrimaryUser(db);
     const userId = existing?.id ?? randomUUID();
-    const additional = Array.isArray(body.additionalFieldIds) ? body.additionalFieldIds.map(String) : [];
+    // Only fields that exist: every page that lists the learner's fields looks each one up
+    const additional = Array.isArray(body.additionalFieldIds) ? body.additionalFieldIds.filter(knownField) : [];
     const activeFieldIds = Array.from(new Set([primaryFieldId, ...additional]));
 
+    withTransaction(db, () => {
     db.prepare(`
       INSERT INTO users (
         id, username, primary_field_id, active_field_ids, experience_level,
@@ -192,11 +257,11 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       username,
       primaryFieldId,
       JSON.stringify(activeFieldIds),
-      String(body.experienceLevel || 'beginner'),
-      String(body.status || 'student'),
-      String(body.primaryGoal || 'university'),
-      String(body.budgetPreference || 'free_only'),
-      String(body.toolPreference || 'balanced'),
+      pick(body.experienceLevel, VALID_EXPERIENCE, 'beginner'),
+      pick(body.status, VALID_USER_STATUS, 'student'),
+      pick(body.primaryGoal, VALID_GOALS, 'university'),
+      pick(body.budgetPreference, VALID_BUDGETS, 'free_only'),
+      pick(body.toolPreference, VALID_TOOL_PREFERENCES, 'balanced'),
       existing?.createdAt ?? now,
       now
     );
@@ -247,6 +312,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     db.prepare(
       'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
     ).run(randomUUID(), 'onboarding', 'Completed DevLaunch onboarding', `Primary field: ${primaryFieldId}`, 'success', now);
+    });
 
     const user = getPrimaryUser(db);
     const hardware = getHardwareProfile(db, userId);
@@ -313,6 +379,10 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const b = req.body as Record<string, unknown>;
     const name = String(b.name || '').trim();
     if (!name) return res.status(400).json({ error: 'Field name is required.' });
+    if (name.length > 80) return res.status(400).json({ error: 'The field name can have at most 80 characters.' });
+    const lists = ['essentialSkills', 'languages', 'industryApplications', 'careerOpportunities', 'recommendedLearningOrder'] as const;
+    const badList = lists.find((k) => b[k] !== undefined && !isStringList(b[k], 30, 200));
+    if (badList) return res.status(400).json({ error: `${badList} must be a list of at most 30 short texts.` });
     const id = sanitizeSlugId(String(b.id || name));
     if (!id) return res.status(400).json({ error: 'Valid field slug/id is required.' });
     if (listAllFields(db).some((f) => f.id === id)) {
@@ -329,19 +399,19 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       id,
       id,
       name,
-      String(b.category || 'cs_it'),
-      String(b.summary || `${name} discipline.`),
-      String(b.whatProfessionalsDo || `Design and build ${name} solutions.`),
+      pick(b.category, VALID_FIELD_CATEGORIES, 'cs_it'),
+      String(b.summary || `${name} discipline.`).slice(0, 2000),
+      String(b.whatProfessionalsDo || `Design and build ${name} solutions.`).slice(0, 2000),
       JSON.stringify(b.essentialSkills || ['Problem Solving', 'Git']),
       JSON.stringify(b.languages || ['Python']),
       JSON.stringify(b.industryApplications || ['Technology']),
-      String(b.beginnerDifficulty || 'moderate'),
+      pick(b.beginnerDifficulty, VALID_DIFFICULTY, 'moderate'),
       JSON.stringify(b.careerOpportunities || [`${name} Specialist`]),
       JSON.stringify(b.recommendedLearningOrder || ['Foundations', 'Core Tools', 'Applied Projects']),
-      Number(b.minRamGb || 8),
-      Number(b.recommendedRamGb || 16),
+      clampNumber(b.minRamGb, 1, 2048, 8),
+      clampNumber(b.recommendedRamGb, 1, 2048, 16),
       b.gpuRequired ? 1 : 0,
-      Number(b.minStorageGb || 20)
+      clampNumber(b.minStorageGb, 0, 100000, 20)
     );
     return res.status(201).json({ id, name });
   });
@@ -351,6 +421,11 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     if (!user) return res.status(400).json({ error: 'Complete onboarding first.' });
     const { action, fieldId } = req.body as { action: 'add' | 'remove' | 'set_primary'; fieldId: string };
     if (!fieldId) return res.status(400).json({ error: 'fieldId is required.' });
+    if (!['add', 'remove', 'set_primary'].includes(action)) return res.status(400).json({ error: 'Unknown action.' });
+    // Removing must still work for a field that no longer exists; adding only for one that does
+    if (typeof fieldId !== 'string' || (action !== 'remove' && !knownField(fieldId))) {
+      return res.status(400).json({ error: 'Unknown field.' });
+    }
 
     let active = [...user.activeFieldIds];
     let primary = user.primaryFieldId;
@@ -367,16 +442,17 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     }
 
     const now = new Date().toISOString();
-    db.prepare('UPDATE users SET primary_field_id = ?, active_field_ids = ?, updated_at = ? WHERE id = ?').run(
-      primary,
-      JSON.stringify(active),
-      now,
-      user.id
-    );
-
-    db.prepare(
-      'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(randomUUID(), 'field_switch', `Updated career path (${action})`, `Field: ${fieldId}`, 'info', now);
+    withTransaction(db, () => {
+      db.prepare('UPDATE users SET primary_field_id = ?, active_field_ids = ?, updated_at = ? WHERE id = ?').run(
+        primary,
+        JSON.stringify(active),
+        now,
+        user.id
+      );
+      db.prepare(
+        'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+      ).run(randomUUID(), 'field_switch', `Updated career path (${action})`, `Field: ${fieldId}`, 'info', now);
+    });
 
     return res.json(getPrimaryUser(db));
   });
@@ -481,7 +557,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
 
   app.post('/api/tools/scan', asyncRoute(async (_req, res) => {
     const tools = listAllTools(db);
-    const results = await scanTools(tools);
+    const results = (await scans('tools', () => scanTools(tools))) as Awaited<ReturnType<typeof scanTools>>;
 
     const upsert = db.prepare(`
       INSERT INTO installed_tool_status (
@@ -499,8 +575,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
         checked_at = excluded.checked_at
     `);
 
-    db.exec('BEGIN');
-    try {
+    // The scan has finished: nothing is awaited while the transaction is open
+    withTransaction(db, () => {
       for (const s of results) {
         upsert.run(
           s.toolId,
@@ -514,11 +590,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
           s.checkedAt
         );
       }
-      db.exec('COMMIT');
-    } catch (e) {
-      db.exec('ROLLBACK');
-      throw e;
-    }
+    });
 
     res.json({ scannedCount: results.length, installedCount: results.filter((r) => r.installed).length, results });
   }));
@@ -579,13 +651,16 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     if (!VALID_DIAG_MODES.has(mode)) {
       return res.status(400).json({ error: 'Invalid diagnostic scan mode.' });
     }
-    const report = await runEnvironmentScan(db, mode, fieldId);
+    if (fieldId !== undefined && fieldId !== null && !knownField(fieldId)) {
+      return res.status(400).json({ error: 'Unknown field.' });
+    }
+    const report = await scans(`doctor:${mode}:${fieldId ?? ''}`, () => runEnvironmentScan(db, mode, fieldId ?? undefined));
     return res.json({ report });
   }));
 
   app.post('/api/doctor/fix', asyncRoute(async (req, res) => {
     const { fixId } = req.body as { fixId?: string };
-    if (!fixId) return res.status(400).json({ error: 'fixId is required.' });
+    if (!fixId || typeof fixId !== 'string') return res.status(400).json({ error: 'fixId is required.' });
     const result = await applySafeDiagnosticFix(db, fixId);
     return res.json(result);
   }));
@@ -616,12 +691,14 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     }
     const roadmap = listRoadmaps(db, fieldId)[0];
     if (!roadmap) return res.status(404).json({ error: 'Roadmap not found for field.' });
-    db.prepare(
-      "UPDATE roadmap_milestones SET status = 'not_started', completed = 0, completed_exercises = 0 WHERE roadmap_id = ?"
-    ).run(roadmap.id);
-    db.prepare(
-      'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(randomUUID(), 'roadmap', `Reset roadmap progress`, `Field: ${fieldId}`, 'info', new Date().toISOString());
+    withTransaction(db, () => {
+      db.prepare(
+        "UPDATE roadmap_milestones SET status = 'not_started', completed = 0, completed_exercises = 0 WHERE roadmap_id = ?"
+      ).run(roadmap.id);
+      db.prepare(
+        'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+      ).run(randomUUID(), 'roadmap', `Reset roadmap progress`, `Field: ${fieldId}`, 'info', new Date().toISOString());
+    });
     return res.json({ ok: true });
   });
 
@@ -646,6 +723,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       completedExercises !== undefined ? clampNumber(completedExercises, 0, 100, 0) : Number(existing.completed_exercises || 0);
     const nextNotes = notes !== undefined ? String(notes).slice(0, 2000) : String(existing.notes || '');
 
+    withTransaction(db, () => {
     db.prepare('UPDATE roadmap_milestones SET status = ?, completed = ?, completed_exercises = ?, notes = ? WHERE id = ?').run(
       nextStatus,
       nextCompleted,
@@ -666,6 +744,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
         new Date().toISOString()
       );
     }
+    });
 
     return res.json({ ok: true, status: nextStatus, completed: Boolean(nextCompleted) });
   });
@@ -720,6 +799,9 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
 
   app.post('/api/bookmarks/toggle', (req, res) => {
     const { itemType, itemId } = req.body as { itemType: string; itemId: string };
+    if (typeof itemType !== 'string' || typeof itemId !== 'string' || !itemType || !itemId || itemType.length > 32 || itemId.length > 200) {
+      return res.status(400).json({ error: 'itemType and itemId are required.' });
+    }
     const existing = db
       .prepare('SELECT * FROM bookmarks WHERE item_type = ? AND item_id = ?')
       .get(itemType, itemId);
@@ -771,6 +853,11 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     if (!VALID_RUNTIME_TYPES.has(runtimeType)) {
       return res.status(400).json({ error: 'Invalid runtimeType.' });
     }
+    const envVars = b.envVars ?? {};
+    if (!isPlainObject(envVars) || Object.keys(envVars).length > 50 || Object.entries(envVars).some(([k, v]) => !/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(k) || typeof v !== 'string' || v.length > 500)) {
+      return res.status(400).json({ error: 'Environment variables must be names with text values.' });
+    }
+    if (b.fieldId !== undefined && !knownField(b.fieldId)) return res.status(400).json({ error: 'Unknown field.' });
     const manifest =
       runtimeType === 'nodejs'
         ? JSON.stringify({ name: name.toLowerCase().replace(/\s+/g, '-'), dependencies: Object.fromEntries(packages.map((p) => [p, 'latest'])) }, null, 2)
@@ -787,9 +874,9 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       name,
       String(b.fieldId || 'data-science'),
       runtimeType,
-      String(b.runtimeVersion || '3.12'),
+      String(b.runtimeVersion || '3.12').slice(0, 32),
       JSON.stringify(packages),
-      JSON.stringify(b.envVars || {}),
+      JSON.stringify(envVars),
       manifest,
       now
     );
@@ -821,6 +908,9 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const { message } = req.body as { message?: string };
     if (typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ error: 'message is required.' });
+    }
+    if (message.length > MAX_CHAT_MESSAGE) {
+      return res.status(400).json({ error: `A message can have at most ${MAX_CHAT_MESSAGE} characters.` });
     }
     const result = await askAssistant(db, message.trim());
     return res.json(result);
@@ -1067,7 +1157,10 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       feedback,
     };
 
-    fs.writeFileSync(target, JSON.stringify(snapshot, null, 2), 'utf8');
+    // Written beside it first: a backup cut short by a crash or a full disk must never look like a complete one
+    const partial = `${target}.part`;
+    fs.writeFileSync(partial, JSON.stringify(snapshot, null, 2), 'utf8');
+    fs.renameSync(partial, target);
     db.prepare(
       'INSERT INTO activity_history (id, type, title, detail, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
     ).run(randomUUID(), 'environment', 'Created database backup', filename, 'success', new Date().toISOString());
@@ -1095,6 +1188,10 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     if (!parsedBackup || typeof parsedBackup !== 'object' || Array.isArray(parsedBackup)) {
       return res.status(400).json({ error: 'This backup file is damaged and was not restored.' });
     }
+    const damaged = damagedBackupPart(parsedBackup as Record<string, unknown>);
+    if (damaged) {
+      return res.status(400).json({ error: `This backup file is damaged (${damaged}) and was not restored. Nothing was changed.` });
+    }
     const snapshot = parsedBackup as {
       user?: any;
       hardware?: any;
@@ -1110,8 +1207,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
     const userId = getPrimaryUser(db)?.id ?? snapshot.user?.id;
     const hardwareId = (userId && getHardwareProfile(db, userId)?.id) ?? snapshot.hardware?.id;
 
-    db.exec('BEGIN');
     try {
+      withTransaction(db, () => {
       if (snapshot.user) {
         const u = snapshot.user;
         db.prepare(`
@@ -1131,9 +1228,11 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
             onboarding_completed = excluded.onboarding_completed,
             updated_at = excluded.updated_at
         `).run(
-          userId, u.username, u.primaryFieldId, JSON.stringify(u.activeFieldIds || []),
-          u.experienceLevel, u.status, u.primaryGoal, u.budgetPreference, u.toolPreference,
-          u.onboardingCompleted ? 1 : 0, u.createdAt, new Date().toISOString()
+          userId, String(u.username ?? '').slice(0, 80), knownField(u.primaryFieldId) ? u.primaryFieldId : (getPrimaryUser(db)?.primaryFieldId ?? 'data-science'),
+          JSON.stringify((u.activeFieldIds || []).filter(knownField)),
+          pick(u.experienceLevel, VALID_EXPERIENCE, 'beginner'), pick(u.status, VALID_USER_STATUS, 'student'), pick(u.primaryGoal, VALID_GOALS, 'university'),
+          pick(u.budgetPreference, VALID_BUDGETS, 'free_only'), pick(u.toolPreference, VALID_TOOL_PREFERENCES, 'balanced'),
+          u.onboardingCompleted ? 1 : 0, String(u.createdAt ?? new Date().toISOString()), new Date().toISOString()
         );
       }
       if (snapshot.hardware) {
@@ -1151,8 +1250,10 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
             free_storage_gb = excluded.free_storage_gb, total_storage_gb = excluded.total_storage_gb,
             detected_automatically = excluded.detected_automatically, updated_at = excluded.updated_at
         `).run(
-          hardwareId, userId, h.os, h.osVersion, h.cpuModel, h.cpuCores, h.cpuArch,
-          h.ramGb, h.gpuModel, h.gpuType, h.vramGb, h.freeStorageGb, h.totalStorageGb,
+          hardwareId, userId, pick(h.os, VALID_OS, 'windows'), String(h.osVersion ?? '').slice(0, 64), String(h.cpuModel ?? '').slice(0, 128),
+          clampNumber(h.cpuCores, 1, 256, 4), String(h.cpuArch ?? 'x64').slice(0, 32), clampNumber(h.ramGb, 1, 2048, 8),
+          String(h.gpuModel ?? '').slice(0, 128), String(h.gpuType ?? 'integrated').slice(0, 32), clampNumber(h.vramGb, 0, 256, 0),
+          clampNumber(h.freeStorageGb, 0, 100000, 50), clampNumber(h.totalStorageGb, 1, 100000, 256),
           h.detectedAutomatically ? 1 : 0, new Date().toISOString()
         );
       }
@@ -1170,7 +1271,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
           'UPDATE projects SET status = ?, github_url = ?, notes = ?, completed_stages = COALESCE(?, completed_stages) WHERE id = ?'
         );
         for (const p of snapshot.projects) {
-          updPr.run(p.status || 'not_started', p.github_url || '', p.notes || '', validStages(p.completed_stages), p.id);
+          updPr.run(pick(p.status, VALID_PROJECT_STATUS, 'not_started'), isSafeHttpUrl(String(p.github_url || '')) ? String(p.github_url || '') : '', String(p.notes || '').slice(0, 2000), validStages(p.completed_stages), String(p.id));
         }
       }
       restoreLearning(db, (parsedBackup as { learning?: unknown }).learning);
@@ -1179,7 +1280,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
           INSERT OR REPLACE INTO environment_profiles
             (id, name, field_id, runtime_type, runtime_version, packages, env_vars, export_manifest, created_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(e.id, e.name, e.field_id, e.runtime_type, e.runtime_version, e.packages, e.env_vars, e.export_manifest, e.created_at);
+        `).run(e.id, e.name, String(e.field_id ?? 'data-science'), e.runtime_type, String(e.runtime_version ?? ''), stringListJson(e.packages), stringMapJson(e.env_vars), String(e.export_manifest ?? ''), String(e.created_at ?? new Date().toISOString()));
       }
       for (const b of snapshot.bookmarks ?? []) {
         db.prepare('INSERT OR IGNORE INTO bookmarks (item_type, item_id, created_at) VALUES (?, ?, ?)').run(
@@ -1195,9 +1296,8 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
           f.id, f.category, f.title, f.description, f.context_field_id ?? null, f.section ?? null, f.tool_id ?? null, f.status, f.created_at
         );
       }
-      db.exec('COMMIT');
+      });
     } catch (err) {
-      db.exec('ROLLBACK');
       console.error(err);
       return res.status(500).json({ error: 'The backup could not be restored. Nothing was changed.' });
     }
@@ -1206,8 +1306,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
   });
 
   app.delete('/api/user-data', (_req, res) => {
-    db.exec('BEGIN');
-    try {
+    withTransaction(db, () => {
       db.exec(`
       DELETE FROM ai_conversations;
       DELETE FROM activity_history;
@@ -1227,11 +1326,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       UPDATE roadmap_milestones SET completed = 0, status = 'not_started', completed_exercises = 0, notes = '';
       UPDATE projects SET status = 'not_started', github_url = '', notes = '', completed_stages = '[]';
     `);
-      db.exec('COMMIT');
-    } catch (err) {
-      db.exec('ROLLBACK');
-      throw err;
-    }
+    });
     res.json({ ok: true });
   });
 

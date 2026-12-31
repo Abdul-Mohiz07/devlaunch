@@ -93,7 +93,7 @@ export const ModuleView: React.FC<Props> = ({ id, fieldName, go, onNavigate }) =
             <li key={e.id}>
               <label className="flex gap-3">
                 <input type="checkbox" className="mt-1.5" checked={m.progress.exercises.includes(e.id)} onChange={() => toggle(e.id)} />
-                <span>{e.task}</span>
+                <span className="max-w-[40em]">{e.task}</span>
               </label>
               <p className="pl-7 text-sm text-slate-400">You are right if: {e.check}</p>
               {e.hint && <details className="pl-7 text-sm text-slate-400"><summary className="cursor-pointer text-cyan-300">Hint</summary>{e.hint}</details>}

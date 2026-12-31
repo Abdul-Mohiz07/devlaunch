@@ -111,8 +111,9 @@ describe('Local server access', () => {
     assert.equal(typeof unknown.body.error, 'string');
     const duplicate = await send('POST', '/api/fields', { ...json, ...auth }, JSON.stringify({ name: 'Data Science' }));
     assert.equal(duplicate.status, 409);
+    // Values of the wrong type are refused before they reach SQLite (they used to end in a 500)
     const internal = await send('POST', '/api/bookmarks/toggle', { ...json, ...auth }, '{"itemType":{},"itemId":{}}');
-    assert.equal(internal.status, 500);
+    assert.equal(internal.status, 400);
     assert.doesNotMatch(JSON.stringify(internal.body), /SQLite|bind|\bat \//i);
   });
 

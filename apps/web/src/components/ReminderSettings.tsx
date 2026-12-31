@@ -65,7 +65,7 @@ export const ReminderSettings: React.FC = () => {
             <input type="checkbox" className="mt-0.5" checked={s.enabled} disabled={busy} onChange={(e) => save({ enabled: e.target.checked })} />
             <span>
               Remind me when I have not studied for a while
-              <span className="block text-xs text-slate-400">
+              <span className="block max-w-[40em] text-sm text-slate-400">
                 This adds a small Windows task that checks every 30 minutes, also when DevLaunch is closed. It uses only your learning progress in DevLaunch and sends nothing to the internet. Turning this off removes the task.
               </span>
             </span>
@@ -94,10 +94,10 @@ export const ReminderSettings: React.FC = () => {
           )}
           <div className="flex flex-wrap items-end gap-4">
             <div aria-label="Preview of a reminder" role="group" className="w-full max-w-sm p-3 rounded-lg bg-slate-800/70 border border-slate-700 text-sm">
-              <p className="text-xs text-slate-300">DevLaunch</p>
+              <p className="text-sm text-slate-300">DevLaunch</p>
               <p className="font-semibold text-slate-100">Ready to continue learning?</p>
               <p className="text-slate-200">{data.preview?.body ?? 'Your discipline and your next lesson appear here once you have started learning.'}</p>
-              <p className="mt-2 text-xs text-slate-300">Continue learning · Remind me later · Turn off reminders</p>
+              <p className="mt-2 text-sm text-slate-300">Continue learning · Remind me later · Turn off reminders</p>
             </div>
             <button type="button" disabled={busy} onClick={() => run(api.learning.testReminder, 'Sent. Look at the corner of your screen.')} className="px-3 py-1.5 rounded-lg text-sm border border-slate-700 text-slate-200 hover:bg-slate-800 disabled:opacity-60">Send a test</button>
           </div>

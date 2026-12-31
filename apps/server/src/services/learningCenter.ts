@@ -7,6 +7,7 @@ import { getPrimaryUser, listAllFields } from '../db/queries.js';
 import { CURRICULA, allProjects, disciplineStatus, findModule, findProject, statusSteps } from '../curriculum/index.js';
 import { RESOURCE_MAP } from '../curriculum/resources.js';
 import type { JourneyForReminder } from './reminderService.js';
+import { withTransaction } from '../db/transaction.js';
 
 export const PASS_PERCENT = 70;
 export type JourneyStatus = 'active' | 'paused' | 'completed';
@@ -49,48 +50,40 @@ export function syncCurriculum(db: DatabaseSync): void {
       stages = excluded.stages, expected_outcome = excluded.expected_outcome, estimated_hours = excluded.estimated_hours,
       testing_checklist = excluded.testing_checklist
   `);
-  db.exec('BEGIN'); // about 450 projects: one transaction instead of one per row
-  try {
+  // about 450 projects: one transaction instead of one per row
+  withTransaction(db, () => {
     for (const { project: p, fieldId, level } of allProjects()) {
-    upsert.run(
-      p.id, fieldId, p.title, levels[level], p.problem, JSON.stringify(p.skills), JSON.stringify(p.toolIds), JSON.stringify(p.skills),
-      p.materials, JSON.stringify(p.steps.map((s) => `${s.title}: ${s.detail}`)), p.deliverables.join('; '), p.hours,
-      JSON.stringify(p.rubric.map((r) => `${r.criterion}: ${r.full}`))
-    );
-  }
-  db.exec('COMMIT');
-  } catch (err) {
-    db.exec('ROLLBACK');
-    throw err;
-  }
+      upsert.run(
+        p.id, fieldId, p.title, levels[level], p.problem, JSON.stringify(p.skills), JSON.stringify(p.toolIds), JSON.stringify(p.skills),
+        p.materials, JSON.stringify(p.steps.map((s) => `${s.title}: ${s.detail}`)), p.deliverables.join('; '), p.hours,
+        JSON.stringify(p.rubric.map((r) => `${r.criterion}: ${r.full}`))
+      );
+    }
+  });
 
   const applied = new Set((db.prepare("SELECT version FROM schema_migrations WHERE version LIKE '1.1.0-progress-%'").all() as Array<{ version: string }>).map((r) => r.version));
+  const readOld = db.prepare('SELECT status, notes FROM roadmap_milestones WHERE id = ?');
+  const carry = db.prepare('INSERT OR IGNORE INTO module_progress (module_id, field_id, earlier, notes, updated_at) VALUES (?, ?, ?, ?, ?)');
+  const record = db.prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)');
 
-  for (const c of CURRICULA.values()) {
-    for (const m of c.levels.flatMap((l) => l.modules)) {
-      if (!m.replaces?.length) continue;
-      const version = `1.1.0-progress-${m.id}`;
-      if (applied.has(version)) continue;
-      const old = m.replaces
-        .map((id) => db.prepare('SELECT status, notes FROM roadmap_milestones WHERE id = ?').get(id) as { status: string; notes: string } | undefined)
-        .filter((o) => o !== undefined);
-      const done = old.length === m.replaces.length && old.every((o) => o.status === 'completed');
-      const notes = old.map((o) => o.notes).filter(Boolean).join('\n');
-      db.exec('BEGIN');
-      try {
-        if (done || notes) {
-          db.prepare(
-            'INSERT OR IGNORE INTO module_progress (module_id, field_id, earlier, notes, updated_at) VALUES (?, ?, ?, ?, ?)'
-          ).run(m.id, c.fieldId, done ? 1 : 0, notes, now());
-        }
-        db.prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)').run(version, now());
-        db.exec('COMMIT');
-      } catch (err) {
-        db.exec('ROLLBACK');
-        throw err;
+  // All carried-over modules in one transaction: about 270 modules, which were one disk sync each (seconds on a slow
+  // disk at the first start). Each module still records its own version, so the result is the same, all or nothing.
+  withTransaction(db, () => {
+    for (const c of CURRICULA.values()) {
+      for (const m of c.levels.flatMap((l) => l.modules)) {
+        if (!m.replaces?.length) continue;
+        const version = `1.1.0-progress-${m.id}`;
+        if (applied.has(version)) continue;
+        const old = m.replaces
+          .map((id) => readOld.get(id) as { status: string; notes: string } | undefined)
+          .filter((o) => o !== undefined);
+        const done = old.length === m.replaces.length && old.every((o) => o.status === 'completed');
+        const notes = old.map((o) => o.notes).filter(Boolean).join('\n');
+        if (done || notes) carry.run(m.id, c.fieldId, done ? 1 : 0, notes, now());
+        record.run(version, now());
       }
     }
-  }
+  });
 }
 
 /**

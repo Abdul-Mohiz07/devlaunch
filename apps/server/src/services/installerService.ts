@@ -411,7 +411,9 @@ export async function approveAndRunJob(
     child.stdout?.on('data', handleChunk);
     child.stderr?.on('data', handleChunk);
 
+    let failedToStart = false;
     child.on('error', (err) => {
+      failedToStart = true; // 'close' follows with a made-up exit code; this message is the real reason
       clearWatchdog(jobId);
       activeProcesses.delete(jobId);
       logs.push(`[${new Date().toISOString()}] Process error: ${err.message}`);
@@ -515,6 +517,7 @@ export async function approveAndRunJob(
 
     // Always move on to the next queued job, including after a failure, cancellation or timeout
     child.on('close', (code) => {
+      if (failedToStart) return; // already recorded, and the next job was already started
       finishJob(code)
         .catch((err) => console.error('Could not record installation result:', err))
         .finally(() => startNextQueuedJob(db));

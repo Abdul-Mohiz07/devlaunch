@@ -131,10 +131,10 @@ export function App() {
       <main className="min-h-screen bg-[#060913] flex items-center justify-center p-4">
         <div className="max-w-md p-6 rounded-xl bg-[#0b1120] border border-red-500/30 text-center space-y-3">
           <h1 className="text-red-400 font-semibold">DevLaunch could not load</h1>
-          <p className="text-xs text-slate-400">{error}</p>
+          <p className="text-sm text-slate-400">{error}</p>
           <button
             onClick={loadAll}
-            className="px-4 py-2 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white"
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
           >
             Retry Connection
           </button>

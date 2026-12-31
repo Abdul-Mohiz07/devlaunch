@@ -150,6 +150,73 @@ try {
     }
   }
 
+  # Upgrades and the registered folder (registry upgrade defect WIN-REG-01..04)
+  foreach ($file in 'install-devlaunch.ps1', 'uninstall.ps1') {
+    & {
+      . (Get-ScriptFunction $file 'Get-FullFolder')
+      . (Get-ScriptFunction $file 'Test-SameFolder')
+      Check "${file}: one folder written two ways is the same folder" ((Test-SameFolder 'C:\A\B' 'c:\a\b\') -and (Test-SameFolder 'C:\A\B' 'C:\A\X\..\B'))
+      Check "${file}: different folders are different" ((-not (Test-SameFolder 'C:\A\B' 'C:\A\BC')) -and (-not (Test-SameFolder '' 'C:\A')))
+    }
+  }
+  & {
+    . (Get-ScriptFunction 'install-devlaunch.ps1' 'Get-FullFolder')
+    . (Get-ScriptFunction 'install-devlaunch.ps1' 'Test-NestedFolder')
+    Check 'nested folders are recognised' ((Test-NestedFolder 'C:\A' 'C:\A\B') -and (Test-NestedFolder 'C:\A\B\' 'C:\A') -and (-not (Test-NestedFolder 'C:\A\B' 'C:\A\BC')))
+  }
+  & {
+    . (Get-ScriptFunction 'install-devlaunch.ps1' 'Get-RegisteredInstall')
+    function Get-ItemProperty { param($LiteralPath, $ErrorAction) $script:fakeReg }
+    $script:fakeReg = $null
+    Check 'setup: nothing registered, no previous folder' ($null -eq (Get-RegisteredInstall 'HKCU:\x'))
+    $script:fakeReg = [pscustomobject]@{ InstallLocation = $app }
+    Check 'setup: an upgrade goes to the registered folder' ((Get-RegisteredInstall 'HKCU:\x') -eq $app)
+    $script:fakeReg = [pscustomobject]@{ InstallLocation = (Join-Path $root 'deleted-by-hand') }
+    Check 'setup: a registered folder whose files are gone is not used' ($null -eq (Get-RegisteredInstall 'HKCU:\x'))
+  }
+  & {
+    . (Get-ScriptFunction 'uninstall.ps1' 'Get-FullFolder')
+    . (Get-ScriptFunction 'uninstall.ps1' 'Test-SameFolder')
+    . (Get-ScriptFunction 'uninstall.ps1' 'Test-OwnsRegistration')
+    function Get-ItemProperty { param($LiteralPath, $ErrorAction) $script:fakeReg }
+    $leftover = Join-Path $root 'leftover-copy'
+    $script:fakeReg = [pscustomobject]@{ InstallLocation = $app }
+    Check 'uninstall: a leftover copy elsewhere leaves the registration alone' (-not (Test-OwnsRegistration 'HKCU:\x' $leftover))
+    Check 'uninstall: the registered copy removes its registration' (Test-OwnsRegistration 'HKCU:\x' "$app\")
+    $script:fakeReg = $null
+    Check 'uninstall: nothing registered, nothing to protect' (Test-OwnsRegistration 'HKCU:\x' $leftover)
+    $script:fakeReg = [pscustomobject]@{ InstallLocation = (Join-Path $root 'deleted-by-hand') }
+    Check 'uninstall: a registration whose files are gone is cleaned up' (Test-OwnsRegistration 'HKCU:\x' $leftover)
+  }
+  foreach ($file in 'install-devlaunch.ps1', 'uninstall.ps1') {
+    & {
+      . (Get-ScriptFunction $file 'Stop-DevLaunchRuntime')
+      $script:stopped = @()
+      function Stop-Process { param($Id, [switch]$Force, $ErrorAction) $script:stopped += $Id }
+      function Start-Sleep { }
+      function Get-CimInstance {
+        param($c, $Filter, $ErrorAction)
+        [pscustomobject]@{ ProcessId = 21; ExecutablePath = (Join-Path $app 'assets\runtime\node.exe') }
+        [pscustomobject]@{ ProcessId = 22; ExecutablePath = 'C:\Program Files\nodejs\node.exe' }
+        [pscustomobject]@{ ProcessId = 23; ExecutablePath = $null }
+        [pscustomobject]@{ ProcessId = 24; ExecutablePath = (Join-Path $app 'assets\runtime\node.exe.old') }
+      }
+      Stop-DevLaunchRuntime $app
+      Check "${file}: only this installation's own node.exe is stopped" (($script:stopped -join ',') -eq '21')
+    }
+    & {
+      . (Get-ScriptFunction $file 'Test-ShortcutTargets')
+      $lnk = Join-Path $root "shortcut-$file.lnk"
+      $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+      $sc.TargetPath = 'powershell.exe'
+      $sc.Arguments = "-NoProfile -File `"$(Join-Path $app 'launch-desktop.ps1')`""
+      $sc.Save()
+      Check "${file}: a shortcut to this folder is recognised" (Test-ShortcutTargets $lnk $app)
+      Check "${file}: a shortcut to another folder is not" (-not (Test-ShortcutTargets $lnk (Join-Path $root 'other')))
+      Check "${file}: a missing shortcut is not" (-not (Test-ShortcutTargets (Join-Path $root 'none.lnk') $app))
+    }
+  }
+
   # Removing owned files
   . (Get-ScriptFunction 'uninstall.ps1' 'Get-OwnedFiles')
   . (Get-ScriptFunction 'uninstall.ps1' 'Remove-OwnedFiles')
