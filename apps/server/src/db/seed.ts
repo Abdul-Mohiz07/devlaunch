@@ -13,6 +13,10 @@ function seedCatalog(db: DatabaseSync): void {
   const existingFields = db.prepare('SELECT COUNT(*) as cnt FROM technical_fields').get() as { cnt: number };
   if (existingFields.cnt > 0) {
     // Non-destructive catalog sync for newly added tools & mappings on existing DBs
+    // Wrap in a transaction so hundreds of INSERT/UPSERT statements share one disk sync
+    // instead of one per row (critical for Sandbox / low-resource environments).
+    db.exec('BEGIN');
+    try {
     const insertToolIgnore = db.prepare(`
       INSERT OR IGNORE INTO software_tools (
         id, slug, name, category, description, why_useful, level, pricing,
@@ -112,6 +116,11 @@ function seedCatalog(db: DatabaseSync): void {
     `);
     for (const p of SEED_PROJECTS) {
       upsertProjMeta.run(JSON.stringify(p.prerequisites), JSON.stringify(p.skillsDemonstrated), p.id);
+    }
+    db.exec('COMMIT');
+    } catch (err) {
+      db.exec('ROLLBACK');
+      throw err;
     }
     return;
   }

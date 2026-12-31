@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Search, Compass, Scale, Plus, CheckCircle2 } from 'lucide-react';
+import { Search, Compass, Scale, Plus, CheckCircle2, ArrowRight } from 'lucide-react';
 import { api } from '../lib/api';
+import type { NavSection } from '../components/Layout';
 import { LearningPathLine, type View as LearningView } from './learning/ui';
 
 interface ExploreFieldsPageProps {
@@ -8,6 +9,7 @@ interface ExploreFieldsPageProps {
   comparisons: any[];
   activeFieldIds: string[];
   onRefresh: () => void;
+  onNavigate: (s: NavSection) => void;
   onOpenLearning: (view: LearningView) => void;
 }
 
@@ -15,7 +17,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
   fields,
   comparisons,
   activeFieldIds,
-  onRefresh, onOpenLearning,
+  onRefresh, onNavigate, onOpenLearning,
 }) => {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'all' | 'cs_it' | 'engineering'>('all');
@@ -48,6 +50,7 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
     try {
       await api.switchActiveField('add', fieldId);
       onRefresh();
+      onNavigate('careers');
     } finally {
       setAddingField(false);
     }
@@ -175,10 +178,14 @@ export const ExploreFieldsPage: React.FC<ExploreFieldsPageProps> = ({
                   <p className="text-sm text-slate-300 mt-1">{selectedField.summary}</p>
                 </div>
                 {activeFieldIds.includes(selectedField.id) ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  <button
+                    onClick={() => onNavigate('careers')}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
+                  >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     Active Career Path
-                  </span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
                 ) : (
                   <button
                     onClick={() => handleAddToActive(selectedField.id)}

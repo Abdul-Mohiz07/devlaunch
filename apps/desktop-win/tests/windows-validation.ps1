@@ -89,7 +89,7 @@ function Invoke-Api([string]$Dir, [string]$Method, [string]$Path, [string]$Body 
   try {
     $request = @{ Uri = "http://127.0.0.1:45871$Path"; Method = $Method; UseBasicParsing = $true; TimeoutSec = 10; Headers = @{ 'X-DevLaunch-Token' = $token } }
     if ($Body) { $request.Body = $Body; $request.ContentType = 'application/json' }
-    for ($i = 0; $i -lt 40; $i++) {
+    for ($i = 0; $i -lt 80; $i++) {
       Start-Sleep -Milliseconds 250
       try { return (Invoke-WebRequest @request).Content | ConvertFrom-Json } catch { if ($_.Exception.Response) { throw } }
     }
@@ -180,7 +180,9 @@ Test-Step 'Second launch' 'A second start reuses the running server' {
   $second.HasExited -and @(Get-Servers).Count -eq 1
 }
 Test-Step 'Recovery' 'A server that is ended by force comes back, and the open window reconnects' {
-  $old = @(Get-Servers)[0].ProcessId
+  $servers = @(Get-Servers)
+  if ($servers.Count -eq 0) { throw 'No server process found to test recovery' }
+  $old = $servers[0].ProcessId
   Stop-Process -Id $old -Force
   $log = Join-Path $dataDir 'logs\launcher.log'
   [void](Wait-For { $now = @(Get-Servers); $now.Count -eq 1 -and $now[0].ProcessId -ne $old } 30)

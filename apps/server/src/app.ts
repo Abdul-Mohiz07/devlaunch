@@ -499,18 +499,25 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
         checked_at = excluded.checked_at
     `);
 
-    for (const s of results) {
-      upsert.run(
-        s.toolId,
-        s.installed ? 1 : 0,
-        s.detectedVersion,
-        s.latestKnownVersion,
-        s.updateAvailable ? 1 : 0,
-        s.updateStatus,
-        s.detectionSource,
-        s.executablePath,
-        s.checkedAt
-      );
+    db.exec('BEGIN');
+    try {
+      for (const s of results) {
+        upsert.run(
+          s.toolId,
+          s.installed ? 1 : 0,
+          s.detectedVersion,
+          s.latestKnownVersion,
+          s.updateAvailable ? 1 : 0,
+          s.updateStatus,
+          s.detectionSource,
+          s.executablePath,
+          s.checkedAt
+        );
+      }
+      db.exec('COMMIT');
+    } catch (e) {
+      db.exec('ROLLBACK');
+      throw e;
     }
 
     res.json({ scannedCount: results.length, installedCount: results.filter((r) => r.installed).length, results });

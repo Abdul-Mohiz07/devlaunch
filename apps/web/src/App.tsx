@@ -185,6 +185,7 @@ export function App() {
           comparisons={fieldsData.comparisons}
           activeFieldIds={profile.user?.activeFieldIds || []}
           onRefresh={loadAll}
+          onNavigate={changeSection}
           onOpenLearning={openLearning}
         />
       )}

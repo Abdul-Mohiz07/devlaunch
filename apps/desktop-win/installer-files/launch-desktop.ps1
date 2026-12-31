@@ -209,7 +209,7 @@ $script:nodeProc = & $startServer
 
 try {
   $ready = $false
-  for ($i = 0; $i -lt 40; $i++) {
+  for ($i = 0; $i -lt 120; $i++) {
     Start-Sleep -Milliseconds 250
     if ($nodeProc.HasExited) {
       throw (Get-StartupFailureMessage $nodeProc.ExitCode $stderrLog $dataDir)
