@@ -606,7 +606,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       return res.status(400).json({ error: 'toolIds must be a non-empty array of valid tool IDs.' });
     }
     const plan = planInstallations(db, listAllTools(db), toolIds as string[], { update: update === true });
-    if (plan.jobs.length === 0 && plan.skipped.every((x) => x.reason === 'unknown_tool' || x.reason === 'no_recipe')) return res.status(404).json({ error: 'No matching tools with installation recipes found.' });
+    if (plan.jobs.length === 0 && plan.skipped.every((x) => x.reason === 'unknown_tool')) return res.status(404).json({ error: 'No matching tools with installation recipes found.' });
     // Nothing queued is not an error: the person gets the reasons in plain words
     return res.status(plan.jobs.length ? 201 : 200).json(plan);
   });

@@ -333,6 +333,8 @@ export function scoreToolForUser(
       : 'Free up disk space or upgrade RAM before installing locally.'
     : compat === 'cloud_recommended' && cloudTool
     ? `Try ${cloudTool.name} in your browser for GPU workloads, or install locally for small CPU tasks.`
+    : !recipeForOs
+    ? 'Choose "Official download" to get the installer from the official site, then follow the steps in Details.'
     : 'Click "Prepare Install" to preview the command and approve installation.';
 
   const personalizedReason = isInstalled

@@ -227,6 +227,13 @@ export interface InstallationJob {
   verified: boolean;
   errorMessage?: string;
   postInstallSteps?: string[];
+  /** 'update' jobs may run for an installed tool; 'install' jobs never do. */
+  purpose?: 'install' | 'update';
+  /** How the recipe installs: winget (Windows Package Manager), direct (a command such as pip) or web (nothing). */
+  method?: InstallationRecipe['packageManager'];
+  packageId?: string;
+  /** Windows will show its administrator permission prompt. */
+  requiresAdmin?: boolean;
   createdAt: string;
   updatedAt: string;
 }

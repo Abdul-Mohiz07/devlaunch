@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ShieldCheck, Play, XCircle, CheckCircle2, AlertCircle, Terminal, Loader2, RotateCcw } from 'lucide-react';
 import { api } from '../lib/api';
+import { InstallKinds, describeJobMethod, jobStatusText } from '../components/InstallKinds';
 
 export const InstallerPage: React.FC = () => {
   const [jobs, setJobs] = useState<any[]>([]);
@@ -14,9 +15,11 @@ export const InstallerPage: React.FC = () => {
     try {
       const [jRes, tRes] = await Promise.all([api.getInstallJobs(), api.getTools()]);
       setJobs(jRes.jobs);
-      setTools(tRes.tools);
-      if (!selectedToolId && tRes.tools.length > 0) {
-        setSelectedToolId(tRes.tools[0].tool.id);
+      // Only tools DevLaunch can install itself are offered here; downloads and browser tools are on the Toolkits page
+      const installable = tRes.tools.filter(({ tool }: any) => tool.installSupport === 1 || tool.installSupport === 2);
+      setTools(installable);
+      if (!selectedToolId && installable.length > 0) {
+        setSelectedToolId(installable[0].tool.id);
       }
       setLoadError(null);
     } catch (err) {
@@ -38,38 +41,48 @@ export const InstallerPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [jobs]);
 
-  const handleQueue = async () => {
-    if (!selectedToolId) return;
-    const r = await api.queueInstall([selectedToolId]);
-    setNotice([...r.skipped.map((x) => x.message), ...(r.addedForPrerequisites.length ? [`Also prepared ${r.addedForPrerequisites.join(', ')}, which it needs first.`] : [])].join(' '));
-    await refresh();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busyJobId, setBusyJobId] = useState<string | null>(null);
+
+  /** Every button reports a failure instead of silently doing nothing. */
+  const act = async (what: string, run: () => Promise<unknown>, jobId?: string) => {
+    setActionError(null);
+    setBusyJobId(jobId ?? null);
+    try {
+      await run();
+    } catch (err) {
+      setActionError(`${what} did not work: ${(err as Error).message}`);
+    } finally {
+      setBusyJobId(null);
+      await refresh();
+    }
   };
 
-  const handleApprove = async (jobId: string) => {
-    await api.approveInstall(jobId);
-    await refresh();
-  };
-
-  const handleCancel = async (jobId: string) => {
-    await api.cancelInstall(jobId);
-    await refresh();
-  };
-
-  const handleRetry = async (jobId: string) => {
-    await api.retryInstall(jobId);
-    await refresh();
-  };
+  const handleQueue = () =>
+    act('Preparing the installation', async () => {
+      if (!selectedToolId) return;
+      const r = await api.queueInstall([selectedToolId]);
+      setNotice([...r.skipped.map((x) => x.message), ...(r.addedForPrerequisites.length ? [`Also prepared ${r.addedForPrerequisites.join(', ')}, which it needs first.`] : [])].join(' '));
+    });
+  const handleApprove = (jobId: string) => act('Starting the installation', () => api.approveInstall(jobId), jobId);
+  const handleCancel = (jobId: string) => act('Cancelling', () => api.cancelInstall(jobId), jobId);
+  const handleRetry = (jobId: string) => act('Retrying', () => api.retryInstall(jobId), jobId);
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold text-slate-100">Software Installation Center</h1>
         <p className="text-sm text-slate-400 mt-0.5">
-          Every installation uses reviewed recipes, previews the exact command, requires your explicit approval, and verifies via CLI.
+          Every installation uses a reviewed recipe, shows the exact command, waits for your approval, and checks afterwards that the tool works.
         </p>
       </div>
 
+      <InstallKinds compact />
+
       {notice && <p role="status" className="text-sm text-amber-200">{notice}</p>}
+      {actionError && (
+        <p role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">{actionError}</p>
+      )}
       {loadError && (
         <p role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300">
           The installation queue could not be loaded: {loadError}
@@ -102,7 +115,7 @@ export const InstallerPage: React.FC = () => {
       <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center gap-3 text-sm text-cyan-200">
         <ShieldCheck className="w-5 h-5 text-cyan-400 shrink-0" />
         <span>
-          <strong>Security Policy:</strong> DevLaunch never silently executes installations or AI-generated shell commands. Review the command below and click Approve & Execute.
+          <strong>Nothing installs without you.</strong> DevLaunch never installs silently and never runs commands written by the AI assistant. Read the command on each card, then choose Approve and install, or Cancel.
         </span>
       </div>
 
@@ -122,8 +135,10 @@ export const InstallerPage: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <h2 className="text-base font-semibold text-slate-100">{job.toolName}</h2>
                     <span
-                      className={`text-xs px-2.5 py-0.5 rounded-full font-medium capitalize ${
-                        job.status === 'completed'
+                      className={`text-xs px-2.5 py-0.5 rounded-full font-medium ${
+                        job.status === 'completed' && !job.verified
+                          ? 'bg-amber-500/15 text-amber-200'
+                          : job.status === 'completed'
                           ? 'bg-emerald-500/15 text-emerald-300'
                           : job.status === 'failed' || job.status === 'timed_out'
                           ? 'bg-red-500/15 text-red-300'
@@ -132,7 +147,7 @@ export const InstallerPage: React.FC = () => {
                           : 'bg-blue-500/15 text-blue-300'
                       }`}
                     >
-                      {job.status.replace('_', ' ')}
+                      {job.status === 'completed' && !job.verified ? 'Installed, not checked' : jobStatusText(job.status)}
                     </span>
                     {job.verified && (
                       <span className="inline-flex items-center gap-1 text-xs text-emerald-400">
@@ -140,22 +155,33 @@ export const InstallerPage: React.FC = () => {
                       </span>
                     )}
                   </div>
-                  <div className="text-sm text-slate-400 mt-0.5">Recipe: {job.recipeId}</div>
+                  <div className="text-sm text-slate-400 mt-0.5">{describeJobMethod(job)}</div>
+                  {job.requiresAdmin && ['awaiting_approval', 'queued', 'validating', 'downloading', 'installing'].includes(job.status) && (
+                    <div className="text-sm text-amber-200 mt-0.5">
+                      Windows will ask for administrator permission during this installation. Answer Yes to continue; No stops it.
+                    </div>
+                  )}
+                  {job.status === 'awaiting_approval' && (
+                    <div className="text-sm text-slate-300 mt-0.5">Nothing has been downloaded yet. It starts only when you approve.</div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2">
                   {job.status === 'awaiting_approval' && (
                     <button
                       onClick={() => handleApprove(job.id)}
+                      disabled={busyJobId === job.id}
+                      aria-label={`Approve and install ${job.toolName}`}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-700 hover:bg-emerald-800 text-white"
                     >
                       <Play className="w-3.5 h-3.5" />
-                      Approve & Execute
+                      Approve and install
                     </button>
                   )}
                   {['awaiting_approval', 'queued', 'validating', 'downloading', 'installing'].includes(job.status) && (
                     <button
                       onClick={() => handleCancel(job.id)}
+                      aria-label={`Cancel ${job.toolName}`}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300"
                     >
                       <XCircle className="w-3.5 h-3.5" />
@@ -183,7 +209,13 @@ export const InstallerPage: React.FC = () => {
                 <span>{job.command}</span>
               </div>
 
-              {job.errorMessage && (
+              {job.errorMessage && job.status === 'completed' && (
+                <div role="status" className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{job.errorMessage}</span>
+                </div>
+              )}
+              {job.errorMessage && job.status !== 'completed' && (
                 <div role="alert" className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-sm text-red-300 flex items-start gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{job.errorMessage}</span>

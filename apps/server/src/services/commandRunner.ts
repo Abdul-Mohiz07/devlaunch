@@ -74,7 +74,10 @@ export function windowsInvocation(file: string, args: string[]): { file: string;
 export async function runCommand(command: string, args: string[], timeout = 6_000): Promise<CommandResult> {
   const pathValue = await currentPath();
   // Try each match: the Microsoft Store puts a python.exe on PATH that only opens the Store and then fails
-  const candidates = isWindows ? findOnWindowsPath(command, pathValue) : [command];
+  const found = isWindows ? findOnWindowsPath(command, pathValue) : [command];
+  // winget.exe is an App Execution Alias (a 0-byte link in WindowsApps). If the file check cannot see it, let Windows
+  // find the .exe itself: no shell is involved, so nothing in the name is interpreted.
+  const candidates = isWindows && found.length === 0 && /^[\w.-]+$/.test(command) ? [command] : found;
   let failure = `${command} was not found on PATH`;
   for (const candidate of candidates) {
     try {

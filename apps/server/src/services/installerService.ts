@@ -3,7 +3,20 @@ import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import type { InstallationJob, InstallationRecipe, SoftwareTool } from '@devlaunch/shared';
-import { checkWingetAvailable } from './systemCheckService.js';
+import { checkWingetAvailable, detectInstalledTool, type ToolDetection } from './systemCheckService.js';
+import { listAllTools } from '../db/queries.js';
+
+/** How DevLaunch finds out whether a tool is already on this computer. Tests replace it; on Windows it is the real scan. */
+let detectTool: (tool: SoftwareTool) => Promise<ToolDetection> = detectInstalledTool;
+export function setToolDetector(fn: ((tool: SoftwareTool) => Promise<ToolDetection>) | null) {
+  detectTool = fn ?? detectInstalledTool;
+}
+/** Whether winget can be used. Tests that run the pipeline with a stand-in winget replace it. */
+let wingetCheck: () => Promise<{ available: boolean; version: string | null }> = checkWingetAvailable;
+export function setWingetCheck(fn: (() => Promise<{ available: boolean; version: string | null }>) | null) {
+  wingetCheck = fn ?? checkWingetAvailable;
+}
+const NOT_FOUND: ToolDetection = { installed: false, version: null, source: null, path: null };
 
 const execFileAsync = promisify(execFile);
 const activeProcesses = new Map<string, ReturnType<typeof spawn>>();
@@ -34,6 +47,9 @@ const WINGET = {
 // Windows Installer (MSI) results that winget can pass through
 const MSI_SUCCESS_REBOOT_REQUIRED = 3010;
 const MSI_SUCCESS_REBOOT_INITIATED = 1641;
+// Windows: "The operation was cancelled by the user" (No on the administrator prompt) and MSI "user cancelled"
+const WIN_ERROR_CANCELLED = 1223;
+const MSI_INSTALL_USEREXIT = 1602;
 
 export type InstallExitKind = 'success' | 'already_installed' | 'reboot_required' | 'failed';
 
@@ -66,6 +82,8 @@ export function classifyInstallExit(code: number | null): { kind: InstallExitKin
     [WINGET.INSTALL_BLOCKED_BY_POLICY]: 'Your organisation blocks installing this software on this computer.',
     [WINGET.BLOCKED_BY_POLICY]: 'Your organisation blocks the Windows package manager on this computer.',
     [WINGET.COMMAND_REQUIRES_ADMIN]: 'This installation needs administrator rights. Ask the owner of this computer to install it.',
+    [WIN_ERROR_CANCELLED]: 'Windows asked for permission and the answer was No, so nothing was installed. Choose Retry and answer Yes to install it.',
+    [MSI_INSTALL_USEREXIT]: 'The installation was cancelled in the installer window.',
   };
   const hex = `0x${u.toString(16).toUpperCase().padStart(8, '0')}`;
   return { kind: 'failed', message: `${failures[u] ?? 'The installer reported an error.'} (code ${hex})` };
@@ -84,14 +102,28 @@ export function buildInstallCommand(packageManager: string, installCommand: stri
   return installCommand;
 }
 
-/** `Test-Path` prints False but still exits 0, so turn a False result into a failing exit code. */
+/**
+ * `Test-Path` prints False but still exits 0, so turn a False result into a failing exit code. The same applies to a
+ * condition such as `(Test-Path a) -or (Test-Path b)`.
+ */
 export function buildVerifyCommand(verifyCommand: string): string {
-  return /^\s*Test-Path\s/i.test(verifyCommand)
+  return /^\s*(\(\s*)?Test-Path\s/i.test(verifyCommand)
     ? `if (${verifyCommand}) { Write-Output 'Installed files found' } else { Write-Error 'Expected files were not found'; exit 1 }`
     : verifyCommand;
 }
 
 const stoppedProcesses = new WeakSet<ReturnType<typeof spawn>>();
+
+/** winget's download bar: "███▒▒▒  12.0 MB / 48.5 MB", or a percentage on its own. */
+export function isProgressLine(line: string): boolean {
+  return /[█▒]/.test(line) || /^\s*[\d.]+\s*[KMG]?B\s*\/\s*[\d.]+\s*[KMG]?B\s*$/i.test(line) || /^\s*\d{1,3}%\s*$/.test(line);
+}
+
+const wasCancelled = (db: DatabaseSync, jobId: string) =>
+  (db.prepare('SELECT status FROM installation_jobs WHERE id = ?').get(jobId) as { status: string } | undefined)?.status === 'cancelled';
+
+// eslint-disable-next-line no-control-regex -- removes terminal color codes from PowerShell 7 errors
+const firstLine = (text: string) => text.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 2).join(' ').slice(0, 300);
 
 /** Stops the installer and everything it started: killing only PowerShell would leave winget running. */
 function stopProcessTree(child: ReturnType<typeof spawn>) {
@@ -100,6 +132,13 @@ function stopProcessTree(child: ReturnType<typeof spawn>) {
     execFile('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true }, (err) => {
       if (err) child.kill();
     });
+  } else if (child.pid) {
+    // The installer runs in its own process group (see spawn below), so the whole group is stopped
+    try {
+      process.kill(-child.pid, 'SIGTERM');
+    } catch {
+      child.kill();
+    }
   } else {
     child.kill();
   }
@@ -132,7 +171,7 @@ function recordActivity(
 export function listInstallationJobs(db: DatabaseSync): InstallationJob[] {
   const rows = db
     .prepare(`
-      SELECT j.*, r.post_install_steps
+      SELECT j.*, r.post_install_steps, r.package_manager, r.package_id, r.requires_admin
       FROM installation_jobs j
       LEFT JOIN installation_recipes r ON r.id = j.recipe_id
       ORDER BY j.created_at DESC LIMIT 50
@@ -150,12 +189,16 @@ export function listInstallationJobs(db: DatabaseSync): InstallationJob[] {
     verified: Boolean(r.verified),
     errorMessage: r.error_message ? String(r.error_message) : undefined,
     postInstallSteps: r.post_install_steps ? JSON.parse(String(r.post_install_steps)) : [],
+    purpose: r.purpose === 'update' ? 'update' : 'install',
+    method: r.package_manager ? String(r.package_manager) as InstallationJob['method'] : undefined,
+    packageId: r.package_id ? String(r.package_id) : undefined,
+    requiresAdmin: Boolean(r.requires_admin),
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   }));
 }
 
-export type SkipReason = 'already_installed' | 'no_recipe' | 'unknown_tool';
+export type SkipReason = 'already_installed' | 'no_recipe' | 'unknown_tool' | 'browser_tool';
 export interface InstallPlan {
   jobs: InstallationJob[];
   skipped: Array<{ toolId: string; reason: SkipReason; message: string }>;
@@ -170,6 +213,7 @@ const SKIP_TEXT: Record<SkipReason, string> = {
   already_installed: 'is already installed on this computer.',
   no_recipe: 'has no reviewed installation recipe yet. Use the download page and the instructions.',
   unknown_tool: 'is not a tool that DevLaunch knows.',
+  browser_tool: 'runs in your web browser, so there is nothing to install. Open its website and sign in there.',
 };
 
 /**
@@ -185,7 +229,9 @@ export function planInstallations(db: DatabaseSync, tools: SoftwareTool[], toolI
     seen.add(id);
     const tool = tools.find((t) => t.id === id);
     if (!tool) return skip(id, 'unknown_tool');
-    const recipe = tool.recipes.find((r) => r.os === 'windows');
+    const windowsRecipes = tool.recipes.filter((r) => r.os === 'windows');
+    const recipe = windowsRecipes.find((r) => r.packageManager !== 'web' && r.installCommand.trim() !== '');
+    if (!recipe && windowsRecipes.some((r) => r.packageManager === 'web')) return skip(id, 'browser_tool');
     if (installed(id) && !options.update) return forPrerequisite ? undefined : skip(id, 'already_installed');
     if (!recipe) return skip(id, 'no_recipe');
     for (const need of PREREQUISITES[id] ?? []) {
@@ -194,7 +240,7 @@ export function planInstallations(db: DatabaseSync, tools: SoftwareTool[], toolI
         if (!plan.skipped.some((x) => x.toolId === need)) plan.addedForPrerequisites.push(need);
       }
     }
-    plan.jobs.push(queueInstallationJob(db, tool, recipe));
+    plan.jobs.push(queueInstallationJob(db, tool, recipe, options.update ? 'update' : 'install'));
   };
   for (const id of toolIds) queue(id, false);
   return plan;
@@ -203,7 +249,8 @@ export function planInstallations(db: DatabaseSync, tools: SoftwareTool[], toolI
 export function queueInstallationJob(
   db: DatabaseSync,
   tool: SoftwareTool,
-  recipe: InstallationRecipe
+  recipe: InstallationRecipe,
+  purpose: 'install' | 'update' = 'install'
 ): InstallationJob {
   const existingActive = db
     .prepare(
@@ -238,8 +285,8 @@ export function queueInstallationJob(
 
   db.prepare(`
     INSERT INTO installation_jobs (
-      id, tool_id, tool_name, recipe_id, command, status, logs, verified, error_message, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      id, tool_id, tool_name, recipe_id, command, status, logs, verified, error_message, created_at, updated_at, purpose
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     job.id,
     job.toolId,
@@ -251,10 +298,11 @@ export function queueInstallationJob(
     0,
     null,
     job.createdAt,
-    job.updatedAt
+    job.updatedAt,
+    purpose
   );
 
-  return job;
+  return listInstallationJobs(db).find((j) => j.id === job.id) ?? job;
 }
 
 function updateJob(db: DatabaseSync, jobId: string, patch: Partial<InstallationJob>) {
@@ -275,6 +323,28 @@ function updateJob(db: DatabaseSync, jobId: string, patch: Partial<InstallationJ
     WHERE id = ?
   `).run(nextStatus, JSON.stringify(nextLogs), nextVerified, nextErr ?? null, now, jobId);
 }
+
+function saveInstalledStatus(db: DatabaseSync, toolId: string, version: string | null, source: string, executablePath: string | null) {
+  db.prepare(`
+    INSERT INTO installed_tool_status (
+      tool_id, installed, detected_version, latest_known_version, update_available, detection_source, executable_path, checked_at
+    ) VALUES (?, 1, ?, NULL, 0, ?, ?, ?)
+    ON CONFLICT(tool_id) DO UPDATE SET
+      installed = 1,
+      detected_version = excluded.detected_version,
+      latest_known_version = NULL,
+      update_available = 0,
+      update_status = 'not_checked',
+      detection_source = excluded.detection_source,
+      executable_path = COALESCE(excluded.executable_path, installed_tool_status.executable_path),
+      checked_at = excluded.checked_at
+  `).run(toolId, version, source, executablePath, new Date().toISOString());
+}
+
+const SOURCE_TEXT: Record<string, string> = {
+  command: 'its command answered',
+  installed_apps: "Windows' list of installed apps has it",
+};
 
 function clearWatchdog(jobId: string) {
   const timer = activeWatchdogs.get(jobId);
@@ -321,23 +391,47 @@ export async function approveAndRunJob(
     );
     return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
   }
+  // Claim the job before anything slow happens, so a second click on Approve cannot start a second installation
+  const claim = db
+    .prepare("UPDATE installation_jobs SET status = 'validating', updated_at = ? WHERE id = ? AND status IN ('awaiting_approval', 'queued')")
+    .run(new Date().toISOString(), jobId);
+  if (Number(claim.changes) === 0) return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+
   const verifyCommand = buildVerifyCommand(String(recipe.verify_command));
   const toolId = String(row.tool_id);
   const toolName = String(row.tool_name);
   const logs: string[] = JSON.parse(String(row.logs || '[]'));
 
   if (pkgManager === 'web') {
-    logs.push(`[${new Date().toISOString()}] Cloud web application — no local installer needed.`);
-    updateJob(db, jobId, { status: 'completed', logs, verified: true });
-    recordActivity(db, 'install', `Configured cloud tool ${toolName}`, 'Web application ready', 'success');
+    // Only jobs made before 1.1.0 can get here: browser tools are no longer queued. Nothing is run or claimed.
+    logs.push(`[${new Date().toISOString()}] ${toolName} runs in the web browser. Nothing was installed and nothing needs to be.`);
+    updateJob(db, jobId, { status: 'completed', logs, verified: false });
     return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+  }
+
+  // Never install over a tool that is already there: check first, then tell the person what was found.
+  if (String(row.purpose ?? 'install') !== 'update') {
+    const tool = listAllTools(db).find((t) => t.id === toolId);
+    const found = tool ? await detectTool(tool).catch(() => NOT_FOUND) : NOT_FOUND;
+    if (wasCancelled(db, jobId)) return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+    if (found.installed && found.source) {
+      const version = found.version ? ` ${found.version}` : '';
+      logs.push(`[${new Date().toISOString()}] ${toolName}${version} is already installed (${SOURCE_TEXT[found.source]}). Nothing was downloaded or installed.`);
+      if (found.source === 'installed_apps') {
+        logs.push(`[${new Date().toISOString()}] Its command did not answer, so it may not be on PATH. Open a new terminal, or restart DevLaunch, and check again.`);
+      }
+      updateJob(db, jobId, { status: 'completed', logs, verified: found.source === 'command', errorMessage: undefined });
+      saveInstalledStatus(db, toolId, found.version, found.source, found.path);
+      recordActivity(db, 'install', `${toolName} was already installed`, `Found${version}; the installer was not run`, 'info');
+      return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
+    }
   }
 
   logs.push(`[${new Date().toISOString()}] Validating package manager and prerequisites...`);
   updateJob(db, jobId, { status: 'validating', logs, errorMessage: undefined });
 
   if (pkgManager === 'winget') {
-    const winget = await checkWingetAvailable();
+    const winget = await wingetCheck();
     if (!winget.available) {
       const msg = 'Winget CLI is not available on this system. Install "App Installer" from Microsoft Store or use the official download URL.';
       logs.push(`[${new Date().toISOString()}] ${msg}`);
@@ -346,6 +440,9 @@ export async function approveAndRunJob(
       return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
     }
   }
+
+  // Cancel was pressed while the checks above were running
+  if (wasCancelled(db, jobId)) return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
 
   // Prevent concurrent Winget lock contention: if another Winget job is actively running, wait in 'queued'
   if (activeProcesses.size > 0 || startingJobId) {
@@ -361,12 +458,14 @@ export async function approveAndRunJob(
   const stallTimeoutMs = options?.stallTimeoutMs ?? 180_000; // 3 min inactivity watchdog
 
   setImmediate(() => {
+    // UTF-8 output keeps winget's messages readable in the log; the approved command itself is unchanged.
     const psCommand =
       process.platform === 'win32'
-        ? `${reviewedCommand}; exit $LASTEXITCODE`
+        ? `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; ${reviewedCommand}; exit $LASTEXITCODE`
         : reviewedCommand;
     const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', psCommand], {
       windowsHide: true,
+      detached: process.platform !== 'win32', // own process group outside Windows, so Cancel can stop its children too
     });
     activeProcesses.set(jobId, child);
     startingJobId = null;
@@ -385,6 +484,7 @@ export async function approveAndRunJob(
     };
     resetWatchdog();
 
+    let lastWasProgress = false;
     const appendLine = (raw: string) => {
       // eslint-disable-next-line no-control-regex -- removes terminal color codes
       const cleaned = raw.replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '').trim();
@@ -398,7 +498,11 @@ export async function approveAndRunJob(
       }
       // Avoid flooding logs with identical consecutive progress bars
       if (logs[logs.length - 1]?.endsWith(cleaned)) return;
-      logs.push(`[${new Date().toISOString()}] ${cleaned}`);
+      // A download progress bar redraws many times: keep only its latest state
+      const line = `[${new Date().toISOString()}] ${cleaned}`;
+      if (isProgressLine(cleaned) && lastWasProgress) logs[logs.length - 1] = line;
+      else logs.push(line);
+      lastWasProgress = isProgressLine(cleaned);
       updateJob(db, jobId, nextStage ? { status: nextStage, logs } : { logs });
     };
 
@@ -485,25 +589,26 @@ export async function approveAndRunJob(
           verified: true,
         });
 
-        db.prepare(`
-          INSERT INTO installed_tool_status (
-            tool_id, installed, detected_version, latest_known_version, update_available, detection_source, executable_path, checked_at
-          ) VALUES (?, 1, ?, NULL, 0, 'verification', NULL, ?)
-          ON CONFLICT(tool_id) DO UPDATE SET
-            installed = 1,
-            detected_version = excluded.detected_version,
-            latest_known_version = NULL,
-            update_available = 0,
-            update_status = 'not_checked',
-            detection_source = excluded.detection_source,
-            checked_at = excluded.checked_at
-        `).run(toolId, detectedVersion, new Date().toISOString());
+        saveInstalledStatus(db, toolId, detectedVersion, 'verification', null);
 
         recordActivity(db, 'install', `Installed & verified ${toolName}`, out || 'Verified via CLI', 'success');
       } catch (verifyErr) {
+        // The check command failed. If Windows lists the program as installed, say so instead of calling it a failure.
+        const tool = listAllTools(db).find((t) => t.id === toolId);
+        const found = tool ? await detectTool(tool).catch(() => NOT_FOUND) : NOT_FOUND;
+        if (found.installed && !needsRestart) {
+          const version = found.version ? ` ${found.version}` : '';
+          const msg = `${toolName}${version} is installed, but its command (${verifyCommand}) does not work yet. This usually means PATH has not been refreshed: open a new terminal or restart DevLaunch, then choose Retry to check it.`;
+          logs.push(`[${new Date().toISOString()}] Check command failed: ${firstLine((verifyErr as Error).message)}`);
+          logs.push(`[${new Date().toISOString()}] ${msg}`);
+          updateJob(db, jobId, { status: 'completed', logs, verified: false, errorMessage: msg });
+          saveInstalledStatus(db, toolId, found.version, found.source ?? 'installed_apps', found.path);
+          recordActivity(db, 'install', `Installed ${toolName}, command not available yet`, msg, 'warning');
+          return;
+        }
         const msg = needsRestart
           ? `The installer finished, but Windows must restart before ${toolName} can be used. Restart your computer, then choose Retry to check it.`
-          : `Installer finished, but verification failed (${(verifyErr as Error).message}). Restart your terminal or check PATH.`;
+          : `The installer finished, but ${toolName} could not be found afterwards (${firstLine((verifyErr as Error).message)}). It may not have installed correctly. Choose Retry, or use the official download page.`;
         logs.push(`[${new Date().toISOString()}] ${msg}`);
         updateJob(db, jobId, {
           status: 'failed',
@@ -542,7 +647,13 @@ export function retryInstallationJob(db: DatabaseSync, jobId: string): Installat
   return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
 }
 
+/** A finished job, or one that is checking its result, cannot be cancelled: its result would be lost or overwritten. */
+const CANCELLABLE = new Set(['awaiting_approval', 'queued', 'validating', 'downloading', 'installing']);
+
 export function cancelInstallationJob(db: DatabaseSync, jobId: string): InstallationJob | null {
+  const current = db.prepare('SELECT status FROM installation_jobs WHERE id = ?').get(jobId) as { status: string } | undefined;
+  if (!current) return null;
+  if (!CANCELLABLE.has(current.status)) return listInstallationJobs(db).find((j) => j.id === jobId) ?? null;
   clearWatchdog(jobId);
   const proc = activeProcesses.get(jobId);
   if (proc) {

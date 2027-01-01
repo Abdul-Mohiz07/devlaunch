@@ -110,7 +110,8 @@ const GUIDED_TOOLS = new Set(['miniconda', 'postgresql', 'docker-desktop', 'virt
 export function installSupportOf(tool: { id: string; isCloudBased: boolean; recipes: InstallationRecipe[] }): 1 | 2 | 3 | 4 {
   const win = tool.recipes.filter((r) => r.os === 'windows');
   if (tool.isCloudBased && win.every((r) => r.packageManager === 'web')) return 4;
-  if (!win.some((r) => r.packageManager !== 'web' && r.installCommand && r.verifyCommand)) return win.length ? 3 : 4;
+  // A desktop program without an automatic recipe is a download, never "runs in the browser"
+  if (!win.some((r) => r.packageManager !== 'web' && r.installCommand && r.verifyCommand)) return tool.isCloudBased ? 4 : 3;
   return GUIDED_TOOLS.has(tool.id) ? 2 : 1;
 }
 

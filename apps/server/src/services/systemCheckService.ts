@@ -27,6 +27,8 @@ export const TOOL_RULES: Record<string, { command?: [string, ...string[]]; apps?
   qgis: { apps: /^QGIS/i },
   'arduino-ide': { apps: /^Arduino IDE/i },
   godot: { command: ['godot', '--version'], apps: /^Godot/i },
+  jq: { command: ['jq', '--version'] },
+  figma: { apps: /^Figma$/i },
   postman: { apps: /^Postman(?! Agent)/i },
   powerbi: { apps: /^Microsoft Power ?BI Desktop/i },
 };
@@ -125,15 +127,48 @@ export function describeTool(
   };
 }
 
+/** A tool that only runs in the browser has nothing to detect. A browser tool with a desktop app (Figma) is still looked for. */
+export function hasLocalInstall(tool: SoftwareTool): boolean {
+  return tool.recipes.some((r) => r.os === 'windows' && r.packageManager !== 'web');
+}
+
+export interface ToolDetection {
+  installed: boolean;
+  version: string | null;
+  source: 'command' | 'installed_apps' | null;
+  path: string | null;
+}
+
+/**
+ * Looks for one tool the way a scan does (its own command, then Windows' list of installed apps), without asking winget
+ * for updates. Used before an approved installation starts and after its check command fails.
+ */
+export async function detectInstalledTool(tool: SoftwareTool): Promise<ToolDetection> {
+  const none: ToolDetection = { installed: false, version: null, source: null, path: null };
+  if (process.platform !== 'win32' || !hasLocalInstall(tool)) return none;
+  const rule = TOOL_RULES[tool.id];
+  if (!rule) return none;
+  if (rule.command) {
+    const run = await runCommand(rule.command[0], rule.command.slice(1), 10_000);
+    const version = run.ok ? extractVersion(run.out) : null;
+    if (version) return { installed: true, version, source: 'command', path: run.file };
+  }
+  if (rule.apps) {
+    const app = (await readInstalledApps()).find((a) => rule.apps?.test(a.name));
+    if (app) return { installed: true, version: app.version ?? extractVersion(app.name), source: 'installed_apps', path: app.location };
+  }
+  return none;
+}
+
 export async function scanTools(tools: SoftwareTool[]): Promise<InstalledToolStatus[]> {
-  const local = tools.filter((t) => !t.isCloudBased); // web apps are never "installed"
+  const local = tools.filter(hasLocalInstall); // browser-only tools are never "installed"
   const [apps, upgrades] = await Promise.all([readInstalledApps(), readWingetUpgrades(local)]);
   const results: InstalledToolStatus[] = [];
   // A few at a time: starting 20 programs at once makes slow PCs time out and report missing tools
   const queue = [...tools];
   const worker = async () => {
     for (let tool = queue.shift(); tool; tool = queue.shift()) {
-      const rule = tool.isCloudBased ? undefined : TOOL_RULES[tool.id];
+      const rule = hasLocalInstall(tool) ? TOOL_RULES[tool.id] : undefined;
       const run = rule?.command ? await runCommand(rule.command[0], rule.command.slice(1), 10_000) : null;
       results.push(
         describeTool(tool, {

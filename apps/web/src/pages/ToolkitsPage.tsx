@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { Dialog } from '../components/Dialog';
+import { InstallKinds } from '../components/InstallKinds';
 import type { NavSection } from '../components/Layout';
 
 interface ToolkitsPageProps {
@@ -46,10 +47,10 @@ const COMPAT_LABELS: Record<string, string> = {
 };
 
 const SUPPORT_TEXT: Record<number, string> = {
-  1: 'Installs and checks for you',
-  2: 'Guided install, some steps by hand',
-  3: 'Download and manual steps',
-  4: 'Runs in the browser, nothing to install',
+  1: 'DevLaunch installs it and checks it',
+  2: 'DevLaunch installs it; a few steps are yours',
+  3: 'You download it from the official site',
+  4: 'Runs in your browser; nothing to install',
 };
 
 export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryFieldId, onNavigate }) => {
@@ -101,6 +102,8 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
       setSelectedToolIds([]);
       if (r.jobs.length) onNavigate('installer');
       else setQueueNotice(r.skipped.map((x) => x.message).join(' '));
+    } catch (err) {
+      setQueueNotice(`The installation could not be prepared: ${(err as Error).message}`);
     } finally {
       setQueueing(false);
     }
@@ -230,6 +233,8 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
           />
         </div>
       </div>
+
+      <InstallKinds />
 
       {/* Tool Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -371,8 +376,28 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
                   </button>
                 </div>
 
-                <span className="text-sm text-slate-400" title="How much DevLaunch can do for this tool. Windows runs are not tested yet.">{SUPPORT_TEXT[tool.installSupport ?? 4]}</span>
-                {!isInstalled && tool.installSupport !== 4 && (
+                <span className="text-sm text-slate-400">{SUPPORT_TEXT[tool.installSupport ?? 4]}</span>
+                {!isInstalled && tool.installSupport === 3 && (
+                  <a
+                    {...extLink(tool.downloadUrl)}
+                    aria-label={`Official download for ${tool.name}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-cyan-300 border border-cyan-500/30 font-medium"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Official download
+                  </a>
+                )}
+                {tool.installSupport === 4 && (
+                  <a
+                    {...extLink(tool.officialWebsite)}
+                    aria-label={`Open website of ${tool.name}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-cyan-300 border border-cyan-500/30 font-medium"
+                  >
+                    <Cloud className="w-3.5 h-3.5" />
+                    Open website
+                  </a>
+                )}
+                {!isInstalled && (tool.installSupport === 1 || tool.installSupport === 2) && (
                   <button
                     onClick={() => handleQueueSelected([tool.id])}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-cyan-300 border border-cyan-500/30 font-medium"
@@ -426,6 +451,15 @@ export const ToolkitsPage: React.FC<ToolkitsPageProps> = ({ fields, primaryField
                 </div>
                 <div className="text-sm text-slate-400">
                   Install Method: {detailItem.personalization.explanation?.installationSupport}
+                </div>
+                <div className="text-sm text-slate-300">
+                  How you get it: <strong>{SUPPORT_TEXT[detailItem.tool.installSupport ?? 4]}</strong>
+                  {detailItem.tool.installSupport !== 4 && (
+                    <>
+                      {' '}·{' '}
+                      <a {...extLink(detailItem.tool.downloadUrl)} className="text-cyan-300 underline">Official download page</a>
+                    </>
+                  )}
                 </div>
               </div>
             )}

@@ -261,11 +261,12 @@ describe('DevLaunch API & Core Engines', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ toolIds: ['google-colab'] }),
     });
-    const webJob = ((await webQ.json()) as { jobs: any[] }).jobs[0];
-    const webApprove = await fetch(`${baseUrl}/api/install/jobs/${webJob.id}/approve`, { method: 'POST' });
-    const webDone = ((await webApprove.json()) as { job: any }).job;
-    assert.equal(webDone.status, 'completed');
-    assert.equal(webDone.verified, true);
+    // A browser tool is never queued, run or reported as "installed and verified": the person is told to open it
+    assert.equal(webQ.status, 200);
+    const webPlan = (await webQ.json()) as { jobs: any[]; skipped: Array<{ reason: string; message: string }> };
+    assert.equal(webPlan.jobs.length, 0);
+    assert.equal(webPlan.skipped[0].reason, 'browser_tool');
+    assert.match(webPlan.skipped[0].message, /runs in your web browser/);
   });
 
   it('runs Environment Doctor full scan and returns PATH, disk, and runtime checks', async () => {

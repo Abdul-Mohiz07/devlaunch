@@ -55,6 +55,7 @@ function seedCatalog(db: DatabaseSync): void {
     for (const m of SEED_FIELD_TOOL_MAPPINGS) {
       insertMappingIgnore.run(m.fieldId, m.toolId, m.role, m.priority, m.reason);
     }
+    refreshReviewedCatalog(db);
 
     // Non-destructive sync for v0.8.0 roadmaps, resources, and projects metadata
     const upsertRoadmap = db.prepare(`
@@ -439,4 +440,49 @@ function seedCatalog(db: DatabaseSync): void {
     );
 
   });
+}
+
+/**
+ * Tools and their installation recipes are reviewed catalog data, never edited by the person. INSERT OR IGNORE leaves
+ * old rows alone, so a corrected recipe (for example a fixed package ID) would never reach an existing installation.
+ * This brings existing rows up to date and removes recipes the catalog no longer has. User data is not touched: job
+ * history keeps its own copy of the command, and installed-tool results are kept.
+ */
+export function refreshReviewedCatalog(db: DatabaseSync): void {
+  const updateTool = db.prepare(`
+    UPDATE software_tools SET name = ?, category = ?, description = ?, why_useful = ?, level = ?, pricing = ?,
+      official_website = ?, download_url = ?, docs_url = ?, tutorial_url = ?, supported_os = ?, install_instructions = ?,
+      config_instructions = ?, verify_instructions = ?, is_cloud_based = ?
+    WHERE id = ?
+  `);
+  const upsertRecipe = db.prepare(`
+    INSERT INTO installation_recipes (
+      id, tool_id, os, package_manager, package_id, install_command,
+      verify_command, uninstall_command, requires_admin, checksum_note, post_install_steps
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      tool_id = excluded.tool_id, os = excluded.os, package_manager = excluded.package_manager,
+      package_id = excluded.package_id, install_command = excluded.install_command, verify_command = excluded.verify_command,
+      uninstall_command = excluded.uninstall_command, requires_admin = excluded.requires_admin,
+      checksum_note = excluded.checksum_note, post_install_steps = excluded.post_install_steps
+  `);
+  const keep = new Set<string>();
+  for (const t of SEED_TOOLS) {
+    updateTool.run(
+      t.name, t.category, t.description, t.whyUseful, t.level, t.pricing, t.officialWebsite, t.downloadUrl, t.docsUrl,
+      t.tutorialUrl, JSON.stringify(t.supportedOs), t.installInstructions, t.configInstructions, t.verifyInstructions,
+      t.isCloudBased ? 1 : 0, t.id
+    );
+    for (const r of t.recipes) {
+      keep.add(r.id);
+      upsertRecipe.run(
+        r.id, r.toolId, r.os, r.packageManager, r.packageId, r.installCommand, r.verifyCommand,
+        r.uninstallCommand ?? null, r.requiresAdmin ? 1 : 0, r.checksumNote ?? null, JSON.stringify(r.postInstallSteps)
+      );
+    }
+  }
+  const catalogTools = new Set(SEED_TOOLS.map((t) => t.id));
+  for (const row of db.prepare('SELECT id, tool_id FROM installation_recipes').all() as Array<{ id: string; tool_id: string }>) {
+    if (catalogTools.has(row.tool_id) && !keep.has(row.id)) db.prepare('DELETE FROM installation_recipes WHERE id = ?').run(row.id);
+  }
 }

@@ -353,6 +353,11 @@ function createAndUpgrade(db: DatabaseSync): void {
     );
   `);
 
+  // 1.1.0: an approved job knows whether it installs or updates, so an update is not skipped as "already installed"
+  if (!(db.prepare('PRAGMA table_info(installation_jobs)').all() as Array<{ name: string }>).some((c) => c.name === 'purpose')) {
+    db.exec("ALTER TABLE installation_jobs ADD COLUMN purpose TEXT NOT NULL DEFAULT 'install';");
+  }
+
   // Safe additive column migration for existing v0.6.0 databases
   const fbCols = db.prepare('PRAGMA table_info(beta_feedback)').all() as Array<{ name: string }>;
   const fbColNames = new Set(fbCols.map((c) => c.name));
