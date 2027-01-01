@@ -2,8 +2,8 @@ import type express from 'express';
 import type { DatabaseSync } from 'node:sqlite';
 import type { ReminderSettings } from '@devlaunch/shared';
 import {
-  getCatalogue, getDiscipline, getModule, getOverview, getProfile, getProjectDetail, getSetting, journeysForReminders, parseProfile, recordActivity,
-  saveSetting, scoreProject, setJourney, submitAssessment, updateModule, type JourneyStatus,
+  getCatalogue, getDiscipline, getModule, getOverview, getProfile, getProjectDetail, getSetting, journeysForReminders, markSteps, parseProfile, recordActivity,
+  carryOverCompletedModules, recordVisit, saveSetting, scoreProject, setJourney, submitAssessment, updateModule, type JourneyStatus,
 } from './services/learningCenter.js';
 import { findModule } from './curriculum/index.js';
 import { isPlainObject } from './services/validation.js';
@@ -88,6 +88,17 @@ export function registerLearningRoutes(app: express.Express, db: DatabaseSync): 
     const error = withTransaction(db, () => updateModule(db, req.params.id, req.body ?? {}));
     return error ? bad(res, error) : res.json(getModule(db, req.params.id));
   }));
+  // The lesson text and the resources: { item: 'lesson' | 'resource', resourceId?, reason: 'completed' | 'already_know' | null }
+  // or { marks: [those] }. Exercises and the assessment are refused here.
+  app.put('/api/learning/modules/:id/steps', route((req, res) => {
+    const error = withTransaction(db, () => markSteps(db, req.params.id, req.body ?? {}));
+    return error ? bad(res, error) : res.json(getModule(db, req.params.id));
+  }));
+  // Opening a lesson, and the time it was visible and in use since the last report ({ seconds })
+  app.post('/api/learning/modules/:id/visit', route((req, res) => {
+    const error = withTransaction(db, () => recordVisit(db, req.params.id, (req.body ?? {}) as { seconds?: unknown }));
+    return error ? bad(res, error) : res.json({ ok: true });
+  }));
   app.post('/api/learning/modules/:id/assessment', route((req, res) => {
     const answers = (req.body as { answers?: unknown }).answers ?? {};
     if (!isPlainObject(answers)) return bad(res, 'Answers are missing.');
@@ -143,7 +154,7 @@ export function registerLearningRoutes(app: express.Express, db: DatabaseSync): 
   }));
 }
 
-const TABLES = ['learning_journeys', 'module_progress', 'project_scores', 'learning_activity'] as const;
+const TABLES = ['learning_journeys', 'module_progress', 'learning_item_progress', 'project_scores', 'learning_activity'] as const;
 export const backupLearning = (db: DatabaseSync) => ({
   ...Object.fromEntries(TABLES.map((t) => [t, db.prepare(`SELECT * FROM ${t}`).all()])),
   profile: getSetting(db, 'learning_profile'),
@@ -159,8 +170,20 @@ export function restoreLearning(db: DatabaseSync, data: unknown): void {
     if (!Array.isArray(rows)) continue;
     const columns = (db.prepare(`PRAGMA table_info(${t})`).all() as Array<{ name: string }>).map((c) => c.name);
     db.exec(`DELETE FROM ${t}`);
-    const insert = db.prepare(`INSERT INTO ${t} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`);
-    for (const row of rows as Array<Record<string, string | number | null>>) insert.run(...columns.map((c) => row[c] ?? null));
+    // A backup from an earlier version lacks the newer columns: those take their defaults instead of NULL
+    for (const row of rows as Array<Record<string, string | number | null>>) {
+      if (!row || typeof row !== 'object') continue;
+      const present = columns.filter((c) => row[c] !== undefined);
+      if (!present.length) continue;
+      db.prepare(`INSERT OR IGNORE INTO ${t} (${present.join(', ')}) VALUES (${present.map(() => '?').join(', ')})`).run(...present.map((c) => row[c]));
+    }
+  }
+  // A backup from before the lesson steps were tracked: its completed modules stay completed
+  // A backup from before the lesson steps were tracked: it had no marks, so marks made since then go with the rest of
+  // the current progress, and its completed modules stay completed
+  if (Array.isArray(parts.module_progress) && !Array.isArray(parts.learning_item_progress)) {
+    db.exec('DELETE FROM learning_item_progress');
+    carryOverCompletedModules(db);
   }
   const profile = parts.profile && parseProfile(parts.profile as Record<string, unknown>);
   if (profile && typeof profile !== 'string') saveSetting(db, 'learning_profile', profile);

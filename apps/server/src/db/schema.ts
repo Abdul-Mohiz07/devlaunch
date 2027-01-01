@@ -324,6 +324,22 @@ function createAndUpgrade(db: DatabaseSync): void {
       completed_at TEXT,
       updated_at TEXT NOT NULL
     );
+    -- v1.1.0 learning progress: one row for each study step that the learner marks. The step is the lesson text of a
+    -- module (item_type 'lesson', item_id 'lesson') or one of its external resources (item_type 'resource', item_id =
+    -- resource id). Exercises and the assessment are not stored here: they keep their own evidence in module_progress.
+    -- reason says why the step counts: 'completed' (worked through) or 'already_know' (skipped, known already).
+    -- carried_over = 1: counted for a module that was completed before these steps were tracked.
+    CREATE TABLE IF NOT EXISTS learning_item_progress (
+      module_id TEXT NOT NULL,
+      item_type TEXT NOT NULL CHECK (item_type IN ('lesson', 'resource')),
+      item_id TEXT NOT NULL,
+      field_id TEXT NOT NULL,
+      reason TEXT NOT NULL CHECK (reason IN ('completed', 'already_know')),
+      carried_over INTEGER NOT NULL DEFAULT 0,
+      marked_at TEXT NOT NULL,
+      PRIMARY KEY (module_id, item_type, item_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_learning_item_progress_field ON learning_item_progress (field_id);
     CREATE TABLE IF NOT EXISTS project_scores (
       project_id TEXT PRIMARY KEY,
       scores TEXT NOT NULL, -- JSON: percent for each rubric line, given by the learner
@@ -411,6 +427,13 @@ function createAndUpgrade(db: DatabaseSync): void {
   if (!projCols.has('completed_stages')) {
     db.exec("ALTER TABLE projects ADD COLUMN completed_stages TEXT NOT NULL DEFAULT '[]';");
   }
+
+  // v1.1.0 learning progress: when a lesson was opened, and how long it was open and in use. Additive columns; nothing
+  // that is stored already changes.
+  const mpCols = new Set((db.prepare('PRAGMA table_info(module_progress)').all() as Array<{ name: string }>).map((c) => c.name));
+  if (!mpCols.has('first_visited_at')) db.exec('ALTER TABLE module_progress ADD COLUMN first_visited_at TEXT;');
+  if (!mpCols.has('last_visited_at')) db.exec('ALTER TABLE module_progress ADD COLUMN last_visited_at TEXT;');
+  if (!mpCols.has('active_seconds')) db.exec('ALTER TABLE module_progress ADD COLUMN active_seconds INTEGER NOT NULL DEFAULT 0;');
 
   // v1.0.1: tool status records its evidence. Old rows compared versions with a fixed list and counted web apps
   // as installed; those claims are cleared and the next scan replaces them.

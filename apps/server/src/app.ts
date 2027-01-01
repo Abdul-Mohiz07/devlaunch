@@ -1318,6 +1318,7 @@ export function createApp(db: DatabaseSync, options: AppOptions) {
       DELETE FROM app_settings;
       DELETE FROM learning_journeys;
       DELETE FROM module_progress;
+      DELETE FROM learning_item_progress;
       DELETE FROM project_scores;
       DELETE FROM learning_activity;
       DELETE FROM beta_feedback;

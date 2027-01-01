@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
-import { MilestoneList } from './DisciplineView';
+import { MilestoneList, progressDetail } from './DisciplineView';
 import { LessonSearch } from './LibraryViews';
-import { EditionNote, LEVEL_NAMES, LinkButton, Primary, Problem, Secondary, STATUS_TEXT, Section, Tabs, type Go } from './ui';
+import { EditionNote, LEVEL_NAMES, LinkButton, NEXT_STEP_TEXT, Primary, Problem, ProgressBar, Secondary, STATUS_TEXT, Section, Tabs, type Go } from './ui';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const STATUS: Record<string, string> = { active: 'Active', paused: 'Paused', completed: 'Completed' };
@@ -47,6 +47,7 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
     <div className="max-w-4xl space-y-8">
       <h1 className="text-2xl font-semibold text-slate-100">Learning Center</h1>
       <Tabs current="home" go={go} />
+      <OverallProgress overall={data.overall} current={data.current?.id === current?.next?.moduleId ? null : data.current} go={go} />
       <EditionNote compact disciplines={data.disciplines} />
       <LessonSearch fieldName={(id) => data.disciplines.find((d: any) => d.id === id)?.name ?? id} go={go} />
       <Problem text={error} />
@@ -57,8 +58,11 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
             {current.fieldName}, {LEVEL_NAMES[current.level]} level
           </p>
           <h2 className="text-xl font-semibold text-slate-100">{current.next.title}</h2>
-          <p className="text-slate-300">Your next step takes about {current.next.minutes} minutes.</p>
-          <Primary onClick={() => open(current.next)}>Continue learning</Primary>
+          <p className="text-slate-300">
+            {data.current?.id === current.next.moduleId ? 'This is the lesson you had open last. ' : 'Recommended next. '}
+            Your next step takes about {current.next.minutes} minutes.
+          </p>
+          <Primary onClick={() => open(current.next)}>{data.current?.id === current.next.moduleId ? 'Continue learning' : 'Start next step'}</Primary>
         </section>
       ) : (
         <section aria-label="Start" className="space-y-3 border-l-2 border-cyan-400 pl-5">
@@ -85,6 +89,9 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
                     {STATUS[j.status]}. {j.modulesTotal > 0 && `${j.modulesDone} of ${j.modulesTotal} available modules completed. `}
                     Last studied {new Date(j.lastActivityAt).toLocaleDateString()}.
                   </p>
+                  {j.progress && j.progress.units.total > 0 && (
+                    <div className="mt-2 max-w-sm"><ProgressBar size="sm" percent={j.progress.percent} label={`${j.fieldName} progress`} hideLabel /></div>
+                  )}
                 </div>
                 {j.status === 'active' ? (
                   <Secondary onClick={() => change(api.learning.setJourney(j.fieldId, 'paused'))} aria-label={`Pause ${j.fieldName}`}>Pause</Secondary>
@@ -168,6 +175,7 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
             <li key={d.id} className="py-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <LinkButton onClick={() => go({ kind: 'discipline', id: d.id })}>{d.name}</LinkButton>
               <span className="text-sm text-slate-400 sm:text-right">
+                {d.progress && d.progress.state !== 'not_started' && `${d.progress.percent}% done, `}
                 {d.modules > 0 && `${d.modulesDone ? `${d.modulesDone} of ` : ''}${d.modules} modules, `}{STATUS_TEXT[d.status].toLowerCase()}
               </span>
             </li>
@@ -176,5 +184,35 @@ export const MyLearning: React.FC<{ primaryFieldId: string; go: Go; onNavigate: 
         {matches.length === 0 && <p className="text-slate-400">No discipline has this name.</p>}
       </Section>
     </div>
+  );
+};
+
+/** How far the learner is over every path they started, and the lesson they were working on */
+const OverallProgress: React.FC<{ overall: any; current: any; go: Go }> = ({ overall, current, go }) => {
+  if (!overall || overall.state === 'not_started') {
+    return (
+      <p className="max-w-2xl text-sm text-slate-400">
+        Your progress appears here once you start. In every lesson you can mark the reading and each resource as completed, or as already known if you know the topic.
+      </p>
+    );
+  }
+  const known = overall.lessons.alreadyKnow + overall.resources.alreadyKnow;
+  return (
+    <section aria-label="Your overall progress" className="max-w-2xl space-y-3 rounded-lg border border-slate-800 p-4">
+      <ProgressBar
+        percent={overall.percent} label={`Your overall progress in ${overall.disciplines} ${overall.disciplines === 1 ? 'path' : 'paths'}`}
+        detail={`${progressDetail(overall)}.${known ? ` ${known} ${known === 1 ? 'step' : 'steps'} skipped as already known.` : ''}`}
+      />
+      {overall.state === 'completed' && <p className="text-sm text-emerald-300">You have finished everything in the paths you started.</p>}
+      {current && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300">
+          <span>
+            You are working on <strong className="font-medium text-slate-100">{current.title}</strong> ({current.fieldName}, {LEVEL_NAMES[current.level]} level), {current.percent}% done
+            {current.nextStep ? `. Next: ${NEXT_STEP_TEXT[current.nextStep]}` : ''}.
+          </span>
+          <Secondary onClick={() => go({ kind: 'module', id: current.id })}>Continue where you left off</Secondary>
+        </div>
+      )}
+    </section>
   );
 };

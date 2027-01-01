@@ -131,6 +131,12 @@ export const api = {
       apiFetch<any>(`/api/learning/modules/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
     submit: (id: string, answers: Record<string, string>) =>
       apiFetch<any>(`/api/learning/modules/${id}/assessment`, { method: 'POST', body: JSON.stringify({ answers }) }),
+    /** Marks the lesson text or a resource: 'completed' (worked through), 'already_know' (skipped, known), null (undo) */
+    markSteps: (id: string, marks: Array<{ item: 'lesson' | 'resource'; resourceId?: string; reason: 'completed' | 'already_know' | null }>) =>
+      apiFetch<any>(`/api/learning/modules/${id}/steps`, { method: 'PUT', body: JSON.stringify({ marks }) }),
+    /** The lesson was opened, or was visible and in use for this many seconds since the last report */
+    visit: (id: string, seconds: number) =>
+      apiFetch(`/api/learning/modules/${id}/visit`, { method: 'POST', body: JSON.stringify({ seconds }), keepalive: true }),
     study: (id: string, minutes: number) => apiFetch(`/api/learning/modules/${id}/study`, { method: 'POST', body: JSON.stringify({ minutes }) }),
     project: (id: string) => apiFetch<any>(`/api/learning/projects/${id}`),
     scoreProject: (id: string, scores: number[], reflection: string) =>

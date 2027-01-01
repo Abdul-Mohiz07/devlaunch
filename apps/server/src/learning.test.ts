@@ -29,7 +29,12 @@ describe('Learning Center', () => {
     return { status: res.status, body: (await res.json()) as any };
   };
   const right = (id: string) => Object.fromEntries(findModule(id)!.module.assessment.map((q) => [q.id, q.answer]));
+  // Every step of a module: the lesson text and resources are marked, the exercises ticked, the assessment passed
+  const study = (id: string) => call('PUT', `/api/learning/modules/${id}/steps`, {
+    marks: [{ item: 'lesson', reason: 'completed' }, ...findModule(id)!.module.resources.map((r) => ({ item: 'resource', resourceId: r.id, reason: 'completed' }))],
+  });
   const complete = async (id: string) => {
+    await study(id);
     await call('PATCH', `/api/learning/modules/${id}`, { exercises: findModule(id)!.module.exercises.map((e) => e.id) });
     return call('POST', `/api/learning/modules/${id}/assessment`, { answers: right(id) });
   };
@@ -55,7 +60,7 @@ describe('Learning Center', () => {
     for (const q of body.assessment) assert.ok(!('answer' in q) && !('why' in q));
   });
 
-  it('completes a module only with a passed assessment and all exercises', async () => {
+  it('completes a module only with every step: lesson, resources, all exercises and a passed assessment', async () => {
     const id = 'ds-0-what-is-data-science';
     let r = await call('POST', `/api/learning/modules/${id}/assessment`, { answers: {} });
     assert.deepEqual([r.body.score, r.body.passed, r.body.completed], [0, false, false]);
@@ -376,6 +381,7 @@ describe('Learning and the rest of the app', () => {
     await call('POST', '/api/profile/onboarding', { username: 'Ayesha', primaryFieldId: 'data-science', activeFieldIds: ['data-science'], experienceLevel: 'beginner' });
     const id = 'ds-0-what-is-data-science';
     const m = findModule(id)!.module;
+    await call('PUT', `/api/learning/modules/${id}/steps`, { marks: [{ item: 'lesson', reason: 'already_know' }, ...m.resources.map((r) => ({ item: 'resource', resourceId: r.id, reason: 'already_know' }))] });
     await call('PATCH', `/api/learning/modules/${id}`, { exercises: m.exercises.map((e) => e.id) });
     await call('POST', `/api/learning/modules/${id}/assessment`, { answers: Object.fromEntries(m.assessment.map((q) => [q.id, q.answer])) });
     const text = learningSummary(db);

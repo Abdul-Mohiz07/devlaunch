@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { api } from '../../lib/api';
 
 export const LEVEL_NAMES: Record<string, string> = {
@@ -179,15 +179,15 @@ export const QuestionFields: React.FC<{ q: any; n: number; value: string; onChan
 );
 export const UNSURE = 'unsure';
 
-export const EvidenceMark: React.FC<{ completed: boolean; evidence: string; score: number | null }> = ({ completed, evidence, score }) => {
+export const EvidenceMark: React.FC<{ completed: boolean; evidence: string; score: number | null; opened?: boolean }> = ({ completed, evidence, score, opened }) => {
   const text = completed
-    ? `Completed, ${score}%`
+    ? `Completed, check ${score}%`
     : evidence === 'assessed'
-      ? `Assessment ${score}%, exercises open`
+      ? `Check passed with ${score}%, steps open`
       : evidence === 'earlier'
         ? 'Completed earlier, not assessed'
         : evidence === 'started'
-          ? 'In progress'
+          ? (opened ? 'Opened' : 'In progress')
           : 'Not started';
   return <span className={`text-sm shrink-0 ${completed ? 'text-emerald-300' : evidence === 'none' ? 'text-slate-400' : 'text-amber-300'}`}>{text}</span>;
 };
@@ -267,3 +267,82 @@ export const EditionNote: React.FC<{ edition?: string; compact?: boolean; discip
     </aside>
   );
 };
+
+/**
+ * A progress bar with its number in words. The percentage comes from the server (learningProgress.ts): 0 means nothing
+ * done and 100 means everything done, so the bar never looks finished when it is not.
+ */
+export const ProgressBar: React.FC<{ percent: number; label: string; detail?: string; hideLabel?: boolean; size?: 'sm' | 'md' }> = ({ percent, label, detail, hideLabel, size = 'md' }) => {
+  const value = Math.max(0, Math.min(100, Math.floor(percent)));
+  return (
+    <div className="space-y-1">
+      {/* The bar itself carries the name, number and detail for screen readers; the visible text is for the eye only */}
+      <div aria-hidden="true" className={`flex flex-wrap items-baseline justify-between gap-x-3 ${size === 'sm' ? 'text-xs' : 'text-sm'}`}>
+        <span className={hideLabel ? 'sr-only' : 'text-slate-300'}>{label}</span>
+        <span className={value === 100 ? 'font-medium text-emerald-300' : 'text-slate-200'}>{value}%</span>
+      </div>
+      <div
+        role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-valuetext={`${value}%${detail ? `, ${detail}` : ''}`}
+        className={`${size === 'sm' ? 'h-1.5' : 'h-2'} w-full overflow-hidden rounded-full bg-slate-800`}
+      >
+        <div className={`h-full rounded-full ${value === 100 ? 'bg-emerald-400' : 'bg-cyan-400'}`} style={{ width: `${value}%` }} />
+      </div>
+      {detail && <p aria-hidden="true" className={`${size === 'sm' ? 'text-xs' : 'text-sm'} text-slate-400`}>{detail}</p>}
+    </div>
+  );
+};
+
+export const STATE_TEXT: Record<string, string> = { not_started: 'Not started', in_progress: 'In progress', completed: 'Completed' };
+export const NEXT_STEP_TEXT: Record<string, string> = {
+  lesson: 'read the lesson', resource: 'look at the resources', exercise: 'do the exercises', assessment: 'pass the check', project: 'score a project',
+};
+
+/** How a step was done. "Already known" looks different from "worked through" on purpose: it is a different reason. */
+export const ReasonMark: React.FC<{ reason: 'completed' | 'already_know'; carriedOver?: boolean; at?: string }> = ({ reason, carriedOver, at }) => (
+  <span className={`inline-flex items-center gap-1.5 text-sm ${reason === 'completed' ? 'text-emerald-300' : 'text-sky-300'}`}>
+    <span aria-hidden="true">{reason === 'completed' ? '✓' : '↷'}</span>
+    <span>
+      {reason === 'completed' ? (carriedOver ? 'Counted from your earlier completion' : 'Marked as completed') : 'Skipped: you already know this'}
+      {at && !carriedOver && <span className="text-slate-400">, {new Date(at).toLocaleDateString()}</span>}
+    </span>
+  </span>
+);
+
+/**
+ * The two learner-controlled choices for the lesson text and for each external resource. The learner does not have
+ * to open a link first. The choice can be taken back.
+ */
+export const StepChoice: React.FC<{ mark: { reason: 'completed' | 'already_know'; carriedOver?: boolean; markedAt?: string } | null; what: string; onMark: (reason: 'completed' | 'already_know' | null) => Promise<unknown> }> = ({ mark, what, onMark }) => {
+  const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
+  const run = (reason: 'completed' | 'already_know' | null) => {
+    setBusy(true);
+    moved.current = true;
+    onMark(reason).catch(() => undefined).finally(() => setBusy(false)); // the caller shows its own error
+  };
+  // The buttons are replaced when the mark changes: keep keyboard focus here instead of losing it to the page
+  const state = mark?.reason ?? 'none';
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    box.current?.querySelector<HTMLButtonElement>('button:not([disabled])')?.focus();
+  }, [state]);
+  if (mark) {
+    return (
+      <div ref={box} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <ReasonMark reason={mark.reason} carriedOver={mark.carriedOver} at={mark.markedAt} />
+        <LinkButton disabled={busy} className="text-sm" aria-label={`Undo: ${what}`} onClick={() => run(null)}>Undo</LinkButton>
+      </div>
+    );
+  }
+  return (
+    <div ref={box} className="flex flex-wrap gap-2" role="group" aria-label={`Progress for ${what}`}>
+      <Secondary disabled={busy} aria-label={`Mark as completed: ${what}`} onClick={() => run('completed')}>Mark as completed</Secondary>
+      <Secondary disabled={busy} aria-label={`I already know this: ${what}`} onClick={() => run('already_know')}>I already know this</Secondary>
+    </div>
+  );
+};
+
+/** Minutes in words, for the time that DevLaunch measured while a lesson was open and in use */
+export const minutesText = (minutes: number) => (minutes < 1 ? 'less than a minute' : minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`);

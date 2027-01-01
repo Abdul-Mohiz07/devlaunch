@@ -3,7 +3,15 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import type { NavSection } from '../../components/Layout';
 import { RoadmapsPage } from '../LearningPages';
-import { Bullets, COST, EvidenceMark, LEVEL_NAMES, EditionNote, LinkButton, Primary, Problem, SaveButton, Secondary, Section, StatusSteps, TYPES, type Go } from './ui';
+import { Bullets, COST, EvidenceMark, LEVEL_NAMES, EditionNote, LinkButton, NEXT_STEP_TEXT, Primary, Problem, ProgressBar, SaveButton, Secondary, Section, StatusSteps, TYPES, type Go } from './ui';
+
+/** The counts behind a percentage, in words: what is done out of what there is */
+export const progressDetail = (p: any) => {
+  const parts = [`${p.modules.done} of ${p.modules.total} modules completed`];
+  if (p.projects.total) parts.push(`${p.projects.done} of ${p.projects.total} level ${p.projects.total === 1 ? 'project' : 'projects'} scored`);
+  if (p.quizzes.total) parts.push(`${p.quizzes.done} of ${p.quizzes.total} checks passed`);
+  return parts.join(', ');
+};
 
 const STAGES = { entry: 'First job', middle: 'After some experience', senior: 'After several years' };
 
@@ -57,16 +65,29 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
         ))}
         <EditionNote edition={d.edition} />
         <StatusSteps status={d.status} steps={d.steps} />
+        <section aria-label={`Your progress in ${name}`} className="max-w-2xl space-y-3 rounded-lg border border-slate-800 p-4">
+          <ProgressBar percent={d.progress.percent} label={`Your progress in ${name}`} detail={progressDetail(d.progress)} />
+          {d.progress.state === 'not_started' && <p className="text-sm text-slate-400">You have not started this path yet. Your progress appears here as soon as you mark your first step.</p>}
+          {d.resume && (!d.next || d.resume.id !== d.next.id) && (
+            <p className="text-sm text-slate-300">
+              Where you left off: <LinkButton onClick={() => go({ kind: 'module', id: d.resume.id })}>{d.resume.title}</LinkButton>, {d.resume.percent}% done
+              {d.resume.nextStep ? `, next ${NEXT_STEP_TEXT[d.resume.nextStep]}` : ''}.
+            </p>
+          )}
+        </section>
         <div className="flex flex-wrap items-center gap-4">
           {d.next ? (
             <Primary onClick={start}>{d.journey ? (d.journey.status === 'paused' ? 'Resume' : 'Continue') : 'Start learning'}: {d.next.title}</Primary>
           ) : (
             <p className="text-emerald-300">You have finished everything that is ready so far.</p>
           )}
-          <span className="text-sm text-slate-400">
-            {d.modulesDone} of {d.modulesTotal} modules completed. About {d.hoursLeft} hours left in the levels that are ready, or {d.weeksLeft}{' '}
-            {d.weeksLeft === 1 ? 'week' : 'weeks'} at your weekly goal.
-          </span>
+          {d.next && (
+            <span className="text-sm text-slate-400">
+              {d.next.kind === 'module' && `Next: ${NEXT_STEP_TEXT[d.next.what] ?? 'the lesson'}. `}
+              About {d.hoursLeft} hours left in the levels that are ready, or {d.weeksLeft}{' '}
+              {d.weeksLeft === 1 ? 'week' : 'weeks'} at your weekly goal.
+            </span>
+          )}
         </div>
         <p className="text-sm text-slate-300">
           {d.placement ? (
@@ -112,6 +133,11 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
                   </span>
                 </h3>
                 {l.goal && <p className="text-slate-300">{l.goal}</p>}
+                {l.progress && l.progress.units.total > 0 && (
+                  <div className="max-w-md">
+                    <ProgressBar size="sm" percent={l.progress.percent} label={`${LEVEL_NAMES[l.id]} level progress`} hideLabel detail={progressDetail(l.progress)} />
+                  </div>
+                )}
                 {l.written && (
                   <ul className="divide-y divide-slate-800">
                     {l.modules.map((m: any) => (
@@ -120,7 +146,13 @@ export const DisciplineView: React.FC<Props> = ({ id, name, fields, go, onNaviga
                           <LinkButton onClick={() => go({ kind: 'module', id: m.id })}>{m.title}</LinkButton>
                           <span className="ml-2 text-sm text-slate-400">{m.hours} h</span>
                         </span>
-                        <EvidenceMark completed={m.completed} evidence={m.evidence} score={m.bestScore} />
+                        <span className="flex items-center gap-3">
+                          {m.countable && m.state === 'in_progress' && m.steps.done > 0 && (
+                            <span className="text-sm text-slate-300">{m.percent}%<span className="sr-only"> of {m.title} done</span></span>
+                          )}
+                          {m.lessonReason === 'already_know' && !m.completed && <span className="text-xs text-sky-300">lesson known</span>}
+                          <EvidenceMark completed={m.completed} evidence={m.evidence} score={m.bestScore} opened={m.steps.done === 0} />
+                        </span>
                       </li>
                     ))}
                     {l.projects.map((p: any) => (
@@ -253,7 +285,7 @@ export const ResourceLibrary: React.FC<{ resources: any[]; fieldName?: (id: stri
 };
 
 const CHECKED: Record<string, string> = { page: 'Page opened and compared on', source: 'Compared with the provider’s public source on', listing: 'Link found, but the page was not opened yet:' };
-export const ResourceItem: React.FC<{ r: any; onSaved?: (saved: boolean) => void }> = ({ r, onSaved }) => (
+export const ResourceItem: React.FC<{ r: any; onSaved?: (saved: boolean) => void; step?: React.ReactNode }> = ({ r, onSaved, step }) => (
   <li className="py-3 space-y-1">
     <a {...extLink(r.url)} className="text-cyan-300 underline underline-offset-4">{r.title}</a>
     <span className="text-slate-400"> by {r.provider}</span>{' '}
@@ -263,5 +295,6 @@ export const ResourceItem: React.FC<{ r: any; onSaved?: (saved: boolean) => void
       {TYPES[r.type]}, {r.difficulty}{r.hours ? `, about ${r.hours} hours` : ''}, {r.language}. <strong className={r.cost === 'free' ? 'font-medium text-emerald-300' : 'font-medium text-amber-300'}>{COST[r.cost]}</strong>: {r.access}.
     </p>
     <p className="text-sm text-slate-400">Certificate: {r.certificate}. Before you start: {r.prerequisites}. {CHECKED[r.checkedVia] ?? CHECKED.page} {r.checkedOn}.</p>
+    {step && <div className="pt-1">{step}</div>}
   </li>
 );
